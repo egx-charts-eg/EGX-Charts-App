@@ -40,7 +40,7 @@ async function calc(rows: Row[]): Promise<F[]> {
     if (x.why) { o.why = x.why; return o }
     o.tier = x.tier; const lo = x.E == null ? x.G! : Math.min(x.G!, x.E), hi = x.E == null ? x.G! : Math.max(x.G!, x.E)
     o.lo = lo; o.hi = hi; o.mid = (lo + hi) / 2; o.gap = x.px / o.mid - 1
-    if (o.gap > 2 || o.gap < -0.7) { o.why = 'extreme'; o.tier = undefined; return o }
+    if (o.gap > 2 || o.gap < -0.7) { o.why = 'extreme'; o.tier = undefined; o.lo = o.hi = o.mid = o.gap = undefined; return o }
     o.v = x.px < lo ? 'cheap' : x.px > hi ? 'exp' : 'fair'; return o
   })
 }
@@ -61,6 +61,6 @@ export function Fair({ rows, lang, open }: { rows: Row[]; lang: string; open: (r
     <div className="searchrow"><label className="sbox"><input placeholder={x.q} value={q} onChange={e => setQ(e.target.value)} /></label></div>
     <div className="card flush">{list.slice(0, lim).map(o => { const r = rows.find(y => y.t === o.id)!; return <div className="row" key={o.id} onClick={() => open(r)}>
       <div className="n"><b>{o.id}</b><span>{lang === 'ar' ? r.ar : r.en}</span><small>{o.tier ? st(o.tier) : ''}</small></div>
-      <div className="p"><b dir="ltr">{o.mid != null ? fmt(o.lo!) + ' - ' + fmt(o.hi!) : '-'}</b><small className={o.v === 'cheap' ? 'up' : o.v === 'exp' ? 'dn' : 'mut'}>{st(o.v)}{o.gap != null ? ' ' + fmt(o.gap * 100, 0) + '%' : ''}</small></div></div> })}
+      <div className="p"><b dir="ltr">{o.v !== 'none' && o.mid != null ? fmt(o.lo!) + ' - ' + fmt(o.hi!) : '-'}</b><small className={o.v === 'cheap' ? 'up' : o.v === 'exp' ? 'dn' : 'mut'}>{st(o.v)}{o.v !== 'none' && o.gap != null ? ' ' + fmt(o.gap * 100, 0) + '%' : ''}</small></div></div> })}
       {list.length > lim && <button className="menu" onClick={() => setLim(lim + 60)}><span>{lang === 'ar' ? 'عرض المزيد' : 'Show more'}</span></button>}</div></>
 }
