@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { fmt, Pill, type Row } from './util'
+import { fmt, fmtP, Pill, type Row } from './util'
 
 // Read-only public data of the original charts site (scan, live bars). Nothing is written there.
 const OLD = 'https://egx-charts-eg.github.io/egx-charts/'
@@ -59,7 +59,7 @@ export function Favs({ rows, lang, open, favs, toggle }: { rows: Row[]; lang: st
   const x = T[lang as 'ar' | 'en']
   const list = favs.map(id => rows.find(r => r.t === id)).filter((r): r is Row => !!r)
   return <div className="card flush"><h2 className="ph">{x.fav}</h2>{!list.length && <p className="empty">{x.nofav}</p>}{list.map(r => <div className="row" key={r.t} onClick={() => open(r)}>
-    <button className="star on" onClick={e => { e.stopPropagation(); toggle(r.t) }}>★</button><div className="n"><b>{r.t}</b><span>{lang === 'ar' ? r.ar : r.en}</span></div><div className="p"><b>{fmt(r.p)}</b><Pill n={r.ch} /></div></div>)}</div>
+    <button className="star on" onClick={e => { e.stopPropagation(); toggle(r.t) }}>★</button><div className="n"><b>{r.t}</b><span>{lang === 'ar' ? r.ar : r.en}</span></div><div className="p"><b>{fmtP(r.p)}</b><Pill n={r.ch} /></div></div>)}</div>
 }
 
 // Stats tab content for the stock page (from the original site's scan data)

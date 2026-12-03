@@ -5,7 +5,7 @@ import { Chat } from './Chat'
 import { PicksLog } from './Picks'
 import { Opps as OldOpps, Screener } from './Old'
 import { Fair } from './Fair'
-import { Pill, big, fmt, nm, type Alert, type Pick, type Row, type Trade } from './util'
+import { Pill, big, fmt, fmtP, nm, type Alert, type Pick, type Row, type Trade } from './util'
 
 
 type Idx = { t: string; name: string; p: number; ch: number }
@@ -31,7 +31,7 @@ export default function App() {
   const [lang, setLang] = useState<string>(ls('lang', 'ar'))
   const [theme, setTheme] = useState<string>(ls('theme', 'auto'))
   const [fs, setFs] = useState<number>(ls('fs', 100))
-  const [tab, setTab] = useState('home'); const [csym, setCsym] = useState(''); const [auto, setAuto] = useState<{ s: string; n: number } | null>(null)
+  const [fallback, setFallback] = useState(false); const [tab, setTab] = useState('home'); const [csym, setCsym] = useState(''); const [auto, setAuto] = useState<{ s: string; n: number } | null>(null)
   const [sub, setSub] = useState('')
   const [data, setData] = useState<Data | null>(null)
   const [err, setErr] = useState(false)
@@ -48,7 +48,7 @@ export default function App() {
     if (!data) return
     let hit = false
     const next = alerts.map(a => { const r = data.rows.find(x => x.t === a.t); if (a.fired || !r) return a
-      if (a.dir === 'above' ? r.p >= a.px : r.p <= a.px) { hit = true; const msg = `${a.t}: ${fmt(r.p)} (${a.dir === 'above' ? '≥' : '≤'} ${fmt(a.px)})`; try { if ('Notification' in window && Notification.permission === 'granted') new Notification('EGX Market', { body: msg }) } catch {} ; return { ...a, fired: Date.now() } } return a })
+      if (a.dir === 'above' ? r.p >= a.px : r.p <= a.px) { hit = true; const msg = `${a.t}: ${fmtP(r.p)} (${a.dir === 'above' ? '≥' : '≤'} ${fmt(a.px)})`; try { if ('Notification' in window && Notification.permission === 'granted') new Notification('EGX Market', { body: msg }) } catch {} ; return { ...a, fired: Date.now() } } return a })
     if (hit) setAlerts(next)
   }, [data])
   const t = T[lang], h = H[lang as 'ar' | 'en']
@@ -60,11 +60,12 @@ export default function App() {
   useEffect(() => { localStorage.setItem('favs', JSON.stringify(favs)) }, [favs])
   useEffect(() => {
     const norm = (d: Data, nm0: Record<string, Partial<Row>>): Data => ({ ...d, indices: Array.isArray(d.indices) ? d.indices : [], rows: d.rows.map(r => ({ ...r, ...(nm0[r.t] || {}), p: r.p ?? 0, ch: r.ch ?? 0, v: r.v ?? 0, val: r.val ?? 0, mc: r.mc ?? 0, h: r.h ?? r.p, l: r.l ?? r.p, o: r.o ?? r.p, en: nm0[r.t]?.en || r.en || r.t, ar: /[\u0600-\u06FF]/.test(r.ar || '') ? r.ar : nm0[r.t]?.ar || r.ar || r.t, sec: r.sec || nm0[r.t]?.sec || '', secAr: nm0[r.t]?.secAr || r.secAr || '' })) })
-    const get = (u: string) => fetch(u + '?' + Date.now()).then(r => { if (!r.ok) throw 0; return r.json() }).then((d: Data) => { if (!d || !Array.isArray(d.rows) || d.rows.length < 50) throw 0; return d })
-    const load = async () => { try { const nm0 = { ...(await names()) }; try { const ov = await (await fetch('data/relay/overview.json')).json(); for (const [k, v] of Object.entries(ov.data.names || {}) as [string, { ar?: string; en?: string; secAr?: string }][]) { const o = nm0[k] || {}; nm0[k] = { ...o, ar: /[\u0600-\u06FF]/.test(o.ar || '') ? o.ar : v.ar || o.ar, en: o.en && !/[\u0600-\u06FF]/.test(o.en) ? o.en : v.en || o.en, secAr: o.secAr || v.secAr } } } catch { /* optional */ } let d: Data; try { d = import.meta.env.VITE_API_BASE ? await get(import.meta.env.VITE_API_BASE + '/api/market') : await get('data/market.json') } catch (e) { if (!import.meta.env.VITE_API_BASE) throw e; d = await get('data/market.json') } // server down or wrong shape: fall back to the static snapshot
+    const get = (u: string) => fetch(u + '?' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json() }).then((d: Data) => { if (!d || !Array.isArray(d.rows) || d.rows.length < 50) throw 0; return d })
+    const load = async () => { let fb = false; try { const nm0 = { ...(await names()) }; try { const ov = await (await fetch('data/relay/overview.json')).json(); for (const [k, v] of Object.entries(ov.data.names || {}) as [string, { ar?: string; en?: string; secAr?: string }][]) { const o = nm0[k] || {}; nm0[k] = { ...o, ar: /[\u0600-\u06FF]/.test(o.ar || '') ? o.ar : v.ar || o.ar, en: o.en && !/[\u0600-\u06FF]/.test(o.en) ? o.en : v.en || o.en, secAr: o.secAr || v.secAr } } } catch { /* optional */ } let d: Data; try { d = import.meta.env.VITE_API_BASE ? await get(import.meta.env.VITE_API_BASE + '/api/market') : await get('data/market.json') } catch (e) { if (!import.meta.env.VITE_API_BASE) throw e; d = await get('data/market.json'); fb = true } // server down or wrong shape: fall back to the static snapshot
       if (!d.indices?.length) { try { const s = await get('data/market.json'); d = { ...d, indices: s.indices } } catch { /* keep empty */ } }
-      setData(norm(d, nm0)) } catch { setErr(true) } }
-    load(); const i = setInterval(load, 60000); return () => clearInterval(i)
+      setFallback(fb); setData(norm(d, nm0)) } catch { setErr(true) } }
+    let last = 0; const run = () => { if (marketOpen() || Date.now() - last > 55000) { last = Date.now(); load() } }
+    run(); const i = setInterval(run, 30000); return () => clearInterval(i)
   }, [])
   const openStock = (r: Row) => { setSel(r); setHist(x => [{ t: r.t, p: r.p, at: Date.now() }, ...x.filter(y => !(y.t === r.t && Date.now() - y.at < 3600e3))].slice(0, 100)) }
   useEffect(() => { if (!data) return; const f = () => { const m = /^#\/?stock\/([A-Za-z0-9.\-]+)/.exec(location.hash); if (!m) return; const r = data.rows.find(y => y.t === m[1].toUpperCase()); if (r) { setSel(r); history.replaceState(null, "", location.pathname + location.search) } }; f(); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f) }, [data])
@@ -80,7 +81,7 @@ export default function App() {
       <button className="btn sm" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'EN' : 'عربي'}</button></header>
     <div className="main">
       {!data ? <div className="card">{err ? t.err : t.loading}</div> : <>
-        {ageMin > 90 && isOpen && <div className="warn">{h.stale} {Math.round(ageMin)} {lang === 'ar' ? 'دقيقة' : 'min'}</div>}
+        {fallback ? <div className="warn">{lang === 'ar' ? `السيرفر مش متاح دلوقتي. البيانات من ${Math.round(ageMin)} دقيقة فاتت.` : `Server unavailable. Showing data from ${Math.round(ageMin)} min ago.`}</div> : ageMin > 90 && isOpen && <div className="warn">{h.stale} {Math.round(ageMin)} {lang === 'ar' ? 'دقيقة' : 'min'}</div>}
         {tab === 'home' && <Home d={data} t={t} h={h} lang={lang} open={openStock} go={go} />}
         {tab === 'market' && <Market d={data} t={t} h={h} lang={lang} favs={favs} toggle={toggle} open={openStock} />}
         {tab === 'chat' && <Chat d={data} lang={lang} sym={csym} setSym={setCsym} auto={auto} onOpen={(s) => { const r = data.rows.find(y => y.t === s); if (r) openStock(r) }} />}
@@ -90,7 +91,7 @@ export default function App() {
       </>}
     </div>
     <nav className="tabs">{tabs.map(([k, i, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)}><Ico k={i} /><span>{l}</span></button>)}</nav>
-    {sel && <Detail askAi={(s, auto) => { setCsym(s); setSel(null); setTab('chat'); if (auto) setAuto({ s, n: Date.now() }) }} r={sel} t={t} lang={lang} fav={favs.includes(sel.t)} toggleFav={() => toggle(sel.t)} addAlert={(a) => { setAlerts(x => [...x, a]); try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission() } catch {} }} close={() => setSel(null)} addTrade={(tr) => { setTrades(x => [...x, tr]); setSel(null); go('more', 'trades') }} />}
+    {sel && <Detail updated={data?.updated} askAi={(s, auto) => { setCsym(s); setSel(null); setTab('chat'); if (auto) setAuto({ s, n: Date.now() }) }} r={data?.rows.find(y => y.t === sel.t) || sel} t={t} lang={lang} fav={favs.includes(sel.t)} toggleFav={() => toggle(sel.t)} addAlert={(a) => { setAlerts(x => [...x, a]); try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission() } catch {} }} close={() => setSel(null)} addTrade={(tr) => { setTrades(x => [...x, tr]); setSel(null); go('more', 'trades') }} />}
   </>
 }
 
@@ -104,7 +105,7 @@ function RowItem({ r, lang, open, fav, toggle }: { r: Row; lang: string; open: (
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
     <div className="n"><b>{r.t}</b><span>{nm(r, lang)}</span>{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}</div>
-    <div className="p"><b>{fmt(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b><Pill n={r.ch} />{r.src && <small className={r.src === 'live' ? 'up' : 'mut'}>{r.src === 'live' ? '● LIVE' : '◷ ' + Math.max(1, Math.round((r.age || 0) / 60)) + 'm'}</small>}</div></div>
+    <div className="p"><b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b><Pill n={r.ch} />{r.src && <small className={r.src === 'live' ? 'up' : 'mut'}>{r.src === 'live' ? '● LIVE' : '◷ ' + Math.max(1, Math.round((r.age || 0) / 60)) + 'm'}</small>}</div></div>
 }
 type RIdx = { symbol: string; nameAr: string; value: number; change: number; changePercent: number }
 const useIdx = (d: Data): RIdx[] => { const [x, setX] = useState<RIdx[] | null>(null); useEffect(() => { fetch('data/relay/overview.json').then(r => r.ok ? r.json() : null).then(o => setX(o?.data?.indices || null)).catch(() => {}) }, []); return x && x.length ? x : d.indices.map(i => ({ symbol: i.t, nameAr: i.name, value: i.p, change: 0, changePercent: i.ch })) }
@@ -223,7 +224,7 @@ function Trades({ d, t, lang, trades, setTrades, open }: { d: Data; t: Record<st
   return <div className="card"><h2>{t.trades}</h2>{!trades.length && <p className="mut">{t.noTrades}</p>}
     {trades.map((x, i) => { const r = by[x.t]; const pl = r ? (r.p - x.buy) * x.qty : 0; return <div className="row" key={i} onClick={() => r && open(r)}>
       <div className="n"><b>{x.t}</b><small>{x.qty} × {fmt(x.buy)}</small></div>
-      <div className="p"><b>{r ? fmt(r.p) : '-'}</b><span className={pl >= 0 ? 'up' : 'dn'}>{fmt(pl)} ({fmt(r ? (r.p / x.buy - 1) * 100 : 0)}%)</span></div>
+      <div className="p"><b>{r ? fmtP(r.p) : '-'}</b><span className={pl >= 0 ? 'up' : 'dn'}>{fmt(pl)} ({fmt(r ? (r.p / x.buy - 1) * 100 : 0)}%)</span></div>
       <button className="btn" onClick={e => { e.stopPropagation(); setTrades(a => a.filter((_, j) => j !== i)) }}>✕</button></div> })}
     {!!trades.length && <div className="lbl"><b>{t.pl}</b><b className={tot >= 0 ? 'up' : 'dn'} dir="ltr">{fmt(tot)} {t.egp}</b></div>}
     <p className="note">{lang === 'ar' ? 'محفوظ على جهازك فقط.' : 'Saved on this device only.'}</p></div>
