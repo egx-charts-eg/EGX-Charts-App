@@ -5,7 +5,9 @@
 import { analyse, template } from './analysis.mjs';
 const CHAT_MODEL = (env) => env.CHAT_MODEL || '@cf/openai/gpt-oss-120b';
 const FAST_MODEL = (env) => env.FAST_MODEL || '@cf/qwen/qwen3-30b-a3b-fp8';
-const SITE = (env) => env.SITE_BASE || 'https://egx-charts-eg.github.io/EGX-Market';
+// Data files are generated and hosted by this app's own Pages site (tools/*.mjs in the workflow); SITE_BASE overrides it.
+const SITE = (env) => env.SITE_BASE || 'https://egx-charts-eg.github.io/EGX-Charts-App';
+const SITE_FALLBACK = 'https://egx-charts-eg.github.io/EGX-Market';
 const cors = (env, req) => { const o = req.headers.get('origin') || ''; const ok = !o || o === (env.ALLOWED_ORIGIN || 'https://egx-charts-eg.github.io') || /^http:\/\/localhost(:\d+)?$/.test(o); return { ok, h: { 'access-control-allow-origin': ok ? (o || '*') : 'null', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', vary: 'origin' } }; };
 const out = (o, st, h) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json', ...h } });
 
@@ -17,8 +19,9 @@ Rules:
 - Never mention internal field names (plan.mode, rewardRisk1, entryHigh and similar) or timestamps; describe them in plain words. Never write a clock time. Be direct and practical, no refusals for normal market analysis.
 - For an analysis or "where to enter" question, give: current picture, decision (enter now / wait for pullback / wait for breakout, as in plan.mode), entry zone, stop-loss, target 1 and 2, reward/risk, the reason for each level (which support/resistance/SMA/pivot it comes from), and what invalidates the idea. Keep it short with bullet points.
 - If DATA.analysis.appScreenPick exists, mention it briefly as the app's own daily screen (provisional), and keep plan as the main answer.
+- If DATA.opportunities exists and the user asks about opportunities, picks, best stocks, what to buy, or the scanner: answer from it. Name 3 to 6 specific stocks (ticker and name) from enterNow first, then todaysPicks and nearEntryZone, each with entry zone, stop, target and reward/risk exactly as given, plus one line on the scoreboard. Do not answer with only index or breadth data. Say they are provisional screen results, not guarantees.
 - If the question is general (market, concepts), answer briefly from DATA.market and general knowledge, without made-up numbers.
-- End analysis answers with exactly one line: "تحليل فني للتوضيح وليس نصيحة استثمارية، والأسعار متأخرة حوالي 15 دقيقة." (English equivalent for English answers).`;
+- End analysis answers with exactly the CLOSING_LINE given in the message, copied as is, in the reply language.`;
 
 // text out of the different response shapes Workers AI models return
 const pick = (j) => {
@@ -46,8 +49,26 @@ async function limit(env, req, key, max, secs) {
   await env.KV.put(k, String(n + 1), { expirationTtl: secs + 60 }); return true;
 }
 const hash = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
-const getj = async (u) => { try { const r = await fetch(u, { signal: AbortSignal.timeout(8000) }); return r.ok ? await r.json() : null; } catch { return null; } };
+const getj1 = async (u) => { try { const r = await fetch(u, { signal: AbortSignal.timeout(8000) }); return r.ok ? await r.json() : null; } catch { return null; } };
+const getj = async (u) => (await getj1(u)) || (u.startsWith(SITE_FALLBACK) ? null : (u.includes('/data/') ? await getj1(SITE_FALLBACK + u.slice(u.indexOf('/data/'))) : null));
 
+// Read-only public data files of the charts site (picks log, daily scan, delayed live bars).
+const OLD_SITE = (env) => env.PICKS_BASE || 'https://egx-charts-eg.github.io/egx-charts/';
+const getjs = async (u) => { try { const r = await fetch(u, { signal: AbortSignal.timeout(8000) }); if (!r.ok) return null; const t = await r.text(); return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); } catch { return null; } };
+async function opportunities(env, rows) {
+  const [pk, sc, lv] = await Promise.all([getjs(OLD_SITE(env) + 'data/picks.js'), getjs(OLD_SITE(env) + 'data/scan.js'), getjs(OLD_SITE(env) + 'data/live.js')]);
+  if (!sc?.rows) return null;
+  const nm = (id) => { const r = rows.find((y) => y.t === id); return r ? { name: r.en, nameAr: r.ar } : {}; };
+  const live = lv?.rows || {}, px = (r) => { const b = live[r.id]; return b && String(b[0]) > r.date && +b[4] > 0 ? +b[4] : r.last; };
+  const lvl = (r) => ({ ticker: r.id, ...nm(r.id), price: px(r), entryZone: [r.zlo, r.zhi], stop: r.stop, target: r.tgt, rewardRisk: r.rr, expectedDays: r.days, rsi: Math.round(r.rsi) });
+  const E = sc.rows.filter((r) => r.sig === 'E' && r.zlo != null).sort((a, b) => b.rr - a.rr).slice(0, 8).map(lvl);
+  const W = sc.rows.filter((r) => r.sig === 'W' && r.why !== 'nosup' && r.zhi != null && r.last <= r.zhi * 1.04).sort((a, b) => b.rr - a.rr).slice(0, 8).map(lvl);
+  const ps = pk?.picks || [], latest = ps.reduce((m, p) => (p.date > m ? p.date : m), ''), closed = ps.filter((p) => ['hit', 'stopped'].includes(p.st));
+  const out = { note: 'Provisional price-action screen. Not a forecast or guarantee.', enterNow: E, nearEntryZone: W };
+  out.todaysPicks = ps.filter((p) => p.date === latest && ['new', 'wait', 'open'].includes(p.st)).map((p) => ({ ticker: p.id, ...nm(p.id), pickDate: p.date, tier: p.tier, entryZone: [p.zlo, p.zhi], stop: p.stop, target: p.tgt, status: p.st }));
+  out.scoreboard = { totalPicks: ps.length, hit: ps.filter((p) => p.st === 'hit').length, stopped: ps.filter((p) => p.st === 'stopped').length, openOrWaiting: ps.filter((p) => ['open', 'wait', 'new'].includes(p.st)).length, avgNetPctOfClosed: closed.length ? +(closed.reduce((a, p) => a + (p.net || 0), 0) / closed.length * 100).toFixed(2) : null, note: 'small sample, not proof of an edge' };
+  return out;
+}
 async function marketRows(env) {
   try { const c = env.KV && await env.KV.get('market'); if (c) { const j = JSON.parse(c); if (j.rows?.length) return j; } } catch { /* fall through */ }
   return (await getj(SITE(env) + '/data/market.json')) || { rows: [], indices: [] };
@@ -63,7 +84,7 @@ export async function buildData(env, text, sym) {
   const mk = await marketRows(env), rows = mk.rows || [];
   const data = { currency: 'EGP', asOf: mk.updated, priceFeed: mk.delayed === false ? 'live' : 'delayed ~15min', market: (mk.indices || []).slice(0, 7).map((i) => ({ index: i.name, value: i.p, changePct: i.ch })), breadth: { up: rows.filter((y) => y.ch > 0).length, down: rows.filter((y) => y.ch < 0).length, flat: rows.filter((y) => !y.ch).length } };
   const row = findRow(rows, text, sym);
-  if (!row) return { data, row: null, analysis: null };
+  if (!row) { data.opportunities = await opportunities(env, rows); return { data, row: null, analysis: null }; }
   const [bars, scan, ov, news] = await Promise.all([getj(`${SITE(env)}/data/h/${row.t}.json`), getj(SITE(env) + '/data/scan.json'), getj(SITE(env) + '/data/relay/overview.json'), getj(SITE(env) + '/data/relay/news-archive.json')]);
   const a = bars && bars.length > 60 ? analyse(bars, row.p, (scan?.picks || []).find((p) => p.t === row.t), ov?.data?.metrics?.[row.t]) : null;
   const key = (row.ar || '').split(/\s+/).filter((w) => w.length > 2).slice(0, 2).join(' ');
@@ -102,7 +123,7 @@ export async function aiRoute(req, env, url) {
     const ctxText = msgs.filter((m) => m.role === 'user').slice(-3).map((m) => m.content).join(' \n ');
     const { data, row, analysis } = await buildData(env, question, b.symbol) // symbol may come from earlier turns
       .then(async (r) => (r.row ? r : buildData(env, ctxText, b.symbol)));
-    const full = [{ role: 'system', content: SYSTEM }, ...msgs.slice(0, -1), { role: 'user', content: `DATA (computed by the app at ${new Date().toISOString()}):\n${JSON.stringify(data).slice(0, 9000)}\n\nREPLY_LANGUAGE: ${ar ? 'Arabic' : 'English'}\n\nQUESTION:\n${question}` }];
+    const full = [{ role: 'system', content: SYSTEM }, ...msgs.slice(0, -1), { role: 'user', content: `DATA (computed by the app at ${new Date().toISOString()}):\n${JSON.stringify(data).slice(0, 12000)}\n\nREPLY_LANGUAGE: ${ar ? 'Arabic' : 'English'}\nCLOSING_LINE (end analysis answers with exactly this line, nothing after it): ${ar ? 'تحليل فني للتوضيح وليس نصيحة استثمارية، والأسعار متأخرة حوالي 15 دقيقة.' : 'Technical analysis for illustration, not investment advice. Prices are delayed about 15 minutes.'}\n\nQUESTION:\n${question}` }];
     let reply = '', via = '';
     for (const [name, fn] of [['workers-ai', () => llm(env, CHAT_MODEL(env), full, 1400)], ['workers-ai-fast', () => llm(env, FAST_MODEL(env), full, 1200)], ['groq', () => groq(env, full, 1400)]]) {
       try { reply = await fn(); if (reply) { via = name; break; } } catch { /* try next */ }

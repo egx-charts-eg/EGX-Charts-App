@@ -363,7 +363,8 @@ function template(a, row, ar) {
 // server/ai.mjs
 var CHAT_MODEL = (env) => env.CHAT_MODEL || "@cf/openai/gpt-oss-120b";
 var FAST_MODEL = (env) => env.FAST_MODEL || "@cf/qwen/qwen3-30b-a3b-fp8";
-var SITE = (env) => env.SITE_BASE || "https://egx-charts-eg.github.io/EGX-Market";
+var SITE = (env) => env.SITE_BASE || "https://egx-charts-eg.github.io/EGX-Charts-App";
+var SITE_FALLBACK = "https://egx-charts-eg.github.io/EGX-Market";
 var cors = (env, req) => {
   const o = req.headers.get("origin") || "";
   const ok2 = !o || o === (env.ALLOWED_ORIGIN || "https://egx-charts-eg.github.io") || /^http:\/\/localhost(:\d+)?$/.test(o);
@@ -378,8 +379,9 @@ Rules:
 - Never mention internal field names (plan.mode, rewardRisk1, entryHigh and similar) or timestamps; describe them in plain words. Never write a clock time. Be direct and practical, no refusals for normal market analysis.
 - For an analysis or "where to enter" question, give: current picture, decision (enter now / wait for pullback / wait for breakout, as in plan.mode), entry zone, stop-loss, target 1 and 2, reward/risk, the reason for each level (which support/resistance/SMA/pivot it comes from), and what invalidates the idea. Keep it short with bullet points.
 - If DATA.analysis.appScreenPick exists, mention it briefly as the app's own daily screen (provisional), and keep plan as the main answer.
+- If DATA.opportunities exists and the user asks about opportunities, picks, best stocks, what to buy, or the scanner: answer from it. Name 3 to 6 specific stocks (ticker and name) from enterNow first, then todaysPicks and nearEntryZone, each with entry zone, stop, target and reward/risk exactly as given, plus one line on the scoreboard. Do not answer with only index or breadth data. Say they are provisional screen results, not guarantees.
 - If the question is general (market, concepts), answer briefly from DATA.market and general knowledge, without made-up numbers.
-- End analysis answers with exactly one line: "\u062A\u062D\u0644\u064A\u0644 \u0641\u0646\u064A \u0644\u0644\u062A\u0648\u0636\u064A\u062D \u0648\u0644\u064A\u0633 \u0646\u0635\u064A\u062D\u0629 \u0627\u0633\u062A\u062B\u0645\u0627\u0631\u064A\u0629\u060C \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0645\u062A\u0623\u062E\u0631\u0629 \u062D\u0648\u0627\u0644\u064A 15 \u062F\u0642\u064A\u0642\u0629." (English equivalent for English answers).`;
+- End analysis answers with exactly the CLOSING_LINE given in the message, copied as is, in the reply language.`;
 var pick = (j) => {
   if (!j) return "";
   if (typeof j === "string") return j;
@@ -413,7 +415,7 @@ async function limit(env, req, key, max, secs) {
   return true;
 }
 var hash = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
-var getj = async (u) => {
+var getj1 = async (u) => {
   try {
     const r = await fetch(u, { signal: AbortSignal.timeout(8e3) });
     return r.ok ? await r.json() : null;
@@ -421,6 +423,38 @@ var getj = async (u) => {
     return null;
   }
 };
+var getj = async (u) => await getj1(u) || (u.startsWith(SITE_FALLBACK) ? null : u.includes("/data/") ? await getj1(SITE_FALLBACK + u.slice(u.indexOf("/data/"))) : null);
+var OLD_SITE = (env) => env.PICKS_BASE || "https://egx-charts-eg.github.io/egx-charts/";
+var getjs = async (u) => {
+  try {
+    const r = await fetch(u, { signal: AbortSignal.timeout(8e3) });
+    if (!r.ok) return null;
+    const t = await r.text();
+    return JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
+  } catch {
+    return null;
+  }
+};
+async function opportunities(env, rows) {
+  const [pk, sc, lv] = await Promise.all([getjs(OLD_SITE(env) + "data/picks.js"), getjs(OLD_SITE(env) + "data/scan.js"), getjs(OLD_SITE(env) + "data/live.js")]);
+  if (!sc?.rows) return null;
+  const nm = (id) => {
+    const r = rows.find((y) => y.t === id);
+    return r ? { name: r.en, nameAr: r.ar } : {};
+  };
+  const live = lv?.rows || {}, px = (r) => {
+    const b = live[r.id];
+    return b && String(b[0]) > r.date && +b[4] > 0 ? +b[4] : r.last;
+  };
+  const lvl = (r) => ({ ticker: r.id, ...nm(r.id), price: px(r), entryZone: [r.zlo, r.zhi], stop: r.stop, target: r.tgt, rewardRisk: r.rr, expectedDays: r.days, rsi: Math.round(r.rsi) });
+  const E = sc.rows.filter((r) => r.sig === "E" && r.zlo != null).sort((a, b) => b.rr - a.rr).slice(0, 8).map(lvl);
+  const W = sc.rows.filter((r) => r.sig === "W" && r.why !== "nosup" && r.zhi != null && r.last <= r.zhi * 1.04).sort((a, b) => b.rr - a.rr).slice(0, 8).map(lvl);
+  const ps = pk?.picks || [], latest = ps.reduce((m, p) => p.date > m ? p.date : m, ""), closed = ps.filter((p) => ["hit", "stopped"].includes(p.st));
+  const out2 = { note: "Provisional price-action screen. Not a forecast or guarantee.", enterNow: E, nearEntryZone: W };
+  out2.todaysPicks = ps.filter((p) => p.date === latest && ["new", "wait", "open"].includes(p.st)).map((p) => ({ ticker: p.id, ...nm(p.id), pickDate: p.date, tier: p.tier, entryZone: [p.zlo, p.zhi], stop: p.stop, target: p.tgt, status: p.st }));
+  out2.scoreboard = { totalPicks: ps.length, hit: ps.filter((p) => p.st === "hit").length, stopped: ps.filter((p) => p.st === "stopped").length, openOrWaiting: ps.filter((p) => ["open", "wait", "new"].includes(p.st)).length, avgNetPctOfClosed: closed.length ? +(closed.reduce((a, p) => a + (p.net || 0), 0) / closed.length * 100).toFixed(2) : null, note: "small sample, not proof of an edge" };
+  return out2;
+}
 async function marketRows(env) {
   try {
     const c = env.KV && await env.KV.get("market");
@@ -450,7 +484,10 @@ async function buildData(env, text, sym) {
   const mk = await marketRows(env), rows = mk.rows || [];
   const data = { currency: "EGP", asOf: mk.updated, priceFeed: mk.delayed === false ? "live" : "delayed ~15min", market: (mk.indices || []).slice(0, 7).map((i) => ({ index: i.name, value: i.p, changePct: i.ch })), breadth: { up: rows.filter((y) => y.ch > 0).length, down: rows.filter((y) => y.ch < 0).length, flat: rows.filter((y) => !y.ch).length } };
   const row = findRow(rows, text, sym);
-  if (!row) return { data, row: null, analysis: null };
+  if (!row) {
+    data.opportunities = await opportunities(env, rows);
+    return { data, row: null, analysis: null };
+  }
   const [bars, scan, ov, news] = await Promise.all([getj(`${SITE(env)}/data/h/${row.t}.json`), getj(SITE(env) + "/data/scan.json"), getj(SITE(env) + "/data/relay/overview.json"), getj(SITE(env) + "/data/relay/news-archive.json")]);
   const a = bars && bars.length > 60 ? analyse(bars, row.p, (scan?.picks || []).find((p) => p.t === row.t), ov?.data?.metrics?.[row.t]) : null;
   const key = (row.ar || "").split(/\s+/).filter((w) => w.length > 2).slice(0, 2).join(" ");
@@ -507,9 +544,10 @@ async function aiRoute(req, env, url) {
     const ctxText = msgs.filter((m) => m.role === "user").slice(-3).map((m) => m.content).join(" \n ");
     const { data, row, analysis } = await buildData(env, question, b.symbol).then(async (r) => r.row ? r : buildData(env, ctxText, b.symbol));
     const full = [{ role: "system", content: SYSTEM }, ...msgs.slice(0, -1), { role: "user", content: `DATA (computed by the app at ${(/* @__PURE__ */ new Date()).toISOString()}):
-${JSON.stringify(data).slice(0, 9e3)}
+${JSON.stringify(data).slice(0, 12e3)}
 
 REPLY_LANGUAGE: ${ar ? "Arabic" : "English"}
+CLOSING_LINE (end analysis answers with exactly this line, nothing after it): ${ar ? "\u062A\u062D\u0644\u064A\u0644 \u0641\u0646\u064A \u0644\u0644\u062A\u0648\u0636\u064A\u062D \u0648\u0644\u064A\u0633 \u0646\u0635\u064A\u062D\u0629 \u0627\u0633\u062A\u062B\u0645\u0627\u0631\u064A\u0629\u060C \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0645\u062A\u0623\u062E\u0631\u0629 \u062D\u0648\u0627\u0644\u064A 15 \u062F\u0642\u064A\u0642\u0629." : "Technical analysis for illustration, not investment advice. Prices are delayed about 15 minutes."}
 
 QUESTION:
 ${question}` }];
@@ -570,7 +608,7 @@ var relay = {
   live: true,
   async quotes(env) {
     if (env.RELAY_ENABLED === "0") throw new Error("relay off");
-    const r = await fetch(`${env.RELAY_BASE || RELAY_BASE}/api/market/overview`, { headers: { "user-agent": "EGX-Market-TradinGo/1.0 (server cache, 1 fetch/min)", accept: "application/json" }, signal: AbortSignal.timeout(8e3) });
+    const r = await fetch(`${env.RELAY_BASE || RELAY_BASE}/api/market/overview`, { headers: { "user-agent": "TradinGo-EGX-Charts/1.0 (server cache, 1 fetch/min)", accept: "application/json" }, signal: AbortSignal.timeout(8e3) });
     if (!r.ok) throw new Error("relay HTTP " + r.status);
     const j = await r.json();
     const asOf = Date.now();
@@ -601,7 +639,7 @@ var worker_default = {
         if (Date.now() - Date.parse(c.fetchedAt) < ttl2 * 1e3) return json(c);
       }
       try {
-        const r = await fetch(`${env.RELAY_BASE || RELAY_BASE}/api/market/${PASS[m[1]]}`, { headers: { "user-agent": "EGX-Market-TradinGo/1.0" }, signal: AbortSignal.timeout(8e3) });
+        const r = await fetch(`${env.RELAY_BASE || RELAY_BASE}/api/market/${PASS[m[1]]}`, { headers: { "user-agent": "TradinGo-EGX-Charts/1.0" }, signal: AbortSignal.timeout(8e3) });
         if (!r.ok) throw 0;
         const b = { fetchedAt: (/* @__PURE__ */ new Date()).toISOString(), data: await r.json() };
         await env.KV.put(key, JSON.stringify(b));

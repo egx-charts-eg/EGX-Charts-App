@@ -43,7 +43,7 @@ const relay = {
   live: true,
   async quotes(env) {
     if (env.RELAY_ENABLED === '0') throw new Error('relay off');
-    const r = await fetch(`${env.RELAY_BASE || RELAY_BASE}/api/market/overview`, { headers: { 'user-agent': 'EGX-Market-TradinGo/1.0 (server cache, 1 fetch/min)', accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+    const r = await fetch(`${env.RELAY_BASE || RELAY_BASE}/api/market/overview`, { headers: { 'user-agent': 'TradinGo-EGX-Charts/1.0 (server cache, 1 fetch/min)', accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
     if (!r.ok) throw new Error('relay HTTP ' + r.status);
     const j = await r.json(); const asOf = Date.now();
     relay.lastIdx = (j.indices || []).filter(i => i && i.value > 0).map(i => ({ t: i.symbol, name: IDX_NAME[i.symbol] || i.symbol, p: i.value, ch: i.changePercent }));
@@ -72,7 +72,7 @@ export default {
     if (m) { // cached passthrough of the partner's read endpoints: one fetch per TTL for all users
       const key = 'relay:' + m[1], hit = await env.KV.get(key), ttl = m[1] === 'news' ? 120 : 300;
       if (hit) { const c = JSON.parse(hit); if (Date.now() - Date.parse(c.fetchedAt) < ttl * 1000) return json(c); }
-      try { const r = await fetch(`${env.RELAY_BASE || RELAY_BASE}/api/market/${PASS[m[1]]}`, { headers: { 'user-agent': 'EGX-Market-TradinGo/1.0' }, signal: AbortSignal.timeout(8000) }); if (!r.ok) throw 0; const b = { fetchedAt: new Date().toISOString(), data: await r.json() }; await env.KV.put(key, JSON.stringify(b)); return json(b); }
+      try { const r = await fetch(`${env.RELAY_BASE || RELAY_BASE}/api/market/${PASS[m[1]]}`, { headers: { 'user-agent': 'TradinGo-EGX-Charts/1.0' }, signal: AbortSignal.timeout(8000) }); if (!r.ok) throw 0; const b = { fetchedAt: new Date().toISOString(), data: await r.json() }; await env.KV.put(key, JSON.stringify(b)); return json(b); }
       catch { return hit ? json(JSON.parse(hit)) : new Response('unavailable', { status: 502 }); }
     }
     if (url.pathname !== '/api/market') return new Response('not found', { status: 404 });
