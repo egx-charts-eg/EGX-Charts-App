@@ -72,3 +72,4 @@ fs.writeFileSync(new URL('tomorrow.json', D), JSON.stringify({ fetchedAt: genera
 console.log('setups', buySetups.length, 'exit', exitSignals.length, 'rejected', rejectedCandidates.length, 'ideas', topIdeas.length, 'watch', watchlistCandidates.length, 'regime', status, breadth + '%', 'asOf', asOfDate, verified ? 'verified' : 'unverified')
 
 try { await import("./build-screen.mjs") } catch (e) { console.log("screen failed", e.message) }
+try { await import("./build-fair-picks.mjs") } catch (e) { console.log("fair/picks failed", e.message) }
