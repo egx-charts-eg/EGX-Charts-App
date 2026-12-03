@@ -1,4 +1,4 @@
-// Gentle snapshot of the partner site's public read endpoints (owner OK relayed by our user).
+// Gentle snapshot of a third-party site's public read endpoints. Read-only GETs, no login.
 // One request per endpoint per run, 3 s apart, no keys, no auth, no write endpoints. Fail-soft: a failure just leaves that file out.
 import fs from 'fs'
 const BASE = process.env.RELAY_BASE || 'https://eg-borsa.ai.studio'
