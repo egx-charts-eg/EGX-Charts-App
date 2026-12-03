@@ -82,7 +82,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: 
       if (!intraday) for (const l of mine.lines) { const s = ch.addSeries(LineSeries, { color: l.c, lineWidth: 2, lineStyle: LineStyle.Dashed, priceLineVisible: false, lastValueVisible: false }); s.setData([{ time: l.a[0] as UTCTimestamp, value: l.a[1] }, { time: l.b[0] as UTCTimestamp, value: l.b[1] }]) }
     }
     // our site's own indicators
-    if (ownOn.zone && row && row.zlo != null && row.zhi != null && row.sig !== 'N') { pl(row.zlo, '#16a34a', ar ? 'دخول' : 'Entry'); pl(row.zhi, '#16a34a', ar ? 'دخول' : 'Entry'); if (row.stop) pl(row.stop, '#dc2626', ar ? 'وقف' : 'Stop'); if (row.tgt) pl(row.tgt, '#2563eb', ar ? 'هدف' : 'Target') }
+    if (ownOn.zone && !mine && row && row.zlo != null && row.zhi != null && row.sig !== 'N') { pl(row.zlo, '#16a34a', ar ? 'دخول' : 'Entry'); pl(row.zhi, '#16a34a', ar ? 'دخول' : 'Entry'); if (row.stop) pl(row.stop, '#dc2626', ar ? 'وقف' : 'Stop'); if (row.tgt) pl(row.tgt, '#2563eb', ar ? 'هدف' : 'Target') }
     if (ownOn.picks && !intraday) pks.forEach(p => {
       const ts = Date.parse(p.date) / 1000, bi = data.find(b => b[0] >= ts)
       if (bi) marks.push({ time: bi[0] as UTCTimestamp, position: 'belowBar', shape: 'arrowUp', color: '#a855f7', text: ar ? 'اختيار' : 'Pick' })
