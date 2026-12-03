@@ -70,8 +70,8 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { nt?: boolea
     const ch = createChart(ref, { height: h, layout: { background: { color: 'transparent' }, textColor: c0.tx, panes: { separatorColor: c0.gr }, attributionLogo: false }, grid: { vertLines: { color: c0.gr }, horzLines: { color: c0.gr } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: intraday, secondsVisible: false }, crosshair: { mode: 0 } })
     const c = ch.addSeries(CandlestickSeries, { upColor: '#16a34a', downColor: '#dc2626', borderVisible: false, wickUpColor: '#16a34a', wickDownColor: '#dc2626' })
     const T = (b: Bar) => b[0] as UTCTimestamp
-    const few = data.length < 20
-    if (few) { c.applyOptions({ upColor: 'transparent', downColor: 'transparent', wickUpColor: 'transparent', wickDownColor: 'transparent' }); const fl = ch.addSeries(LineSeries, { color: '#2563eb', lineWidth: 2, pointMarkersVisible: true, priceLineVisible: false, lastValueVisible: false }); fl.setData(data.map(b => ({ time: T(b), value: b[4] }))); if (price) c.createPriceLine({ price, color: '#2563eb', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: '' }) }
+    const few = data.length < 20 || (wantI && intra === null)
+    if (few) { c.applyOptions({ upColor: 'transparent', downColor: 'transparent', wickUpColor: 'transparent', wickDownColor: 'transparent' }); const fl = ch.addSeries(LineSeries, { color: '#2563eb', lineWidth: 2, pointMarkersVisible: data.length < 20, priceLineVisible: false, lastValueVisible: false }); fl.setData(data.map(b => ({ time: T(b), value: b[4] }))); if (price) c.createPriceLine({ price, color: '#2563eb', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: '' }) }
     chR.current = ch; srR.current = c
     const idxOf = new Map<number, number>(data.map((b, i) => [b[0], i]))
     ch.subscribeCrosshairMove(p => { if (p.time == null) return; const i = idxOf.get(p.time as number); if (i != null) setSel(i) })
@@ -150,6 +150,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { nt?: boolea
       <button className="btn sm pri" onClick={onAnalyze}>{x.analyze}</button></div>
     {mine && <div className="anban"><span>{ar ? 'التحليل مرسوم على الشارت' : 'Analysis is drawn on the chart'}</span><button className="btn sm" onClick={() => setMine(sym, null)}>{ar ? 'إزالة الرسم' : 'Remove drawing'}</button></div>}
     {wantI && intra === null && <p className="note">{x.noIntra}</p>}
+    {data && data.length < 20 && !(wantI && intra === null) && <p className="note">{ar ? 'تاريخ قصير' : 'Short history'}</p>}
     {infoBar}
     <div className="cwrap" onPointerDown={pick} onPointerMove={e => { bump(n => n + 1); if (e.pointerType === 'touch') pick(e) }} onWheel={() => bump(n => n + 1)}><div ref={setRef} dir="ltr" />
       <svg className={'ov' + (tool ? ' act' : '')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{mine?.zones.map((z, i) => { const y1 = srR.current?.priceToCoordinate(z.hi), y2 = srR.current?.priceToCoordinate(z.lo); return y1 == null || y2 == null ? null : <g key={'z' + i}><rect x={0} y={y1} width={ref?.clientWidth || 0} height={Math.max(2, y2 - y1)} fill={z.c + '26'} stroke={z.c + '77'} /><text x={6} y={y1 - 3} fontSize="10" fill={z.c}>{z.t}</text></g> })}{[...drs, ...(cur ? [cur] : [])].map(shape)}</svg></div>

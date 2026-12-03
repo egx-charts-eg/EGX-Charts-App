@@ -13,8 +13,13 @@ let _nm: Record<string, { ar?: string }> = {}
 export const arName = (sym: string, given: string, lang: string) => lang === 'ar' && !/[\u0600-\u06FF]/.test(given || '') && _nm[sym]?.ar ? _nm[sym].ar! : given
 export function useRelay(name: string) {
   const [s, setS] = useState<Snap<A> | null>(null); const [err, setErr] = useState(false)
-  useEffect(() => { fetch(`data/relay/${name}.json?${Math.floor(Date.now() / 600000)}`).then(r => { if (!r.ok) throw 0; return r.text() }).then(x => { const j = JSON.parse(clean(x)); if (name === 'overview' && j.data?.names) _nm = j.data.names; setS(j) }).catch(() => setErr(true)) }, [name])
+  useEffect(() => { const q = Math.floor(Date.now() / 600000), pull = (u: string) => fetch(`${u}?${q}`).then(r => { if (!r.ok) throw 0; return r.text() }).then(x => { const j = JSON.parse(clean(x)); if (!j || typeof j !== 'object' || !j.data) throw 0; return x }); pull(`data/${name}.json`).catch(() => pull(`data/relay/${name}.json`)).then(x => { const j = JSON.parse(clean(x)); if (name === 'overview' && j.data?.names) _nm = j.data.names; setS(j) }).catch(() => setErr(true)) }, [name])
   return { s, err }
+}
+export function useHas(name: string) {
+  const [ok, setOk] = useState<boolean | null>(null)
+  useEffect(() => { const t = (u: string) => fetch(u).then(r => r.ok ? r.json() : null).then(j => !!j?.data); t(`data/${name}.json`).then(a => a || t(`data/relay/${name}.json`)).then(setOk).catch(() => setOk(false)) }, [name])
+  return ok
 }
 const L = {
   ar: { none: 'البيانات دي مش متاحة دلوقتي. هتظهر في التحديث الجاي.', snap: 'لقطة محدّثة', src: 'المصدر', official: 'رسمي', buy: 'شراء', sell: 'بيع', net: 'الصافي', total: 'إجمالي التداول', trades: 'عدد الصفقات', vol: 'حجم التداول', cos: 'شركات متداولة', up: 'صاعد', dn: 'هابط', fl: 'ثابت', cats: 'فئات المستثمرين', ent: 'أفراد ومؤسسات', nat: 'الجنسيات', share: 'حصة', audit: 'فحص الجودة', score: 'درجة الجودة', news: 'أخبار البورصة', open: 'فتح الخبر', buyNow: 'فرص شراء اليوم', exit: 'إشارات خروج', rej: 'مستبعد من الفحص', entry: 'دخول', stop: 'وقف', t1: 'هدف 1', t2: 'هدف 2', rr: 'عائد/مخاطرة', plan: 'خطة الخروج', thesis: 'سبب الفرصة', checks: 'الفحوصات', regime: 'حالة السوق', maxRisk: 'أقصى مخاطرة موصى بها', top: 'أفكار جلسة الغد', watch: 'قائمة المراقبة', radar: 'رادار الأخبار', pos: 'أخبار إيجابية', neg: 'أخبار سلبية', mood: 'مزاج السوق', lead: 'قطاعات قائدة', lag: 'قطاعات متأخرة', scen: 'سيناريو الغد', disc: 'تحليل آلي بقواعد وليس نصيحة استثمارية ولا ضمان. الأهداف سيناريوهات سعرية.', tag: 'مصدر هذه الصفحة: لقطة من مصدر شريك، مش بث لحظي.' },
@@ -59,7 +64,7 @@ export function NewsList({ lang, limit, more, match, title }: { lang: string; li
   const today = TODAY(new Date().toISOString())
   const lab = (d: string) => d === today ? (hasAr(lang) ? 'اليوم' : 'Today') : new Date(d + 'T12:00:00').toLocaleDateString(hasAr(lang) ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
   return <div className="card flush"><h2 className="ph">{title || l.news}</h2>
-    {!items.length && <p className="empty">{hasAr(lang) ? 'مفيش أخبار مرتبطة بالسهم ده في آخر الأخبار.' : 'No recent news linked to this stock.'}</p>}
+    {!items.length && <p className="empty">{match ? (hasAr(lang) ? 'مفيش إفصاحات رسمية في آخر 30 يوم.' : 'No official disclosures in the last 30 days.') : (hasAr(lang) ? 'مفيش أخبار دلوقتي.' : 'No news right now.')}</p>}
     {Object.entries(days).map(([d, xs]) => <div key={d}><p className="daylab">{lab(d)}</p>{xs.map((n: A) => <a key={n.id} href={n.url} onClick={e => { e.preventDefault(); setOpen(n) }} className="row"><div className="n"><b style={{ whiteSpace: 'normal' }}><Tx lang={lang} text={cut(n.headline)} /></b><small>{n.isOfficial ? l.official + ' · ' : ''}{new Date(n.publishedAt).toLocaleTimeString(hasAr(lang) ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' })} · {l.src}</small></div></a>)}</div>)}
     {more && <button className="menu" onClick={more}><span>{hasAr(lang) ? 'كل الأخبار' : 'All news'}</span></button>}
     {open && <NewsReader n={open} lang={lang} close={() => setOpen(null)} />}</div>

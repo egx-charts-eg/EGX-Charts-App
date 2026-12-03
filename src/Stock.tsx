@@ -4,7 +4,7 @@ import { read, type Bar } from './ind'
 import { NewsList } from './Relay'
 import { StatsBox } from './Old'
 import { ChartBox } from './ChartBox'
-import { Pill, big, fmt, fmtP, nm, type Alert, type Pick, type Row, type Trade } from './util'
+import { Pill, big, fmt, fmtP, nm, type Alert, type Pick, type Profile, type Row, type Trade } from './util'
 
 type M = { pe?: number; pb?: number; eps?: number; roe?: number; dy?: number; de?: number; pw?: number; pm?: number; py?: number }
 const X = {
@@ -15,11 +15,13 @@ const X = {
 export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, toggleFav, askAi }: { updated?: string; askAi: (s: string, auto?: boolean) => void; r: Row; t: Record<string, string>; lang: string; close: () => void; addTrade: (x: Trade) => void; addAlert: (a: Alert) => void; fav: boolean; toggleFav: () => void }) {
   const x = X[lang as 'ar' | 'en']; const [tab, setTab] = useState('overview')
   const [bars, setBars] = useState<Bar[] | null | undefined>(undefined)
+  const [prof, setProf] = useState<Profile | null>(null)
   const [pk, setPk] = useState<Pick | null>(null); const [met, setMet] = useState<M | null>(null)
   const [ap, setAp] = useState(''); const [qty, setQty] = useState(''); const [bp, setBp] = useState('')
   useEffect(() => { document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = '' } }, [])
   useEffect(() => {
-    setBars(undefined); setPk(null); setMet(null)
+    setBars(undefined); setPk(null); setMet(null); setProf(r.profile || null)
+    if (!r.profile) fetch(`data/profile/${r.t}.json`).then(q => q.ok ? q.json() : null).then(j => j && typeof j === 'object' && setProf((j.profile || j) as Profile)).catch(() => {})
     fetch(`data/h/${r.t}.json`).then(q => q.ok ? q.json() : null).then(setBars).catch(() => setBars(null))
     fetch('data/scan.json').then(q => q.json()).then(s => setPk((s.picks as Pick[]).find(p => p.t === r.t) || null)).catch(() => {})
     fetch('data/relay/overview.json').then(q => q.ok ? q.json() : null).then(o => setMet(o?.data?.metrics?.[r.t] || null)).catch(() => {})
@@ -33,8 +35,11 @@ export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, to
     <div className="pad">
       <div className="hero"><div className="bigp" dir="ltr">{fmtP(r.p)}<small> {t.egp}</small></div>{r.nt !== 1 && <Pill n={r.ch} />}{r.nt === 1 && <span className="badge">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</span>}
         <span className="badge">{r.src === 'live' ? '● LIVE' : x.delayed}{updated ? ' · ' + new Date(updated).toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ''}</span></div>
+      {r.nt === 1 && (() => { const lb = bars && bars.length ? bars[bars.length - 1] : null, lc = r.lastClose ?? lb?.[4], ld = r.lastDate ?? (lb ? new Date(lb[0] * 1000).toISOString().slice(0, 10) : '')
+        return <div className="card"><p className="note" style={{ margin: 0 }}><b>{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</b>{lc != null && !isNaN(lc) && <> · {lang === 'ar' ? 'آخر إغلاق' : 'Last close'} <b dir="ltr">{fmtP(lc)}</b></>}{ld && <> · {lang === 'ar' ? 'آخر تداول' : 'Last trade'} <span dir="ltr">{ld}</span></>}</p></div> })()}
       <ChartBox nt={r.nt === 1} bars={bars} t={t} sym={r.t} lang={lang} price={r.p} onAnalyze={() => askAi(r.t, true)} />
       <div className="strip"><div><small>{t.hi}</small><b className="up" dir="ltr">{fmtP(r.h)}</b></div><div><small>{t.lo}</small><b className="dn" dir="ltr">{fmtP(r.l)}</b></div><div><small>{t.open}</small><b dir="ltr">{fmtP(r.o)}</b></div><div><small>{x.liq}</small><b dir="ltr">{big(r.val)}</b></div><div><small>{t.vol}</small><b dir="ltr">{big(r.v)}</b></div></div>
+      <ProfileCard p={prof} lang={lang} />
       <NewsList lang={lang} limit={8} match={{ t: r.t, ar: r.ar || '' }} title={lang === 'ar' ? 'أخبار السهم' : 'Stock news'} />
       <div className="seg">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
       {tab === 'overview' && (rd ? <Indicators rd={rd} x={x} /> : <p className="note">{bars === undefined ? t.loading : (r.t === 'RMTV' ? (lang === 'ar' ? 'إدراج جديد، لا يوجد تاريخ بعد' : 'New listing, no history yet') : x.nobars)}</p>)}
@@ -48,6 +53,19 @@ export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, to
         <div className="card"><h2>{t.ai}</h2><button className="btn pri" onClick={() => askAi(r.t)}>{t.aiBtn}</button><p className="note">{lang === 'ar' ? 'بيفتح المساعد على السهم ده.' : 'Opens the assistant on this stock.'}</p></div></>}
       <p className="note">{t.scoreNote}</p>
     </div></div>
+}
+
+function ProfileCard({ p, lang }: { p: Profile | null; lang: string }) {
+  if (!p) return null
+  const ar = lang === 'ar', rows: [string, string][] = []
+  if (p.listing) rows.push([ar ? 'تاريخ القيد' : 'Listing', String(p.listing)])
+  if (p.shares != null && p.shares !== '') rows.push([ar ? 'عدد الأسهم' : 'Shares', typeof p.shares === 'number' ? big(p.shares) : String(p.shares)])
+  if (p.address) rows.push([ar ? 'العنوان' : 'Address', p.address])
+  if (!p.description && !rows.length) return null
+  return <div className="card"><h2>{ar ? 'نبذة عن الشركة' : 'Company profile'}</h2>
+    {p.description && <p className="note" style={{ marginTop: 0 }}>{p.description}</p>}
+    {rows.map(([a, b]) => <div className="lbl" key={a}><span className="mut">{a}</span><b>{b}</b></div>)}
+    {(p.source || p.asOf) && <p className="note">{p.source ? (ar ? 'المصدر: ' : 'Source: ') + p.source : ''}{p.source && p.asOf ? ' · ' : ''}{p.asOf ? (ar ? 'بتاريخ ' : 'As of ') + p.asOf : ''}</p>}</div>
 }
 
 function Gauge({ v, lo, hi, mark }: { v: number; lo: number; hi: number; mark?: number[] }) {
@@ -79,10 +97,11 @@ function Levels({ rd, pk, r, x, t }: { rd: ReturnType<typeof read> | null; pk: P
 function Fund({ r, met, rd, x, t }: { r: Row; met: M | null; rd: ReturnType<typeof read> | null; x: typeof X.ar; t: Record<string, string> }) {
   const f = (v: number | null | undefined, d = 2, s = '') => v == null || isNaN(v as number) ? '-' : fmt(v, d) + s
   const perf = (v: number | null | undefined) => v == null ? <span className="mut">-</span> : <Pill n={v} />
+  const ks = ([[t.mcap, r.mc ? big(r.mc) : '-'], [x.pe, f(met?.pe)], [x.pb, f(met?.pb)], [x.eps, f(met?.eps)], [x.roe, f(met?.roe, 1, '%')], [x.dy, f(met?.dy, 2, '%')], [x.de, f(met?.de)], [x.r52, rd ? `${fmt(rd.lo52)} - ${fmt(rd.hi52)}` : '-']] as [string, string][]).filter(([, b]) => b !== '-')
+  const pf = ([[x.pw, met?.pw], [x.pm, met?.pm], [x.py, met?.py]] as [string, number | null | undefined][]).filter(([, v]) => v != null)
   return <>
-    <div className="card"><h2>{x.keyStats}</h2>
-      {[[t.mcap, r.mc ? big(r.mc) : '-'], [x.pe, f(met?.pe)], [x.pb, f(met?.pb)], [x.eps, f(met?.eps)], [x.roe, f(met?.roe, 1, '%')], [x.dy, f(met?.dy, 2, '%')], [x.de, f(met?.de)], [x.r52, rd ? `${fmt(rd.lo52)} - ${fmt(rd.hi52)}` : '-']].map(([a, b]) => <div className="lbl" key={a}><span className="mut">{a}</span><b dir="ltr">{b}</b></div>)}
-      {!met && <p className="note">{x.noFund}</p>}</div>
-    <div className="card"><h2>{x.perf}</h2><div className="lbl"><span className="mut">{x.pw}</span>{perf(met?.pw)}</div><div className="lbl"><span className="mut">{x.pm}</span>{perf(met?.pm)}</div><div className="lbl"><span className="mut">{x.py}</span>{perf(met?.py)}</div></div></>
+    {ks.length > 0 && <div className="card"><h2>{x.keyStats}</h2>{ks.map(([a, b]) => <div className="lbl" key={a}><span className="mut">{a}</span><b dir="ltr">{b}</b></div>)}</div>}
+    {pf.length > 0 && <div className="card"><h2>{x.perf}</h2>{pf.map(([a, v]) => <div className="lbl" key={a}><span className="mut">{a}</span>{perf(v)}</div>)}</div>}
+    {(!met || (!ks.length && !pf.length)) && <p className="note">{x.noFund}</p>}</>
 }
 

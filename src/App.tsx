@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Investors, NewsList, Setups, Tomorrow } from './Relay'
+import { Investors, NewsList, Setups, Tomorrow, useHas } from './Relay'
 import { Detail } from './Stock'
 import { Chat } from './Chat'
 import { PicksLog } from './Picks'
@@ -159,7 +159,8 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
   }, [d, q, sort, sec, favs, onlyFav, lang])
   const bySec = useMemo(() => { const m = new Map<string, Row[]>(); for (const r of d.rows) { const k = secKey(r); m.set(k, [...(m.get(k) || []), r]) } return [...m.entries()].map(([k, a]) => { const g = a.filter(avgOk); const w = g.reduce((x, y) => x + y.val, 0); return { k, n: a.length, avg: w > 0 ? g.reduce((x, y) => x + y.ch * y.val, 0) / w : 0, val: w } }).sort((a, b) => b.val - a.val) }, [d])
   useEffect(() => { const s = sessionStorage.getItem('mv'); if (s) { setView(s); sessionStorage.removeItem('mv') } }, [])
-  const views: [string, string][] = [['prices', h.prices], ['indices', h.indices], ['sectors', h.sectors], ['investors', h.investors]]
+  const hasInv = useHas('investors')
+  const views: [string, string][] = ([['prices', h.prices], ['indices', h.indices], ['sectors', h.sectors], ['investors', h.investors]] as [string, string][]).filter(([k]) => k !== 'investors' || hasInv !== false)
   return <>
     <div className="pagehead"><h2>{h.mkt}</h2><span className="count">{d.rows.length} {h.stocks}</span></div>
     <div className="seg">{views.map(([k, l]) => <button key={k} className={view === k ? 'on' : ''} onClick={() => setView(k)}>{l}</button>)}</div>
