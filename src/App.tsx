@@ -83,7 +83,7 @@ export default function App() {
         {ageMin > 90 && isOpen && <div className="warn">{h.stale} {Math.round(ageMin)} {lang === 'ar' ? 'دقيقة' : 'min'}</div>}
         {tab === 'home' && <Home d={data} t={t} h={h} lang={lang} open={openStock} go={go} />}
         {tab === 'market' && <Market d={data} t={t} h={h} lang={lang} favs={favs} toggle={toggle} open={openStock} />}
-        {tab === 'chat' && <Chat d={data} lang={lang} sym={csym} setSym={setCsym} auto={auto} />}
+        {tab === 'chat' && <Chat d={data} lang={lang} sym={csym} setSym={setCsym} auto={auto} onOpen={(s) => { const r = data.rows.find(y => y.t === s); if (r) openStock(r) }} />}
         {tab === 'opp' && <Opps d={data} t={t} lang={lang} open={openStock} favs={favs} toggle={toggle} />}
         {tab === 'more' && <More d={data} t={t} h={h} lang={lang} sub={sub} setSub={setSub} theme={theme} setTheme={setTheme} setLang={setLang} fs={fs} setFs={setFs} trades={trades} setTrades={setTrades} alerts={alerts} setAlerts={setAlerts} hist={hist} open={openStock} />}
         <p className="foot">{data.delayed === false ? '' : t.delayed + ' · '} {t.updated}: {new Date(data.updated).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo' })}</p>

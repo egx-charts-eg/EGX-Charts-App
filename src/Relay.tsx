@@ -42,7 +42,7 @@ export function useNews() {
   return items
 }
 export function NewsList({ lang, limit, more, match, title }: { lang: string; limit?: number; more?: () => void; match?: { t: string; ar: string }; title?: string }) {
-  const all = useNews(); const l = L[lang as 'ar' | 'en']
+  const all = useNews(); const l = L[lang as 'ar' | 'en']; const [open, setOpen] = useState<A | null>(null)
   if (!all) return null
   let items = all
   if (match) { const key = match.ar.replace(/[()]/g, '').split(/\s+/).filter(w => w.length > 2).slice(0, 2).join(' '); items = all.filter((n: A) => n.headline.includes('(' + match.t + '.') || n.headline.includes(match.t + '.CA') || (key.length > 5 && n.headline.includes(key))) }
@@ -51,8 +51,9 @@ export function NewsList({ lang, limit, more, match, title }: { lang: string; li
   const lab = (d: string) => d === today ? (hasAr(lang) ? 'اليوم' : 'Today') : new Date(d + 'T12:00:00').toLocaleDateString(hasAr(lang) ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
   return <div className="card flush"><h2 className="ph">{title || l.news}</h2>
     {!items.length && <p className="empty">{hasAr(lang) ? 'مفيش أخبار مرتبطة بالسهم ده في آخر الأخبار.' : 'No recent news linked to this stock.'}</p>}
-    {Object.entries(days).map(([d, xs]) => <div key={d}><p className="daylab">{lab(d)}</p>{xs.map((n: A) => <a key={n.id} href={n.url} target="_blank" rel="noopener noreferrer" className="row"><div className="n"><b style={{ whiteSpace: 'normal' }}><Tx lang={lang} text={cut(n.headline)} /></b><small>{n.isOfficial ? l.official + ' · ' : ''}{new Date(n.publishedAt).toLocaleTimeString(hasAr(lang) ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' })} · {l.src}</small></div></a>)}</div>)}
-    {more && <button className="menu" onClick={more}><span>{hasAr(lang) ? 'كل الأخبار' : 'All news'}</span></button>}</div>
+    {Object.entries(days).map(([d, xs]) => <div key={d}><p className="daylab">{lab(d)}</p>{xs.map((n: A) => <a key={n.id} href={n.url} onClick={e => { e.preventDefault(); setOpen(n) }} className="row"><div className="n"><b style={{ whiteSpace: 'normal' }}><Tx lang={lang} text={cut(n.headline)} /></b><small>{n.isOfficial ? l.official + ' · ' : ''}{new Date(n.publishedAt).toLocaleTimeString(hasAr(lang) ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' })} · {l.src}</small></div></a>)}</div>)}
+    {more && <button className="menu" onClick={more}><span>{hasAr(lang) ? 'كل الأخبار' : 'All news'}</span></button>}
+    {open && <NewsReader n={open} lang={lang} close={() => setOpen(null)} />}</div>
 }
 
 export function Investors({ lang }: { lang: string }) {
@@ -117,4 +118,16 @@ export async function stockNews(t: string, ar: string, limit = 5): Promise<{ hea
     const key = (ar || '').replace(/[()]/g, '').split(/\s+/).filter(w => w.length > 2).slice(0, 2).join(' ')
     return all.filter((n: A) => n.headline.includes('(' + t + '.') || n.headline.includes(t + '.CA') || (key.length > 5 && n.headline.includes(key))).slice(0, limit).map((n: A) => ({ headline: cut(n.headline), at: TODAY(n.publishedAt) }))
   } catch { return [] }
+}
+
+function NewsReader({ n, lang, close }: { n: A; lang: string; close: () => void }) {
+  const egx = /(^|\.)egx\.com\.eg/.test(new URL(n.url, 'https://x.invalid').hostname), ar = hasAr(lang), tk = [...new Set(((n.headline as string).match(/\(([A-Z0-9]{2,6})\.(?:CA|CC)/g) || []).map(x => x.slice(1).split('.')[0]))]
+  const at = new Date(n.publishedAt).toLocaleString(ar ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'full', timeStyle: 'short' })
+  useEffect(() => { document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = '' } }, [])
+  return <div className="page" style={{ zIndex: 70 }}><div className="topbar"><button className="ib" onClick={close} aria-label="back">{ar ? '→' : '←'}</button><div className="tt"><b>{ar ? 'الخبر' : 'News'}</b><small>{n.isOfficial ? (ar ? 'إفصاح رسمي' : 'Official disclosure') : (ar ? 'خبر' : 'News')}</small></div></div>
+    <div className="pad"><div className="card"><h2 style={{ fontSize: '1.15rem', lineHeight: 1.6 }}><Tx lang={lang} text={cut(n.headline)} /></h2>
+      <p className="note">{at}</p>
+      {tk.length > 0 && <p className="note">{ar ? 'الأسهم المذكورة' : 'Stocks mentioned'}: <b dir="ltr">{tk.join(' · ')}</b></p>}
+      <p className="note">{ar ? 'الخبر ده عنوان إفصاح أو خبر من المصدر. النص الكامل متاح في مركز أخبار البورصة.' : 'This is the headline of the disclosure or news item. The full text is available at the news center.'}</p>
+      <a className="btn pri" href={egx ? 'https://beta.egx.com.eg/ar/media-center?tab=disclosure' : n.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block' }}>{egx ? (ar ? 'فتح مركز أخبار البورصة' : 'Open the EGX news center') : (ar ? 'فتح المصدر' : 'Open source')}</a></div></div></div>
 }

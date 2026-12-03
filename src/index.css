@@ -88,3 +88,4 @@ nav.tabs button.on{color:var(--ac)}nav.tabs button.on svg{stroke-width:2.3}
 .seg+.card,.seg+.cards2{margin-top:2px}
 .cinfo{display:flex;align-items:center;gap:4px;margin-bottom:6px;background:var(--flbg);border-radius:10px;padding:4px 6px}.cinfo button{border:0;background:none;font-size:1.5rem;line-height:1;padding:2px 10px;color:var(--tx)}
 .cinfo .ci{flex:1;display:flex;flex-wrap:wrap;gap:2px 10px;font-size:.74rem}.cinfo .ci b{width:100%;font-size:.78rem}
+.anban{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#16a34a18;border:1px solid #16a34a;border-radius:12px;padding:6px 10px;margin-bottom:8px;font-size:.84rem;font-weight:600}

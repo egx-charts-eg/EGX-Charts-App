@@ -142,7 +142,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: 
   return <div className={'card chartbox' + (full ? ' full' : '')}>
     <div className="chead"><button className="btn sm" onClick={() => setFull(f => !f)}>{full ? x.shrink : x.expand}</button><span className="sp" />
       <button className="btn sm pri" onClick={onAnalyze}>{x.analyze}</button></div>
-    {mine && <div className="chips"><button className="on" onClick={() => setMine(sym, null)}>{ar ? 'إزالة رسم التحليل' : 'Remove analysis drawing'}</button></div>}
+    {mine && <div className="anban"><span>{ar ? 'التحليل مرسوم على الشارت' : 'Analysis is drawn on the chart'}</span><button className="btn sm" onClick={() => setMine(sym, null)}>{ar ? 'إزالة الرسم' : 'Remove drawing'}</button></div>}
     {wantI && intra === null && <p className="note">{x.noIntra}</p>}
     {infoBar}
     <div className="cwrap" onPointerDown={pick} onPointerMove={e => { bump(n => n + 1); if (e.pointerType === 'touch') pick(e) }} onWheel={() => bump(n => n + 1)}><div ref={setRef} dir="ltr" />

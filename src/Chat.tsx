@@ -16,7 +16,7 @@ export const md = (s: string) => s.split('\n').map((ln, i) => { const b = ln.tri
   const parts = t.split(/\*\*(.+?)\*\*/g).map((x, k) => k % 2 ? <b key={k}>{x}</b> : x)
   return b ? <p key={i} className={'cm' + (li ? ' li' : '') + (h ? ' h' : '')}>{li ? '• ' : ''}{parts}</p> : <div key={i} className="gap" /> })
 
-export function Chat({ d, lang, sym, setSym, auto }: { d: { rows: Row[]; indices: { name: string; p: number; ch: number }[] }; lang: string; sym: string; setSym: (s: string) => void; auto?: { s: string; n: number } | null }) {
+export function Chat({ d, lang, sym, setSym, auto, onOpen }: { d: { rows: Row[]; indices: { name: string; p: number; ch: number }[] }; lang: string; sym: string; setSym: (s: string) => void; auto?: { s: string; n: number } | null; onOpen: (s: string) => void }) {
   const x = L[lang as 'ar' | 'en']
   const [msgs, setMsgs] = useState<Msg[]>(() => { try { return JSON.parse(localStorage.getItem('chat1') || '[]') } catch { return [] } })
   const [inp, setInp] = useState(''), [busy, setBusy] = useState(false), [q, setQ] = useState('')
@@ -69,9 +69,9 @@ export function Chat({ d, lang, sym, setSym, auto }: { d: { rows: Row[]; indices
     {!msgs.length && <div className="chips" style={{ flexWrap: 'wrap' }}>{x.s.map(s => <button key={s} onClick={() => ask(s)}>{s}</button>)}</div>}
     <div className="msgs">{msgs.map((m, i) => <div key={i} className={'bub ' + m.role}>{md(typing === i ? m.content.slice(0, shown) : m.content)}
       {m.asym && typing !== i && <div className="chips" style={{ marginTop: 8, flexWrap: 'wrap' }}>
-        {m.draw && (getMine(m.asym) ? <button className="btn sm" onClick={() => setMine(m.asym as string, null)}>{lang === 'ar' ? 'إزالة من شارتي' : 'Remove from my chart'}</button> : <button className="btn sm pri" onClick={() => setMine(m.asym as string, m.draw as Draw)}>{lang === 'ar' ? 'اضافة لشارتي' : 'Add to my chart'}</button>)}
+        {m.draw && (getMine(m.asym) ? <button className="btn sm" onClick={() => setMine(m.asym as string, null)}>{lang === 'ar' ? 'إزالة من شارتي' : 'Remove from my chart'}</button> : <button className="btn sm pri" onClick={() => { setMine(m.asym as string, m.draw as Draw); onOpen(m.asym as string) }}>{lang === 'ar' ? 'اضافة لشارتي' : 'Add to my chart'}</button>)}
         <button className="btn sm" onClick={() => openFull(m.asym as string)}>{lang === 'ar' ? 'التحليل الكامل' : 'Full analysis'}</button></div>}</div>)}{busy && <div className="bub assistant mut">{x.think}</div>}<div ref={end} /></div>
-    {full && <Analysis sym={full.sym} name={(() => { const r = d.rows.find(y => y.t === full.sym); return r ? (lang === 'ar' ? r.ar : r.en) : full.sym })()} bars={full.bars} price={d.rows.find(y => y.t === full.sym)?.p || 0} lang={lang} close={() => setFull(null)} askAi={() => setFull(null)} />}
+    {full && <Analysis sym={full.sym} name={(() => { const r = d.rows.find(y => y.t === full.sym); return r ? (lang === 'ar' ? r.ar : r.en) : full.sym })()} bars={full.bars} price={d.rows.find(y => y.t === full.sym)?.p || 0} lang={lang} close={() => setFull(null)} askAi={() => setFull(null)} onAdded={(s) => { setFull(null); onOpen(s) }} />}
     <form className="compose" onSubmit={e => { e.preventDefault(); ask(inp) }}><input value={inp} onChange={e => setInp(e.target.value)} placeholder={x.ph} /><button className="btn pri" disabled={busy || !inp.trim()}>{x.send}</button></form>
   </div>
 }

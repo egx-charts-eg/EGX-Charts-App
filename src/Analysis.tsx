@@ -11,7 +11,7 @@ const X = {
   en: { title: 'Chart analysis', back: 'Back', ok: 'Confirmed setup', no: 'No good setup now', loading: 'Analyzing...', entry: 'Entry', stop: 'Stop', t1: 'Target 1', t2: 'Target 2', rr: 'Reward/risk', days: 'Expected time', day: 'days', why: 'Why', tech: 'Technical picture', trend: 'Trend', up: 'Up', down: 'Down', side: 'Sideways', news: 'Stock news', chart: 'Analysis on the chart', add: 'Add to my chart', rem: 'Remove from my chart', added: 'Added to your chart. Open the stock chart to see it.', explain: 'Explain with the assistant', okTxt: (e: string, s: string, t: string) => `The stock is in a confirmed entry zone: enter around ${e}, stop ${s}, first target ${t}. If price breaks the stop, exit.`, noTxt: 'There is no confirmed entry now. It is better to wait than to enter without a basis.', note: 'Provisional analysis computed from our closing prices. Not advice or a guarantee.', asOf: 'Last screen', noData: 'Not enough price data for this stock.' },
 }
 
-export function Analysis({ sym, name, bars, price, lang, close, askAi }: { sym: string; name: string; bars: Bar[] | null | undefined; price: number; lang: string; close: () => void; askAi: (s: string) => void }) {
+export function Analysis({ sym, name, bars, price, lang, close, askAi, onAdded }: { onAdded?: (s: string) => void; sym: string; name: string; bars: Bar[] | null | undefined; price: number; lang: string; close: () => void; askAi: (s: string) => void }) {
   const x = X[lang === 'ar' ? 'ar' : 'en'], ar = lang === 'ar'
   const [row, setRow] = useState<SR | null | undefined>(undefined), [pk, setPk] = useState<P[]>([])
   const [mine, setM] = useState(() => !!getMine(sym)); const [ref, setRef] = useState<HTMLDivElement | null>(null)
@@ -34,7 +34,7 @@ export function Analysis({ sym, name, bars, price, lang, close, askAi }: { sym: 
   }, [ref, a, bars])
   const w = ref?.clientWidth || 0
   const zoneRects = a?.draw.zones.map((z, i) => { const y1 = srR.current?.priceToCoordinate(z.hi), y2 = srR.current?.priceToCoordinate(z.lo); if (y1 == null || y2 == null) return null; return <g key={i}><rect x={0} y={y1} width={w} height={Math.max(2, y2 - y1)} fill={z.c + '26'} stroke={z.c + '77'} /><text x={6} y={y1 - 3} fontSize="10" fill={z.c}>{z.t}</text></g> })
-  const add = () => { if (a) { setMine(sym, a.draw); setM(true) } }
+  const add = () => { if (a) { setMine(sym, a.draw); setM(true); onAdded?.(sym) } }
   const rem = () => { setMine(sym, null); setM(false) }
   const e = a?.entry ? `${fmt(a.entry[0])} - ${fmt(a.entry[1])}` : ''
   return <div className="page" style={{ zIndex: 40 }}><div className="topbar"><button className="ib" onClick={close} aria-label={x.back}>{ar ? '→' : '←'}</button><div className="tt"><b>{x.title}</b><small>{sym} · {name}</small></div></div>
