@@ -73,3 +73,5 @@ nav.tabs button.on{color:var(--ac)}nav.tabs button.on svg{stroke-width:2.3}
 .chips.tog{flex-wrap:wrap;overflow:visible}
 
 .row .n b .pill{display:inline-block;width:auto;margin-inline-start:6px;padding:1px 8px;vertical-align:middle}.row .n b span.pill{display:inline-block}
+
+.fullbtn{display:block;text-align:center;margin:10px 0;padding:12px 14px;text-decoration:none;font-size:.95rem}
