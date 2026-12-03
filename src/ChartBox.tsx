@@ -1,0 +1,164 @@
+import { createChart, createSeriesMarkers, CandlestickSeries, HistogramSeries, LineSeries, LineStyle, type IChartApi, type ISeriesApi, type SeriesMarker, type UTCTimestamp, type Time } from 'lightweight-charts'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { boll, macd, read, rsi, sma, ema, weekly, type Bar } from './ind'
+import { md } from './Chat'
+import { analyze, loadPicks, loadScanRow, type P, type SR } from './own'
+import { EXAMPLES, run as runPine } from './pine'
+
+type Dr = { k: 'line' | 'h' | 'rect' | 'pen'; c: string; pts: { l: number; p: number }[] }
+const COLORS = ['#f59e0b', '#3b82f6', '#16a34a', '#dc2626', '#a855f7']
+const TFS = ['1D', '1W', '1M', '1Y', '5Y', 'Max'] as const
+type TF = (typeof TFS)[number]
+const L = {
+  ar: { expand: 'تكبير', shrink: 'تصغير', analyze: 'حلل الشارت', analyzing: 'بحلل...', fail: 'التحليل مش متاح دلوقتي. جرب بعد شوية.', rate: 'وصلت للحد المسموح من التحليلات في الساعة.', noIntra: 'بيانات الدقائق مش متاحة للسهم ده، معروض اليومي.', bars: 'آخر شمعة يومية', tog: { s20: 'متوسط 20', s50: 'متوسط 50', s200: 'متوسط 200', e20: 'أسّي 20', bb: 'بولينجر', vol: 'الحجم', rsi: 'RSI', macd: 'MACD', lv: 'مستويات' }, draw: 'رسم', line: 'خط', h: 'أفقي', rect: 'مستطيل', pen: 'قلم', undo: 'تراجع', clear: 'مسح الكل', pine: 'Pine Script', own: 'مؤشرات موقعنا', ind: 'مؤشرات', run: 'تشغيل', rm: 'إزالة', ex: 'مثال', saved: 'محفوظ على جهازك', ph: '//@version=5\nindicator("My script", overlay=true)\nplot(ta.sma(close, 20))', pineHint: 'بيشتغل على جهازك بس. المدعوم: indicator وinput وta.* وmath.* وplot وhline وplotshape ومتغيرات ودوال سطر واحد. الكتل (if/for) والاستراتيجيات مش مدعومة.', ownHint: 'من بيانات موقعنا. تحليل حركة سعر مبدئي، مش نصيحة ولا ضمان.', zone: 'منطقة الدخول والوقف والهدف', picks: 'اختيارات الإغلاق', none: 'مفيش بيانات من موقعنا للسهم ده.', sig: { E: 'ادخل', W: 'استنى', A: 'ابعد', N: 'غير متاح' }, entry: 'دخول', stop: 'وقف', tgt: 'هدف', days: 'يوم', signal: 'الإشارة', err: 'خطأ', lineN: 'سطر' },
+  en: { expand: 'Expand', shrink: 'Shrink', analyze: 'Analyze chart', analyzing: 'Analyzing...', fail: 'Analysis is not available right now. Try again soon.', rate: 'Hourly analysis limit reached.', noIntra: 'Intraday data is not available for this stock, showing daily.', bars: 'Last daily bar', tog: { s20: 'SMA 20', s50: 'SMA 50', s200: 'SMA 200', e20: 'EMA 20', bb: 'Bollinger', vol: 'Volume', rsi: 'RSI', macd: 'MACD', lv: 'Levels' }, draw: 'Draw', line: 'Line', h: 'Level', rect: 'Box', pen: 'Pen', undo: 'Undo', clear: 'Clear', pine: 'Pine Script', own: 'Our indicators', ind: 'Indicators', run: 'Run', rm: 'Remove', ex: 'Example', saved: 'Saved on your device', ph: '//@version=5\nindicator("My script", overlay=true)\nplot(ta.sma(close, 20))', pineHint: 'Runs on your device only. Supported: indicator, input, ta.*, math.*, plot, hline, plotshape, variables and one-line functions. Blocks (if/for) and strategies are not supported.', ownHint: 'From our site data. Provisional price-action analysis, not advice or a guarantee.', zone: 'Entry zone, stop and target', picks: 'Closing picks', none: 'No data from our site for this stock.', sig: { E: 'Enter', W: 'Wait', A: 'Avoid', N: 'No verdict' }, entry: 'Entry', stop: 'Stop', tgt: 'Target', days: 'days', signal: 'Signal', err: 'Error', lineN: 'line' },
+}
+const f2 = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 3 : 2 })
+
+export function ChartBox({ bars, t, sym, lang, price }: { bars: Bar[] | null | undefined; t: Record<string, string>; sym: string; lang: string; price: number }) {
+  const ar = lang === 'ar', x = L[ar ? 'ar' : 'en']
+  const [full, setFull] = useState(false)
+  const chR = useRef<IChartApi | null>(null), srR = useRef<ISeriesApi<'Candlestick'> | null>(null)
+  const [, bump] = useState(0)
+  const [tool, setTool] = useState<'' | Dr['k']>(''); const [col, setCol] = useState(COLORS[0]); const [cur, setCur] = useState<Dr | null>(null)
+  const [drs, setDrs] = useState<Dr[]>([])
+  const [tf, setTf] = useState<TF>('1M')
+  const [intra, setIntra] = useState<Bar[] | null | undefined>(undefined)
+  const [on, setOn] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('ind2') || '') } catch { return { s20: true, s50: true, vol: true } } })
+  const [ownOn, setOwnOn] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('own2') || '') } catch { return { zone: true, picks: true } } })
+  const [panel, setPanel] = useState<'draw' | 'pine' | 'own' | 'ind'>('ind')
+  const [ref, setRef] = useState<HTMLDivElement | null>(null)
+  const [an, setAn] = useState<{ busy?: boolean; text?: string; err?: string } | null>(null)
+  const [row, setRow] = useState<SR | null>(null), [pks, setPks] = useState<P[]>([])
+  const [code, setCode] = useState(() => localStorage.getItem('pine2') || ''), [applied, setApplied] = useState('')
+  const setI = (k: string) => setOn(o => { const n = { ...o, [k]: !o[k] }; localStorage.setItem('ind2', JSON.stringify(n)); return n })
+  const setO = (k: string) => setOwnOn(o => { const n = { ...o, [k]: !o[k] }; localStorage.setItem('own2', JSON.stringify(n)); return n })
+  const intraday = (tf === '1D' || tf === '1W') && !!intra
+  useEffect(() => { setAn(null); setRow(null); setPks([]); setIntra(undefined); loadScanRow(sym).then(setRow); loadPicks(sym).then(setPks) }, [sym])
+  useEffect(() => { if ((tf === '1D' || tf === '1W') && intra === undefined) import('./own').then(m => m.loadIntra(sym)).then(setIntra) }, [tf, sym, intra])
+  const data = useMemo(() => {
+    if (!bars) return null
+    if (tf === '1D' || tf === '1W') { if (!intra) return bars; const day = (b: Bar) => Math.floor(b[0] / 86400), days = [...new Set(intra.map(day))].slice(-(tf === '1D' ? 1 : 5)); return intra.filter(b => days.includes(day(b))) }
+    return tf === '5Y' ? weekly(bars) : bars
+  }, [bars, tf, intra])
+  const vis = intraday ? 9999 : tf === '1M' ? 22 : tf === '1Y' ? 252 : 9999
+  const dkey = `dr:${sym}:${tf === '5Y' ? 'w' : intraday ? 'i' : 'd'}`
+  useEffect(() => { try { setDrs(JSON.parse(localStorage.getItem(dkey) || '[]')) } catch { setDrs([]) } }, [dkey])
+  const saveD = (d: Dr[]) => { setDrs(d); try { localStorage.setItem(dkey, JSON.stringify(d)) } catch { /* full */ } }
+  useEffect(() => { if (!full) return; document.body.classList.add('fs'); return () => document.body.classList.remove('fs') }, [full])
+  const pineRes = useMemo(() => {
+    if (!applied || !data) return null
+    try { return { out: runPine(applied, data, sym, lang) } } catch (e) { const er = e as { message: string; line?: number }; return { err: (er.line ? `${x.lineN} ${er.line}: ` : '') + er.message } }
+  }, [applied, data, sym, lang])
+  const runCode = () => { localStorage.setItem('pine2', code); setApplied(code) }
+
+  useEffect(() => {
+    if (!ref || !data || data.length < 5) return
+    const dark = document.documentElement.dataset.theme === 'dark'
+    const c0 = dark ? { tx: '#94a3b8', gr: '#1e293b' } : { tx: '#64748b', gr: '#eef2f7' }
+    const pOut = pineRes && 'out' in pineRes && pineRes.out ? pineRes.out : null
+    const base = 1 + (on.rsi ? 1 : 0) + (on.macd ? 1 : 0), panes = base + (pOut && !pOut.overlay && pOut.plots.length ? 1 : 0)
+    const h = full ? Math.max(240, Math.round(window.innerHeight * 0.5) - (panes - 1) * 40) : 300 + (panes - 1) * 110
+    const ch = createChart(ref, { height: h, layout: { background: { color: 'transparent' }, textColor: c0.tx, panes: { separatorColor: c0.gr }, attributionLogo: false }, grid: { vertLines: { color: c0.gr }, horzLines: { color: c0.gr } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: intraday, secondsVisible: false }, crosshair: { mode: 0 } })
+    const c = ch.addSeries(CandlestickSeries, { upColor: '#16a34a', downColor: '#dc2626', borderVisible: false, wickUpColor: '#16a34a', wickDownColor: '#dc2626' })
+    const T = (b: Bar) => b[0] as UTCTimestamp
+    chR.current = ch; srR.current = c
+    ch.timeScale().subscribeVisibleLogicalRangeChange(() => bump(n => n + 1))
+    c.setData(data.map(b => ({ time: T(b), open: b[1], high: b[2], low: b[3], close: b[4] })))
+    const closes = data.map(b => b[4])
+    const line = (vals: (number | null)[], color: string, pane = 0, w: 1 | 2 | 3 | 4 = 1, dash = false) => { const l = ch.addSeries(LineSeries, { color, lineWidth: w, priceLineVisible: false, lastValueVisible: false, lineStyle: dash ? LineStyle.Dashed : LineStyle.Solid }, pane); l.setData(data.map((b, i) => ({ time: T(b), value: vals[i] as number })).filter(p => p.value != null && !isNaN(p.value))); return l }
+    if (on.s20) line(sma(closes, 20), '#f59e0b'); if (on.s50) line(sma(closes, 50), '#3b82f6'); if (on.s200) line(sma(closes, 200), '#a855f7'); if (on.e20) line(ema(closes, 20), '#14b8a6')
+    if (on.bb) { const b = boll(closes); line(b.up, '#94a3b8', 0, 1, true); line(b.lo, '#94a3b8', 0, 1, true) }
+    if (on.vol) { const v = ch.addSeries(HistogramSeries, { priceFormat: { type: 'volume' }, priceScaleId: 'v', lastValueVisible: false, priceLineVisible: false }); ch.priceScale('v').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } }); v.setData(data.map(b => ({ time: T(b), value: b[5], color: b[4] >= b[1] ? '#16a34a44' : '#dc262644' }))) }
+    let pane = 1
+    if (on.rsi) { const rs = rsi(closes); const l = line(rs, '#0ea5e9', pane, 2); l.createPriceLine({ price: 70, color: '#dc262688', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: '' }); l.createPriceLine({ price: 30, color: '#16a34a88', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: '' }); pane++ }
+    if (on.macd) { const m = macd(closes); const hs = ch.addSeries(HistogramSeries, { priceLineVisible: false, lastValueVisible: false }, pane); hs.setData(data.map((b, i) => ({ time: T(b), value: m.hist[i], color: m.hist[i] >= 0 ? '#16a34a88' : '#dc262688' })).filter(p => !isNaN(p.value))); line(m.line, '#0ea5e9', pane); line(m.sig, '#f59e0b', pane); pane++ }
+    const pl = (price: number, color: string, title: string, dash = true) => c.createPriceLine({ price, color, lineWidth: 1, lineStyle: dash ? LineStyle.Dashed : LineStyle.Solid, axisLabelVisible: true, title })
+    if (on.lv && !intraday) { const rr = read(bars as Bar[]); for (const [v, cl] of [[rr.piv.r1, '#dc2626'], [rr.piv.s1, '#16a34a'], [rr.hi52, '#dc262666'], [rr.lo52, '#16a34a66']] as const) pl(v, cl, '', true) }
+    const marks: SeriesMarker<Time>[] = []
+    // our site's own indicators
+    if (ownOn.zone && row && row.zlo != null && row.zhi != null && row.sig !== 'N') { pl(row.zlo, '#16a34a', ar ? 'دخول' : 'Entry'); pl(row.zhi, '#16a34a', ar ? 'دخول' : 'Entry'); if (row.stop) pl(row.stop, '#dc2626', ar ? 'وقف' : 'Stop'); if (row.tgt) pl(row.tgt, '#2563eb', ar ? 'هدف' : 'Target') }
+    if (ownOn.picks && !intraday) pks.forEach(p => {
+      const ts = Date.parse(p.date) / 1000, bi = data.find(b => b[0] >= ts)
+      if (bi) marks.push({ time: bi[0] as UTCTimestamp, position: 'belowBar', shape: 'arrowUp', color: '#a855f7', text: ar ? 'اختيار' : 'Pick' })
+      if (['new', 'wait', 'open'].includes(p.st)) { pl(p.stop, '#dc262699', ar ? 'وقف الاختيار' : 'Pick stop'); pl(p.tgt, '#2563eb99', ar ? 'هدف الاختيار' : 'Pick target') }
+    })
+    // Pine output
+    if (pOut) {
+      const pp = pOut.overlay ? 0 : pane
+      let first: ISeriesApi<'Line'> | ISeriesApi<'Histogram'> | null = null
+      for (const p of pOut.plots) {
+        const pts = data.map((b, i) => ({ time: T(b), value: p.values[i] as number })).filter(q => q.value != null && !isNaN(q.value))
+        if (p.hist) { const s = ch.addSeries(HistogramSeries, { color: p.color, priceLineVisible: false, lastValueVisible: false }, pp); s.setData(pts); first ||= s }
+        else { const s = ch.addSeries(LineSeries, { color: p.color, lineWidth: Math.min(4, Math.max(1, Math.round(p.width))) as 1 | 2 | 3 | 4, priceLineVisible: false, lastValueVisible: false, title: p.title }, pp); s.setData(pts); first ||= s }
+      }
+      if (first) for (const hl of pOut.hlines) first.createPriceLine({ price: hl.price, color: hl.color, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: '' })
+      for (const s of pOut.shapes) if (data[s.i]) marks.push({ time: data[s.i][0] as UTCTimestamp, position: s.up ? 'belowBar' : 'aboveBar', shape: s.up ? 'arrowUp' : 'arrowDown', color: s.color, text: s.text })
+    }
+    if (marks.length) { marks.sort((a, b) => (a.time as number) - (b.time as number)); createSeriesMarkers(c, marks) }
+    const n = Math.min(vis, data.length)
+    ch.timeScale().setVisibleLogicalRange({ from: Math.max(0, data.length - n), to: data.length + 2 })
+    const ro = new ResizeObserver(() => ch.applyOptions({ width: ref.clientWidth })); ro.observe(ref)
+    return () => { ro.disconnect(); ch.remove() }
+  }, [ref, data, on, ownOn, vis, full, pineRes, row, pks, intraday])
+  if (bars === undefined) return <div className="card"><p className="note">{t.loading}</p></div>
+  if (!bars) return <div className="card"><p className="note">{t.chartNo}</p></div>
+
+  const ask = async () => {
+    setAn({ busy: true })
+    const r = await analyze(sym, lang)
+    setAn(r.ok ? { text: r.text } : { err: r.status === 429 ? x.rate : x.fail })
+  }
+  const ev = (e: React.PointerEvent) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); const px = e.clientX - r.left, py = e.clientY - r.top; const l = chR.current?.timeScale().coordinateToLogical(px), p = srR.current?.coordinateToPrice(py); return l == null || p == null ? null : { l: l as number, p: p as number } }
+  const xy = (q: { l: number; p: number }) => ({ x: chR.current?.timeScale().logicalToCoordinate(q.l as never) ?? -99, y: srR.current?.priceToCoordinate(q.p) ?? -99 })
+  const down = (e: React.PointerEvent) => { if (!tool) return; const q = ev(e); if (!q) return; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); setCur({ k: tool, c: col, pts: tool === 'pen' ? [q] : [q, q] }) }
+  const move = (e: React.PointerEvent) => { if (!cur) return; const q = ev(e); if (!q) return; setCur(cur.k === 'pen' ? { ...cur, pts: [...cur.pts, q] } : { ...cur, pts: [cur.pts[0], q] }) }
+  const up = () => { if (cur) { saveD([...drs, cur]); setCur(null) } }
+  const shape = (d: Dr, i: number) => { const P = d.pts.map(xy), a0 = P[0], b0 = P[P.length - 1]; const w = ref?.clientWidth || 0
+    if (d.k === 'h') return <line key={i} x1={0} x2={w} y1={a0.y} y2={a0.y} stroke={d.c} strokeWidth={1.6} strokeDasharray="6 4" />
+    if (d.k === 'line') return <line key={i} x1={a0.x} y1={a0.y} x2={b0.x} y2={b0.y} stroke={d.c} strokeWidth={2} strokeLinecap="round" />
+    if (d.k === 'rect') return <rect key={i} x={Math.min(a0.x, b0.x)} y={Math.min(a0.y, b0.y)} width={Math.abs(a0.x - b0.x)} height={Math.abs(a0.y - b0.y)} fill={d.c + '22'} stroke={d.c} strokeWidth={1.6} />
+    return <polyline key={i} points={P.map(q => q.x + ',' + q.y).join(' ')} fill="none" stroke={d.c} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /> }
+  const tools: [Dr['k'], string][] = [['line', x.line], ['h', x.h], ['rect', x.rect], ['pen', x.pen]]
+  const togKeys = ['s20', 's50', 's200', 'e20', 'bb', 'vol', 'rsi', 'macd', 'lv'] as const
+  const tfRow = <div className="chips tfrow">{TFS.map(k => <button key={k} className={tf === k ? 'on' : ''} onClick={() => setTf(k)}>{k}</button>)}</div>
+  const pErr = pineRes && 'err' in pineRes ? pineRes.err : ''
+
+  return <div className={'card chartbox' + (full ? ' full' : '')}>
+    <div className="chead"><button className="btn sm" onClick={() => setFull(f => !f)}>{full ? x.shrink : x.expand}</button><span className="sp" />
+      <button className="btn sm pri" disabled={an?.busy} onClick={ask}>{an?.busy ? x.analyzing : x.analyze}</button></div>
+    {an && !an.busy && <div className="anbox">{an.err ? <p className="note">{an.err}</p> : md(an.text || '')}</div>}
+    {(tf === '1D' || tf === '1W') && intra === null && <p className="note">{x.noIntra}</p>}
+    <div className="cwrap" onPointerMove={() => bump(n => n + 1)} onWheel={() => bump(n => n + 1)}><div ref={setRef} dir="ltr" />
+      <svg className={'ov' + (tool ? ' act' : '')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{[...drs, ...(cur ? [cur] : [])].map(shape)}</svg></div>
+    {tfRow}
+    <div className="chips tog">{togKeys.map(k => <button key={k} className={on[k] ? 'on' : ''} onClick={() => setI(k)}>{x.tog[k]}</button>)}</div>
+    {full && <>
+      <div className="seg">{([['draw', x.draw], ['pine', x.pine], ['own', x.own]] as const).map(([k, l]) => <button key={k} className={panel === k ? 'on' : ''} onClick={() => setPanel(k)}>{l}</button>)}</div>
+      {panel === 'draw' && <div className="chips tog">{tools.map(([k, l]) => <button key={k} className={tool === k ? 'on' : ''} onClick={() => setTool(tool === k ? '' : k)}>{l}</button>)}
+        {COLORS.map(c => <button key={c} aria-label={c} className={'dot' + (col === c ? ' sel' : '')} style={{ background: c }} onClick={() => setCol(c)} />)}
+        <button onClick={() => saveD(drs.slice(0, -1))}>{x.undo}</button><button onClick={() => saveD([])}>{x.clear}</button></div>}
+      {panel === 'pine' && <div className="pine">
+        <textarea dir="ltr" spellCheck={false} value={code} placeholder={x.ph} onChange={e => setCode(e.target.value)} rows={9} />
+        <div className="chips"><button className="btn sm pri" onClick={runCode} disabled={!code.trim()}>{x.run}</button>
+          <button className="btn sm" onClick={() => { setApplied(''); }} disabled={!applied}>{x.rm}</button>
+          <select value="" onChange={e => { const ex = EXAMPLES[+e.target.value]; if (ex) { setCode(ex.code); setApplied('') } }}><option value="">{x.ex}...</option>{EXAMPLES.map((e, i) => <option key={e.name} value={i}>{e.name}</option>)}</select></div>
+        {pErr && <p className="perr">{x.err}: {pErr}</p>}
+        {pineRes && 'out' in pineRes && pineRes.out && <p className="note">{pineRes.out.title || 'Script'}: {pineRes.out.plots.length} plot{pineRes.out.shapes.length ? `, ${pineRes.out.shapes.length} signals` : ''}</p>}
+        <p className="note">{x.pineHint}</p></div>}
+      {panel === 'own' && <div className="ownp">
+        <div className="chips tog"><button className={ownOn.zone ? 'on' : ''} onClick={() => setO('zone')}>{x.zone}</button><button className={ownOn.picks ? 'on' : ''} onClick={() => setO('picks')}>{x.picks}</button></div>
+        {row && row.sig ? <div className="kv2">
+          <div className="lbl"><span className="mut">{x.signal}</span><b className={row.sig === 'E' ? 'up' : row.sig === 'A' ? 'dn' : ''}>{x.sig[row.sig as 'E']}</b></div>
+          {row.zlo != null && row.sig !== 'N' && <><div className="lbl"><span className="mut">{x.entry}</span><b dir="ltr">{f2(row.zlo)} - {f2(row.zhi || 0)}</b></div>
+            <div className="lbl"><span className="mut">{x.stop}</span><b dir="ltr" className="dn">{row.stop ? f2(row.stop) : '-'}</b></div>
+            <div className="lbl"><span className="mut">{x.tgt}</span><b dir="ltr" className="up">{row.tgt ? f2(row.tgt) : '-'}</b></div>
+            <div className="lbl"><span className="mut">R/R</span><b dir="ltr">{row.rr ?? '-'} · ~{row.days ?? '-'} {x.days}</b></div></>}
+          <div className="lbl"><span className="mut">RSI</span><b dir="ltr">{Math.round(row.rsi)}</b></div>
+          {row.s50 != null && row.s200 != null && <div className="lbl"><span className="mut">SMA 50 / 200</span><b dir="ltr">{f2(row.s50)} / {f2(row.s200)}</b></div>}
+        </div> : <p className="note">{x.none}</p>}
+        {pks.length > 0 && <p className="note">{x.picks}: {pks.map(p => p.date.slice(5) + ' (' + p.st + ')').join(' · ')}</p>}
+        <p className="note">{x.ownHint}</p></div>}
+    </>}
+    <p className="note">{x.bars}: {new Date(bars[bars.length - 1][0] * 1000).toISOString().slice(0, 10)}{price ? '' : ''}</p></div>
+}

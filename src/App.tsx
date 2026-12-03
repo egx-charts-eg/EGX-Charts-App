@@ -69,8 +69,8 @@ export default function App() {
   const openStock = (r: Row) => { setSel(r); setHist(x => [{ t: r.t, p: r.p, at: Date.now() }, ...x.filter(y => !(y.t === r.t && Date.now() - y.at < 3600e3))].slice(0, 100)) }
   useEffect(() => { if (!data) return; const f = () => { const m = /^#\/?stock\/([A-Za-z0-9.\-]+)/.exec(location.hash); if (!m) return; const r = data.rows.find(y => y.t === m[1].toUpperCase()); if (r) { setSel(r); history.replaceState(null, "", location.pathname + location.search) } }; f(); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f) }, [data])
   const toggle = (id: string) => setFavs(f => f.includes(id) ? f.filter(x => x !== id) : [...f, id])
-  const go = (k: string, s = '') => { if (k === 'charts') { location.href = './charts/index.html'; return } setTab(k); setSub(s); window.scrollTo(0, 0) }
-  const tabs: [string, string, string][] = [['home', 'home', t.home], ['market', 'market', t.market], ['opp', 'opp', t.opp], ['charts', 'chart', lang === 'ar' ? 'الشارت' : 'Charts'], ['chat', 'chat', lang === 'ar' ? 'المساعد' : 'Assistant'], ['more', 'more', t.more]]
+  const go = (k: string, s = '') => { setTab(k); setSub(s); window.scrollTo(0, 0) }
+  const tabs: [string, string, string][] = [['home', 'home', t.home], ['market', 'market', t.market], ['opp', 'opp', t.opp], ['chat', 'chat', lang === 'ar' ? 'المساعد' : 'Assistant'], ['more', 'more', t.more]]
   const isOpen = marketOpen()
   const ageMin = data ? (Date.now() - Date.parse(data.updated)) / 60000 : 0
   return <>
@@ -179,7 +179,7 @@ function More({ d, t, h, lang, sub, setSub, theme, setTheme, setLang, fs, setFs,
     <p className="note">{t.alertNote}</p></div></>
   const items: [string, string, string, string][] = [['trades', 'list', h.trades, String(trades.length)], ['alerts', 'bell', h.alerts, String(alerts.length)], ['hist', 'clock', h.hist, String(hist.length)], ['settings', 'gear', h.settings, '']]
   return <><div className="pagehead"><h2>{h.moreMenu}</h2></div><div className="card flush">{items.map(([k, i, l, n]) => <button className="menu" key={k} onClick={() => setSub(k)}><Ico k={i} /><span>{l}</span>{n && n !== '0' && <em>{n}</em>}<Ico k="chev" /></button>)}</div>
-    <div className="card"><b>{h.about}</b><p className="note">{t.soonList}</p><p className="note">{h.ver}</p></div></>
+    <div className="card"><b>{h.about}</b><p className="note">{t.soonList}</p><p className="note">{h.ver}</p><p className="note" dir="ltr">TradingView Lightweight Charts™ Copyright (c) 2025 TradingView, Inc. <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">https://www.tradingview.com/</a></p></div></>
 }
 
 function Opps({ d, t, lang, open, favs, toggle }: { d: Data; t: Record<string, string>; lang: string; open: (r: Row) => void; favs: string[]; toggle: (id: string) => void }) {
