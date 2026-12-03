@@ -25,13 +25,19 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - name: Fetch prices (delayed all-stock feed) and daily history
+      - name: Fetch prices and relay snapshot
         run: |
           node tools/fetch-market.mjs
           node tools/fetch-relay.mjs
-          node tools/fetch-news.mjs
-          node tools/fetch-history.mjs
-          node tools/scan.mjs
+      - name: Daily and 15m history (free chart feed)
+        timeout-minutes: 8
+        run: node tools/fetch-history.mjs
+      - name: News (EGX disclosure text and publisher summaries)
+        timeout-minutes: 4
+        continue-on-error: true
+        run: node tools/fetch-news.mjs
+      - name: Picks scan
+        run: node tools/scan.mjs
       - run: npm run build
         env:
           VITE_API_BASE: ${{ vars.VITE_API_BASE }}
