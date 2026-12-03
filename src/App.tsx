@@ -112,7 +112,7 @@ const names = (): Promise<Record<string, Partial<Row>>> => _names ||= fetch('dat
 function RowItem({ r, lang, open, fav, toggle }: { r: Row; lang: string; open: (r: Row) => void; fav?: boolean; toggle?: () => void }) {
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
-    <div className="n"><b>{r.t}</b><span>{nm(r, lang)}</span>{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}</div>
+    <div className="n"><b>{r.t}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}</b><span>{nm(r, lang)}</span>{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}</div>
     <div className="p"><b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b><Pill n={r.ch} />{r.src && <small className={r.src === 'live' ? 'up' : 'mut'}>{r.src === 'live' ? '● LIVE' : '◷ ' + Math.max(1, Math.round((r.age || 0) / 60)) + 'm'}</small>}</div></div>
 }
 type RIdx = { symbol: string; nameAr: string; value: number; change: number; changePercent: number }
@@ -129,8 +129,8 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   const by0 = Object.fromEntries(d.rows.map(r => [r.t, r]))
   const up = d.rows.filter(r => r.ch > 0.0001).length, dn = d.rows.filter(r => r.ch < -0.0001).length, fl = d.rows.length - up - dn
   const turn = d.rows.reduce((s, r) => s + (r.val || 0), 0)
-  const sorted = (f: (a: Row, b: Row) => number) => [...d.rows].filter(r => r.val > 1e6 && avgOk(r)).sort(f).slice(0, 6)
-  const list = mv === 'gain' ? sorted((a, b) => b.ch - a.ch) : mv === 'lose' ? sorted((a, b) => a.ch - b.ch) : sorted((a, b) => b.val - a.val)
+  const sorted = (f: (a: Row, b: Row) => number, moved = false) => [...d.rows].filter(r => r.val > 1e6 && avgOk(r) && (!moved || r.mv !== 0)).sort(f).slice(0, 6)
+  const list = mv === 'gain' ? sorted((a, b) => b.ch - a.ch, true) : mv === 'lose' ? sorted((a, b) => a.ch - b.ch, true) : sorted((a, b) => b.val - a.val)
   const qa: [string, string, () => void][] = [['search', h.qa[0], () => go('market')], ['target', h.qa[1], () => go('opp')], ['spark', h.qa[2], () => go('opp', 'tmrw')], ['list', h.qa[3], () => go('more', 'trades')]]
   return <>
     <Sec title={t.indices} action={h.all} onAction={() => go('market', 'indices')} />
@@ -152,7 +152,7 @@ function Market({ d, t, h, lang, favs, toggle, open }: { d: Data; t: Record<stri
   const [lim, setLim] = useState(60); const idx = useIdx(d)
   const secs = useMemo(() => [...new Set(d.rows.map(secKey).filter(Boolean))].sort((a, b) => secName(a, lang).localeCompare(secName(b, lang))), [d, lang])
   const rows = useMemo(() => {
-    const r = d.rows.filter(x => (!onlyFav || favs.includes(x.t)) && (!sec || secKey(x) === sec) && (x.t + x.en + x.ar).toLowerCase().includes(q.toLowerCase()))
+    const r = d.rows.filter(x => (sort !== 'gainers' && sort !== 'losers' || x.mv !== 0) && (!onlyFav || favs.includes(x.t)) && (!sec || secKey(x) === sec) && (x.t + x.en + x.ar).toLowerCase().includes(q.toLowerCase()))
     const s: Record<string, (a: Row, b: Row) => number> = { liquid: (a, b) => b.val - a.val, gainers: (a, b) => b.ch - a.ch, losers: (a, b) => a.ch - b.ch, az: (a, b) => a.t.localeCompare(b.t) }
     return r.sort(s[sort])
   }, [d, q, sort, sec, favs, onlyFav, lang])
