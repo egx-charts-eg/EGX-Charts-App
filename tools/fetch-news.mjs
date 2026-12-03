@@ -28,26 +28,11 @@ const tagStocks = text => { const out = new Set(); for (const m of text.matchAll
 const KEY = /البورصة|بورصة|EGX|Egyptian Exchange|مؤشر|الاسهم|الأسهم|اسهم|stock market|equities|shares/i;
 const status = {}; const items = [];
 
-// 1) EGX disclosures: headline from the relay snapshot, full text from the public EGX news page of the same code.
+// 1) EGX disclosures: built by tools/fetch-egx-disclosures.mjs straight from the public EGX pages (headline, date, stock code and full text).
 try {
-  const arch = JSON.parse(fs.readFileSync(new URL('../public/data/relay/news-archive.json', import.meta.url))).data.items.filter(i => /^egx_\d+$/.test(i.id));
-  let fetched = 0, failed = 0;
-  for (const it of arch) {
-    const old = prevById[it.id]; const code = it.id.slice(4);
-    const base = { id: it.id, headline: it.headline, sourceId: 'egx', sourceName: 'البورصة المصرية', publishedAt: it.publishedAt, url: `https://beta.egx.com.eg/ar/news/${code}`, isOfficial: true, lang: 'ar' };
-    if (old && old.body) { items.push({ ...base, body: old.body, stocks: old.stocks || [] }); continue; }
-    if (fetched >= 45 || failed >= 6 || Date.now() - T0 > BUDGET) { items.push({ ...base, stocks: tagStocks(it.headline) }); continue; }
-    try {
-      const html = await get(base.url); fetched++;
-      const a = html.indexOf('<h3'); const seg = html.slice(a).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>/g, '');
-      const lines = ent(seg.replace(/<[^>]+>/g, '\n')).split('\n').map(x => x.trim()).filter(Boolean);
-      const di = lines.findIndex(l => /\d{4}\s*[•·]/.test(l)); const end = lines.findIndex((l, i) => i > di && l === 'البورصة المصرية');
-      const body = lines.slice(di + 1, end > 0 ? end : di + 25).filter((l, i) => l !== 'الكود' && !(i === 0 && /^[A-Z0-9]{3,5}\.CA$/.test(l))).join('\n');
-      items.push({ ...base, body: cut(body, 3000), stocks: tagStocks(it.headline + ' ' + body) });
-      await sleep(1200);
-    } catch (e) { failed++; items.push({ ...base, stocks: tagStocks(it.headline) }); }
-  }
-  status.egx = `items ${arch.length}, text fetched ${fetched}, failed ${failed}`;
+  const d = JSON.parse(fs.readFileSync(new URL('../public/data/egx-disclosures.json', import.meta.url))).items.filter(i => Date.parse(i.publishedAt) > Date.now() - 14 * 864e5);
+  for (const i of d) items.push({ id: 'egx_' + i.id, headline: i.headline, sourceId: 'egx', sourceName: 'البورصة المصرية', publishedAt: i.publishedAt, url: i.url, isOfficial: true, lang: 'ar', body: i.body, stocks: [i.t] });
+  status.egx = `items ${d.length}`;
 } catch (e) { status.egx = 'failed ' + e.message; for (const i of prev.filter(i => i.sourceId === 'egx')) items.push(i); }
 
 // 2) Publisher RSS feeds (RSS title, summary, link and attribution only).
