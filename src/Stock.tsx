@@ -35,6 +35,7 @@ export function Detail({ r, t, lang, close, addTrade, addAlert, fav, toggleFav, 
       <ChartBox bars={bars} x={x} t={t} sym={r.t} lang={lang} />
       <div className="strip"><div><small>{t.hi}</small><b className="up" dir="ltr">{fmt(r.h)}</b></div><div><small>{t.lo}</small><b className="dn" dir="ltr">{fmt(r.l)}</b></div><div><small>{t.open}</small><b dir="ltr">{fmt(r.o)}</b></div><div><small>{x.liq}</small><b dir="ltr">{big(r.val)}</b></div><div><small>{t.vol}</small><b dir="ltr">{big(r.v)}</b></div></div>
       <NewsList lang={lang} limit={8} match={{ t: r.t, ar: r.ar || '' }} title={lang === 'ar' ? 'أخبار السهم' : 'Stock news'} />
+      <a className="btn wide" href={'./charts/index.html#' + r.t}>{lang === 'ar' ? 'افتح الشارت الكامل (كل الأدوات)' : 'Open the full chart (all tools)'}</a>
       <div className="seg">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
       {tab === 'overview' && (rd ? <Indicators rd={rd} x={x} /> : <p className="note">{bars === undefined ? t.loading : x.nobars}</p>)}
       {tab === 'levels' && <Levels rd={rd} pk={pk} r={r} x={x} t={t} />}
