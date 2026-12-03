@@ -38,7 +38,7 @@ export function PicksLog({ rows, lang, open }: { rows: Row[]; lang: string; open
   const nameOf = (id: string) => { const r = find(id); return r ? (lang === 'ar' ? r.ar : r.en) : '' }
   const Item = (p: P) => { const r = find(p.id), bar = lv[p.id], s = live(p, bar), pct = p.net != null ? p.net * 100 : null
     return <div className="row" key={p.id + p.date} onClick={() => r && open(r)}>
-      <div className="n"><b>{p.id} <span className="pill fl">{p.tier === 1 ? '1' : '2'}</span></b><span>{nameOf(p.id)}</span><small>{x.zone} {fmt(p.zlo)} - {fmt(p.zhi)} · {x.stop} {fmt(p.stop)} · {x.tgt} {fmt(p.tgt)}</small></div>
+      <div className="n"><b>{p.id} <span className="pill fl">{p.tier === 1 ? '1' : '2'}</span></b><span>{nameOf(p.id)}</span><small>{x.zone} <bdi dir="ltr">{fmt(p.zlo)} - {fmt(p.zhi)}</bdi> · {x.stop} <bdi dir="ltr">{fmt(p.stop)}</bdi> · {x.tgt} <bdi dir="ltr">{fmt(p.tgt)}</bdi></small></div>
       <div className="p"><b>{r ? fmt(r.p) : fmt(p.last ?? p.close)}</b>
         <span className={'pill ' + (s === 'target' || p.st === 'hit' ? 'up' : s === 'stop' || p.st === 'stopped' ? 'dn' : 'fl')}>{s ? x.lv[s as keyof typeof x.lv] : x.st[p.st as keyof typeof x.st] || p.st}</span>
         {pct != null && <small className={pct >= 0 ? 'up' : 'dn'} dir="ltr">{pct >= 0 ? '+' : ''}{fmt(pct)}%</small>}</div></div> }

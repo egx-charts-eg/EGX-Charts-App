@@ -30,7 +30,7 @@ export function Opps({ rows, lang, open }: { rows: Row[]; lang: string; open: (r
   const W = R.filter(r => r.sig === 'W' && r.why !== 'nosup' && r.zhi != null && r.last <= r.zhi * 1.04).sort((a, b) => (b.rr || 0) - (a.rr || 0)).slice(0, 15)
   const by = (id: string) => rows.find(y => y.t === id)
   const list = (xs: SR[], title: string, good: boolean) => xs.length ? <><div className="sec"><h2>{title} ({xs.length})</h2></div><div className="card flush">{xs.map(r => <div className="row" key={r.id} onClick={() => by(r.id) && open(by(r.id)!)}>
-    <div className="n"><b>{r.id}</b><span>{nameOf(rows, r.id, lang)}</span><small dir="ltr">{x.entry} {fmt(r.zlo ?? 0)} - {fmt(r.zhi ?? 0)} · {x.stop} {fmt(r.stop ?? 0)} · {x.tgt} {fmt(r.tgt ?? 0)}</small></div>
+    <div className="n"><b>{r.id}</b><span>{nameOf(rows, r.id, lang)}</span><small>{x.entry} <bdi dir="ltr">{fmt(r.zlo ?? 0)} - {fmt(r.zhi ?? 0)}</bdi> · {x.stop} <bdi dir="ltr">{fmt(r.stop ?? 0)}</bdi> · {x.tgt} <bdi dir="ltr">{fmt(r.tgt ?? 0)}</bdi></small></div>
     <div className="p"><b>{fmt(r.last)}</b><span className={'pill ' + (good ? 'up' : 'fl')}>{r.rr ? 'R/R ' + r.rr : ''}</span><small className="mut">~{r.days} {x.days}</small></div></div>)}</div></> : null
   return <><p className="note px">{x.hint}</p>{list(E, x.enter, true)}{list(W, x.near, false)}{!E.length && !W.length && <p className="empty">{x.none}</p>}</>
 }
@@ -50,7 +50,7 @@ export function Screener({ rows, lang, open, favs, toggle }: { rows: Row[]; lang
     <div className="chips">{sorts.map(([kk, l]) => <button key={kk} className={k === kk ? 'on' : ''} onClick={() => setK(kk)}>{l}</button>)}<span className="sp" /><span className="count">{data.length} {x.count}</span></div>
     <div className="card flush">{data.slice(0, lim).map(r => { const row = rows.find(y => y.t === r.id)!; return <div className="row" key={r.id} onClick={() => open(row)}>
       <button className={'star' + (favs.includes(r.id) ? ' on' : '')} onClick={e => { e.stopPropagation(); toggle(r.id) }}>{favs.includes(r.id) ? '★' : '☆'}</button>
-      <div className="n"><b>{r.id}</b><span>{nameOf(rows, r.id, lang)}</span><small dir="ltr">RSI {fmt(r.rsi, 0)} · {x.m} {fmt(r.m1 * 100, 1)}% · {x.y} {fmt(r.y1 * 100, 0)}%</small></div>
+      <div className="n"><b>{r.id}</b><span>{nameOf(rows, r.id, lang)}</span><small>RSI <bdi dir="ltr">{fmt(r.rsi, 0)}</bdi> · {x.m} <bdi dir="ltr">{fmt(r.m1 * 100, 1)}%</bdi> · {x.y} <bdi dir="ltr">{fmt(r.y1 * 100, 0)}%</bdi></small></div>
       <div className="p"><b>{fmt(r.last)}</b>{pc(r.d1)}</div></div> })}
       {data.length > lim && <button className="menu" onClick={() => setLim(lim + 60)}><span>{lang === 'ar' ? 'عرض المزيد' : 'Show more'}</span></button>}</div></>
 }
