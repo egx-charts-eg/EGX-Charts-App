@@ -31,13 +31,13 @@ export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, to
     <div className="tt"><b>{r.t}</b><small>{nm(r, lang)}</small></div>
     <button className={'ib' + (fav ? ' on' : '')} onClick={toggleFav} aria-label="favorite">{fav ? '★' : '☆'}</button></div>
     <div className="pad">
-      <div className="hero"><div className="bigp" dir="ltr">{fmtP(r.p)}<small> {t.egp}</small></div><Pill n={r.ch} />
+      <div className="hero"><div className="bigp" dir="ltr">{fmtP(r.p)}<small> {t.egp}</small></div>{r.nt !== 1 && <Pill n={r.ch} />}{r.nt === 1 && <span className="badge">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</span>}
         <span className="badge">{r.src === 'live' ? '● LIVE' : x.delayed}{updated ? ' · ' + new Date(updated).toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ''}</span></div>
-      <ChartBox bars={bars} t={t} sym={r.t} lang={lang} price={r.p} onAnalyze={() => askAi(r.t, true)} />
+      <ChartBox nt={r.nt === 1} bars={bars} t={t} sym={r.t} lang={lang} price={r.p} onAnalyze={() => askAi(r.t, true)} />
       <div className="strip"><div><small>{t.hi}</small><b className="up" dir="ltr">{fmtP(r.h)}</b></div><div><small>{t.lo}</small><b className="dn" dir="ltr">{fmtP(r.l)}</b></div><div><small>{t.open}</small><b dir="ltr">{fmtP(r.o)}</b></div><div><small>{x.liq}</small><b dir="ltr">{big(r.val)}</b></div><div><small>{t.vol}</small><b dir="ltr">{big(r.v)}</b></div></div>
       <NewsList lang={lang} limit={8} match={{ t: r.t, ar: r.ar || '' }} title={lang === 'ar' ? 'أخبار السهم' : 'Stock news'} />
       <div className="seg">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
-      {tab === 'overview' && (rd ? <Indicators rd={rd} x={x} /> : <p className="note">{bars === undefined ? t.loading : x.nobars}</p>)}
+      {tab === 'overview' && (rd ? <Indicators rd={rd} x={x} /> : <p className="note">{bars === undefined ? t.loading : (r.t === 'RMTV' ? (lang === 'ar' ? 'إدراج جديد، لا يوجد تاريخ بعد' : 'New listing, no history yet') : x.nobars)}</p>)}
       {tab === 'levels' && <Levels rd={rd} pk={pk} r={r} x={x} t={t} />}
       {tab === 'stats' && <StatsBox id={r.t} lang={lang} />}
       {tab === 'fund' && <Fund r={r} met={met} rd={rd} x={x} t={t} />}

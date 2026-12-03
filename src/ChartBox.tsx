@@ -18,7 +18,7 @@ const L = {
 }
 const f2 = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 3 : 2 })
 
-export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: () => void; bars: Bar[] | null | undefined; t: Record<string, string>; sym: string; lang: string; price: number }) {
+export function ChartBox({ nt, bars, t, sym, lang, price, onAnalyze }: { nt?: boolean; onAnalyze: () => void; bars: Bar[] | null | undefined; t: Record<string, string>; sym: string; lang: string; price: number }) {
   const ar = lang === 'ar', x = L[ar ? 'ar' : 'en']
   const [full, setFull] = useState(false)
   const chR = useRef<IChartApi | null>(null), srR = useRef<ISeriesApi<'Candlestick'> | null>(null)
@@ -38,14 +38,17 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: 
   const [code, setCode] = useState(() => localStorage.getItem('pine2') || ''), [applied, setApplied] = useState('')
   const setI = (k: string) => setOn(o => { const n = { ...o, [k]: !o[k] }; localStorage.setItem('ind2', JSON.stringify(n)); return n })
   const setO = (k: string) => setOwnOn(o => { const n = { ...o, [k]: !o[k] }; localStorage.setItem('own2', JSON.stringify(n)); return n })
-  const wantI = tf in MINS, intraday = wantI && !!intra
+  const noDaily = bars !== undefined && (!bars || bars.length === 0)
+  const wantI = tf in MINS || noDaily, intraday = wantI && !!intra && intra.length > 0
+  useEffect(() => { if (noDaily && tf === '1D') setTf('15m') }, [noDaily])
   useEffect(() => { setRow(null); setPks([]); setIntra(undefined); loadScanRow(sym).then(setRow); loadPicks(sym).then(setPks) }, [sym])
-  useEffect(() => { if (wantI && intra === undefined) import('./own').then(m => m.loadIntra(sym)).then(setIntra) }, [tf, sym, intra])
+  useEffect(() => { if ((wantI || noDaily) && intra === undefined) import('./own').then(m => m.loadIntra(sym)).then(setIntra) }, [tf, sym, intra, noDaily])
   const data = useMemo(() => {
+    if (noDaily) return intra && intra.length ? agg(intra, MINS[tf] || 15) : null
     if (!bars) return null
     if (wantI) return intra ? agg(intra, MINS[tf]) : bars
     return tf === '1W' ? weekly(bars) : tf === '1M' ? monthly(bars) : bars
-  }, [bars, tf, intra])
+  }, [bars, tf, intra, noDaily])
   const vis = intraday ? (tf === '15m' ? 70 : tf === '1h' ? 60 : 50) : tf === '1Y' ? 252 : tf === '1D' ? 120 : 9999
   const dkey = `dr:${sym}:${tf === '1W' ? 'w' : tf === '1M' ? 'm' : intraday ? 'i' + tf : 'd'}`
   useEffect(() => { try { setDrs(JSON.parse(localStorage.getItem(dkey) || '[]')) } catch { setDrs([]) } }, [dkey])
@@ -58,7 +61,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: 
   const runCode = () => { localStorage.setItem('pine2', code); setApplied(code) }
 
   useEffect(() => {
-    if (!ref || !data || data.length < 5) return
+    if (!ref || !data || data.length < 1) return
     const dark = document.documentElement.dataset.theme === 'dark'
     const c0 = dark ? { tx: '#94a3b8', gr: '#1e293b' } : { tx: '#64748b', gr: '#eef2f7' }
     const pOut = pineRes && 'out' in pineRes && pineRes.out ? pineRes.out : null
@@ -67,6 +70,8 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: 
     const ch = createChart(ref, { height: h, layout: { background: { color: 'transparent' }, textColor: c0.tx, panes: { separatorColor: c0.gr }, attributionLogo: false }, grid: { vertLines: { color: c0.gr }, horzLines: { color: c0.gr } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: intraday, secondsVisible: false }, crosshair: { mode: 0 } })
     const c = ch.addSeries(CandlestickSeries, { upColor: '#16a34a', downColor: '#dc2626', borderVisible: false, wickUpColor: '#16a34a', wickDownColor: '#dc2626' })
     const T = (b: Bar) => b[0] as UTCTimestamp
+    const few = data.length < 20
+    if (few) { c.applyOptions({ upColor: 'transparent', downColor: 'transparent', wickUpColor: 'transparent', wickDownColor: 'transparent' }); const fl = ch.addSeries(LineSeries, { color: '#2563eb', lineWidth: 2, pointMarkersVisible: true, priceLineVisible: false, lastValueVisible: false }); fl.setData(data.map(b => ({ time: T(b), value: b[4] }))); if (price) c.createPriceLine({ price, color: '#2563eb', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: '' }) }
     chR.current = ch; srR.current = c
     const idxOf = new Map<number, number>(data.map((b, i) => [b[0], i]))
     ch.subscribeCrosshairMove(p => { if (p.time == null) return; const i = idxOf.get(p.time as number); if (i != null) setSel(i) })
@@ -81,7 +86,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: 
     if (on.rsi) { const rs = rsi(closes); const l = line(rs, '#0ea5e9', pane, 2); l.createPriceLine({ price: 70, color: '#dc262688', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: '' }); l.createPriceLine({ price: 30, color: '#16a34a88', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: '' }); pane++ }
     if (on.macd) { const m = macd(closes); const hs = ch.addSeries(HistogramSeries, { priceLineVisible: false, lastValueVisible: false }, pane); hs.setData(data.map((b, i) => ({ time: T(b), value: m.hist[i], color: m.hist[i] >= 0 ? '#16a34a88' : '#dc262688' })).filter(p => !isNaN(p.value))); line(m.line, '#0ea5e9', pane); line(m.sig, '#f59e0b', pane); pane++ }
     const pl = (price: number, color: string, title: string, dash = true) => c.createPriceLine({ price, color, lineWidth: 1, lineStyle: dash ? LineStyle.Dashed : LineStyle.Solid, axisLabelVisible: true, title })
-    if (on.lv && !intraday) { const rr = read(bars as Bar[]); for (const [v, cl] of [[rr.piv.r1, '#dc2626'], [rr.piv.s1, '#16a34a'], [rr.hi52, '#dc262666'], [rr.lo52, '#16a34a66']] as const) pl(v, cl, '', true) }
+    if (on.lv && !intraday && bars && bars.length > 60) { const rr = read(bars as Bar[]); for (const [v, cl] of [[rr.piv.r1, '#dc2626'], [rr.piv.s1, '#16a34a'], [rr.hi52, '#dc262666'], [rr.lo52, '#16a34a66']] as const) pl(v, cl, '', true) }
     const marks: SeriesMarker<Time>[] = []
     if (mine) {
       for (const v of mine.levels) pl(v.p, v.c, v.t)
@@ -114,7 +119,8 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: 
   }, [ref, data, on, ownOn, vis, full, pineRes, row, pks, intraday, mine])
   useEffect(() => { setSel(null) }, [data])
   if (bars === undefined) return <div className="card"><p className="note">{t.loading}</p></div>
-  if (!bars) return <div className="card"><p className="note">{ar ? 'مفيش تاريخ أسعار للسهم ده لسه' : 'No chart history for this stock yet'}</p></div>
+  if (noDaily && intra === undefined) return <div className="card"><p className="note">{t.loading}</p></div>
+  if (!data) return <div className="card"><p className="note">{sym === 'RMTV' ? (ar ? 'إدراج جديد، لا يوجد تاريخ بعد' : 'New listing, no history yet') : ar ? 'مفيش تاريخ أسعار للسهم ده لسه' : 'No chart history for this stock yet'}</p></div>
 
   const si = data ? Math.min(sel ?? data.length - 1, data.length - 1) : 0, cb = data ? data[si] : null, pc = data && si > 0 ? data[si - 1][4] : cb ? cb[1] : 0
   const step = (d: number) => { if (!data) return; const i = Math.max(0, Math.min(data.length - 1, si + d)); setSel(i); try { chR.current?.setCrosshairPosition(data[i][4], data[i][0] as UTCTimestamp, srR.current as ISeriesApi<'Candlestick'>); const ts = chR.current?.timeScale(), r = ts?.getVisibleLogicalRange(); if (ts && r && (i < r.from + 1 || i > r.to - 1)) ts.scrollToPosition(i - data.length + 1 + (r.to - r.from) / 2, false) } catch { /* ignore */ } }
@@ -176,5 +182,5 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: 
         {pks.length > 0 && <p className="note">{x.picks}: {pks.map(p => p.date.slice(5) + ' (' + p.st + ')').join(' · ')}</p>}
         <p className="note">{x.ownHint}</p></div>}
     </>}
-    <p className="note">{x.bars}: {new Date(bars[bars.length - 1][0] * 1000).toISOString().slice(0, 10)}{price ? '' : ''}</p></div>
+    {!noDaily && <p className="note">{x.bars}: {new Date(data[data.length - 1][0] * 1000).toISOString().slice(0, 10)}</p>}</div>
 }
