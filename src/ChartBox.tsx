@@ -1,8 +1,8 @@
 import { createChart, createSeriesMarkers, CandlestickSeries, HistogramSeries, LineSeries, LineStyle, type IChartApi, type ISeriesApi, type SeriesMarker, type UTCTimestamp, type Time } from 'lightweight-charts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { boll, macd, read, rsi, sma, ema, weekly, type Bar } from './ind'
-import { md } from './Chat'
-import { analyze, loadPicks, loadScanRow, type P, type SR } from './own'
+import { getMine, setMine, type Draw as AD } from './anl'
+import { loadPicks, loadScanRow, type P, type SR } from './own'
 import { EXAMPLES, run as runPine } from './pine'
 
 type Dr = { k: 'line' | 'h' | 'rect' | 'pen'; c: string; pts: { l: number; p: number }[] }
@@ -15,7 +15,7 @@ const L = {
 }
 const f2 = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 3 : 2 })
 
-export function ChartBox({ bars, t, sym, lang, price }: { bars: Bar[] | null | undefined; t: Record<string, string>; sym: string; lang: string; price: number }) {
+export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: () => void; bars: Bar[] | null | undefined; t: Record<string, string>; sym: string; lang: string; price: number }) {
   const ar = lang === 'ar', x = L[ar ? 'ar' : 'en']
   const [full, setFull] = useState(false)
   const chR = useRef<IChartApi | null>(null), srR = useRef<ISeriesApi<'Candlestick'> | null>(null)
@@ -28,13 +28,14 @@ export function ChartBox({ bars, t, sym, lang, price }: { bars: Bar[] | null | u
   const [ownOn, setOwnOn] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('own2') || '') } catch { return { zone: true, picks: true } } })
   const [panel, setPanel] = useState<'draw' | 'pine' | 'own' | 'ind'>('ind')
   const [ref, setRef] = useState<HTMLDivElement | null>(null)
-  const [an, setAn] = useState<{ busy?: boolean; text?: string; err?: string } | null>(null)
+  const [mine, setMineS] = useState<AD | null>(() => getMine(sym))
+  useEffect(() => { const f = () => setMineS(getMine(sym)); f(); window.addEventListener('an-change', f); return () => window.removeEventListener('an-change', f) }, [sym])
   const [row, setRow] = useState<SR | null>(null), [pks, setPks] = useState<P[]>([])
   const [code, setCode] = useState(() => localStorage.getItem('pine2') || ''), [applied, setApplied] = useState('')
   const setI = (k: string) => setOn(o => { const n = { ...o, [k]: !o[k] }; localStorage.setItem('ind2', JSON.stringify(n)); return n })
   const setO = (k: string) => setOwnOn(o => { const n = { ...o, [k]: !o[k] }; localStorage.setItem('own2', JSON.stringify(n)); return n })
   const intraday = (tf === '1D' || tf === '1W') && !!intra
-  useEffect(() => { setAn(null); setRow(null); setPks([]); setIntra(undefined); loadScanRow(sym).then(setRow); loadPicks(sym).then(setPks) }, [sym])
+  useEffect(() => { setRow(null); setPks([]); setIntra(undefined); loadScanRow(sym).then(setRow); loadPicks(sym).then(setPks) }, [sym])
   useEffect(() => { if ((tf === '1D' || tf === '1W') && intra === undefined) import('./own').then(m => m.loadIntra(sym)).then(setIntra) }, [tf, sym, intra])
   const data = useMemo(() => {
     if (!bars) return null
@@ -76,6 +77,10 @@ export function ChartBox({ bars, t, sym, lang, price }: { bars: Bar[] | null | u
     const pl = (price: number, color: string, title: string, dash = true) => c.createPriceLine({ price, color, lineWidth: 1, lineStyle: dash ? LineStyle.Dashed : LineStyle.Solid, axisLabelVisible: true, title })
     if (on.lv && !intraday) { const rr = read(bars as Bar[]); for (const [v, cl] of [[rr.piv.r1, '#dc2626'], [rr.piv.s1, '#16a34a'], [rr.hi52, '#dc262666'], [rr.lo52, '#16a34a66']] as const) pl(v, cl, '', true) }
     const marks: SeriesMarker<Time>[] = []
+    if (mine) {
+      for (const v of mine.levels) pl(v.p, v.c, v.t)
+      if (!intraday) for (const l of mine.lines) { const s = ch.addSeries(LineSeries, { color: l.c, lineWidth: 2, lineStyle: LineStyle.Dashed, priceLineVisible: false, lastValueVisible: false }); s.setData([{ time: l.a[0] as UTCTimestamp, value: l.a[1] }, { time: l.b[0] as UTCTimestamp, value: l.b[1] }]) }
+    }
     // our site's own indicators
     if (ownOn.zone && row && row.zlo != null && row.zhi != null && row.sig !== 'N') { pl(row.zlo, '#16a34a', ar ? 'دخول' : 'Entry'); pl(row.zhi, '#16a34a', ar ? 'دخول' : 'Entry'); if (row.stop) pl(row.stop, '#dc2626', ar ? 'وقف' : 'Stop'); if (row.tgt) pl(row.tgt, '#2563eb', ar ? 'هدف' : 'Target') }
     if (ownOn.picks && !intraday) pks.forEach(p => {
@@ -100,15 +105,10 @@ export function ChartBox({ bars, t, sym, lang, price }: { bars: Bar[] | null | u
     ch.timeScale().setVisibleLogicalRange({ from: Math.max(0, data.length - n), to: data.length + 2 })
     const ro = new ResizeObserver(() => ch.applyOptions({ width: ref.clientWidth })); ro.observe(ref)
     return () => { ro.disconnect(); ch.remove() }
-  }, [ref, data, on, ownOn, vis, full, pineRes, row, pks, intraday])
+  }, [ref, data, on, ownOn, vis, full, pineRes, row, pks, intraday, mine])
   if (bars === undefined) return <div className="card"><p className="note">{t.loading}</p></div>
   if (!bars) return <div className="card"><p className="note">{t.chartNo}</p></div>
 
-  const ask = async () => {
-    setAn({ busy: true })
-    const r = await analyze(sym, lang)
-    setAn(r.ok ? { text: r.text } : { err: r.status === 429 ? x.rate : x.fail })
-  }
   const ev = (e: React.PointerEvent) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); const px = e.clientX - r.left, py = e.clientY - r.top; const l = chR.current?.timeScale().coordinateToLogical(px), p = srR.current?.coordinateToPrice(py); return l == null || p == null ? null : { l: l as number, p: p as number } }
   const xy = (q: { l: number; p: number }) => ({ x: chR.current?.timeScale().logicalToCoordinate(q.l as never) ?? -99, y: srR.current?.priceToCoordinate(q.p) ?? -99 })
   const down = (e: React.PointerEvent) => { if (!tool) return; const q = ev(e); if (!q) return; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); setCur({ k: tool, c: col, pts: tool === 'pen' ? [q] : [q, q] }) }
@@ -126,11 +126,11 @@ export function ChartBox({ bars, t, sym, lang, price }: { bars: Bar[] | null | u
 
   return <div className={'card chartbox' + (full ? ' full' : '')}>
     <div className="chead"><button className="btn sm" onClick={() => setFull(f => !f)}>{full ? x.shrink : x.expand}</button><span className="sp" />
-      <button className="btn sm pri" disabled={an?.busy} onClick={ask}>{an?.busy ? x.analyzing : x.analyze}</button></div>
-    {an && !an.busy && <div className="anbox">{an.err ? <p className="note">{an.err}</p> : md(an.text || '')}</div>}
+      <button className="btn sm pri" onClick={onAnalyze}>{x.analyze}</button></div>
+    {mine && <div className="chips"><button className="on" onClick={() => setMine(sym, null)}>{ar ? 'إزالة رسم التحليل' : 'Remove analysis drawing'}</button></div>}
     {(tf === '1D' || tf === '1W') && intra === null && <p className="note">{x.noIntra}</p>}
     <div className="cwrap" onPointerMove={() => bump(n => n + 1)} onWheel={() => bump(n => n + 1)}><div ref={setRef} dir="ltr" />
-      <svg className={'ov' + (tool ? ' act' : '')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{[...drs, ...(cur ? [cur] : [])].map(shape)}</svg></div>
+      <svg className={'ov' + (tool ? ' act' : '')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{mine?.zones.map((z, i) => { const y1 = srR.current?.priceToCoordinate(z.hi), y2 = srR.current?.priceToCoordinate(z.lo); return y1 == null || y2 == null ? null : <g key={'z' + i}><rect x={0} y={y1} width={ref?.clientWidth || 0} height={Math.max(2, y2 - y1)} fill={z.c + '26'} stroke={z.c + '77'} /><text x={6} y={y1 - 3} fontSize="10" fill={z.c}>{z.t}</text></g> })}{[...drs, ...(cur ? [cur] : [])].map(shape)}</svg></div>
     {tfRow}
     <div className="chips tog">{togKeys.map(k => <button key={k} className={on[k] ? 'on' : ''} onClick={() => setI(k)}>{x.tog[k]}</button>)}</div>
     {full && <>

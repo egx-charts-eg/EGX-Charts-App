@@ -83,3 +83,6 @@ nav.tabs button.on{color:var(--ac)}nav.tabs button.on svg{stroke-width:2.3}
 .perr{color:#dc2626;font-size:.84rem;margin:6px 0}
 .kv2 .lbl{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd);font-size:.88rem}
 .up{color:#16a34a}.dn{color:#dc2626}
+.cards2{grid-template-columns:1fr}.mini{padding:16px}
+.verdict h2{font-size:1.1rem}.vok{border-color:#16a34a;background:#16a34a12}.vno{border-color:var(--bd)}.rs{margin:6px 0;font-size:.9rem}
+.seg+.card,.seg+.cards2{margin-top:2px}

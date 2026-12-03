@@ -4,6 +4,7 @@ import { read, type Bar } from './ind'
 import { NewsList } from './Relay'
 import { StatsBox } from './Old'
 import { ChartBox } from './ChartBox'
+import { Analysis } from './Analysis'
 import { Pill, big, fmt, nm, type Alert, type Pick, type Row, type Trade } from './util'
 
 type M = { pe?: number; pb?: number; eps?: number; roe?: number; dy?: number; de?: number; pw?: number; pm?: number; py?: number }
@@ -13,7 +14,7 @@ const X = {
 }
 
 export function Detail({ r, t, lang, close, addTrade, addAlert, fav, toggleFav, askAi }: { askAi: (s: string) => void; r: Row; t: Record<string, string>; lang: string; close: () => void; addTrade: (x: Trade) => void; addAlert: (a: Alert) => void; fav: boolean; toggleFav: () => void }) {
-  const x = X[lang as 'ar' | 'en']; const [tab, setTab] = useState('overview')
+  const x = X[lang as 'ar' | 'en']; const [tab, setTab] = useState('overview'); const [showAn, setShowAn] = useState(false)
   const [bars, setBars] = useState<Bar[] | null | undefined>(undefined)
   const [pk, setPk] = useState<Pick | null>(null); const [met, setMet] = useState<M | null>(null)
   const [ap, setAp] = useState(''); const [qty, setQty] = useState(''); const [bp, setBp] = useState('')
@@ -33,7 +34,7 @@ export function Detail({ r, t, lang, close, addTrade, addAlert, fav, toggleFav, 
     <div className="pad">
       <div className="hero"><div className="bigp" dir="ltr">{fmt(r.p)}<small> {t.egp}</small></div><Pill n={r.ch} />
         <span className="badge">{r.src === 'live' ? '● LIVE' : x.delayed}</span></div>
-      <ChartBox bars={bars} t={t} sym={r.t} lang={lang} price={r.p} />
+      <ChartBox bars={bars} t={t} sym={r.t} lang={lang} price={r.p} onAnalyze={() => setShowAn(true)} />
       <div className="strip"><div><small>{t.hi}</small><b className="up" dir="ltr">{fmt(r.h)}</b></div><div><small>{t.lo}</small><b className="dn" dir="ltr">{fmt(r.l)}</b></div><div><small>{t.open}</small><b dir="ltr">{fmt(r.o)}</b></div><div><small>{x.liq}</small><b dir="ltr">{big(r.val)}</b></div><div><small>{t.vol}</small><b dir="ltr">{big(r.v)}</b></div></div>
       <NewsList lang={lang} limit={8} match={{ t: r.t, ar: r.ar || '' }} title={lang === 'ar' ? 'أخبار السهم' : 'Stock news'} />
       <div className="seg">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
@@ -47,7 +48,7 @@ export function Detail({ r, t, lang, close, addTrade, addAlert, fav, toggleFav, 
         <div className="card"><h2>{t.addTrade}</h2><div className="frm"><input type="number" inputMode="decimal" placeholder={t.qty} value={qty} onChange={e => setQty(e.target.value)} /><input type="number" inputMode="decimal" placeholder={t.buy} value={bp} onChange={e => setBp(e.target.value)} /><button className="btn pri" onClick={() => +qty > 0 && +bp > 0 && addTrade({ t: r.t, qty: +qty, buy: +bp, at: Date.now() })}>{t.addBtn}</button></div></div>
         <div className="card"><h2>{t.ai}</h2><button className="btn pri" onClick={() => askAi(r.t)}>{t.aiBtn}</button><p className="note">{lang === 'ar' ? 'بيفتح المساعد على السهم ده.' : 'Opens the assistant on this stock.'}</p></div></>}
       <p className="note">{t.scoreNote}</p>
-    </div></div>
+    </div>{showAn && <Analysis sym={r.t} name={nm(r, lang)} bars={bars} price={r.p} lang={lang} close={() => setShowAn(false)} askAi={askAi} />}</div>
 }
 
 function Gauge({ v, lo, hi, mark }: { v: number; lo: number; hi: number; mark?: number[] }) {
