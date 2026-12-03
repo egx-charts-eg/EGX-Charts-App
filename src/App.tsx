@@ -91,7 +91,7 @@ export default function App() {
       {!data ? <div className="card">{err ? t.err : t.loading}</div> : <>
         {fallback ? <div className="warn">{lang === 'ar' ? `السيرفر مش متاح دلوقتي. البيانات من ${Math.round(ageMin)} دقيقة فاتت.` : `Server unavailable. Showing data from ${Math.round(ageMin)} min ago.`}</div> : ageMin > 90 && isOpen && <div className="warn">{h.stale} {Math.round(ageMin)} {lang === 'ar' ? 'دقيقة' : 'min'}</div>}
         {tab === 'home' && <Home d={data} t={t} h={h} lang={lang} open={openStock} go={go} />}
-        {tab === 'market' && <Market d={data} t={t} h={h} lang={lang} favs={favs} toggle={toggle} open={openStock} />}
+        {tab === 'market' && <Market sub={sub} d={data} t={t} h={h} lang={lang} favs={favs} toggle={toggle} open={openStock} />}
         {tab === 'chat' && <Chat d={data} lang={lang} sym={csym} setSym={setCsym} auto={auto} onOpen={(s) => { const r = data.rows.find(y => y.t === s); if (r) openStock(r) }} />}
         {tab === 'opp' && <Opps d={data} t={t} lang={lang} open={openStock} favs={favs} toggle={toggle} />}
         {tab === 'more' && <More d={data} t={t} h={h} lang={lang} sub={sub} setSub={setSub} theme={theme} setTheme={setTheme} setLang={setLang} fs={fs} setFs={setFs} trades={trades} setTrades={setTrades} alerts={alerts} setAlerts={setAlerts} hist={hist} open={openStock} />}
@@ -112,7 +112,7 @@ const names = (): Promise<Record<string, Partial<Row>>> => _names ||= fetch('dat
 function RowItem({ r, lang, open, fav, toggle }: { r: Row; lang: string; open: (r: Row) => void; fav?: boolean; toggle?: () => void }) {
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
-    <div className="n"><b>{r.t}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}</b><span>{nm(r, lang)}</span>{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}</div>
+    <div className="n"><b>{r.t}{r.nt === 1 && <em className="catag">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</em>}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}</b><span>{nm(r, lang)}</span>{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}</div>
     <div className="p"><b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b><Pill n={r.ch} />{r.src && <small className={r.src === 'live' ? 'up' : 'mut'}>{r.src === 'live' ? '● LIVE' : '◷ ' + Math.max(1, Math.round((r.age || 0) / 60)) + 'm'}</small>}</div></div>
 }
 type RIdx = { symbol: string; nameAr: string; value: number; change: number; changePercent: number }
@@ -129,7 +129,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   const by0 = Object.fromEntries(d.rows.map(r => [r.t, r]))
   const up = d.rows.filter(r => r.ch > 0.0001).length, dn = d.rows.filter(r => r.ch < -0.0001).length, fl = d.rows.length - up - dn
   const turn = d.rows.reduce((s, r) => s + (r.val || 0), 0)
-  const sorted = (f: (a: Row, b: Row) => number, moved = false) => [...d.rows].filter(r => r.val > 1e6 && avgOk(r) && (!moved || r.mv !== 0)).sort(f).slice(0, 6)
+  const sorted = (f: (a: Row, b: Row) => number, moved = false) => [...d.rows].filter(r => moved ? r.mv === 1 : (r.val > 1e6 && avgOk(r))).sort(f).slice(0, 8)
   const list = mv === 'gain' ? sorted((a, b) => b.ch - a.ch, true) : mv === 'lose' ? sorted((a, b) => a.ch - b.ch, true) : sorted((a, b) => b.val - a.val)
   const qa: [string, string, () => void][] = [['search', h.qa[0], () => go('market')], ['target', h.qa[1], () => go('opp')], ['spark', h.qa[2], () => go('opp', 'tmrw')], ['list', h.qa[3], () => go('more', 'trades')]]
   return <>
@@ -142,17 +142,18 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
       <div className="bar"><i style={{ flex: up, background: 'var(--up)' }} /><i style={{ flex: fl, background: '#94a3b8' }} /><i style={{ flex: dn, background: 'var(--dn)' }} /></div>
       <div className="trio"><span className="up">{t.up} {up}</span><span className="mut">{t.flat} {fl}</span><span className="dn">{t.down} {dn}</span></div></div>
     {scan && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{scan.picks.filter(p => by0[p.t]).slice(0, 5).map(p => { const r = by0[p.t]; return <div className="row" key={p.t} onClick={() => open(r)}><div className="n"><b>{p.t}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{p.score}<small>/100</small></b><small className="mut" dir="ltr">{fmt(p.entryLo)} - {fmt(p.entryHi)}</small></div></div> })}</div><p className="note px">{t.scoreNote}</p></>}
-    <Sec title={h.movers} />
+    <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
     <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
     <div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div></>
 }
 
-function Market({ d, t, h, lang, favs, toggle, open }: { d: Data; t: Record<string, string>; h: (typeof H)['ar']; lang: string; favs: string[]; toggle: (id: string) => void; open: (r: Row) => void }) {
+function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record<string, string>; h: (typeof H)['ar']; lang: string; favs: string[]; toggle: (id: string) => void; open: (r: Row) => void; sub?: string }) {
   const [q, setQ] = useState(''); const [sort, setSort] = useState('liquid'); const [sec, setSec] = useState(''); const [view, setView] = useState('prices'); const [onlyFav, setOnlyFav] = useState(false)
   const [lim, setLim] = useState(60); const idx = useIdx(d)
+  useEffect(() => { if (sub === 'gainers' || sub === 'losers' || sub === 'liquid') { setSort(sub); setView('prices'); setSec(''); setQ('') } else if (sub === 'indices' || sub === 'sectors') setView(sub) }, [sub])
   const secs = useMemo(() => [...new Set(d.rows.map(secKey).filter(Boolean))].sort((a, b) => secName(a, lang).localeCompare(secName(b, lang))), [d, lang])
   const rows = useMemo(() => {
-    const r = d.rows.filter(x => (sort !== 'gainers' && sort !== 'losers' || x.mv !== 0) && (!onlyFav || favs.includes(x.t)) && (!sec || secKey(x) === sec) && (x.t + x.en + x.ar).toLowerCase().includes(q.toLowerCase()))
+    const r = d.rows.filter(x => (sort !== 'gainers' && sort !== 'losers' || x.mv === 1) && (!onlyFav || favs.includes(x.t)) && (!sec || secKey(x) === sec) && (x.t + x.en + x.ar).toLowerCase().includes(q.toLowerCase()))
     const s: Record<string, (a: Row, b: Row) => number> = { liquid: (a, b) => b.val - a.val, gainers: (a, b) => b.ch - a.ch, losers: (a, b) => a.ch - b.ch, az: (a, b) => a.t.localeCompare(b.t) }
     return r.sort(s[sort])
   }, [d, q, sort, sec, favs, onlyFav, lang])
