@@ -149,12 +149,12 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { nt?: boolea
     <div className="chead"><button className="btn sm" onClick={() => setFull(f => !f)}>{full ? x.shrink : x.expand}</button><span className="sp" />
       <button className="btn sm pri" onClick={onAnalyze}>{x.analyze}</button></div>
     {mine && <div className="anban"><span>{ar ? 'التحليل مرسوم على الشارت' : 'Analysis is drawn on the chart'}</span><button className="btn sm" onClick={() => setMine(sym, null)}>{ar ? 'إزالة الرسم' : 'Remove drawing'}</button></div>}
-    {wantI && intra === null && <p className="note">{x.noIntra}</p>}
     {data && data.length < 20 && !(wantI && intra === null) && <p className="note">{ar ? 'تاريخ قصير' : 'Short history'}</p>}
     {infoBar}
     <div className="cwrap" onPointerDown={pick} onPointerMove={e => { bump(n => n + 1); if (e.pointerType === 'touch') pick(e) }} onWheel={() => bump(n => n + 1)}><div ref={setRef} dir="ltr" />
       <svg className={'ov' + (tool ? ' act' : '')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{mine?.zones.map((z, i) => { const y1 = srR.current?.priceToCoordinate(z.hi), y2 = srR.current?.priceToCoordinate(z.lo); return y1 == null || y2 == null ? null : <g key={'z' + i}><rect x={0} y={y1} width={ref?.clientWidth || 0} height={Math.max(2, y2 - y1)} fill={z.c + '26'} stroke={z.c + '77'} /><text x={6} y={y1 - 3} fontSize="10" fill={z.c}>{z.t}</text></g> })}{[...drs, ...(cur ? [cur] : [])].map(shape)}</svg></div>
     {tfRow}
+    {wantI && !noDaily && intra === null && <p className="note">{ar ? 'لا توجد بيانات 15 دقيقة لهذا السهم، يعرض اليومي' : 'No 15-minute data for this stock, showing daily'}</p>}
     <div className="chips tog">{togKeys.map(k => <button key={k} className={on[k] ? 'on' : ''} onClick={() => setI(k)}>{x.tog[k]}</button>)}</div>
     {full && <>
       <div className="seg">{([['draw', x.draw], ['pine', x.pine], ['own', x.own]] as const).map(([k, l]) => <button key={k} className={panel === k ? 'on' : ''} onClick={() => setPanel(k)}>{l}</button>)}</div>

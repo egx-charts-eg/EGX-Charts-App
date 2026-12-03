@@ -97,11 +97,13 @@ function Levels({ rd, pk, r, x, t }: { rd: ReturnType<typeof read> | null; pk: P
 function Fund({ r, met, rd, x, t }: { r: Row; met: M | null; rd: ReturnType<typeof read> | null; x: typeof X.ar; t: Record<string, string> }) {
   const f = (v: number | null | undefined, d = 2, s = '') => v == null || isNaN(v as number) ? '-' : fmt(v, d) + s
   const perf = (v: number | null | undefined) => v == null ? <span className="mut">-</span> : <Pill n={v} />
-  const ks = ([[t.mcap, r.mc ? big(r.mc) : '-'], [x.pe, f(met?.pe)], [x.pb, f(met?.pb)], [x.eps, f(met?.eps)], [x.roe, f(met?.roe, 1, '%')], [x.dy, f(met?.dy, 2, '%')], [x.de, f(met?.de)], [x.r52, rd ? `${fmt(rd.lo52)} - ${fmt(rd.hi52)}` : '-']] as [string, string][]).filter(([, b]) => b !== '-')
-  const pf = ([[x.pw, met?.pw], [x.pm, met?.pm], [x.py, met?.py]] as [string, number | null | undefined][]).filter(([, v]) => v != null)
+  const ok = (v: number | null | undefined, max: number, neg = false) => v == null || isNaN(v) || v > max || (!neg && v < -max) ? null : v
+  const pe = ok(met?.pe, 1000, true), dy = ok(met?.dy, 50), pw = ok(r.perf?.pw ?? met?.pw, 500), pm = ok(r.perf?.pm ?? met?.pm, 500), py = ok(r.perf?.py ?? met?.py, 500)
+  const ks = ([[t.mcap, r.mc ? big(r.mc) : '-'], [x.pe, f(pe)], [x.pb, f(met?.pb)], [x.eps, f(met?.eps)], [x.roe, f(met?.roe, 1, '%')], [x.dy, f(dy, 2, '%')], [x.de, f(met?.de)], [x.r52, rd ? `${fmt(rd.lo52)} - ${fmt(rd.hi52)}` : '-']] as [string, string][]).filter(([, b]) => b !== '-')
+  const pf = ([[x.pw, pw], [x.pm, pm], [x.py, py]] as [string, number | null | undefined][]).filter(([, v]) => v != null)
   return <>
     {ks.length > 0 && <div className="card"><h2>{x.keyStats}</h2>{ks.map(([a, b]) => <div className="lbl" key={a}><span className="mut">{a}</span><b dir="ltr">{b}</b></div>)}</div>}
     {pf.length > 0 && <div className="card"><h2>{x.perf}</h2>{pf.map(([a, v]) => <div className="lbl" key={a}><span className="mut">{a}</span>{perf(v)}</div>)}</div>}
-    {(!met || (!ks.length && !pf.length)) && <p className="note">{x.noFund}</p>}</>
+    {((!met && !r.perf) || (!ks.length && !pf.length)) && <p className="note">{x.noFund}</p>}</>
 }
 
