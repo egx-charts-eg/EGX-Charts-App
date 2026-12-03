@@ -16,6 +16,17 @@ for (const r of mk.rows) {
   const o = { pw: pc(at(shift(ld, d => d.setUTCDate(d.getUTCDate() - 7)))), pm: pc(at(shift(ld, d => d.setUTCMonth(d.getUTCMonth() - 1)))), py: pc(at(shift(ld, d => d.setUTCFullYear(d.getUTCFullYear() - 1)))), asOf: ld };
   perf[r.t] = o; n++;
 }
+// chart warnings: a daily file that disagrees with the live price, or has a one-day move no EGX limit allows (unadjusted split, re-listing, bad bar). Never guessed away; flagged for the UI.
+for (const r of mk.rows) {
+  delete r.chartWarn; delete r.chartWarnDate
+  let b; try { b = JSON.parse(fs.readFileSync(new URL('h/' + r.t + '.json', D))); } catch { continue; }
+  if (!b.length) continue
+  const cl = b[b.length - 1][4]
+  if (r.p > 0 && cl > 0 && Math.abs(cl / r.p - 1) > 0.25) { r.chartWarn = 'mismatch'; continue }
+  for (let k = b.length - 1; k >= 1; k--) { const q = b[k - 1][4] ? b[k][4] / b[k - 1][4] : 1; if (q > 1.67 || q < 0.6) { r.chartWarn = 'jump'; r.chartWarnDate = dkey(b[k][0]); break } }
+  const q = perf[r.t]
+  if (q && r.chartWarn === 'jump') { const d = r.chartWarnDate; const ld = dkey(b[b.length - 1][0]); if (d >= shift(ld, x => x.setUTCDate(x.getUTCDate() - 7))) q.pw = null; if (d >= shift(ld, x => x.setUTCMonth(x.getUTCMonth() - 1))) q.pm = null; if (d >= shift(ld, x => x.setUTCFullYear(x.getUTCFullYear() - 1))) q.py = null }
+}
 for (const r of mk.rows) { const q = perf[r.t]; r.perf = q ? { pw: q.pw, pm: q.pm, py: q.py } : { pw: null, pm: null, py: null }; }
 fs.writeFileSync(new URL('market.json', D), JSON.stringify(mk));
 fs.writeFileSync(new URL('perf.json', D), JSON.stringify({ source: 'own daily files (TradingView chart feed, split-adjusted)', updated: new Date().toISOString(), perf }));
