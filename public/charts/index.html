@@ -97,7 +97,8 @@
   </aside>
 </main>
 <footer id="about">TradinGo Charts</footer>
-<script>try{var m=/^#\/?([A-Za-z0-9.\-]+)/.exec(location.hash);if(m)localStorage.setItem('egx.sym',JSON.stringify(m[1].toUpperCase()));var l=JSON.parse(localStorage.getItem('lang')||'null');if((l==='ar'||l==='en')&&!sessionStorage.getItem('egx.langset')){localStorage.setItem('egx.lang',JSON.stringify(l));sessionStorage.setItem('egx.langset','1')}}catch(e){}</script>
+<script>try{var m=/^#\/?([A-Za-z0-9.\-]+)/.exec(location.hash);if(m)localStorage.setItem('egx.sym',JSON.stringify(m[1].toUpperCase()));sessionStorage.setItem('egx.fromStock','1');var l=JSON.parse(localStorage.getItem('lang')||'null');if((l==='ar'||l==='en')&&!sessionStorage.getItem('egx.langset')){localStorage.setItem('egx.lang',JSON.stringify(l));sessionStorage.setItem('egx.langset','1')}}catch(e){}</script>
+<script>document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("backApp");if(b)b.addEventListener("click",function(e){var f=sessionStorage.getItem("egx.fromStock");if(f){e.preventDefault();var s="";try{s=JSON.parse(localStorage.getItem("egx.sym")||"\"\"")}catch(x){}sessionStorage.removeItem("egx.fromStock");location.href="../#/stock/"+encodeURIComponent(s)}})})</script>
 <script src="vendor/lightweight-charts.js?v=77dffdcb"></script>
 <script src="ta.js?v=77dffdcb"></script>
 <script src="https://egx-charts-eg.github.io/egx-charts/data/symbols.js?v=77dffdcb"></script>
