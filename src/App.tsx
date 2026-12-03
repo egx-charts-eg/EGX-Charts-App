@@ -3,7 +3,7 @@ import { Investors, NewsList, Setups, Tomorrow, useHas } from './Relay'
 import { Detail } from './Stock'
 import { Chat } from './Chat'
 import { PicksLog } from './Picks'
-import { Opps as OldOpps, Screener } from './Old'
+import { Screener } from './Old'
 import { Fair } from './Fair'
 import { Pill, big, fmt, fmtP, nm, type Alert, type Pick, type Row, type Trade } from './util'
 
@@ -17,7 +17,6 @@ const T: Record<string, Record<string, string>> = {
   en: { home: 'Home', market: 'Market', opp: 'Opportunities', more: 'More', fav: 'Favorites', indices: 'Indices', breadth: 'Market breadth', up: 'Up', flat: 'Flat', down: 'Down', turnover: 'Turnover', gainers: 'Top gainers', losers: 'Top losers', liquid: 'Most liquid', az: 'A-Z', search: 'Search name or ticker', all: 'All', sectors: 'Sectors', price: 'Price', vol: 'Volume', value: 'Value', mcap: 'Market cap', hi: 'High', lo: 'Low', open: 'Open', theme: 'Theme', lang: 'Language', auto: 'Auto', dark: 'Dark', light: 'Light', delayed: 'Prices are delayed about 15 minutes. Not investment advice. Check the price on your broker before trading.', updated: 'Updated', soon: 'Soon', nofav: 'No favorites yet. Tap the star next to a stock.', egp: 'EGP', close: 'Close', tools: 'Tools', soonList: 'Coming: official news, investor summary, analysis history, accounts and sync, push, AI analysis.', oppSoon: 'The opportunity scanner is being built. It will show entry, stop and target, labelled as a price signal, not a guarantee.', chart: 'Chart', chartNo: 'No price history for this stock', daily: 'Daily chart', lastBar: 'Last bar',  scoreNote: 'A rule-based price screen on verified daily bars. The score out of 100 only counts technical conditions. It is not a forecast or a guarantee. Past tests found no proven predictive edge.', asOf: 'Data as of', entry: 'Entry', stop: 'Stop', tgt: 'Target', risk: 'Risk', excl: 'Excluded', exclN: 'excluded stocks', trades: 'Open trades', addTrade: 'Add trade', qty: 'Quantity', buy: 'Buy price', pl: 'P/L', del: 'Delete', noTrades: 'No trades yet. Add one from a stock detail.', analysis: 'Technical analysis', aboveSma50: 'Above SMA 50', sma50AboveSma200: 'SMA 50 above 200', rsiHealthy: 'Healthy RSI', near20dHigh: 'Near 20-day high', volumeUp: 'Volume above normal', near52wHigh: 'Near 52-week high', illiquid: 'Low liquidity', lowScore: 'Score below 60', wideStop: 'Stop too wide', stale: 'Stale data', short: 'Short history', mismatch: 'Price mismatch', noScan: 'Not in the current opportunities', basis: 'Levels computed from the close of', nowP: 'Now', extended: 'Already extended (far from an entry)', rulesNote: 'These levels are recalculated daily from the last verified close with a simple ATR rule. They are not the same rule as the picks log on the charts site, so a stock can differ between the two.', addBtn: 'Add trade' , alerts: 'Alerts', alertAbove: 'Alert when price rises above', alertBelow: 'Alert when price falls below', addAlert: 'Add alert', fired: 'Triggered', noAlerts: 'No alerts.', alertNote: 'Alerts work while the app is open. Notifications when closed need the server (accounts phase).', zoneBelow: 'Price is below the entry zone', zoneIn: 'Price is inside the entry zone', zoneAbove: 'Price is above the entry zone', livePrice: 'Current price', history: 'Analysis history', noHist: 'Nothing yet. Open any stock and it is logged here.', clearHist: 'Clear history', ai: 'AI analysis', aiOff: 'Not enabled yet: needs a Gemini key on the server. AI analysis is an automated opinion, not investment advice.', aiBtn: 'Analyze stock', tabAll: 'All', tabIn: 'In entry zone', tabWait: 'Outside zone (wait)', sectorsTab: 'Sectors', investorsTab: 'Investors', newsTab: 'News', setupsTab: 'Today setups', tmrwTab: 'Tomorrow ideas', scanTab: 'Price screen', indicesTab: 'Indices', stocksTab: 'Stocks', avgCh: 'Avg change', cnt: 'Stocks', topOpp: 'Top opportunities', seeAll: 'See all',loading: 'Loading...', err: 'Could not load data' },
 }
 const ls = <V,>(k: string, d: V): V => { try { return JSON.parse(localStorage.getItem(k) || '') as V } catch { return d } }
-const pc = (n: number) => <span className={n > 0 ? 'up' : n < 0 ? 'dn' : 'mut'} dir="ltr">{n > 0 ? '+' : ''}{fmt(n)}%</span>
 
 const H = {
   ar: { status: ['السوق مفتوح', 'السوق مغلق'], qa: ['تحليل سهم', 'الفرص', 'أفكار الغد', 'صفقاتي'], pulse: 'نبض السوق', topOpp: 'أبرز الفرص اليوم', all: 'الكل', movers: 'حركة الأسهم', gain: 'الأعلى ارتفاعا', lose: 'الأكثر تراجعا', liq: 'الأعلى سيولة', prices: 'الأسعار', indices: 'المؤشرات', sectors: 'القطاعات', investors: 'المستثمرون', stocks: 'سهم', trades: 'الصفقات المفتوحة', alerts: 'التنبيهات', hist: 'سجل التحليلات', settings: 'الإعدادات', fontSize: 'حجم الخط', notif: 'إشعارات المتصفح', notifOn: 'مفعّلة', notifOff: 'تفعيل', notifNo: 'غير مدعومة في المتصفح ده', stale: 'الأسعار ممكن تكون قديمة: آخر تحديث من', news: 'أخبار السوق', favOnly: 'المفضلة', sortAll: 'الكل', moreMenu: 'المزيد', back: 'رجوع', open: 'فتح', mkt: 'السوق المصري', about: 'EGX Market - ترادينجو', ver: 'نسخة تجريبية' },
@@ -71,6 +70,7 @@ export default function App() {
     const get = (u: string) => fetch(u + '?' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json() }).then((d: Data) => { if (!d || !Array.isArray(d.rows) || d.rows.length < 50) throw 0; return d })
     const load = async () => { let fb = false; try { const nm0 = { ...(await names()) }; try { const ov = await (await fetch('data/relay/overview.json')).json(); for (const [k, v] of Object.entries(ov.data.names || {}) as [string, { ar?: string; en?: string; secAr?: string }][]) { const o = nm0[k] || {}; nm0[k] = { ...o, ar: /[\u0600-\u06FF]/.test(o.ar || '') ? o.ar : v.ar || o.ar, en: o.en && !/[\u0600-\u06FF]/.test(o.en) ? o.en : v.en || o.en, secAr: o.secAr || v.secAr } } } catch { /* optional */ } let d: Data; try { d = import.meta.env.VITE_API_BASE ? await get(import.meta.env.VITE_API_BASE + '/api/market') : await get('data/market.json') } catch (e) { if (!import.meta.env.VITE_API_BASE) throw e; d = await get('data/market.json'); fb = true } // server down or wrong shape: fall back to the static snapshot
       if (!d.indices?.length) { try { const s = await get('data/market.json'); d = { ...d, indices: s.indices } } catch { /* keep empty */ } }
+      if (!fb) { try { const st = await get('data/market.json'), m = new Map(st.rows.map(r => [r.t, r])); d = { ...d, rows: d.rows.map(r => { const x = m.get(r.t); return x ? { ...r, ...(x.lastClose != null ? { lastClose: x.lastClose } : {}), ...(x.lastDate ? { lastDate: x.lastDate } : {}), ...(x.perf !== undefined ? { perf: x.perf } : {}), ...(x.chartWarn ? { chartWarn: x.chartWarn } : {}), ...(x.chartWarnDate ? { chartWarnDate: x.chartWarnDate } : {}), ...(x.profile ? { profile: x.profile } : {}) } : r }) } } catch { /* static optional */ } }
       setFallback(fb); setData(norm(d, nm0)) } catch { setErr(true) } }
     let last = 0; const run = () => { if (marketOpen() || Date.now() - last > 55000) { last = Date.now(); load() } }
     run(); const i = setInterval(run, 30000); return () => clearInterval(i)
@@ -93,7 +93,7 @@ export default function App() {
         {tab === 'home' && <Home d={data} t={t} h={h} lang={lang} open={openStock} go={go} />}
         {tab === 'market' && <Market sub={sub} d={data} t={t} h={h} lang={lang} favs={favs} toggle={toggle} open={openStock} />}
         {tab === 'chat' && <Chat d={data} lang={lang} sym={csym} setSym={setCsym} auto={auto} onOpen={(s) => { const r = data.rows.find(y => y.t === s); if (r) openStock(r) }} />}
-        {tab === 'opp' && <Opps d={data} t={t} lang={lang} open={openStock} favs={favs} toggle={toggle} />}
+        {tab === 'opp' && <Opps sub={sub} d={data} t={t} lang={lang} open={openStock} favs={favs} toggle={toggle} />}
         {tab === 'more' && <More d={data} t={t} h={h} lang={lang} sub={sub} setSub={setSub} theme={theme} setTheme={setTheme} setLang={setLang} fs={fs} setFs={setFs} trades={trades} setTrades={setTrades} alerts={alerts} setAlerts={setAlerts} hist={hist} open={openStock} />}
         <p className="foot">{data.delayed === false ? '' : t.delayed + ' · '} {t.updated}: {new Date(data.updated).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo' })}</p>
       </>}
@@ -124,7 +124,8 @@ const IdxCard = ({ i, lang }: { i: RIdx; lang: string }) => <div className="idxc
 const Sec = ({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) => <div className="sec"><h2>{title}</h2>{action && <button onClick={onAction}>{action} ‹</button>}</div>
 
 function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>; h: (typeof H)['ar']; lang: string; open: (r: Row) => void; go: (k: string, s?: string) => void }) {
-  const [scan, setScan] = useState<Scan | null>(null); useEffect(() => { fetch('data/scan.json').then(x => x.json()).then(setScan).catch(() => {}) }, [])
+  const [scan, setScan] = useState<Scan | null>(null); const [su, setSu] = useState<{ symbol: string; grade?: string; entryLow?: number; entryHigh?: number }[] | null | undefined>(undefined)
+  useEffect(() => { fetch('data/setups.json?' + Math.floor(Date.now() / 300000)).then(x => x.ok ? x.json() : null).then(j => setSu(Array.isArray(j?.data?.buySetups) ? j.data.buySetups : null)).catch(() => setSu(null)); fetch('data/scan.json').then(x => x.json()).then(setScan).catch(() => {}) }, [])
   const [mv, setMv] = useState('gain'); const idx = useIdx(d)
   const by0 = Object.fromEntries(d.rows.map(r => [r.t, r]))
   const up = d.rows.filter(r => r.ch > 0.0001).length, dn = d.rows.filter(r => r.ch < -0.0001).length, fl = d.rows.length - up - dn
@@ -141,7 +142,8 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
     <div className="card"><div className="lbl nb"><span className="mut">{t.breadth}</span><b dir="ltr">{big(turn)} {t.egp}</b></div>
       <div className="bar"><i style={{ flex: up, background: 'var(--up)' }} /><i style={{ flex: fl, background: '#94a3b8' }} /><i style={{ flex: dn, background: 'var(--dn)' }} /></div>
       <div className="trio"><span className="up">{t.up} {up}</span><span className="mut">{t.flat} {fl}</span><span className="dn">{t.down} {dn}</span></div></div>
-    {scan && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{scan.picks.filter(p => by0[p.t]).slice(0, 5).map(p => { const r = by0[p.t]; return <div className="row" key={p.t} onClick={() => open(r)}><div className="n"><b>{p.t}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{p.score}<small>/100</small></b><small className="mut" dir="ltr">{fmt(p.entryLo)} - {fmt(p.entryHi)}</small></div></div> })}</div><p className="note px">{t.scoreNote}</p></>}
+    {su && su.length > 0 && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{su.filter(b => by0[b.symbol]).slice(0, 5).map(b => { const r = by0[b.symbol]; return <div className="row" key={b.symbol} onClick={() => open(r)}><div className="n"><b>{b.symbol}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{b.grade || ''}</b>{b.entryLow != null && <small className="mut" dir="ltr">{fmt(b.entryLow)} - {fmt(b.entryHigh || 0)}</small>}</div></div> })}</div></>}
+    {su === null && scan && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{scan.picks.filter(p => by0[p.t]).slice(0, 5).map(p => { const r = by0[p.t]; return <div className="row" key={p.t} onClick={() => open(r)}><div className="n"><b>{p.t}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{p.score}<small>/100</small></b><small className="mut" dir="ltr">{fmt(p.entryLo)} - {fmt(p.entryHi)}</small></div></div> })}</div><p className="note px">{t.scoreNote}</p></>}
     <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
     <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
     <div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div></>
@@ -193,39 +195,18 @@ function More({ d, t, h, lang, sub, setSub, theme, setTheme, setLang, fs, setFs,
     <div className="card"><b>{h.about}</b><p className="note">{t.soonList}</p><p className="note">{h.ver}</p><p className="note" dir="ltr">TradingView Lightweight Charts™ Copyright (c) 2025 TradingView, Inc. <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">https://www.tradingview.com/</a></p></div></>
 }
 
-function Opps({ d, t, lang, open, favs, toggle }: { d: Data; t: Record<string, string>; lang: string; open: (r: Row) => void; favs: string[]; toggle: (id: string) => void }) {
-  const [sub, setSub] = useState('now')
-  const lab: Record<string, [string, string]> = { now: ['فرص النهاردة', 'Today'], picks: ['الاختيارات', 'Picks'], screen: ['الماسح', 'Scanner'], fair: ['السعر العادل', 'Fair value'] }
-  const bar = <div className="chips">{['now', 'picks', 'setups', 'tmrw', 'scan', 'screen', 'fair', 'news'].map(k => <button key={k} className={sub === k ? 'on' : ''} onClick={() => setSub(k)}>{lab[k] ? lab[k][lang === 'ar' ? 0 : 1] : t[k + 'Tab']}</button>)}</div>
-  if (sub === 'now') return <>{bar}<OldOpps rows={d.rows} lang={lang} open={open} /></>
+function Opps({ sub: want, d, t, lang, open, favs, toggle }: { sub?: string; d: Data; t: Record<string, string>; lang: string; open: (r: Row) => void; favs: string[]; toggle: (id: string) => void }) {
+  const [sub, setSub] = useState('setups')
+  useEffect(() => { if (want && ['setups', 'tmrw', 'picks', 'screen', 'fair', 'news'].includes(want)) setSub(want) }, [want])
+  const lab: Record<string, [string, string]> = { setups: ['فرص النهاردة', 'Today'], picks: ['الاختيارات', 'Picks'], screen: ['الماسح', 'Scanner'], fair: ['السعر العادل', 'Fair value'] }
+  const bar = <div className="chips">{['setups', 'tmrw', 'picks', 'screen', 'fair', 'news'].map(k => <button key={k} className={sub === k ? 'on' : ''} onClick={() => setSub(k)}>{lab[k] ? lab[k][lang === 'ar' ? 0 : 1] : t[k + 'Tab']}</button>)}</div>
   if (sub === 'picks') return <>{bar}<PicksLog rows={d.rows} lang={lang} open={open} /></>
   if (sub === 'screen') return <>{bar}<Screener rows={d.rows} lang={lang} open={open} favs={favs} toggle={toggle} /></>
   if (sub === 'fair') return <>{bar}<Fair rows={d.rows} lang={lang} open={open} /></>
   if (sub === 'setups') return <>{bar}<Setups lang={lang} /></>
   if (sub === 'tmrw') return <>{bar}<Tomorrow lang={lang} /></>
   if (sub === 'news') return <>{bar}<NewsList lang={lang} /></>
-  return <>{bar}<OppsScan d={d} t={t} lang={lang} open={open} /></>
-}
-function OppsScan({ d, t, lang, open }: { d: Data; t: Record<string, string>; lang: string; open: (r: Row) => void }) {
-  const [scan, setScan] = useState<Scan | null>(null); const [ex, setEx] = useState(false); const [f, setF] = useState('all')
-  useEffect(() => { fetch('data/scan.json').then(x => x.json()).then(setScan) }, [])
-  if (!scan) return <div className="card">{t.loading}</div>
-  const by = Object.fromEntries(d.rows.map(r => [r.t, r]))
-  return <>
-    <div className="card"><h2>{t.opp} ({scan.picks.length})</h2><p className="note">{t.scoreNote}</p><p className="note">{t.basis} {new Date(scan.asOf * 1000).toISOString().slice(0, 10)}. {t.rulesNote}</p></div>
-    <div className="chips">{['all', 'in', 'wait'].map(k => <button key={k} className={f === k ? 'on' : ''} onClick={() => setF(k)}>{t[k === 'all' ? 'tabAll' : k === 'in' ? 'tabIn' : 'tabWait']}</button>)}</div>
-    {scan.picks.filter(p => by[p.t]).filter(p => { const inZ = by[p.t].p >= p.entryLo && by[p.t].p <= p.entryHi; return f === 'all' || (f === 'in' ? inZ : !inZ) }).map(p => <div className="card" key={p.t} onClick={() => open(by[p.t])} style={{ cursor: 'pointer' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between' }}><div><b>{p.t}</b> <span className="mut">{nm(by[p.t], lang)}</span></div><b style={{ color: 'var(--ac)' }}>{p.score}/100</b></div>
-      <div className="note" dir="ltr">{t.basis} {new Date(p.date * 1000).toISOString().slice(5, 10)}: {fmt(p.last)} · {t.nowP}: {fmt(by[p.t].p)} {pc(by[p.t].ch)}</div>
-      <div className="grid" style={{ marginTop: 8, gridTemplateColumns: 'repeat(auto-fit,minmax(110px,1fr))' }} dir="ltr">
-        <div><small className="mut">{t.entry}</small><br /><b>{fmt(p.entryLo)}-{fmt(p.entryHi)}</b></div>
-        <div><small className="mut">{t.stop}</small><br /><b className="dn">{fmt(p.stop)}</b></div>
-        <div><small className="mut">{t.tgt} 1</small><br /><b className="up">{fmt(p.t1)}</b></div>
-        <div><small className="mut">{t.tgt} 2</small><br /><b className="up">{fmt(p.t2)}</b></div>
-        <div><small className="mut">{t.risk}</small><br /><b>{p.riskPct}%</b></div></div>
-      <p className="note">{p.tags.map(g => t[g]).join(' · ')}</p></div>)}
-    <button className="btn" onClick={() => setEx(!ex)}>{scan.excluded.length} {t.exclN}</button>
-    {ex && <div className="card" style={{ marginTop: 10 }}>{scan.excluded.map(e => <div className="lbl" key={e.t}><b>{e.t}</b><span className="mut">{t[e.why[0]]}</span></div>)}</div>}</>
+  return <>{bar}<Setups lang={lang} /></>
 }
 
 function Trades({ d, t, lang, trades, setTrades, open }: { d: Data; t: Record<string, string>; lang: string; trades: Trade[]; setTrades: (f: (x: Trade[]) => Trade[]) => void; open: (r: Row) => void }) {
