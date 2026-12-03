@@ -70,3 +70,5 @@ const tomorrow = { generatedAt, lastPriceUpdateAt: M.updated, dataStatus: setups
 fs.writeFileSync(new URL('setups.json', D), JSON.stringify({ fetchedAt: generatedAt, data: setups }));
 fs.writeFileSync(new URL('tomorrow.json', D), JSON.stringify({ fetchedAt: generatedAt, data: tomorrow }));
 console.log('setups', buySetups.length, 'exit', exitSignals.length, 'rejected', rejectedCandidates.length, 'ideas', topIdeas.length, 'watch', watchlistCandidates.length, 'regime', status, breadth + '%', 'asOf', asOfDate, verified ? 'verified' : 'unverified')
+
+try { await import("./build-screen.mjs") } catch (e) { console.log("screen failed", e.message) }
