@@ -7,7 +7,10 @@ const sma = (a, n) => a.length < n ? null : a.slice(-n).reduce((x, y) => x + y, 
 const rsi = (c, n = 14) => { if (c.length <= n) return null; let g = 0, l = 0; for (let i = c.length - n; i < c.length; i++) { const d = c[i] - c[i - 1]; d > 0 ? g += d : l -= d } return l === 0 ? 100 : 100 - 100 / (1 + g / l); };
 const atr = (b, n = 14) => { let s = 0; for (let i = b.length - n; i < b.length; i++) s += Math.max(b[i][2] - b[i][3], Math.abs(b[i][2] - b[i - 1][4]), Math.abs(b[i][3] - b[i - 1][4])); return s / n; };
 const files = fs.readdirSync(H).filter(f => f.endsWith('.json'));
-const all = files.map(f => ({ t: f.slice(0, -5), b: JSON.parse(fs.readFileSync(new URL(f, H))) }));
+// Today's candle is partial until the close settles (Cairo 14:45). Signals use finished days only, so the charts can show today's candle while picks stay on verified closes.
+const cairo = new Date(Date.now() + 2 * 3600e3 + (new Date().toLocaleString('en-US', { timeZone: 'Africa/Cairo', timeZoneName: 'short' }).includes('GMT+3') ? 3600e3 : 0));
+const todayKey = cairo.toISOString().slice(0, 10), openNow = cairo.getUTCHours() * 60 + cairo.getUTCMinutes() < 14 * 60 + 45;
+const all = files.map(f => { let b = JSON.parse(fs.readFileSync(new URL(f, H))); if (openNow && b.length > 1 && new Date(b[b.length - 1][0] * 1000).toISOString().slice(0, 10) === todayKey) b = b.slice(0, -1); return { t: f.slice(0, -5), b }; });
 const latest = Math.max(...all.map(x => x.b[x.b.length - 1][0]));
 const info = Object.fromEntries(M.rows.map(r => [r.t, r]));
 const picks = [], excluded = [], r2 = x => Math.round(x * 100) / 100;
