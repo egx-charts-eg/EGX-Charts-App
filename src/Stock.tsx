@@ -4,7 +4,6 @@ import { read, type Bar } from './ind'
 import { NewsList } from './Relay'
 import { StatsBox } from './Old'
 import { ChartBox } from './ChartBox'
-import { Analysis } from './Analysis'
 import { Pill, big, fmt, nm, type Alert, type Pick, type Row, type Trade } from './util'
 
 type M = { pe?: number; pb?: number; eps?: number; roe?: number; dy?: number; de?: number; pw?: number; pm?: number; py?: number }
@@ -13,8 +12,8 @@ const X = {
   en: { back: 'Back', overview: 'Overview', levels: 'Levels', fund: 'Fundamentals', act: 'Alert & trade', trend: 'Trend', up: 'Up', down: 'Down', side: 'Sideways', mom: 'Momentum', hot: 'Overbought', cold: 'Oversold', pos: 'Positive', neg: 'Negative', neutral: 'Neutral', vol: 'Volume signal', high: 'High', normal: 'Normal', low: 'Weak', vs: 'vs 20-day average', atr: 'Volatility ATR(14)', macdL: 'MACD', hist: 'Histogram', pivots: 'Pivot points (last session)', sup: 'Supports', res: 'Resistances', r52: '52-week range', d: 'Daily', w: 'Weekly', ind: 'Indicators', levelsBtn: 'Levels', volume: 'Volume', keyStats: 'Key stats', pe: 'P/E', pb: 'P/B', eps: 'EPS', roe: 'Return on equity', dy: 'Dividend yield', de: 'Debt / equity', perf: 'Performance', pw: 'Week', pm: 'Month', py: 'Year to date', noFund: 'No fundamentals available for this stock yet.', desc: 'A plain reading of the indicators. Not a recommendation or forecast.', sig: 'Signal', line: 'MACD line', ent: 'Entry zone', tradeLv: 'Suggested trade levels', noPick: 'This stock is not in the current screen, so there are no trade levels.', delayed: 'Delayed ~15 min', bars: 'Last daily bar', intraday: 'Intraday timeframes (1m/5m/1h) turn on with the live source.', range: 'Day range', liq: 'Turnover', nobars: 'No price history for this stock; prices and fundamentals still work.' }
 }
 
-export function Detail({ r, t, lang, close, addTrade, addAlert, fav, toggleFav, askAi }: { askAi: (s: string) => void; r: Row; t: Record<string, string>; lang: string; close: () => void; addTrade: (x: Trade) => void; addAlert: (a: Alert) => void; fav: boolean; toggleFav: () => void }) {
-  const x = X[lang as 'ar' | 'en']; const [tab, setTab] = useState('overview'); const [showAn, setShowAn] = useState(false)
+export function Detail({ r, t, lang, close, addTrade, addAlert, fav, toggleFav, askAi }: { askAi: (s: string, auto?: boolean) => void; r: Row; t: Record<string, string>; lang: string; close: () => void; addTrade: (x: Trade) => void; addAlert: (a: Alert) => void; fav: boolean; toggleFav: () => void }) {
+  const x = X[lang as 'ar' | 'en']; const [tab, setTab] = useState('overview')
   const [bars, setBars] = useState<Bar[] | null | undefined>(undefined)
   const [pk, setPk] = useState<Pick | null>(null); const [met, setMet] = useState<M | null>(null)
   const [ap, setAp] = useState(''); const [qty, setQty] = useState(''); const [bp, setBp] = useState('')
@@ -34,7 +33,7 @@ export function Detail({ r, t, lang, close, addTrade, addAlert, fav, toggleFav, 
     <div className="pad">
       <div className="hero"><div className="bigp" dir="ltr">{fmt(r.p)}<small> {t.egp}</small></div><Pill n={r.ch} />
         <span className="badge">{r.src === 'live' ? '● LIVE' : x.delayed}</span></div>
-      <ChartBox bars={bars} t={t} sym={r.t} lang={lang} price={r.p} onAnalyze={() => setShowAn(true)} />
+      <ChartBox bars={bars} t={t} sym={r.t} lang={lang} price={r.p} onAnalyze={() => askAi(r.t, true)} />
       <div className="strip"><div><small>{t.hi}</small><b className="up" dir="ltr">{fmt(r.h)}</b></div><div><small>{t.lo}</small><b className="dn" dir="ltr">{fmt(r.l)}</b></div><div><small>{t.open}</small><b dir="ltr">{fmt(r.o)}</b></div><div><small>{x.liq}</small><b dir="ltr">{big(r.val)}</b></div><div><small>{t.vol}</small><b dir="ltr">{big(r.v)}</b></div></div>
       <NewsList lang={lang} limit={8} match={{ t: r.t, ar: r.ar || '' }} title={lang === 'ar' ? 'أخبار السهم' : 'Stock news'} />
       <div className="seg">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
@@ -48,7 +47,7 @@ export function Detail({ r, t, lang, close, addTrade, addAlert, fav, toggleFav, 
         <div className="card"><h2>{t.addTrade}</h2><div className="frm"><input type="number" inputMode="decimal" placeholder={t.qty} value={qty} onChange={e => setQty(e.target.value)} /><input type="number" inputMode="decimal" placeholder={t.buy} value={bp} onChange={e => setBp(e.target.value)} /><button className="btn pri" onClick={() => +qty > 0 && +bp > 0 && addTrade({ t: r.t, qty: +qty, buy: +bp, at: Date.now() })}>{t.addBtn}</button></div></div>
         <div className="card"><h2>{t.ai}</h2><button className="btn pri" onClick={() => askAi(r.t)}>{t.aiBtn}</button><p className="note">{lang === 'ar' ? 'بيفتح المساعد على السهم ده.' : 'Opens the assistant on this stock.'}</p></div></>}
       <p className="note">{t.scoreNote}</p>
-    </div>{showAn && <Analysis sym={r.t} name={nm(r, lang)} bars={bars} price={r.p} lang={lang} close={() => setShowAn(false)} askAi={askAi} />}</div>
+    </div></div>
 }
 
 function Gauge({ v, lo, hi, mark }: { v: number; lo: number; hi: number; mark?: number[] }) {

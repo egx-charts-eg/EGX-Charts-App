@@ -67,3 +67,24 @@ const f = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: n < 
 const key = (s: string) => 'an:' + s
 export const getMine = (s: string): Draw | null => { try { return JSON.parse(localStorage.getItem(key(s)) || 'null') } catch { return null } }
 export const setMine = (s: string, d: Draw | null) => { if (d) localStorage.setItem(key(s), JSON.stringify(d)); else localStorage.removeItem(key(s)); window.dispatchEvent(new Event('an-change')) }
+
+export function analysisMd(a: An, sym: string, name: string, price: number, news: { headline: string; at: string }[], lang: string): string {
+  const ar = lang === 'ar', L = (x: string, e: string) => ar ? x : e, o: string[] = []
+  o.push(`**${L('تحليل', 'Analysis')} ${sym} · ${name}**`, `${L('السعر الحالي', 'Current price')}: ${f(price)}`, '')
+  if (a.ok && a.entry) {
+    o.push(`**${L('الحكم: فرصة مؤكدة', 'Verdict: confirmed setup')}**`, `- ${L('الدخول', 'Entry')}: ${f(a.entry[0])} - ${f(a.entry[1])}`, `- ${L('الوقف', 'Stop')}: ${f(a.stop as number)}`, `- ${L('الهدف 1', 'Target 1')}: ${f(a.t1 as number)}`)
+    if (a.t2) o.push(`- ${L('الهدف 2', 'Target 2')}: ${f(a.t2)}`)
+    if (a.rr != null) o.push(`- ${L('العائد/المخاطرة', 'Reward/risk')}: ${a.rr}`)
+    if (a.days != null) o.push(`- ${L('مدة متوقعة', 'Expected time')}: ~${a.days} ${L('يوم', 'days')}`)
+    o.push(L('لو السعر كسر الوقف اطلع.', 'If price breaks the stop, exit.'))
+  } else {
+    o.push(`**${L('الحكم: مفيش فرصة كويسة دلوقتي', 'Verdict: no good setup now')}**`, L('مفيش دخول مؤكد. الأفضل تستنى بدل ما تدخل من غير أساس. السبب:', 'No confirmed entry. Better to wait than enter without a basis. Why:'))
+    a.reasons.forEach(r => o.push('- ' + r))
+  }
+  o.push('', `**${L('الصورة الفنية', 'Technical picture')}**`, `- ${L('الاتجاه', 'Trend')}: ${a.trend === 'up' ? L('صاعد', 'Up') : a.trend === 'down' ? L('هابط', 'Down') : L('عرضي', 'Sideways')}`)
+  if (!isNaN(a.rsi)) o.push(`- RSI: ${a.rsi.toFixed(1)}`)
+  o.push('', `**${L('أخبار السهم', 'Stock news')}**`)
+  if (news.length) news.forEach(n => o.push(`- ${n.at}: ${n.headline}`)); else o.push(L('مفيش أخبار مرتبطة بالسهم ده في آخر الأخبار.', 'No recent news linked to this stock.'))
+  o.push('', L('تحليل مبدئي من أسعار الإغلاق عندنا. مش نصيحة ولا ضمان.', 'Provisional analysis from our closing prices. Not advice or a guarantee.'))
+  return o.join('\n')
+}

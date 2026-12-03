@@ -7,7 +7,10 @@ import { EXAMPLES, run as runPine } from './pine'
 
 type Dr = { k: 'line' | 'h' | 'rect' | 'pen'; c: string; pts: { l: number; p: number }[] }
 const COLORS = ['#f59e0b', '#3b82f6', '#16a34a', '#dc2626', '#a855f7']
-const TFS = ['1D', '1W', '1M', '1Y', '5Y', 'Max'] as const
+const TFS = ['15m', '1h', '2h', '3h', '4h', '1D', '1W', '1M', '1Y', 'Max'] as const
+const MINS: Record<string, number> = { '15m': 15, '1h': 60, '2h': 120, '3h': 180, '4h': 240 }
+function monthly(b: Bar[]): Bar[] { const o: Bar[] = [], k = (t: number) => new Date(t * 1000).toISOString().slice(0, 7); for (const x of b) { const l = o[o.length - 1]; if (l && k(l[0]) === k(x[0])) { l[2] = Math.max(l[2], x[2]); l[3] = Math.min(l[3], x[3]); l[4] = x[4]; l[5] += x[5] } else o.push([x[0], x[1], x[2], x[3], x[4], x[5]]) } return o }
+function agg(b: Bar[], m: number): Bar[] { if (m === 15) return b; const o: Bar[] = [], k = (t: number) => Math.floor(t / (m * 60)); for (const x of b) { const l = o[o.length - 1]; if (l && k(l[0]) === k(x[0]) && Math.floor(l[0] / 86400) === Math.floor(x[0] / 86400)) { l[2] = Math.max(l[2], x[2]); l[3] = Math.min(l[3], x[3]); l[4] = x[4]; l[5] += x[5] } else o.push([k(x[0]) * m * 60, x[1], x[2], x[3], x[4], x[5]]) } return o }
 type TF = (typeof TFS)[number]
 const L = {
   ar: { expand: 'تكبير', shrink: 'تصغير', analyze: 'حلل الشارت', analyzing: 'بحلل...', fail: 'التحليل مش متاح دلوقتي. جرب بعد شوية.', rate: 'وصلت للحد المسموح من التحليلات في الساعة.', noIntra: 'بيانات الدقائق مش متاحة للسهم ده، معروض اليومي.', bars: 'آخر شمعة يومية', tog: { s20: 'متوسط 20', s50: 'متوسط 50', s200: 'متوسط 200', e20: 'أسّي 20', bb: 'بولينجر', vol: 'الحجم', rsi: 'RSI', macd: 'MACD', lv: 'مستويات' }, draw: 'رسم', line: 'خط', h: 'أفقي', rect: 'مستطيل', pen: 'قلم', undo: 'تراجع', clear: 'مسح الكل', pine: 'Pine Script', own: 'مؤشرات موقعنا', ind: 'مؤشرات', run: 'تشغيل', rm: 'إزالة', ex: 'مثال', saved: 'محفوظ على جهازك', ph: '//@version=5\nindicator("My script", overlay=true)\nplot(ta.sma(close, 20))', pineHint: 'بيشتغل على جهازك بس. المدعوم: indicator وinput وta.* وmath.* وplot وhline وplotshape ومتغيرات ودوال سطر واحد. الكتل (if/for) والاستراتيجيات مش مدعومة.', ownHint: 'من بيانات موقعنا. تحليل حركة سعر مبدئي، مش نصيحة ولا ضمان.', zone: 'منطقة الدخول والوقف والهدف', picks: 'اختيارات الإغلاق', none: 'مفيش بيانات من موقعنا للسهم ده.', sig: { E: 'ادخل', W: 'استنى', A: 'ابعد', N: 'غير متاح' }, entry: 'دخول', stop: 'وقف', tgt: 'هدف', days: 'يوم', signal: 'الإشارة', err: 'خطأ', lineN: 'سطر' },
@@ -20,9 +23,10 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: 
   const [full, setFull] = useState(false)
   const chR = useRef<IChartApi | null>(null), srR = useRef<ISeriesApi<'Candlestick'> | null>(null)
   const [, bump] = useState(0)
+  const [sel, setSel] = useState<number | null>(null)
   const [tool, setTool] = useState<'' | Dr['k']>(''); const [col, setCol] = useState(COLORS[0]); const [cur, setCur] = useState<Dr | null>(null)
   const [drs, setDrs] = useState<Dr[]>([])
-  const [tf, setTf] = useState<TF>('1M')
+  const [tf, setTf] = useState<TF>('1D')
   const [intra, setIntra] = useState<Bar[] | null | undefined>(undefined)
   const [on, setOn] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('ind2') || '') } catch { return { s20: true, s50: true, vol: true } } })
   const [ownOn, setOwnOn] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('own2') || '') } catch { return { zone: true, picks: true } } })
@@ -34,16 +38,16 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: 
   const [code, setCode] = useState(() => localStorage.getItem('pine2') || ''), [applied, setApplied] = useState('')
   const setI = (k: string) => setOn(o => { const n = { ...o, [k]: !o[k] }; localStorage.setItem('ind2', JSON.stringify(n)); return n })
   const setO = (k: string) => setOwnOn(o => { const n = { ...o, [k]: !o[k] }; localStorage.setItem('own2', JSON.stringify(n)); return n })
-  const intraday = (tf === '1D' || tf === '1W') && !!intra
+  const wantI = tf in MINS, intraday = wantI && !!intra
   useEffect(() => { setRow(null); setPks([]); setIntra(undefined); loadScanRow(sym).then(setRow); loadPicks(sym).then(setPks) }, [sym])
-  useEffect(() => { if ((tf === '1D' || tf === '1W') && intra === undefined) import('./own').then(m => m.loadIntra(sym)).then(setIntra) }, [tf, sym, intra])
+  useEffect(() => { if (wantI && intra === undefined) import('./own').then(m => m.loadIntra(sym)).then(setIntra) }, [tf, sym, intra])
   const data = useMemo(() => {
     if (!bars) return null
-    if (tf === '1D' || tf === '1W') { if (!intra) return bars; const day = (b: Bar) => Math.floor(b[0] / 86400), days = [...new Set(intra.map(day))].slice(-(tf === '1D' ? 1 : 5)); return intra.filter(b => days.includes(day(b))) }
-    return tf === '5Y' ? weekly(bars) : bars
+    if (wantI) return intra ? agg(intra, MINS[tf]) : bars
+    return tf === '1W' ? weekly(bars) : tf === '1M' ? monthly(bars) : bars
   }, [bars, tf, intra])
-  const vis = intraday ? 9999 : tf === '1M' ? 22 : tf === '1Y' ? 252 : 9999
-  const dkey = `dr:${sym}:${tf === '5Y' ? 'w' : intraday ? 'i' : 'd'}`
+  const vis = intraday ? (tf === '15m' ? 70 : tf === '1h' ? 60 : 50) : tf === '1Y' ? 252 : tf === '1D' ? 120 : 9999
+  const dkey = `dr:${sym}:${tf === '1W' ? 'w' : tf === '1M' ? 'm' : intraday ? 'i' + tf : 'd'}`
   useEffect(() => { try { setDrs(JSON.parse(localStorage.getItem(dkey) || '[]')) } catch { setDrs([]) } }, [dkey])
   const saveD = (d: Dr[]) => { setDrs(d); try { localStorage.setItem(dkey, JSON.stringify(d)) } catch { /* full */ } }
   useEffect(() => { if (!full) return; document.body.classList.add('fs'); return () => document.body.classList.remove('fs') }, [full])
@@ -64,6 +68,8 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: 
     const c = ch.addSeries(CandlestickSeries, { upColor: '#16a34a', downColor: '#dc2626', borderVisible: false, wickUpColor: '#16a34a', wickDownColor: '#dc2626' })
     const T = (b: Bar) => b[0] as UTCTimestamp
     chR.current = ch; srR.current = c
+    const idxOf = new Map<number, number>(data.map((b, i) => [b[0], i]))
+    ch.subscribeCrosshairMove(p => { if (p.time == null) return; const i = idxOf.get(p.time as number); if (i != null) setSel(i) })
     ch.timeScale().subscribeVisibleLogicalRangeChange(() => bump(n => n + 1))
     c.setData(data.map(b => ({ time: T(b), open: b[1], high: b[2], low: b[3], close: b[4] })))
     const closes = data.map(b => b[4])
@@ -82,7 +88,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: 
       if (!intraday) for (const l of mine.lines) { const s = ch.addSeries(LineSeries, { color: l.c, lineWidth: 2, lineStyle: LineStyle.Dashed, priceLineVisible: false, lastValueVisible: false }); s.setData([{ time: l.a[0] as UTCTimestamp, value: l.a[1] }, { time: l.b[0] as UTCTimestamp, value: l.b[1] }]) }
     }
     // our site's own indicators
-    if (ownOn.zone && !mine && row && row.zlo != null && row.zhi != null && row.sig !== 'N') { pl(row.zlo, '#16a34a', ar ? 'دخول' : 'Entry'); pl(row.zhi, '#16a34a', ar ? 'دخول' : 'Entry'); if (row.stop) pl(row.stop, '#dc2626', ar ? 'وقف' : 'Stop'); if (row.tgt) pl(row.tgt, '#2563eb', ar ? 'هدف' : 'Target') }
+    if (ownOn.zone && row && row.zlo != null && row.zhi != null && row.sig !== 'N') { pl(row.zlo, '#16a34a', ar ? 'دخول' : 'Entry'); pl(row.zhi, '#16a34a', ar ? 'دخول' : 'Entry'); if (row.stop) pl(row.stop, '#dc2626', ar ? 'وقف' : 'Stop'); if (row.tgt) pl(row.tgt, '#2563eb', ar ? 'هدف' : 'Target') }
     if (ownOn.picks && !intraday) pks.forEach(p => {
       const ts = Date.parse(p.date) / 1000, bi = data.find(b => b[0] >= ts)
       if (bi) marks.push({ time: bi[0] as UTCTimestamp, position: 'belowBar', shape: 'arrowUp', color: '#a855f7', text: ar ? 'اختيار' : 'Pick' })
@@ -106,9 +112,18 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: 
     const ro = new ResizeObserver(() => ch.applyOptions({ width: ref.clientWidth })); ro.observe(ref)
     return () => { ro.disconnect(); ch.remove() }
   }, [ref, data, on, ownOn, vis, full, pineRes, row, pks, intraday, mine])
+  useEffect(() => { setSel(null) }, [data])
   if (bars === undefined) return <div className="card"><p className="note">{t.loading}</p></div>
   if (!bars) return <div className="card"><p className="note">{t.chartNo}</p></div>
 
+  const si = data ? Math.min(sel ?? data.length - 1, data.length - 1) : 0, cb = data ? data[si] : null, pc = data && si > 0 ? data[si - 1][4] : cb ? cb[1] : 0
+  const step = (d: number) => { if (!data) return; const i = Math.max(0, Math.min(data.length - 1, si + d)); setSel(i); try { chR.current?.setCrosshairPosition(data[i][4], data[i][0] as UTCTimestamp, srR.current as ISeriesApi<'Candlestick'>); const ts = chR.current?.timeScale(), r = ts?.getVisibleLogicalRange(); if (ts && r && (i < r.from + 1 || i > r.to - 1)) ts.scrollToPosition(i - data.length + 1 + (r.to - r.from) / 2, false) } catch { /* ignore */ } }
+  const pick = (e: React.PointerEvent) => { if (tool || !data || e.pointerType !== 'touch') return; const r = (e.currentTarget as HTMLElement).getBoundingClientRect(), l = chR.current?.timeScale().coordinateToLogical(e.clientX - r.left); if (l != null) setSel(Math.max(0, Math.min(data.length - 1, Math.round(l as number)))) }
+  const dt = cb ? new Date(cb[0] * 1000).toISOString() : '', chg = cb && pc ? (cb[4] / pc - 1) * 100 : 0
+  const infoBar = cb && <div className="cinfo" dir="ltr"><button onClick={() => step(-1)} aria-label="prev">‹</button>
+    <div className="ci"><b>{dt.slice(0, 10)}{intraday ? ' ' + dt.slice(11, 16) : ''}</b>
+      <span>{ar ? 'فتح' : 'O'} {f2(cb[1])}</span><span>{ar ? 'أعلى' : 'H'} {f2(cb[2])}</span><span>{ar ? 'أدنى' : 'L'} {f2(cb[3])}</span><span>{ar ? 'إغلاق' : 'C'} {f2(cb[4])}</span><span>{ar ? 'حجم' : 'Vol'} {cb[5] >= 1e6 ? (cb[5] / 1e6).toFixed(2) + 'M' : cb[5] >= 1e3 ? (cb[5] / 1e3).toFixed(1) + 'K' : cb[5]}</span>
+      <span className={chg >= 0 ? 'up' : 'dn'}>{chg >= 0 ? '+' : ''}{chg.toFixed(2)}%</span></div><button onClick={() => step(1)} aria-label="next">›</button></div>
   const ev = (e: React.PointerEvent) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); const px = e.clientX - r.left, py = e.clientY - r.top; const l = chR.current?.timeScale().coordinateToLogical(px), p = srR.current?.coordinateToPrice(py); return l == null || p == null ? null : { l: l as number, p: p as number } }
   const xy = (q: { l: number; p: number }) => ({ x: chR.current?.timeScale().logicalToCoordinate(q.l as never) ?? -99, y: srR.current?.priceToCoordinate(q.p) ?? -99 })
   const down = (e: React.PointerEvent) => { if (!tool) return; const q = ev(e); if (!q) return; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); setCur({ k: tool, c: col, pts: tool === 'pen' ? [q] : [q, q] }) }
@@ -121,15 +136,16 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: 
     return <polyline key={i} points={P.map(q => q.x + ',' + q.y).join(' ')} fill="none" stroke={d.c} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /> }
   const tools: [Dr['k'], string][] = [['line', x.line], ['h', x.h], ['rect', x.rect], ['pen', x.pen]]
   const togKeys = ['s20', 's50', 's200', 'e20', 'bb', 'vol', 'rsi', 'macd', 'lv'] as const
-  const tfRow = <div className="chips tfrow">{TFS.map(k => <button key={k} className={tf === k ? 'on' : ''} onClick={() => setTf(k)}>{k}</button>)}</div>
+  const tfRow = <div className="chips tfrow" dir="ltr">{TFS.map(k => <button key={k} className={tf === k ? 'on' : ''} onClick={() => setTf(k)}>{k}</button>)}</div>
   const pErr = pineRes && 'err' in pineRes ? pineRes.err : ''
 
   return <div className={'card chartbox' + (full ? ' full' : '')}>
     <div className="chead"><button className="btn sm" onClick={() => setFull(f => !f)}>{full ? x.shrink : x.expand}</button><span className="sp" />
       <button className="btn sm pri" onClick={onAnalyze}>{x.analyze}</button></div>
     {mine && <div className="chips"><button className="on" onClick={() => setMine(sym, null)}>{ar ? 'إزالة رسم التحليل' : 'Remove analysis drawing'}</button></div>}
-    {(tf === '1D' || tf === '1W') && intra === null && <p className="note">{x.noIntra}</p>}
-    <div className="cwrap" onPointerMove={() => bump(n => n + 1)} onWheel={() => bump(n => n + 1)}><div ref={setRef} dir="ltr" />
+    {wantI && intra === null && <p className="note">{x.noIntra}</p>}
+    {infoBar}
+    <div className="cwrap" onPointerDown={pick} onPointerMove={e => { bump(n => n + 1); if (e.pointerType === 'touch') pick(e) }} onWheel={() => bump(n => n + 1)}><div ref={setRef} dir="ltr" />
       <svg className={'ov' + (tool ? ' act' : '')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{mine?.zones.map((z, i) => { const y1 = srR.current?.priceToCoordinate(z.hi), y2 = srR.current?.priceToCoordinate(z.lo); return y1 == null || y2 == null ? null : <g key={'z' + i}><rect x={0} y={y1} width={ref?.clientWidth || 0} height={Math.max(2, y2 - y1)} fill={z.c + '26'} stroke={z.c + '77'} /><text x={6} y={y1 - 3} fontSize="10" fill={z.c}>{z.t}</text></g> })}{[...drs, ...(cur ? [cur] : [])].map(shape)}</svg></div>
     {tfRow}
     <div className="chips tog">{togKeys.map(k => <button key={k} className={on[k] ? 'on' : ''} onClick={() => setI(k)}>{x.tog[k]}</button>)}</div>

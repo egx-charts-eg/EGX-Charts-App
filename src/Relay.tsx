@@ -109,3 +109,12 @@ export function Tomorrow({ lang }: { lang: string }) {
     {(d.positiveNewsStocks.length > 0 || d.negativeNewsStocks.length > 0) && <div className="card"><h2>{l.pos}</h2>{d.positiveNewsStocks.map((n: A, k: number) => <div className="lbl" key={k}><span style={{ flex: 1 }}><b>{n.symbol}</b> <small className="mut"><Tx lang={lang} text={cut(n.headline)} /></small></span></div>)}<h2 style={{ marginTop: 12 }}>{l.neg}</h2>{d.negativeNewsStocks.map((n: A, k: number) => <div className="lbl" key={k}><span style={{ flex: 1 }}><b>{n.symbol}</b> <small className="mut"><Tx lang={lang} text={cut(n.headline)} /></small></span></div>)}</div>}
     <p className="note"><Tx lang={lang} text={d.methodologyDisclaimerAr} /></p></> }}</Wrap>
 }
+
+export async function stockNews(t: string, ar: string, limit = 5): Promise<{ headline: string; at: string }[]> {
+  const get = (n: string) => fetch(`data/relay/${n}.json?${Math.floor(Date.now() / 300000)}`).then(r => { if (!r.ok) throw 0; return r.text() }).then(x => JSON.parse(clean(x)))
+  try {
+    const j = await get('news-archive').catch(() => get('news')); const all: A[] = (j.data?.items || j.items || []).slice().sort((a: A, b: A) => +new Date(b.publishedAt) - +new Date(a.publishedAt))
+    const key = (ar || '').replace(/[()]/g, '').split(/\s+/).filter(w => w.length > 2).slice(0, 2).join(' ')
+    return all.filter((n: A) => n.headline.includes('(' + t + '.') || n.headline.includes(t + '.CA') || (key.length > 5 && n.headline.includes(key))).slice(0, limit).map((n: A) => ({ headline: cut(n.headline), at: TODAY(n.publishedAt) }))
+  } catch { return [] }
+}

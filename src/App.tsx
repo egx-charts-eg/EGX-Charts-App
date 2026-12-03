@@ -31,7 +31,7 @@ export default function App() {
   const [lang, setLang] = useState<string>(ls('lang', 'ar'))
   const [theme, setTheme] = useState<string>(ls('theme', 'auto'))
   const [fs, setFs] = useState<number>(ls('fs', 100))
-  const [tab, setTab] = useState('home'); const [csym, setCsym] = useState('')
+  const [tab, setTab] = useState('home'); const [csym, setCsym] = useState(''); const [auto, setAuto] = useState<{ s: string; n: number } | null>(null)
   const [sub, setSub] = useState('')
   const [data, setData] = useState<Data | null>(null)
   const [err, setErr] = useState(false)
@@ -83,14 +83,14 @@ export default function App() {
         {ageMin > 90 && isOpen && <div className="warn">{h.stale} {Math.round(ageMin)} {lang === 'ar' ? 'دقيقة' : 'min'}</div>}
         {tab === 'home' && <Home d={data} t={t} h={h} lang={lang} open={openStock} go={go} />}
         {tab === 'market' && <Market d={data} t={t} h={h} lang={lang} favs={favs} toggle={toggle} open={openStock} />}
-        {tab === 'chat' && <Chat d={data} lang={lang} sym={csym} setSym={setCsym} />}
+        {tab === 'chat' && <Chat d={data} lang={lang} sym={csym} setSym={setCsym} auto={auto} />}
         {tab === 'opp' && <Opps d={data} t={t} lang={lang} open={openStock} favs={favs} toggle={toggle} />}
         {tab === 'more' && <More d={data} t={t} h={h} lang={lang} sub={sub} setSub={setSub} theme={theme} setTheme={setTheme} setLang={setLang} fs={fs} setFs={setFs} trades={trades} setTrades={setTrades} alerts={alerts} setAlerts={setAlerts} hist={hist} open={openStock} />}
         <p className="foot">{data.delayed === false ? '' : t.delayed + ' · '} {t.updated}: {new Date(data.updated).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo' })}</p>
       </>}
     </div>
     <nav className="tabs">{tabs.map(([k, i, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)}><Ico k={i} /><span>{l}</span></button>)}</nav>
-    {sel && <Detail askAi={(s) => { setCsym(s); setSel(null); setTab('chat') }} r={sel} t={t} lang={lang} fav={favs.includes(sel.t)} toggleFav={() => toggle(sel.t)} addAlert={(a) => { setAlerts(x => [...x, a]); try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission() } catch {} }} close={() => setSel(null)} addTrade={(tr) => { setTrades(x => [...x, tr]); setSel(null); go('more', 'trades') }} />}
+    {sel && <Detail askAi={(s, auto) => { setCsym(s); setSel(null); setTab('chat'); if (auto) setAuto({ s, n: Date.now() }) }} r={sel} t={t} lang={lang} fav={favs.includes(sel.t)} toggleFav={() => toggle(sel.t)} addAlert={(a) => { setAlerts(x => [...x, a]); try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission() } catch {} }} close={() => setSel(null)} addTrade={(tr) => { setTrades(x => [...x, tr]); setSel(null); go('more', 'trades') }} />}
   </>
 }
 
