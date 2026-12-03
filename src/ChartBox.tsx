@@ -114,7 +114,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { onAnalyze: 
   }, [ref, data, on, ownOn, vis, full, pineRes, row, pks, intraday, mine])
   useEffect(() => { setSel(null) }, [data])
   if (bars === undefined) return <div className="card"><p className="note">{t.loading}</p></div>
-  if (!bars) return <div className="card"><p className="note">{t.chartNo}</p></div>
+  if (!bars) return <div className="card"><p className="note">{ar ? 'مفيش تاريخ أسعار للسهم ده لسه' : 'No chart history for this stock yet'}</p></div>
 
   const si = data ? Math.min(sel ?? data.length - 1, data.length - 1) : 0, cb = data ? data[si] : null, pc = data && si > 0 ? data[si - 1][4] : cb ? cb[1] : 0
   const step = (d: number) => { if (!data) return; const i = Math.max(0, Math.min(data.length - 1, si + d)); setSel(i); try { chR.current?.setCrosshairPosition(data[i][4], data[i][0] as UTCTimestamp, srR.current as ISeriesApi<'Candlestick'>); const ts = chR.current?.timeScale(), r = ts?.getVisibleLogicalRange(); if (ts && r && (i < r.from + 1 || i > r.to - 1)) ts.scrollToPosition(i - data.length + 1 + (r.to - r.from) / 2, false) } catch { /* ignore */ } }

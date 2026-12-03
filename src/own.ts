@@ -11,9 +11,11 @@ const memo = <T,>(k: string, f: () => Promise<T>): Promise<T> => (cache[k] ||= f
 export function loadIntra(id: string): Promise<Bar[] | null> {
   return memo('i:' + id, async () => {
     try {
+      const off = (() => { try { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', timeZoneName: 'longOffset' }).formatToParts(new Date()).find(x => x.type === 'timeZoneName')?.value || 'GMT+02:00'; const m = /([+-])(\d\d):(\d\d)/.exec(p); return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 3600 + +m[3] * 60) : 7200 } catch { return 7200 } })()
+      const own = await fetch(`data/i/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => null) as number[][] | null
+      if (own && own.length > 20) return own.map(r => [r[0] + off, r[1], r[2], r[3], r[4], r[5]])
       const s = await txt(`data/i/${id}.js`); const a = s.indexOf('{"m"'); if (a < 0) return null
       const j = JSON.parse(s.slice(a, s.lastIndexOf('}') + 1)) as { m: number[][] }
-      const off = (() => { try { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', timeZoneName: 'longOffset' }).formatToParts(new Date()).find(x => x.type === 'timeZoneName')?.value || 'GMT+02:00'; const m = /([+-])(\d\d):(\d\d)/.exec(p); return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 3600 + +m[3] * 60) : 7200 } catch { return 7200 } })()
       return j.m.length ? j.m.map(r => [r[0] + off, r[1], r[2], r[3], r[4], r[5]]) : null
     } catch { return null }
   })
