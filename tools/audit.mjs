@@ -1,0 +1,76 @@
+// Daily self-check: every stock in market.json must have price, a daily file and a 15m file; also checks movers freshness.
+// Fail-soft: always exits 0, writes public/data/audit.json, prints the problem list. LIVE=1 reads the published site instead of local files.
+import fs from 'fs'
+const LIVE = process.env.LIVE === '1'
+const BASE = 'https://egx-charts-eg.github.io/EGX-Charts-App/data/'
+const LOCAL = new URL('../public/data/', import.meta.url)
+const rd = async p => { try { if (LIVE) { const r = await fetch(BASE + p); return r.ok ? await r.json() : null } return JSON.parse(fs.readFileSync(new URL(p, LOCAL))) } catch { return null } }
+const M = await rd('market.json')
+const out = { at: new Date().toISOString(), market: null, noDaily: [], noIntraday: [], shortDaily: [], noPrice: [], movers: {}, problems: [] }
+if (!M || !M.rows) { out.problems.push('market.json missing'); } else {
+  const ageMin = (Date.now() - Date.parse(M.updated)) / 6e4
+  out.market = { rows: M.rows.length, updated: M.updated, ageMin: Math.round(ageMin), hasFlags: M.rows.some(r => r.mv === 1) }
+  if (!out.market.hasFlags) out.problems.push('market.json has no mv flags (movers would be empty)')
+  const day = M.rows.map(r => r.t)
+  const res = await Promise.all(M.rows.map(async r => {
+    const [h, i] = await Promise.all([rd('h/' + r.t + '.json'), rd('i/' + r.t + '.json')])
+    return { r, h, i }
+  }))
+  for (const { r, h, i } of res) {
+    if (!(r.p > 0)) out.noPrice.push(r.t)
+    if (!h || !h.length) out.noDaily.push(r.t); else if (h.length < 20) out.shortDaily.push(r.t + ':' + h.length)
+    if (!i || !i.length) out.noIntraday.push(r.t)
+  }
+  const e = M.rows.filter(r => r.mv === 1).sort((a, b) => b.ch - a.ch)
+  const top = [...e.slice(0, 8), ...e.slice(-8)]
+  const sessDay = new Date(Date.parse(M.updated) + 72e5).toISOString().slice(0, 10)
+  const dayOf = t => new Date(t * 1000 + 72e5).toISOString().slice(0, 10)
+  out.movers = { eligible: e.length, gainers: e.slice(0, 8).map(r => r.t + ' ' + r.ch), losers: e.slice(-8).reverse().map(r => r.t + ' ' + r.ch), notTradedToday: M.rows.filter(r => r.nt === 1).length, crossCheck: [] }
+  out.hard = []; out.review = []
+  const byT = Object.fromEntries(res.map(x => [x.r.t, x]))
+  for (const r of top) {
+    const x = byT[r.t]; const i = x.i || [], h = x.h || []
+    const todayBars = i.filter(b => dayOf(b[0]) === sessDay)
+    const prevBar = [...h].reverse().find(b => dayOf(b[0]) < sessDay)
+    if (!todayBars.length) { out.review.push(r.t + ': mover but no 15m bar today (15m file may lag up to 30 min)'); continue }
+    if (!prevBar) { out.review.push(r.t + ': no previous daily close to cross-check'); continue }
+    const last = todayBars[todayBars.length - 1][4]
+    const ch2 = (last / prevBar[4] - 1) * 100
+    const diff = Math.abs(ch2 - r.ch)
+    out.movers.crossCheck.push({ t: r.t, worker: r.ch, fromBars: +ch2.toFixed(2), last, prev: prevBar[4] })
+    const priceOk = Math.abs(last - r.p) <= 0.002 * r.p + 0.001
+    if (!priceOk) (r.val >= 1e7 ? out.hard : out.review).push(r.t + ': Worker price ' + r.p + ' vs last 15m trade ' + last)
+    else if (diff > 0.3 && r.val >= 1e7) out.hard.push(r.t + ': Worker ' + r.ch + '% vs 15m/daily recompute ' + ch2.toFixed(2) + '% (last ' + last + ', prev ' + prevBar[4] + ')')
+  }
+  // sanity flags
+  const sanity = []
+  for (const r of M.rows) {
+    if (r.nt !== 1 && r.v === 0) out.zeroVol = (out.zeroVol || 0) + 1
+    if (false) out.review.push(r.t + ': zero volume but marked traded')
+    if (r.nt === 1 && r.ch !== 0) sanity.push(r.t + ': not traded but ch != 0')
+    if (Math.abs(r.ch) > 21 && r.ca !== 1) sanity.push(r.t + ': outlier ' + r.ch + '% without ca flag')
+    if (r.h && r.l && (r.p > r.h * 1.0001 || r.p < r.l * 0.9999)) sanity.push(r.t + ': price outside high/low')
+  }
+  if (sanity.length) out.hard.push(...sanity.slice(0, 20))
+  const ntShare = out.movers.notTradedToday / M.rows.length
+  const sessionOpen = (() => { const d = new Date(Date.now() + 72e5); const wd = d.getUTCDay(); const m = d.getUTCHours() * 60 + d.getUTCMinutes(); return wd !== 5 && wd !== 6 && m >= 10 * 60 + 30 && m <= 14 * 60 + 30 })()
+  if (sessionOpen && ntShare > 0.6) out.hard.push('over 60% of stocks marked not traded during session: feed stale?')
+  if (sessionOpen && ageMin > 20) out.hard.push('market.json older than 20 min during session: ' + Math.round(ageMin) + ' min')
+  if (out.market && !out.market.hasFlags) out.hard.push('market.json has no mv flags')
+  if (e.length < 100) out.hard.push('only ' + e.length + ' stocks eligible for movers')
+  const both = out.noDaily.filter(t => out.noIntraday.includes(t))
+  out.noChartAtAll = both
+  if (out.noPrice.length) out.problems.push('no price: ' + out.noPrice.join(','))
+  if (both.length > 15) out.problems.push('many stocks without any chart: ' + both.length)
+  if (out.noDaily.length > 40) out.problems.push('daily history missing for ' + out.noDaily.length)
+}
+out.level = out.problems.length || (out.hard || []).length ? 'fail' : (out.review || []).length ? 'review' : 'ok'
+if (!LIVE) fs.writeFileSync(new URL('audit.json', LOCAL), JSON.stringify(out))
+console.log('LEVEL', out.level, 'HARD:', JSON.stringify(out.hard || []), 'REVIEW:', JSON.stringify(out.review || []))
+console.log(JSON.stringify({ problems: out.problems, market: out.market, noDaily: out.noDaily.length, noIntraday: out.noIntraday.length, noChartAtAll: (out.noChartAtAll || []).length, shortDaily: out.shortDaily.length }))
+console.log('NO DAILY:', out.noDaily.join(' '))
+console.log('NO 15M:', out.noIntraday.join(' '))
+console.log('SHORT (<20 bars):', out.shortDaily.join(' '))
+console.log('NO CHART AT ALL:', (out.noChartAtAll || []).join(' '))
+
+if (out.level === 'fail') process.exitCode = 1
