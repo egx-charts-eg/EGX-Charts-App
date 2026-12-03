@@ -18,7 +18,7 @@ const L = {
 }
 const f2 = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 3 : 2 })
 
-export function ChartBox({ nt, bars, t, sym, lang, price, onAnalyze }: { nt?: boolean; onAnalyze: () => void; bars: Bar[] | null | undefined; t: Record<string, string>; sym: string; lang: string; price: number }) {
+export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { nt?: boolean; onAnalyze: () => void; bars: Bar[] | null | undefined; t: Record<string, string>; sym: string; lang: string; price: number }) {
   const ar = lang === 'ar', x = L[ar ? 'ar' : 'en']
   const [full, setFull] = useState(false)
   const chR = useRef<IChartApi | null>(null), srR = useRef<ISeriesApi<'Candlestick'> | null>(null)
