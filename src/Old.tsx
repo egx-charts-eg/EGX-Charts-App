@@ -1,18 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fmt, fmtP, Pill, type Row } from './util'
+import { loadScan } from './own'
 
 // Read-only public data of the original charts site (scan, live bars). Nothing is written there.
-const OLD = 'https://egx-charts-eg.github.io/egx-charts/'
 export type SR = { id: string; last: number; d1: number; m1: number; y1: number; rsi: number; fromHi: number; turn: number | null; s50: number | null; s200: number | null; sig: string; why: string; zlo?: number; zhi?: number; stop?: number; tgt?: number; rr?: number; days?: number; vs?: number; date: string; unv?: number; unc?: number }
-const load = async (f: string) => { const s = await (await fetch(OLD + f + '?' + Math.floor(Date.now() / 60000))).text(); return JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1)) }
 export function useScan() {
   const [rows, setRows] = useState<SR[] | null>(null), [err, setErr] = useState(false)
-  useEffect(() => {
-    Promise.all([load('data/scan.js'), load('data/live.js').catch(() => ({ rows: {} }))]).then(([s, l]) => {
-      const live: Record<string, (string | number)[]> = l.rows || {}
-      setRows((s.rows as SR[]).map(r => { const b = live[r.id]; if (!b || !(String(b[0]) > r.date) || !(r.last > 0) || !(+b[4] > 0)) return r; return { ...r, last: +b[4], d1: +b[4] / r.last - 1, date: String(b[0]) } }))
-    }).catch(() => setErr(true))
-  }, [])
+  useEffect(() => { loadScan().then(r => setRows(r as SR[])).catch(() => setErr(true)) }, [])
   return { rows, err }
 }
 const T = {

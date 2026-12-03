@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { fmt, fmtP, type Row } from './util'
+import { loadPickList, picksMeta } from './own'
 
 // Read-only data from the original charts site (public files, no changes made there).
-const OLD = 'https://egx-charts-eg.github.io/egx-charts/'
 type P = { id: string; date: string; tier: number; zlo: number; zhi: number; stop: number; tgt: number; close: number; st: string; ent?: number; ed?: string; ex?: number; xd?: string; last?: number; ld?: string; net?: number }
 type Live = Record<string, (string | number)[]>
-const load = async (f: string) => { const s = await (await fetch(OLD + f + '?' + Math.floor(Date.now() / 60000))).text(); return JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1)) }
 
 const L = {
   ar: { title: 'اختيارات الإغلاق', newBox: 'اختيارات جديدة', none: 'مفيش اختيارات جديدة النهارده. القاعدة ثابتة ومفيش حشو.', log: 'كل الاختيارات (السجل)', score: 'النتيجة الفعلية', closed: 'مقفولة', wins: 'رابحة', avg: 'متوسط الصافي', open: 'مفتوحة', wait: 'منتظرة', stock: 'السهم', type: 'النوع', close: 'الإغلاق', zone: 'منطقة الدخول', stop: 'وقف', tgt: 'هدف', now: 'الحالة الآن', t1: 'نوع 1: الاتجاه متأكد', t2: 'نوع 2: انتظار + إشارة دخول', disc: 'مش نصيحة ولا ضمان. أقل من حوالي 50 اختيار مقفول مش دليل على ميزة. الأسعار متأخرة حوالي 15 دقيقة.', st: { new: 'جديد', wait: 'منتظر الدخول', open: 'مفتوح', hit: 'حقق الهدف', stopped: 'ضرب الوقف', expired: 'انتهى', notrig: 'ما دخلش', void: 'ملغي' }, lv: { stop: 'وصل الوقف', target: 'وصل الهدف', open: 'مفتوح', zone: 'جوه المنطقة', wait: 'خارج المنطقة' }, err: 'تعذر تحميل الاختيارات.', loading: 'جاري التحميل...', pick: 'اختيار', hint: 'اشتري جوه منطقة الدخول أو أقل منها فقط. لو ما دخلش خلال 3 جلسات بيتلغي، وبعد 20 جلسة بيتقفل.' },
@@ -25,7 +24,7 @@ function live(p: P, b?: (string | number)[]): string | null {
 export function PicksLog({ rows, lang, open }: { rows: Row[]; lang: string; open: (r: Row) => void }) {
   const x = L[lang as 'ar' | 'en']
   const [ps, setPs] = useState<P[] | null>(null), [lv, setLv] = useState<Live>({}), [err, setErr] = useState(false)
-  useEffect(() => { load('data/picks.js').then(j => setPs(j.picks)).catch(() => setErr(true)); load('data/live.js').then(j => setLv(j.rows || {})).catch(() => {}) }, [])
+  useEffect(() => { loadPickList().then(x => setPs(x as unknown as P[])).catch(() => setErr(true)); setLv({}) }, [])
   if (err) return <div className="card">{x.err}</div>
   if (!ps) return <div className="card">{x.loading}</div>
   const latest = ps.reduce((m, p) => p.date > m ? p.date : m, '')
@@ -42,7 +41,9 @@ export function PicksLog({ rows, lang, open }: { rows: Row[]; lang: string; open
       <div className="p"><b>{r ? fmtP(r.p) : fmtP(p.last ?? p.close)}</b>
         <span className={'pill ' + (s === 'target' || p.st === 'hit' ? 'up' : s === 'stop' || p.st === 'stopped' ? 'dn' : 'fl')}>{s ? x.lv[s as keyof typeof x.lv] : x.st[p.st as keyof typeof x.st] || p.st}</span>
         {pct != null && <small className={pct >= 0 ? 'up' : 'dn'} dir="ltr">{pct >= 0 ? '+' : ''}{fmt(pct)}%</small>}</div></div> }
+  const pm = picksMeta()
   return <>
+    {pm.stale && <p className="note px">{lang === 'ar' ? 'سجل الاختيارات متوقف' + (pm.last ? ' (آخر اختيار ' + pm.last + ')' : '') + '، مش بيتحدث حاليا.' : 'The picks log is frozen' + (pm.last ? ' (last pick ' + pm.last + ')' : '') + ' and is not being updated.'}</p>}
     <div className="sec"><h2>{x.newBox} · {latest.slice(8, 10)}/{latest.slice(5, 7)} ({fresh.length})</h2></div>
     <div className="card flush">{fresh.length ? fresh.map(Item) : <p className="empty">{x.none}</p>}</div>
     <p className="note px">{x.t1} · {x.t2}. {x.hint}</p>

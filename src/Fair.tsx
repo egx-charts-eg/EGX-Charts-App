@@ -6,10 +6,16 @@ type F = { id: string; px: number; why?: string; tier?: string; lo?: number; hi?
 const FURL = 'https://scanner.tradingview.com/egypt/scan'
 const COLS = ['name', 'earnings_per_share_basic_ttm', 'earnings_per_share_basic_fy', 'book_value_per_share_fq', 'book_value_per_share_fy', 'fiscal_period_end_fq', 'fiscal_period_end_fy', 'net_income_ttm', 'net_income_fy', 'total_shares_outstanding_fundamental', 'fundamental_currency_code', 'sector']
 const med = (a: number[]) => { a = a.slice().sort((p, q) => p - q); const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2 }
-async function calc(rows: Row[]): Promise<F[]> {
+// Own file first. Adapt `fromOwn` if the published shape differs: it must return { data: [{ d: [...COLS values] }] }.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const fromOwn = (j: any): { data: { d: unknown[] }[] } | null => j && Array.isArray(j.data) ? j : null
+async function rawInputs() {
+  try { const r = await fetch(`data/fair-inputs.json?${Math.floor(Date.now() / 300000)}`); if (r.ok) { const o = fromOwn(await r.json()); if (o && o.data.length >= 100) return o } } catch { /* fall back to the browser call */ }
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000)
-  const r = await fetch(FURL, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ columns: COLS, range: [0, 1000] }), signal: ctl.signal }); clearTimeout(to)
-  const j = await r.json(); if (!j || !Array.isArray(j.data) || j.data.length < 100) throw new Error('fv')
+  try { const r = await fetch(FURL, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ columns: COLS, range: [0, 1000] }), signal: ctl.signal }); return await r.json() } finally { clearTimeout(to) }
+}
+async function calc(rows: Row[]): Promise<F[]> {
+  const j = await rawInputs(); if (!j || !Array.isArray(j.data) || j.data.length < 100) throw new Error('fv')
   const px: Record<string, number> = Object.fromEntries(rows.map(x => [x.t, x.p])), now = Date.now() / 1000, age = (t: number) => (now - t) / 86400
   type X = { id: string; eps?: number; bv?: number; ni?: number; sh?: number; cur?: string; sec?: string; px: number; epsT?: string; why?: string; G?: number; E?: number; pe?: number; np?: number; tier?: string }
   const xs: X[] = []

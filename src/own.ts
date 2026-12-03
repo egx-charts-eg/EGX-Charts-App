@@ -22,8 +22,20 @@ export function loadIntra(id: string): Promise<Bar[] | null> {
 }
 export type SR = { id: string; last: number; sig: string; why?: string; zlo?: number; zhi?: number; stop?: number; tgt?: number; rr?: number; days?: number; rsi: number; s50: number | null; s200: number | null; tr?: number; vs?: number; date: string }
 export type P = { id: string; date: string; tier: number; zlo: number; zhi: number; stop: number; tgt: number; st: string; ent?: number; ed?: string }
-export const loadScanRow = (id: string) => memo('scan', () => js('data/scan.js')).then(j => ((j.rows || []) as SR[]).find(r => r.id === id) || null).catch(() => null)
-export const loadPicks = (id: string) => memo('picks', () => js('data/picks.js')).then(j => ((j.picks || []) as P[]).filter(p => p.id === id)).catch(() => [] as P[])
+// Own file first (served from this site), original site's public file only when ours is missing or too small.
+const ownJson = async (f: string) => { const r = await fetch(`data/${f}?${Math.floor(Date.now() / 300000)}`); if (!r.ok) throw 0; return r.json() }
+let scanAt = 0, scanP: Promise<unknown[]> | null = null
+export function loadScan(): Promise<unknown[]> {
+  if (scanP && Date.now() - scanAt < 300000) return scanP
+  scanAt = Date.now()
+  scanP = ownJson('screen.json').then(j => { if (!j || !Array.isArray(j.rows) || j.rows.length < 100) throw 0; return j.rows as unknown[] }).catch(() => js('data/scan.js').then(j => (j.rows || []) as unknown[])).catch(e => { scanP = null; throw e })
+  return scanP
+}
+let _stale = false, _last = ''
+export const picksMeta = () => ({ stale: _stale, last: _last })
+export const loadPickList = (): Promise<P[]> => memo('picks', () => ownJson('picks.json').then(j => { if (!j || !Array.isArray(j.picks) || !j.picks.length) throw 0; _stale = j.stale === true; _last = String(j.lastPickDate || ''); return j.picks as P[] }).catch(() => js('data/picks.js').then(j => (j.picks || []) as P[])))
+export const loadScanRow = (id: string) => loadScan().then(rs => ((rs as SR[]).find(r => r.id === id) || null)).catch(() => null)
+export const loadPicks = (id: string) => loadPickList().then(ps => ps.filter(p => p.id === id)).catch(() => [] as P[])
 
 export async function analyze(sym: string, lang: string): Promise<{ ok: boolean; text: string; status?: number }> {
   if (!API) return { ok: false, text: '' }
