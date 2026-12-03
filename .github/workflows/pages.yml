@@ -29,6 +29,7 @@ jobs:
         run: |
           node tools/fetch-market.mjs
           node tools/fetch-relay.mjs
+          node tools/fetch-news.mjs
           node tools/fetch-history.mjs
           node tools/scan.mjs
       - run: npm run build
