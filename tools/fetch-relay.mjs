@@ -9,7 +9,7 @@ let ok = 0
 for (const [ep, name] of jobs) {
   try {
     const ctl = AbortSignal.timeout(25000)
-    const r = await fetch(`${BASE}/api/market/${ep}`, { signal: ctl, headers: { 'user-agent': 'EGX-Market-TradinGo/1.0 (snapshot, 30min)', accept: 'application/json' } })
+    const r = await fetch(`${BASE}/api/market/${ep}`, { signal: ctl, headers: { 'user-agent': 'TradinGo-EGX-Charts/1.0 (snapshot, 30min)', accept: 'application/json' } })
     if (!r.ok) throw new Error('HTTP ' + r.status)
     let data = await r.json()
     if (ep === 'overview') { // keep only what the app needs: indices + per-stock fundamentals/perf (prices come from our own feed)
