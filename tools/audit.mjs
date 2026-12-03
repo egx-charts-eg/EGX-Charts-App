@@ -58,6 +58,18 @@ if (!M || !M.rows) { out.problems.push('market.json missing'); } else {
   if (sessionOpen && ageMin > 20) out.hard.push('market.json older than 20 min during session: ' + Math.round(ageMin) + ' min')
   if (out.market && !out.market.hasFlags) out.hard.push('market.json has no mv flags')
   if (e.length < 100) out.hard.push('only ' + e.length + ' stocks eligible for movers')
+  // Independent public cross-checks (free, openly reachable, fail-soft)
+  out.external = { yahooEGX30: null }
+  try {
+    const y = await (await fetch('https://query1.finance.yahoo.com/v8/finance/chart/%5ECASE30?range=1d&interval=5m', { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(15000) })).json()
+    const m = y.chart.result[0].meta
+    const ours = (M.indices || []).find(i => /^EGX ?30$/i.test(i.name))
+    if (ours && m.regularMarketPrice) {
+      const d = Math.abs(ours.p / m.regularMarketPrice - 1) * 100
+      out.external.yahooEGX30 = { yahoo: m.regularMarketPrice, ours: ours.p, diffPct: +d.toFixed(3), yahooTime: new Date(m.regularMarketTime * 1000).toISOString() }
+      if (d > 0.1) out.review.push('EGX30: Worker ' + ours.p + ' vs Yahoo ' + m.regularMarketPrice + ' (' + d.toFixed(2) + '%)')
+    }
+  } catch (e) { out.external.yahooEGX30 = { error: String(e.message || e).slice(0, 60) } }
   const both = out.noDaily.filter(t => out.noIntraday.includes(t))
   out.noChartAtAll = both
   if (out.noPrice.length) out.problems.push('no price: ' + out.noPrice.join(','))
@@ -67,6 +79,7 @@ if (!M || !M.rows) { out.problems.push('market.json missing'); } else {
 out.level = out.problems.length || (out.hard || []).length ? 'fail' : (out.review || []).length ? 'review' : 'ok'
 if (!LIVE) fs.writeFileSync(new URL('audit.json', LOCAL), JSON.stringify(out))
 console.log('LEVEL', out.level, 'HARD:', JSON.stringify(out.hard || []), 'REVIEW:', JSON.stringify(out.review || []))
+console.log('EXTERNAL', JSON.stringify(out.external))
 console.log(JSON.stringify({ problems: out.problems, market: out.market, noDaily: out.noDaily.length, noIntraday: out.noIntraday.length, noChartAtAll: (out.noChartAtAll || []).length, shortDaily: out.shortDaily.length }))
 console.log('NO DAILY:', out.noDaily.join(' '))
 console.log('NO 15M:', out.noIntraday.join(' '))
