@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TradinGo EGX Charts</title>
+<meta name="theme-color" content="#0e1116">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TradinGo EGX Charts">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+:root{--bg:#0e1116;--bg2:#161b22;--bg3:#1f2630;--line:#2a3340;--tx:#d6dde6;--mut:#8593a3;--acc:#2f81f7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,"Segoe UI",Tahoma,Arial,sans-serif;overflow:hidden}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#frameWrap{flex:1;min-height:0;position:relative;background:var(--bg)}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+#off{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:var(--bg);padding:24px;z-index:3}
+#off.on{display:flex}
+nav{display:flex;background:var(--bg2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);flex:none}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:7px 2px 6px;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button .i{font-size:20px;line-height:1.1}
+nav button.on{color:var(--acc)}
+#sheet{position:fixed;inset:0;display:none;z-index:10;background:rgba(0,0,0,.55)}
+#sheet.on{display:block}
+#sheet .box{position:absolute;left:0;right:0;bottom:0;background:var(--bg2);border-top:2px solid var(--acc);border-radius:16px 16px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom))}
+#sheet h3{margin:0 4px 10px;font-size:15px}
+#sheet .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#sheet .grid button{background:var(--bg3);border:1px solid var(--line);border-radius:12px;color:var(--tx);font:inherit;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+#sheet .grid button .i{font-size:22px}
+#sheet .grid button.on{border-color:var(--acc);color:var(--acc)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="frameWrap">
+    <iframe id="fr" title="TradinGo EGX Charts" allow="fullscreen; clipboard-write" src="../egx-charts/"></iframe>
+    <div id="off"><div><div style="font-size:34px">📡</div><p>مفيش اتصال بالإنترنت. الأسعار والشارت محتاجين نت.</p><button id="retry" style="background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 18px;font:inherit">حاول تاني</button></div></div>
+  </div>
+  <nav id="nav">
+    <button data-go="chart"><span class="i">📈</span>الشارت</button>
+    <button data-go="picks"><span class="i">🎯</span>الاختيارات</button>
+    <button data-go="opp"><span class="i">💡</span>الفرص</button>
+    <button data-go="scr"><span class="i">🔎</span>الماسح</button>
+    <button data-go="more"><span class="i">☰</span>المزيد</button>
+  </nav>
+</div>
+<div id="sheet"><div class="box"><h3>المزيد</h3><div class="grid">
+  <button data-go="fv"><span class="i">⚗</span>قيمة عادلة</button>
+  <button data-go="stats"><span class="i">📊</span>إحصائيات</button>
+  <button data-go="fav"><span class="i">★</span>المفضلة</button>
+  <button data-go="alerts"><span class="i">🔔</span>تنبيهات</button>
+  <button data-go="ind"><span class="i">〰</span>مؤشرات</button>
+  <button data-go="draw"><span class="i">✏️</span>رسومات</button>
+  <button data-go="script"><span class="i">{ }</span>سكربت</button>
+  <button data-go="reload"><span class="i">⟳</span>تحديث</button>
+</div></div></div>
+<script>
+(() => {
+  const fr = document.getElementById('fr'), nav = document.getElementById('nav'), sheet = document.getElementById('sheet'), off = document.getElementById('off');
+  const MORE = ['fv', 'stats', 'fav', 'alerts', 'ind', 'draw', 'script'];
+  let doc = null;
+  const css = '@media (max-width:760px){#tabs{display:none !important}} #tabs{display:none !important} #about{display:none !important}';
+  function ready() {
+    try { doc = fr.contentDocument; if (!doc || !doc.querySelector('#tabs')) return false;
+      if (!doc.getElementById('__appcss')) { const s = doc.createElement('style'); s.id = '__appcss'; s.textContent = css; doc.head.appendChild(s); }
+      return true; } catch (e) { return false; }
+  }
+  function panelOpen() { const b = doc.body; return b.classList.contains('drawer') || (innerWidth > 760 && !b.classList.contains('nopanel')); }
+  function activeTab() { const b = doc.querySelector('#tabs button.on'); return b ? b.dataset.tab : null; }
+  function closePanel() { const x = doc.querySelector('#tabs .xbtn'); if (x) x.click(); else { doc.body.classList.add('nopanel'); doc.body.classList.remove('drawer'); } }
+  function openTab(t) { const b = doc.querySelector('#tabs button[data-tab="' + t + '"]'); if (b) b.click(); }
+  function go(k) {
+    sheet.classList.remove('on');
+    if (k === 'more') { sheet.classList.add('on'); return; }
+    if (k === 'reload') { try { fr.contentWindow.location.reload(); } catch (e) { fr.src = fr.src; } return; }
+    if (!ready()) return;
+    if (k === 'chart') closePanel(); else openTab(k);
+    mark();
+  }
+  function mark() {
+    if (!ready()) return;
+    const open = panelOpen(), t = open ? activeTab() : null;
+    const cur = !open ? 'chart' : (MORE.includes(t) ? 'more' : t);
+    nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.go === cur));
+    sheet.querySelectorAll('.grid button').forEach(b => b.classList.toggle('on', open && b.dataset.go === t));
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); else if (e.target === sheet) sheet.classList.remove('on'); });
+  fr.addEventListener('load', () => { let n = 0; const iv = setInterval(() => { if (ready() || ++n > 40) { clearInterval(iv); mark(); } }, 250); });
+  setInterval(mark, 700);
+  const net = () => off.classList.toggle('on', !navigator.onLine);
+  addEventListener('online', () => { net(); fr.src = fr.src; }); addEventListener('offline', net); net();
+  document.getElementById('retry').onclick = () => { net(); if (navigator.onLine) fr.src = fr.src; };
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+})();
+</script>
+</body>
+</html>
