@@ -33,6 +33,10 @@ jobs:
       - name: Daily and 15m history (free chart feed)
         timeout-minutes: 8
         run: node tools/fetch-history.mjs
+      - name: Last close per stock and company profiles
+        timeout-minutes: 3
+        continue-on-error: true
+        run: node tools/enrich.mjs
       - name: EGX disclosures (official, own scan of public EGX pages)
         timeout-minutes: 4
         continue-on-error: true
