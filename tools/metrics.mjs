@@ -1,5 +1,5 @@
 // Writes two files the app reads instead of the relay's raw numbers.
-// data/perf.json    week / month / year performance computed from our own daily files (last real close vs the close on or before the same date 7 days, 1 month, 1 year earlier). null when the history is too short.
+// market.json rows get perf {pw,pm,py} (also data/perf.json): week / month / year performance computed from our own daily files (last real close vs the close on or before the same date 7 days, 1 month, 1 year earlier). null when the history is too short.
 // data/metrics.json valuation ratios (pe, pb, eps, roe, dy, de) from the relay overview, kept only when they pass sanity checks; absurd values become null. Carries source and asOf.
 import fs from 'fs';
 const D = new URL('../public/data/', import.meta.url);
@@ -16,6 +16,8 @@ for (const r of mk.rows) {
   const o = { pw: pc(at(shift(ld, d => d.setUTCDate(d.getUTCDate() - 7)))), pm: pc(at(shift(ld, d => d.setUTCMonth(d.getUTCMonth() - 1)))), py: pc(at(shift(ld, d => d.setUTCFullYear(d.getUTCFullYear() - 1)))), asOf: ld };
   perf[r.t] = o; n++;
 }
+for (const r of mk.rows) { const q = perf[r.t]; r.perf = q ? { pw: q.pw, pm: q.pm, py: q.py } : { pw: null, pm: null, py: null }; }
+fs.writeFileSync(new URL('market.json', D), JSON.stringify(mk));
 fs.writeFileSync(new URL('perf.json', D), JSON.stringify({ source: 'own daily files (TradingView chart feed, split-adjusted)', updated: new Date().toISOString(), perf }));
 console.log('perf', n, 'week', Object.values(perf).filter(p => p.pw != null).length, 'month', Object.values(perf).filter(p => p.pm != null).length, 'year', Object.values(perf).filter(p => p.py != null).length);
 // ratios

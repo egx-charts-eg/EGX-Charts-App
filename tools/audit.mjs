@@ -21,12 +21,22 @@ if (!M || !M.rows) { out.problems.push('market.json missing'); } else {
     if (!h || !h.length) out.noDaily.push(r.t); else if (h.length < 20) out.shortDaily.push(r.t + ':' + h.length)
     if (!i || !i.length) out.noIntraday.push(r.t)
   }
+  // Daily file vs live price: a file from the wrong series, a stale file or a spliced history must never reach a chart unnoticed.
+  out.dailyCheck = { priceMismatch: [], scaleJump: [] }
+  for (const { r, h } of res) {
+    if (!h || !h.length) continue
+    const cl = h[h.length - 1][4]
+    if (r.p > 0 && cl > 0 && Math.abs(cl / r.p - 1) > 0.25) out.dailyCheck.priceMismatch.push({ t: r.t, price: r.p, lastBar: cl, traded: r.nt !== 1 && r.v > 0 })
+    for (let k = 1; k < h.length; k++) { const q = h[k][4] / h[k - 1][4]; if (q > 3 || q < 1 / 3) { out.dailyCheck.scaleJump.push(r.t + ' ' + new Date(h[k][0] * 1000).toISOString().slice(0, 10)); break } }
+  }
   const e = M.rows.filter(r => r.mv === 1).sort((a, b) => b.ch - a.ch)
   const top = [...e.slice(0, 8), ...e.slice(-8)]
   const sessDay = new Date(Date.parse(M.updated) + 72e5).toISOString().slice(0, 10)
   const dayOf = t => new Date(t * 1000 + 72e5).toISOString().slice(0, 10)
   out.movers = { eligible: e.length, gainers: e.slice(0, 8).map(r => r.t + ' ' + r.ch), losers: e.slice(-8).reverse().map(r => r.t + ' ' + r.ch), notTradedToday: M.rows.filter(r => r.nt === 1).length, crossCheck: [] }
   out.hard = []; out.review = []
+  for (const x of out.dailyCheck.priceMismatch) (x.traded ? out.hard : out.review).push(x.t + ': daily last bar ' + x.lastBar + ' vs price ' + x.price + ' (over 25% apart)')
+  if (out.dailyCheck.scaleJump.length) out.review.push('daily history jumps over 3x in a day (spliced or reset series): ' + out.dailyCheck.scaleJump.join(', '))
   const byT = Object.fromEntries(res.map(x => [x.r.t, x]))
   for (const r of top) {
     const x = byT[r.t]; const i = x.i || [], h = x.h || []
