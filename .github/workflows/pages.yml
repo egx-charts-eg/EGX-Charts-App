@@ -28,6 +28,7 @@ jobs:
       - name: Fetch prices and relay snapshot
         run: |
           node tools/fetch-market.mjs
+          node tools/fetch-worker-market.mjs
           node tools/fetch-relay.mjs
       - name: Daily and 15m history (free chart feed)
         timeout-minutes: 8
