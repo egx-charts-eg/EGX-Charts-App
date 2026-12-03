@@ -4,6 +4,7 @@ import fs from 'fs';
 const OUT = new URL('../public/data/news.json', import.meta.url);
 const PREV_URL = process.env.NEWS_PREV_URL || 'https://egx-charts-eg.github.io/EGX-Charts-App/data/news.json';
 const UA = 'Mozilla/5.0 (compatible; TradinGoEGXCharts/1.0; news snapshot)';
+const T0 = Date.now(), BUDGET = 150000; // whole job stays under 2.5 min; anything left is picked up next run
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const get = async (u, ms = 20000) => { const r = await fetch(u, { headers: { 'user-agent': UA, accept: '*/*' }, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(u + ' HTTP ' + r.status); return r.text(); };
 const ent = s => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#039;|&apos;/g, "'");
@@ -35,7 +36,7 @@ try {
     const old = prevById[it.id]; const code = it.id.slice(4);
     const base = { id: it.id, headline: it.headline, sourceId: 'egx', sourceName: 'البورصة المصرية', publishedAt: it.publishedAt, url: `https://beta.egx.com.eg/ar/news/${code}`, isOfficial: true, lang: 'ar' };
     if (old && old.body) { items.push({ ...base, body: old.body, stocks: old.stocks || [] }); continue; }
-    if (fetched >= 45 || failed >= 6) { items.push({ ...base, stocks: tagStocks(it.headline) }); continue; }
+    if (fetched >= 45 || failed >= 6 || Date.now() - T0 > BUDGET) { items.push({ ...base, stocks: tagStocks(it.headline) }); continue; }
     try {
       const html = await get(base.url); fetched++;
       const a = html.indexOf('<h3'); const seg = html.slice(a).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>/g, '');
@@ -57,6 +58,7 @@ const feeds = [
   { id: 'ei', name: 'Egypt Independent', url: 'https://www.egyptindependent.com/category/business/feed/', lang: 'en' },
 ];
 for (const f of feeds) {
+  if (Date.now() - T0 > BUDGET + 40000) { status[f.id] = 'skipped (time budget)'; for (const i of prev.filter(i => i.sourceId === f.id)) items.push(i); continue; }
   try {
     const xml = await get(f.url); const raw = [...xml.matchAll(/<item[\s>]([\s\S]*?)<\/item>/g)].map(m => m[1]); let n = 0;
     for (const x of raw) {
