@@ -33,19 +33,28 @@ const sgn = (n: number) => <b className={n >= 0 ? 'up' : 'dn'} dir="ltr">{n >= 0
 
 const TODAY = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' })
 const hasAr = (lang: string) => lang === 'ar'
+const srt = (a: A[]) => a.slice().sort((x: A, y: A) => +new Date(y.publishedAt) - +new Date(x.publishedAt))
+async function loadItems(): Promise<A[]> {
+  const get = (n: string) => fetch(`data/relay/${n}.json?${Math.floor(Date.now() / 300000)}`).then(r => { if (!r.ok) throw 0; return r.text() }).then(x => JSON.parse(clean(x)))
+  try { const r = await fetch(`data/news.json?${Math.floor(Date.now() / 300000)}`); if (r.ok) { const j = JSON.parse(clean(await r.text())); const it = j.items || j.data?.items; if (Array.isArray(it) && it.length) return srt(it) } } catch { /* fall back */ }
+  try { const j = await get('news-archive').catch(() => get('news')); return srt(j.data?.items || j.items || []) } catch { return [] }
+}
+const byStock = (all: A[], t: string, ar: string) => {
+  const tk = (n: A) => Array.isArray(n.stocks) && n.stocks.some((x: string) => x.split('.')[0].toUpperCase() === t.toUpperCase())
+  const direct = all.filter(tk), key = (ar || '').replace(/[()]/g, '').split(/\s+/).filter(w => w.length > 2).slice(0, 2).join(' ')
+  const rest = all.filter(n => !tk(n) && (n.headline.includes('(' + t + '.') || n.headline.includes(t + '.CA') || (key.length > 5 && n.headline.includes(key))))
+  return [...direct, ...rest].sort((x, y) => +new Date(y.publishedAt) - +new Date(x.publishedAt))
+}
 export function useNews() {
   const [items, setItems] = useState<A[] | null>(null)
-  useEffect(() => {
-    const get = (n: string) => fetch(`data/relay/${n}.json?${Math.floor(Date.now() / 300000)}`).then(r => { if (!r.ok) throw 0; return r.text() }).then(x => JSON.parse(clean(x)))
-    get('news-archive').catch(() => get('news')).then(j => setItems((j.data?.items || j.items || []).slice().sort((a: A, b: A) => +new Date(b.publishedAt) - +new Date(a.publishedAt)))).catch(() => setItems([]))
-  }, [])
+  useEffect(() => { loadItems().then(setItems) }, [])
   return items
 }
 export function NewsList({ lang, limit, more, match, title }: { lang: string; limit?: number; more?: () => void; match?: { t: string; ar: string }; title?: string }) {
   const all = useNews(); const l = L[lang as 'ar' | 'en']; const [open, setOpen] = useState<A | null>(null)
   if (!all) return null
   let items = all
-  if (match) { const key = match.ar.replace(/[()]/g, '').split(/\s+/).filter(w => w.length > 2).slice(0, 2).join(' '); items = all.filter((n: A) => n.headline.includes('(' + match.t + '.') || n.headline.includes(match.t + '.CA') || (key.length > 5 && n.headline.includes(key))) }
+  if (match) items = byStock(all, match.t, match.ar)
   const days: Record<string, A[]> = {}; items.slice(0, limit || 400).forEach((n: A) => { (days[TODAY(n.publishedAt)] ||= []).push(n) })
   const today = TODAY(new Date().toISOString())
   const lab = (d: string) => d === today ? (hasAr(lang) ? 'اليوم' : 'Today') : new Date(d + 'T12:00:00').toLocaleDateString(hasAr(lang) ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -112,22 +121,22 @@ export function Tomorrow({ lang }: { lang: string }) {
 }
 
 export async function stockNews(t: string, ar: string, limit = 5): Promise<{ headline: string; at: string }[]> {
-  const get = (n: string) => fetch(`data/relay/${n}.json?${Math.floor(Date.now() / 300000)}`).then(r => { if (!r.ok) throw 0; return r.text() }).then(x => JSON.parse(clean(x)))
   try {
-    const j = await get('news-archive').catch(() => get('news')); const all: A[] = (j.data?.items || j.items || []).slice().sort((a: A, b: A) => +new Date(b.publishedAt) - +new Date(a.publishedAt))
-    const key = (ar || '').replace(/[()]/g, '').split(/\s+/).filter(w => w.length > 2).slice(0, 2).join(' ')
-    return all.filter((n: A) => n.headline.includes('(' + t + '.') || n.headline.includes(t + '.CA') || (key.length > 5 && n.headline.includes(key))).slice(0, limit).map((n: A) => ({ headline: cut(n.headline), at: TODAY(n.publishedAt) }))
+    const all = await loadItems()
+    return byStock(all, t, ar).slice(0, limit).map((n: A) => ({ headline: cut(n.headline), at: TODAY(n.publishedAt) }))
   } catch { return [] }
 }
 
 function NewsReader({ n, lang, close }: { n: A; lang: string; close: () => void }) {
-  const egx = /(^|\.)egx\.com\.eg/.test(new URL(n.url, 'https://x.invalid').hostname), ar = hasAr(lang), tk = [...new Set(((n.headline as string).match(/\(([A-Z0-9]{2,6})\.(?:CA|CC)/g) || []).map(x => x.slice(1).split('.')[0]))]
+  const egx = /(^|\.)egx\.com\.eg/.test(new URL(n.url || '', 'https://x.invalid').hostname), body = ((n.body as string) || '').trim(), sum = ((n.summary as string) || '').trim(), text = body || sum, ar = hasAr(lang), tk0 = Array.isArray(n.stocks) ? (n.stocks as string[]).map(x => x.split('.')[0]) : [], tk = [...new Set([...tk0, ...((n.headline as string).match(/\(([A-Z0-9]{2,6})\.(?:CA|CC)/g) || []).map(x => x.slice(1).split('.')[0])])]
   const at = new Date(n.publishedAt).toLocaleString(ar ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'full', timeStyle: 'short' })
   useEffect(() => { document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = '' } }, [])
   return <div className="page" style={{ zIndex: 70 }}><div className="topbar"><button className="ib" onClick={close} aria-label="back">{ar ? '→' : '←'}</button><div className="tt"><b>{ar ? 'الخبر' : 'News'}</b><small>{n.isOfficial ? (ar ? 'إفصاح رسمي' : 'Official disclosure') : (ar ? 'خبر' : 'News')}</small></div></div>
     <div className="pad"><div className="card"><h2 style={{ fontSize: '1.15rem', lineHeight: 1.6 }}><Tx lang={lang} text={cut(n.headline)} /></h2>
       <p className="note">{at}</p>
       {tk.length > 0 && <p className="note">{ar ? 'الأسهم المذكورة' : 'Stocks mentioned'}: <b dir="ltr">{tk.join(' · ')}</b></p>}
-      <p className="note">{ar ? 'الخبر ده عنوان إفصاح أو خبر من المصدر. النص الكامل متاح في مركز أخبار البورصة.' : 'This is the headline of the disclosure or news item. The full text is available at the news center.'}</p>
-      <a className="btn pri" href={egx ? 'https://beta.egx.com.eg/ar/media-center?tab=disclosure' : n.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block' }}>{egx ? (ar ? 'فتح مركز أخبار البورصة' : 'Open the EGX news center') : (ar ? 'فتح المصدر' : 'Open source')}</a></div></div></div>
+      {n.sourceName && <p className="note">{ar ? 'المصدر' : 'Source'}: {n.sourceName}</p>}
+      {text ? <div className="nbody">{text}</div> : <p className="note">{ar ? 'الخبر ده عنوان إفصاح أو خبر من المصدر. النص الكامل متاح في مركز أخبار البورصة.' : 'This is the headline of the disclosure or news item. The full text is available at the news center.'}</p>}
+      {!body && egx && <a className="btn pri" href="https://beta.egx.com.eg/ar/media-center?tab=disclosure" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block' }}>{ar ? 'فتح مركز أخبار البورصة' : 'Open the EGX news center'}</a>}
+      {!egx && n.url && <p className="note"><a href={n.url} target="_blank" rel="noopener noreferrer">{ar ? 'الأصل' : 'Original'}</a></p>}</div></div></div>
 }
