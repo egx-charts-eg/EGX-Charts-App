@@ -51,6 +51,9 @@ jobs:
         run: node tools/fetch-news.mjs
       - name: Picks scan
         run: node tools/scan.mjs
+      - name: Own setups and tomorrow ideas
+        continue-on-error: true
+        run: node tools/build-setups.mjs
       - name: Self-check (charts, prices, movers)
         continue-on-error: true
         timeout-minutes: 3
