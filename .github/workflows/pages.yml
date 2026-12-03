@@ -37,6 +37,10 @@ jobs:
         timeout-minutes: 3
         continue-on-error: true
         run: node tools/enrich.mjs
+      - name: Own performance (week, month, year) and sanity-filtered ratios
+        timeout-minutes: 2
+        continue-on-error: true
+        run: node tools/metrics.mjs
       - name: EGX disclosures (official, own scan of public EGX pages)
         timeout-minutes: 4
         continue-on-error: true
