@@ -6,6 +6,7 @@ import { StatsBox } from './Old'
 import { ChartBox } from './ChartBox'
 import { Pill, big, fmt, fmtP, nm, type Alert, type Pick, type Profile, type Row, type Trade } from './util'
 
+type NH = { t: string; isin: string; kind: string; ref: number | null; active: boolean }
 type M = { pe?: number; pb?: number; eps?: number; roe?: number; dy?: number; de?: number; pw?: number | null; pm?: number | null; py?: number | null; at?: string; src?: string }
 const X = {
   ar: { back: 'رجوع', overview: 'نظرة عامة', levels: 'المستويات', fund: 'الأساسي', act: 'تنبيه وصفقة', trend: 'الاتجاه', up: 'صاعد', down: 'هابط', side: 'عرضي', mom: 'الزخم', hot: 'تشبع شرائي', cold: 'تشبع بيعي', pos: 'إيجابي', neg: 'سلبي', neutral: 'محايد', vol: 'إشارة الحجم', high: 'مرتفع', normal: 'عادي', low: 'ضعيف', vs: 'مقارنة بمتوسط 20 يوم', atr: 'التذبذب ATR(14)', macdL: 'مؤشر MACD', hist: 'هيستوجرام', pivots: 'نقاط المحور (من آخر جلسة)', sup: 'دعوم', res: 'مقاومات', r52: 'مدى 52 أسبوع', d: 'يومي', w: 'أسبوعي', ind: 'المؤشرات', levelsBtn: 'مستويات', volume: 'حجم', keyStats: 'بيانات رئيسية', pe: 'مكرر الربحية P/E', pb: 'مكرر القيمة الدفترية P/B', eps: 'ربحية السهم EPS', roe: 'العائد على حقوق الملكية', dy: 'عائد التوزيعات', de: 'الدين/حقوق الملكية', perf: 'الأداء', pw: 'أسبوع', pm: 'شهر', py: 'منذ بداية السنة', asOf: 'بتاريخ', noFund: 'بيانات أساسية غير متاحة لهذا السهم حاليا.', desc: 'قراءة وصفية للمؤشرات، مش توصية ولا توقع.', sig: 'خط الإشارة', line: 'خط MACD', ent: 'منطقة الدخول', tradeLv: 'مستويات الصفقة المقترحة', noPick: 'السهم مش في فلتر الفرص حاليا، فمفيش مستويات صفقة.', delayed: 'متأخر ~15 دقيقة', bars: 'آخر شمعة يومية', intraday: 'الإطارات اللحظية (1د/5د/1س) بتتفعل مع المصدر اللحظي.', range: 'نطاق اليوم', liq: 'السيولة', nobars: 'مفيش بيانات تاريخية لهذا السهم، بس الأسعار والبيانات الأساسية شغالة.' },
@@ -17,9 +18,11 @@ export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, to
   const [bars, setBars] = useState<Bar[] | null | undefined>(undefined)
   const [prof, setProf] = useState<Profile | null>(null)
   const [pk, setPk] = useState<Pick | null>(null); const [met, setMet] = useState<M | null>(null)
+  const [nh, setNh] = useState<NH | null | undefined>(undefined)
   const [ap, setAp] = useState(''); const [qty, setQty] = useState(''); const [bp, setBp] = useState('')
   useEffect(() => { document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = '' } }, [])
   useEffect(() => {
+    setNh(undefined); fetch('data/nohist.json').then(q => q.ok ? q.json() : null).then(j => setNh((j?.items as NH[] | undefined)?.find(i => i.t === r.t) || null)).catch(() => setNh(null))
     setBars(undefined); setPk(null); setMet(null); setProf(r.profile || null)
     if (!r.profile) fetch(`data/profile/${r.t}.json`).then(q => q.ok ? q.json() : null).then(j => j && typeof j === 'object' && setProf((j.profile || j) as Profile)).catch(() => {})
     fetch(`data/h/${r.t}.json`).then(q => q.ok ? q.json() : null).then(setBars).catch(() => setBars(null))
@@ -29,6 +32,8 @@ export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, to
   }, [r.t])
   const bad = r.chartWarn === 'mismatch'
   const rd = useMemo(() => !bad && bars && bars.length > 60 ? read(bars) : null, [bars, bad])
+  const emptyBars = bars !== undefined && (!bars || !bars.length)
+  if (nh?.active || (emptyBars && nh === null)) return <NoHist r={r} nh={nh || null} lang={lang} t={t} close={close} fav={fav} toggleFav={toggleFav} />
   const tabs: [string, string][] = [['overview', x.overview], ['levels', x.levels], ['fund', x.fund], ['stats', lang === 'ar' ? 'إحصائيات' : 'Stats'], ['act', x.act]]
   return <div className="page"><div className="topbar">
     <button className="ib" onClick={close} aria-label={x.back}>{lang === 'ar' ? '→' : '←'}</button>
@@ -112,3 +117,25 @@ function Fund({ r, met, rd, x, t }: { r: Row; met: M | null; rd: ReturnType<type
     {((!met && !r.perf) || (!ks.length && !pf.length)) && <p className="note">{x.noFund}</p>}</>
 }
 
+
+const KIND = {
+  ar: { spac: 'شركة استحواذ لغرض خاص (SPAC)، لا يوجد تداول', delisted: 'تم إلغاء القيد، لا يوجد تداول', new: 'إدراج جديد، لم يبدأ التداول بعد', notrade: 'لا يوجد تداول على هذا الرمز', unk: 'لا يوجد تاريخ أسعار' },
+  en: { spac: 'Special purpose acquisition company (SPAC), not trading', delisted: 'Listing cancelled, not trading', new: 'New listing, trading has not started', notrade: 'No trading on this symbol', unk: 'No price history' }
+}
+function NoHist({ r, nh, lang, t, close, fav, toggleFav }: { r: Row; nh: NH | null; lang: string; t: Record<string, string>; close: () => void; fav: boolean; toggleFav: () => void }) {
+  const ar = lang === 'ar', k = (KIND[ar ? 'ar' : 'en'] as Record<string, string>)[nh?.kind || 'unk']
+  return <div className="page"><div className="topbar">
+    <button className="ib" onClick={close} aria-label="back">{ar ? '→' : '←'}</button>
+    <div className="tt"><b>{r.t}</b><small>{nm(r, lang)}</small></div>
+    <button className={'ib' + (fav ? ' on' : '')} onClick={toggleFav} aria-label="favorite">{fav ? '★' : '☆'}</button></div>
+    <div className="pad stk">
+      <div className="card"><h2>{ar ? 'لا يوجد تاريخ أسعار' : 'No price history'}</h2>
+        <p className="note" style={{ marginTop: 0 }}><b>{k}</b></p>
+        <div className="lbl"><span className="mut">{ar ? 'الاسم' : 'Name'}</span><b>{nm(r, lang)}</b></div>
+        <div className="lbl"><span className="mut">{ar ? 'الرمز' : 'Symbol'}</span><b dir="ltr">{r.t}</b></div>
+        {nh?.isin && <div className="lbl"><span className="mut">ISIN</span><b dir="ltr">{nh.isin}</b></div>}
+        {(nh?.ref ?? (r.p > 0 ? r.p : null)) != null && <div className="lbl"><span className="mut">{ar ? 'آخر سعر مسجل' : 'Last recorded price'}</span><b dir="ltr">{fmtP((nh?.ref ?? r.p) as number)} {t.egp}</b></div>}
+        <p className="note">{ar ? 'السعر المسجل مرجعي وليس ناتجًا عن عملية تداول. لا توجد أسعار تاريخية لهذا الرمز عند أي مصدر مجاني، لذلك لا يوجد شارت ولا مؤشرات ولا إشارات له.' : 'The recorded price is a reference value, not the result of a trade. No free source has historical prices for this symbol, so it has no chart, indicators or signals.'}</p></div>
+      <NewsList lang={lang} limit={8} match={{ t: r.t, ar: r.ar || '' }} title={ar ? 'أخبار السهم' : 'Stock news'} />
+    </div></div>
+}
