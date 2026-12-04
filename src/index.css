@@ -106,3 +106,6 @@ header h1{font-size:.98rem;flex:1 1 auto;min-width:0;overflow:visible;text-overf
 header .status{font-size:.68rem;padding:4px 8px;gap:5px;flex:0 0 auto}
 header .btn.sm{padding:5px 9px;flex:0 0 auto}
 @media (max-width:380px){header{gap:6px;padding-inline:10px}header h1{font-size:.9rem}header .status{font-size:.64rem;padding:3px 7px}header .status i{width:6px;height:6px}header .logo img{width:32px;height:32px}}
+.tgseg{margin-bottom:10px}.tgc{max-width:100%;overflow:hidden}.tgbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:.85rem}
+.tgex{margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--flbg,#f1f5f9)}.tgex>div{display:flex;justify-content:space-between;align-items:center}.tgex p{margin:6px 0 0;font-size:.85rem;line-height:1.6}
+.tgset{margin:8px 0}.tgg{margin-bottom:10px}.tgg h3{font-size:.85rem;margin:8px 0 4px}.tgf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:.82rem;border-bottom:1px solid var(--bd,#e5eaf0)}.tgf input[type=number],.tgf select{width:84px;padding:5px 6px;border-radius:8px;border:1px solid var(--bd,#d6dde6);background:transparent;color:inherit;font:inherit}.tgf input[type=checkbox]{width:20px;height:20px}
