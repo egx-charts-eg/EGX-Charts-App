@@ -6,8 +6,10 @@ const rd = p => { try { return JSON.parse(fs.readFileSync(new URL(p, D))) } catc
 const M = rd('market.json'); if (!M) { console.log('screen: no market.json'); process.exit(0) }
 const sma = (c, n) => c.length < n ? null : c.slice(-n).reduce((a, b) => a + b, 0) / n;
 const wrsi = c => { if (c.length < 30) return null; let ag = 0, al = 0; for (let i = 1; i <= 14; i++) { const d = c[i] - c[i - 1]; ag += Math.max(d, 0) / 14; al += Math.max(-d, 0) / 14 } for (let i = 15; i < c.length; i++) { const d = c[i] - c[i - 1]; ag = (ag * 13 + Math.max(d, 0)) / 14; al = (al * 13 + Math.max(-d, 0)) / 14 } return al === 0 ? 100 : 100 - 100 / (1 + ag / al) };
+const NHR = new Set((() => { try { return JSON.parse(fs.readFileSync(new URL('./nohistory.json', import.meta.url))).map(x => x.t) } catch { return [] } })());
 const rows = [];
 for (const r of M.rows) {
+  if (NHR.has(r.t)) continue;
   const b = rd('h/' + r.t + '.json'); if (!b || b.length < 30 || r.chartWarn === 'mismatch') continue;
   let li = b.length - 1; while (li > 0 && !(b[li][5] > 0)) li--;
   const bb = b.slice(0, li + 1), c = bb.map(x => x[4]), n = c.length, last = c[n - 1];

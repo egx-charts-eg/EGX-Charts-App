@@ -13,9 +13,11 @@ const asOfDate = new Date(S.asOf * 1000 + 2 * 3600e3).toISOString().slice(0, 10)
 const cairoNow = new Date(Date.now() + 2 * 3600e3);
 const verified = asOfDate !== cairoNow.toISOString().slice(0, 10) || cairoNow.getUTCHours() * 60 + cairoNow.getUTCMinutes() >= 14 * 60 + 45;
 const bars = t => { const b = rd('h/' + t + '.json'); if (!b || b.length < 30) return null; return b.filter(x => new Date(x[0] * 1000 + 2 * 3600e3).toISOString().slice(0, 10) <= asOfDate) };
+const NHR = new Set((() => { try { return JSON.parse(fs.readFileSync(new URL('./nohistory.json', import.meta.url))).map(x => x.t) } catch { return [] } })());
 let above = 0, tot = 0, ab20 = 0;
 const feats = [];
 for (const r of M.rows) {
+  if (NHR.has(r.t)) continue;
   if (r.chartWarn || r.nt === 1 || !(r.val >= 1e6)) continue;
   const b = bars(r.t); if (!b || b.length < 60) continue;
   const c = b.map(x => x[4]), last = c[c.length - 1], s20 = sma(c, 20), s50 = sma(c, 50);

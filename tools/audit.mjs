@@ -80,11 +80,20 @@ if (!M || !M.rows) { out.problems.push('market.json missing'); } else {
       if (d > 0.1) out.review.push('EGX30: Worker ' + ours.p + ' vs Yahoo ' + m.regularMarketPrice + ' (' + d.toFixed(2) + '%)')
     }
   } catch (e) { out.external.yahooEGX30 = { error: String(e.message || e).slice(0, 60) } }
-  const both = out.noDaily.filter(t => out.noIntraday.includes(t))
-  out.noChartAtAll = both
+  const NH = await rd('nohist.json')
+  const reg = (NH && NH.items) || []
+  const expected = new Set(reg.filter(x => x.active).map(x => x.t))
+  const bothAll = out.noDaily.filter(t => out.noIntraday.includes(t))
+  out.noChartExpected = bothAll.filter(t => expected.has(t))
+  out.noChartAtAll = bothAll.filter(t => !expected.has(t))
+  out.noHistory = { registered: reg.length, expected: out.noChartExpected.length, list: reg.map(x => x.t + ':' + x.kind + (x.active ? '' : ':NOW_HAS_DATA')) }
+  if (out.noChartExpected.length) out.review.push(out.noChartExpected.length + ' confirmed no-history instruments (expected, no bars and no trades anywhere; kept out of picks, setups and screeners): ' + out.noChartExpected.join(' '))
+  for (const x of reg.filter(x => !x.active)) out.review.push(x.t + ': registered as no-history but now ' + (x.hasBars ? 'has bars' : 'trades') + ', remove it from tools/nohistory.json')
+  if (out.noChartAtAll.length) out.review.push(out.noChartAtAll.length + ' stocks without any chart and not in the no-history registry: ' + out.noChartAtAll.join(' '))
+  const noDailyU = out.noDaily.filter(t => !expected.has(t))
   if (out.noPrice.length) out.problems.push('no price: ' + out.noPrice.join(','))
-  if (both.length > 15) out.problems.push('many stocks without any chart: ' + both.length)
-  if (out.noDaily.length > 40) out.problems.push('daily history missing for ' + out.noDaily.length)
+  if (out.noChartAtAll.length > 15) out.problems.push('many stocks without any chart: ' + out.noChartAtAll.length)
+  if (noDailyU.length > 40) out.problems.push('daily history missing for ' + noDailyU.length)
 }
 out.level = out.problems.length || (out.hard || []).length ? 'fail' : (out.review || []).length ? 'review' : 'ok'
 if (!LIVE) fs.writeFileSync(new URL('audit.json', LOCAL), JSON.stringify(out))
@@ -94,6 +103,7 @@ console.log(JSON.stringify({ problems: out.problems, market: out.market, noDaily
 console.log('NO DAILY:', out.noDaily.join(' '))
 console.log('NO 15M:', out.noIntraday.join(' '))
 console.log('SHORT (<20 bars):', out.shortDaily.join(' '))
-console.log('NO CHART AT ALL:', (out.noChartAtAll || []).join(' '))
+console.log('NO CHART AT ALL (unexpected):', (out.noChartAtAll || []).join(' '))
+console.log('NO HISTORY (expected):', (out.noChartExpected || []).join(' '))
 
 if (out.level === 'fail') process.exitCode = 1

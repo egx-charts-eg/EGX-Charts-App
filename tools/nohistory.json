@@ -1,0 +1,162 @@
+[
+{
+"t": "DCCC",
+"isin": "EGS42121C011",
+"kind": "notrade"
+},
+{
+"t": "HDST",
+"isin": "EGS751G1C012",
+"kind": "notrade"
+},
+{
+"t": "ACFR",
+"isin": "EGS3E2F1C011",
+"kind": "notrade"
+},
+{
+"t": "EGWA",
+"isin": "EGS42091C016",
+"kind": "notrade"
+},
+{
+"t": "RMTV",
+"isin": "EGS70131C015",
+"kind": "new"
+},
+{
+"t": "SPRK",
+"isin": "EGS69AC1C017",
+"kind": "spac"
+},
+{
+"t": "EGS65861C014",
+"isin": "EGS65861C014",
+"kind": "notrade"
+},
+{
+"t": "EGOTH",
+"isin": "EGS70311C013",
+"kind": "notrade"
+},
+{
+"t": "EEP",
+"isin": "EGS72FL1C016",
+"kind": "notrade"
+},
+{
+"t": "NFCI",
+"isin": "EGS5ACC1C014",
+"kind": "notrade"
+},
+{
+"t": "APPF",
+"isin": "EGS3A0Y1C018",
+"kind": "notrade"
+},
+{
+"t": "MITR",
+"isin": "EGS79031C018",
+"kind": "notrade"
+},
+{
+"t": "PMSC",
+"isin": "EGS3J7D2C015",
+"kind": "notrade"
+},
+{
+"t": "ELAB",
+"isin": "EGS3E1Z2C016",
+"kind": "notrade"
+},
+{
+"t": "EFAC",
+"isin": "EGS3D0A1C010",
+"kind": "notrade"
+},
+{
+"t": "ANCC",
+"isin": "EGS3C6P1C019",
+"kind": "notrade"
+},
+{
+"t": "ENPI",
+"isin": "EGS39022C016",
+"kind": "notrade"
+},
+{
+"t": "NAMI",
+"isin": "EGS73M81C012",
+"kind": "notrade"
+},
+{
+"t": "SINA",
+"isin": "EGS103V1C018",
+"kind": "notrade"
+},
+{
+"t": "GEOS",
+"isin": "EGS51LQ1C018",
+"kind": "notrade"
+},
+{
+"t": "MMHC",
+"isin": "EGS651F1C014",
+"kind": "notrade"
+},
+{
+"t": "YAYT",
+"isin": "EGS3E7F1C016",
+"kind": "notrade"
+},
+{
+"t": "EGS65101C015",
+"isin": "EGS65101C015",
+"kind": "notrade"
+},
+{
+"t": "CID",
+"isin": "EGS38361C019",
+"kind": "notrade"
+},
+{
+"t": "GROV",
+"isin": "EGS69921C012",
+"kind": "spac"
+},
+{
+"t": "SIEG",
+"isin": "EGS3C9X1C016",
+"kind": "notrade"
+},
+{
+"t": "KNGC",
+"isin": "EGS3C6Q1C018",
+"kind": "notrade"
+},
+{
+"t": "OCAP",
+"isin": "EGS699Z1C014",
+"kind": "spac"
+},
+{
+"t": "EGS65621C012",
+"isin": "EGS65621C012",
+"kind": "notrade"
+},
+{
+"t": "EGS72L31C011",
+"isin": "EGS72L31C011",
+"kind": "notrade"
+},
+{
+"t": "NMIN",
+"isin": "EGS14041C015",
+"kind": "notrade"
+},
+{
+"t": "POCO",
+"isin": "EGS42101C013",
+"kind": "notrade"
+}
+]

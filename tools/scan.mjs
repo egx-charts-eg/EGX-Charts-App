@@ -6,7 +6,8 @@ const M = JSON.parse(fs.readFileSync(new URL('../public/data/market.json', impor
 const sma = (a, n) => a.length < n ? null : a.slice(-n).reduce((x, y) => x + y, 0) / n;
 const rsi = (c, n = 14) => { if (c.length <= n) return null; let g = 0, l = 0; for (let i = c.length - n; i < c.length; i++) { const d = c[i] - c[i - 1]; d > 0 ? g += d : l -= d } return l === 0 ? 100 : 100 - 100 / (1 + g / l); };
 const atr = (b, n = 14) => { let s = 0; for (let i = b.length - n; i < b.length; i++) s += Math.max(b[i][2] - b[i][3], Math.abs(b[i][2] - b[i - 1][4]), Math.abs(b[i][3] - b[i - 1][4])); return s / n; };
-const files = fs.readdirSync(H).filter(f => f.endsWith('.json'));
+const NHR = new Set((() => { try { return JSON.parse(fs.readFileSync(new URL('./nohistory.json', import.meta.url))).map(x => x.t) } catch { return [] } })());
+const files = fs.readdirSync(H).filter(f => f.endsWith('.json') && !NHR.has(f.slice(0, -5)));
 // Today's candle is partial until the close settles (Cairo 14:45). Signals use finished days only, so the charts can show today's candle while picks stay on verified closes.
 const cairo = new Date(Date.now() + 2 * 3600e3 + (new Date().toLocaleString('en-US', { timeZone: 'Africa/Cairo', timeZoneName: 'short' }).includes('GMT+3') ? 3600e3 : 0));
 const todayKey = cairo.toISOString().slice(0, 10), openNow = cairo.getUTCHours() * 60 + cairo.getUTCMinutes() < 14 * 60 + 45;
