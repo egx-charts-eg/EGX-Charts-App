@@ -66,7 +66,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { nt?: boolea
     const c0 = dark ? { tx: '#94a3b8', gr: '#1e293b' } : { tx: '#64748b', gr: '#eef2f7' }
     const pOut = pineRes && 'out' in pineRes && pineRes.out ? pineRes.out : null
     const base = 1 + (on.rsi ? 1 : 0) + (on.macd ? 1 : 0), panes = base + (pOut && !pOut.overlay && pOut.plots.length ? 1 : 0)
-    const h = full ? Math.max(240, Math.round(window.innerHeight - 215)) : 300 + (panes - 1) * 110
+    const h = full ? Math.max(240, Math.round(window.innerHeight - 215)) : (window.innerWidth >= 1024 ? Math.min(760, Math.max(440, Math.round(window.innerHeight * 0.62))) : window.innerWidth >= 600 ? 380 : 300) + (panes - 1) * 110
     const ch = createChart(ref, { height: h, layout: { background: { color: 'transparent' }, textColor: c0.tx, panes: { separatorColor: c0.gr }, attributionLogo: false }, grid: { vertLines: { color: c0.gr }, horzLines: { color: c0.gr } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: intraday, secondsVisible: false }, crosshair: { mode: 0 } })
     const c = ch.addSeries(CandlestickSeries, { upColor: '#16a34a', downColor: '#dc2626', borderVisible: false, wickUpColor: '#16a34a', wickDownColor: '#dc2626' })
     const T = (b: Bar) => b[0] as UTCTimestamp

@@ -39,9 +39,9 @@ export function Analysis({ sym, name, bars, price, lang, close, askAi, onAdded }
   const rem = () => { setMine(sym, null); setM(false) }
   const e = a?.entry ? `${fmt(a.entry[0])} - ${fmt(a.entry[1])}` : ''
   const seg = <div className="seg tgseg"><button className={view === 'a' ? 'on' : ''} onClick={() => setView('a')}>{x.chart}</button><button className={view === 'tg' ? 'on' : ''} onClick={() => setView('tg')}>TradinGo Chart</button></div>
-  if (view === 'tg') return <div className="page" style={{ zIndex: 40 }}><div className="topbar"><button className="ib" onClick={close} aria-label={x.back}>{ar ? '→' : '←'}</button><div className="tt"><b>TradinGo Chart</b><small>{sym} · {name}</small></div></div><div className="pad"><div className="card">{seg}{bars && bars.length >= 12 ? <TgChart bars={bars} lang={lang} sym={sym} /> : <p className="note">{x.noData}</p>}</div></div></div>
+  if (view === 'tg') return <div className="page" style={{ zIndex: 40 }}><div className="topbar"><button className="ib" onClick={close} aria-label={x.back}>{ar ? '→' : '←'}</button><div className="tt"><b>TradinGo Chart</b><small>{sym} · {name}</small></div></div><div className="pad wide"><div className="card">{seg}{bars && bars.length >= 12 ? <TgChart bars={bars} lang={lang} sym={sym} /> : <p className="note">{x.noData}</p>}</div></div></div>
   return <div className="page" style={{ zIndex: 40 }}><div className="topbar"><button className="ib" onClick={close} aria-label={x.back}>{ar ? '→' : '←'}</button><div className="tt"><b>{x.title}</b><small>{sym} · {name}</small></div></div>
-    <div className="pad">
+    <div className="pad mid">
       {!a ? <div className="card"><p className="note">{x.loading}</p></div> : <>
         <div className={'card verdict ' + (a.ok ? 'vok' : 'vno')}><h2>{a.ok ? x.ok : x.no}</h2>
           <p>{a.ok ? x.okTxt(e, fmt(a.stop as number), fmt(a.t1 as number)) : x.noTxt}</p>

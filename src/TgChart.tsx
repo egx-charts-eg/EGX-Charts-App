@@ -76,13 +76,13 @@ type Lb = { id: string; x: number; y: number; t: string; c: string; ex: string; 
 const safe = (side: 'top' | 'bottom') => { const d = document.createElement('div'); d.style.cssText = `position:fixed;visibility:hidden;padding-${side}:env(safe-area-inset-${side})`; document.body.appendChild(d); const v = parseFloat(getComputedStyle(d)[side === 'top' ? 'paddingTop' : 'paddingBottom']) || 0; d.remove(); return v }
 export function TgChart({ bars, lang, sym }: { bars: Bar[]; lang: string; sym?: string }) {
   const x = T[lang === 'ar' ? 'ar' : 'en'], ar = lang === 'ar'
-  const [st, setSt] = useState<St>(load), [open, setOpen] = useState(false), [full, setFull] = useState(false), [vh, setVh] = useState(() => window.innerHeight), [sel, setSel] = useState<string | null>(null)
+  const [st, setSt] = useState<St>(load), [open, setOpen] = useState(false), [full, setFull] = useState(false), [vh, setVh] = useState(() => window.innerHeight), [vw, setVw] = useState(() => window.innerWidth), [sel, setSel] = useState<string | null>(null)
   const [el, setEl] = useState<HTMLDivElement | null>(null), [, bump] = useState(0)
   const chR = useRef<IChartApi | null>(null), srR = useRef<ISeriesApi<'Candlestick'> | null>(null), raf = useRef(0)
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(st)) } catch { /* private mode */ } }, [st])
-  useEffect(() => { const f = () => setVh(window.innerHeight); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
+  useEffect(() => { const f = () => { setVh(window.innerHeight); setVw(window.innerWidth) }; window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
   useEffect(() => { if (!full) return; document.body.classList.add('fs'); return () => document.body.classList.remove('fs') }, [full])
-  const H = full ? Math.max(240, Math.round(vh - 52 - safe('top') - safe('bottom'))) : Math.min(620, Math.max(340, Math.round(vh * 0.62)))
+  const H = full ? Math.max(240, Math.round(vh - 52 - safe('top') - safe('bottom'))) : (vw >= 1024 ? Math.min(760, Math.max(480, Math.round(vh * 0.68))) : vw >= 600 ? Math.min(640, Math.max(420, Math.round(vh * 0.55))) : Math.min(620, Math.max(340, Math.round(vh * 0.62))))
   const dark = st.theme === 'auto' ? document.documentElement.dataset.theme === 'dark' : st.theme === 'dark'
   const out = useMemo(() => compute(bars, st), [bars, st])
   const n = bars.length
@@ -105,7 +105,7 @@ export function TgChart({ bars, lang, sym }: { bars: Bar[]; lang: string; sym?: 
   const ts = chR.current?.timeScale(), sr = srR.current
   const FW = el?.clientWidth || 0
   const psw = chR.current ? chR.current.priceScale('right').width() : 0, tsh = ts ? ts.height() : 0
-  const W = Math.max(0, FW - psw), Hh = Math.max(0, H - tsh), fs = st.size
+  const W = Math.max(0, FW - psw), Hh = Math.max(0, H - tsh), fs = st.size + (vw >= 1024 ? 2 : vw >= 600 ? 1 : 0)
   const X = (i: number) => { const v = ts?.logicalToCoordinate(i as never); return v == null ? null : (v as number) }
   const Y = (p: number) => { const v = sr?.priceToCoordinate(p); return v == null ? null : (v as number) }
   const G = '#16a34a', R = '#dc2626', B = '#2563eb', O = '#f59e0b', P = '#7c3aed'

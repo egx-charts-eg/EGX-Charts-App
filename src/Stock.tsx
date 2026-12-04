@@ -34,14 +34,14 @@ export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, to
     <button className="ib" onClick={close} aria-label={x.back}>{lang === 'ar' ? '→' : '←'}</button>
     <div className="tt"><b>{r.t}</b><small>{nm(r, lang)}</small></div>
     <button className={'ib' + (fav ? ' on' : '')} onClick={toggleFav} aria-label="favorite">{fav ? '★' : '☆'}</button></div>
-    <div className="pad">
+    <div className="pad stk">
       <div className="hero"><div className="bigp" dir="ltr">{fmtP(r.p)}<small> {t.egp}</small></div>{r.nt !== 1 && <Pill n={r.ch} />}{r.nt === 1 && <span className="badge">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</span>}
         <span className="badge">{r.src === 'live' ? '● LIVE' : x.delayed}{updated ? ' · ' + new Date(updated).toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ''}</span></div>
       {r.nt === 1 && (() => { const lb = bars && bars.length ? bars[bars.length - 1] : null, lc = r.lastClose ?? lb?.[4], ld = r.lastDate ?? (lb ? new Date(lb[0] * 1000).toISOString().slice(0, 10) : '')
         return <div className="card"><p className="note" style={{ margin: 0 }}><b>{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</b>{lc != null && !isNaN(lc) && <> · {lang === 'ar' ? 'آخر إغلاق' : 'Last close'} <b dir="ltr">{fmtP(lc)}</b></>}{ld && <> · {lang === 'ar' ? 'آخر تداول' : 'Last trade'} <span dir="ltr">{ld}</span></>}</p></div> })()}
-      {bad ? <div className="card"><p className="note" style={{ margin: 0 }}>{lang === 'ar' ? 'بيانات الشارت لهذا السهم قيد المراجعة' : 'Price history for this stock is being verified'}</p></div>
+      <div className="skgrid"><div className="skm">{bad ? <div className="card"><p className="note" style={{ margin: 0 }}>{lang === 'ar' ? 'بيانات الشارت لهذا السهم قيد المراجعة' : 'Price history for this stock is being verified'}</p></div>
         : <><ChartBox nt={r.nt === 1} bars={bars} t={t} sym={r.t} lang={lang} price={r.p} onAnalyze={() => askAi(r.t, true)} />
-          {r.chartWarn === 'jump' && <p className="note">{lang === 'ar' ? 'التاريخ ممكن يشمل تقسيم سهم غير معدّل حوالين ' : 'History may include an unadjusted split around '}<span dir="ltr">{r.chartWarnDate || ''}</span></p>}</>}
+          {r.chartWarn === 'jump' && <p className="note">{lang === 'ar' ? 'التاريخ ممكن يشمل تقسيم سهم غير معدّل حوالين ' : 'History may include an unadjusted split around '}<span dir="ltr">{r.chartWarnDate || ''}</span></p>}</>}</div><div className="sks">
       <div className="strip"><div><small>{t.hi}</small><b className="up" dir="ltr">{fmtP(r.h)}</b></div><div><small>{t.lo}</small><b className="dn" dir="ltr">{fmtP(r.l)}</b></div><div><small>{t.open}</small><b dir="ltr">{fmtP(r.o)}</b></div><div><small>{x.liq}</small><b dir="ltr">{big(r.val)}</b></div><div><small>{t.vol}</small><b dir="ltr">{big(r.v)}</b></div></div>
       <ProfileCard p={prof} lang={lang} />
       <NewsList lang={lang} limit={8} match={{ t: r.t, ar: r.ar || '' }} title={lang === 'ar' ? 'أخبار السهم' : 'Stock news'} />
@@ -56,7 +56,7 @@ export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, to
         <div className="card"><h2>{t.addTrade}</h2><div className="frm"><input type="number" inputMode="decimal" placeholder={t.qty} value={qty} onChange={e => setQty(e.target.value)} /><input type="number" inputMode="decimal" placeholder={t.buy} value={bp} onChange={e => setBp(e.target.value)} /><button className="btn pri" onClick={() => +qty > 0 && +bp > 0 && addTrade({ t: r.t, qty: +qty, buy: +bp, at: Date.now() })}>{t.addBtn}</button></div></div>
         <div className="card"><h2>{t.ai}</h2><button className="btn pri" onClick={() => askAi(r.t)}>{t.aiBtn}</button><p className="note">{lang === 'ar' ? 'بيفتح المساعد على السهم ده.' : 'Opens the assistant on this stock.'}</p></div></>}
       <p className="note">{t.scoreNote}</p>
-    </div></div>
+    </div></div></div></div>
 }
 
 function ProfileCard({ p, lang }: { p: Profile | null; lang: string }) {
