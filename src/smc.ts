@@ -12,12 +12,12 @@ export type Params = {
   tradeOn: boolean
 }
 export const DEF: Params = {
-  majorOn: true, majorLen: 50, minorOn: true, minorLen: 5, keep: 10, trendLine: true, tags: true,
-  eqOn: true, eqTol: 0.15, sweepOn: true, sweepKeep: 6, idmOn: true,
-  obOn: true, obKeep: 4, ahead: 20, mobOn: true, mobKeep: 3, bbOn: true, bbKeep: 3,
+  majorOn: true, majorLen: 20, minorOn: false, minorLen: 5, keep: 10, trendLine: true, tags: true,
+  eqOn: false, eqTol: 0.15, sweepOn: true, sweepKeep: 6, idmOn: false,
+  obOn: true, obKeep: 4, ahead: 20, mobOn: true, mobKeep: 3, bbOn: false, bbKeep: 3,
   fvgOn: true, fvgMin: 0.2, fvgKeep: 6,
   pdOn: true,
-  lvDay: true, lvWeek: true, lvMonth: true,
+  lvDay: true, lvWeek: true, lvMonth: false,
   tradeOn: true,
 }
 

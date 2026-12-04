@@ -38,6 +38,8 @@ export function Analysis({ sym, name, bars, price, lang, close, askAi, onAdded }
   const add = () => { if (a) { setMine(sym, a.draw); setM(true); onAdded?.(sym) } }
   const rem = () => { setMine(sym, null); setM(false) }
   const e = a?.entry ? `${fmt(a.entry[0])} - ${fmt(a.entry[1])}` : ''
+  const seg = <div className="seg tgseg"><button className={view === 'a' ? 'on' : ''} onClick={() => setView('a')}>{x.chart}</button><button className={view === 'tg' ? 'on' : ''} onClick={() => setView('tg')}>TradinGo Chart</button></div>
+  if (view === 'tg') return <div className="page" style={{ zIndex: 40 }}><div className="topbar"><button className="ib" onClick={close} aria-label={x.back}>{ar ? '→' : '←'}</button><div className="tt"><b>TradinGo Chart</b><small>{sym} · {name}</small></div></div><div className="pad"><div className="card">{seg}{bars && bars.length >= 12 ? <TgChart bars={bars} lang={lang} sym={sym} /> : <p className="note">{x.noData}</p>}</div></div></div>
   return <div className="page" style={{ zIndex: 40 }}><div className="topbar"><button className="ib" onClick={close} aria-label={x.back}>{ar ? '→' : '←'}</button><div className="tt"><b>{x.title}</b><small>{sym} · {name}</small></div></div>
     <div className="pad">
       {!a ? <div className="card"><p className="note">{x.loading}</p></div> : <>
@@ -53,8 +55,8 @@ export function Analysis({ sym, name, bars, price, lang, close, askAi, onAdded }
         {a.reasons.length > 0 && <div className="card"><h2>{x.why}</h2>{a.reasons.map((r, i) => <p key={i} className="rs">{r}</p>)}</div>}
         <div className="card"><h2>{x.tech}</h2><div className="lbl"><span className="mut">{x.trend}</span><b>{x[a.trend as 'up']}</b></div>{!isNaN(a.rsi) && <div className="lbl"><span className="mut">RSI</span><b dir="ltr">{fmt(a.rsi, 1)}</b></div>}</div>
         <NewsList lang={lang} limit={10} match={{ t: sym, ar: name }} title={x.news} />
-        <div className="card"><div className="seg tgseg"><button className={view === 'a' ? 'on' : ''} onClick={() => setView('a')}>{x.chart}</button><button className={view === 'tg' ? 'on' : ''} onClick={() => setView('tg')}>TradinGo Chart</button></div>
-          {view === 'tg' ? (bars && bars.length >= 12 ? <TgChart bars={bars} lang={lang} /> : <p className="note">{x.noData}</p>) : <>
+        <div className="card">{seg}
+          {<>
           {bars && bars.length >= 20 ? <div className="cwrap"><div ref={setRef} dir="ltr" /><svg className="ov">{zoneRects}</svg></div> : <p className="note">{x.noData}</p>}
           <div className="chips" style={{ marginTop: 10 }}>{mine ? <button className="btn" onClick={rem}>{x.rem}</button> : <button className="btn pri" onClick={add} disabled={!a.draw.lines.length && !a.draw.zones.length && !a.draw.levels.length}>{x.add}</button>}
             <button className="btn" onClick={() => askAi(sym)}>{x.explain}</button></div>

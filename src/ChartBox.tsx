@@ -20,7 +20,7 @@ const f2 = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: n <
 
 export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { nt?: boolean; onAnalyze: () => void; bars: Bar[] | null | undefined; t: Record<string, string>; sym: string; lang: string; price: number }) {
   const ar = lang === 'ar', x = L[ar ? 'ar' : 'en']
-  const [full, setFull] = useState(false)
+  const [full, setFull] = useState(false), [sheet, setSheet] = useState(false)
   const chR = useRef<IChartApi | null>(null), srR = useRef<ISeriesApi<'Candlestick'> | null>(null)
   const [, bump] = useState(0)
   const [sel, setSel] = useState<number | null>(null)
@@ -66,7 +66,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { nt?: boolea
     const c0 = dark ? { tx: '#94a3b8', gr: '#1e293b' } : { tx: '#64748b', gr: '#eef2f7' }
     const pOut = pineRes && 'out' in pineRes && pineRes.out ? pineRes.out : null
     const base = 1 + (on.rsi ? 1 : 0) + (on.macd ? 1 : 0), panes = base + (pOut && !pOut.overlay && pOut.plots.length ? 1 : 0)
-    const h = full ? Math.max(240, Math.round(window.innerHeight * 0.5) - (panes - 1) * 40) : 300 + (panes - 1) * 110
+    const h = full ? Math.max(240, Math.round(window.innerHeight - 215)) : 300 + (panes - 1) * 110
     const ch = createChart(ref, { height: h, layout: { background: { color: 'transparent' }, textColor: c0.tx, panes: { separatorColor: c0.gr }, attributionLogo: false }, grid: { vertLines: { color: c0.gr }, horzLines: { color: c0.gr } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: intraday, secondsVisible: false }, crosshair: { mode: 0 } })
     const c = ch.addSeries(CandlestickSeries, { upColor: '#16a34a', downColor: '#dc2626', borderVisible: false, wickUpColor: '#16a34a', wickDownColor: '#dc2626' })
     const T = (b: Bar) => b[0] as UTCTimestamp
@@ -146,7 +146,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { nt?: boolea
   const pErr = pineRes && 'err' in pineRes ? pineRes.err : ''
 
   return <div className={'card chartbox' + (full ? ' full' : '')}>
-    <div className="chead"><button className="btn sm" onClick={() => setFull(f => !f)}>{full ? x.shrink : x.expand}</button><span className="sp" />
+    <div className="chead"><button className="btn sm" onClick={() => { setFull(f => !f); setSheet(false) }}>{full ? x.shrink : x.expand}</button>{full && <b className="fsym">{sym}</b>}<span className="sp" />{full && <button className="btn sm" onClick={() => setSheet(o => !o)} aria-expanded={sheet}>{ar ? 'أدوات' : 'Tools'}</button>}
       <button className="btn sm pri" onClick={onAnalyze}>{x.analyze}</button></div>
     {mine && <div className="anban"><span>{ar ? 'التحليل مرسوم على الشارت' : 'Analysis is drawn on the chart'}</span><button className="btn sm" onClick={() => setMine(sym, null)}>{ar ? 'إزالة الرسم' : 'Remove drawing'}</button></div>}
     {data && data.length < 20 && !(wantI && intra === null) && <p className="note">{ar ? 'تاريخ قصير' : 'Short history'}</p>}
@@ -156,7 +156,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { nt?: boolea
     {tfRow}
     {wantI && !noDaily && intra === null && <p className="note">{ar ? 'لا توجد بيانات 15 دقيقة لهذا السهم، يعرض اليومي' : 'No 15-minute data for this stock, showing daily'}</p>}
     <div className="chips tog">{togKeys.map(k => <button key={k} className={on[k] ? 'on' : ''} onClick={() => setI(k)}>{x.tog[k]}</button>)}</div>
-    {full && <>
+    {full && sheet && <><div className="tgback" onClick={() => setSheet(false)} /><div className="tgset" dir={ar ? 'rtl' : 'ltr'}><div className="tgsh"><b>{ar ? 'أدوات' : 'Tools'}</b><button type="button" className="ib" aria-label="close" onClick={() => setSheet(false)}>×</button></div>
       <div className="seg">{([['draw', x.draw], ['pine', x.pine], ['own', x.own]] as const).map(([k, l]) => <button key={k} className={panel === k ? 'on' : ''} onClick={() => setPanel(k)}>{l}</button>)}</div>
       {panel === 'draw' && <div className="chips tog">{tools.map(([k, l]) => <button key={k} className={tool === k ? 'on' : ''} onClick={() => setTool(tool === k ? '' : k)}>{l}</button>)}
         {COLORS.map(c => <button key={c} aria-label={c} className={'dot' + (col === c ? ' sel' : '')} style={{ background: c }} onClick={() => setCol(c)} />)}
@@ -182,6 +182,6 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { nt?: boolea
         </div> : <p className="note">{x.none}</p>}
         {pks.length > 0 && <p className="note">{x.picks}: {pks.map(p => p.date.slice(5) + ' (' + p.st + ')').join(' · ')}</p>}
         <p className="note">{x.ownHint}</p></div>}
-    </>}
+    </div></>}
     {!noDaily && <p className="note">{x.bars}: {new Date(data[data.length - 1][0] * 1000).toISOString().slice(0, 10)}</p>}</div>
 }
