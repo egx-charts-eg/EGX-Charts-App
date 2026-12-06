@@ -334,6 +334,10 @@ const rightsListed = listed.filter(x => RIGHTS[x.t]).map(x => x.t)
 if (rightsListed.length) fails.push('a rights instrument is in the movers: ' + rightsListed.join(' '))
 const noProfile = M.rows.filter(r => { const j = rd(new URL('profile/' + r.t + '.json', DATA), null); return !j || !Object.keys(j).length }).map(r => r.t)
 if (noProfile.length) fails.push('stocks with an empty or missing profile file: ' + noProfile.slice(0, 12).join(' '))
+const ST = rd(new URL('settle.json', DATA), null)
+if (!ST) notes.push('session bars were not settled on this run: the published closes come from a single read of the delayed feed')
+else if (ST.session !== P.session) notes.push('settle.json is for session ' + ST.session + ', not ' + P.session + ': the published closes were not settled for this session')
+else if (ST.unsettled > 0) notes.push('session bar not confirmed on two identical reads for ' + ST.unsettled + ' tickers: ' + (ST.unsettledTickers || []).slice(0, 20).join(' '))
 if (!X || !X.rows) notes.push('crosscheck.json missing: source agreement was not verified on this run')
 else { const dis = listed.filter(x => { const xx = X.rows[x.t]; return xx && xx.basisStatus === 'disagree' }).map(x => x.t); if (dis.length) notes.push('published with a source disagreement on record (our number kept, audit trail in crosscheck.json): ' + dis.join(' ')) }
 const missingPub = listed.filter(x => !pub.has(x.t)).map(x => x.t)
@@ -359,7 +363,8 @@ out.checks = {
   noStockHidden: !fails.some(f => f.includes('missing from the movers pool') || f.includes('not the top 10') || f.includes('not the bottom 10')),
   dataComplete: !fails.some(f => f.includes('universe stocks') || f.includes('profile file')),
   priceMatchesBar: !fails.some(f => f.includes('own daily bar')),
-  noRightsInLists: !fails.some(f => f.includes('rights instrument'))
+  noRightsInLists: !fails.some(f => f.includes('rights instrument')),
+  sessionSettled: !!ST && ST.session === P.session && !(ST.unsettled > 0)
 }
 wr(new URL('movers-gate.json', DATA), out)
 console.log('gate:', fails.length ? 'FAIL' : 'PASS', '|', pool.length, 'eligible,', out.counts.traded, 'traded,', out.counts.notTraded, 'not traded,', held.length, 'held')
