@@ -48,6 +48,9 @@ jobs:
         timeout-minutes: 3
         continue-on-error: true
         run: node tools/enrich.mjs
+      - name: One sector per stock from the profile taxonomy
+        continue-on-error: true
+        run: node tools/sectors.mjs
       - name: Movers gate (blocks the publish when the lists do not hold up)
         run: node tools/movers.mjs gate
       - name: Own performance (week, month, year) and sanity-filtered ratios
