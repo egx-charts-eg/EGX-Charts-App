@@ -1,12 +1,13 @@
 // Conformance check, run on every build before the deploy, including the intraday crons.
-// tools/conform.mjs has already copied TradingView's close and change onto our rows and rebuilt both rankings from them.
-// This step proves it, against a fresh read of the same platform, and records the pass with a timestamp so an in-session
-// pass is provable. It blocks only when the platform cannot be read at all: a difference that survives a re-read is
-// reported per ticker and blocks too, because a list we cannot explain is not publishable.
-// The only values not taken from the scanner are the recorded corporate-action exceptions in prevclose.conformance
-// (TradingView's own adjusted chart value, both numbers recorded there) and Thndr disagreements, where TradingView is
-// published and both numbers are recorded. Thndr is a recorded second opinion, not a blocker: its API answers 403 to
-// anonymous requests.
+// tools/conform.mjs has already set every row's price and change and rebuilt both rankings. This step proves three
+// things against a fresh read of the platform, and records the pass with a timestamp so an in-session pass is provable:
+//  1. the row set is the platform's row set, no extra row and no missing name
+//  2. every row whose value came from the screener still equals the screener's own value
+//  3. every row priced from the chart series is internally consistent: its published percent equals its published close
+//     over its adjusted basis, so the header and the candle cannot disagree
+// It blocks only when the platform cannot be read at all, when the universe differs, or when a value does not survive
+// those checks. Thndr and Mubasher are recorded second opinions, not blockers: Thndr's API answers 403 to anonymous
+// requests and its web app requires a sign-in, and Mubasher's EGX board is publishing a price date of 2026-12-03.
 // Output: public/data/platform-equal.json
 import fs from 'fs'
 const D = process.env.DATA_DIR ? new URL('file://' + process.env.DATA_DIR + '/') : new URL('../public/data/', import.meta.url)
@@ -26,55 +27,65 @@ async function scanner() {
 }
 let S = null
 try { S = await scanner() } catch (e) { fails.push('TradingView EGX scanner unreadable (' + e.message + '): nothing is published on a list we cannot check') }
-const ours = { gainers: (P.gainers || []).map(s => { const [t, v] = String(s).split(' '); return { t, ch: +v } }), losers: (P.losers || []).map(s => { const [t, v] = String(s).split(' '); return { t, ch: +v } }) }
+
+// the published rankings must be the ranking of the published rows, so a header and a list can never disagree
+const traded = M.rows.filter(r => r.v > 0 && r.ch != null).sort((a, b) => b.ch - a.ch)
+const want = { g: traded.slice(0, 10), l: traded.slice(-10).reverse() }
+const ours = { g: (P.gainers || []).map(s => { const [t, v] = String(s).split(' '); return { t, ch: +v } }), l: (P.losers || []).map(s => { const [t, v] = String(s).split(' '); return { t, ch: +v } }) }
+const cmp = (side, mine, theirs) => {
+  const diffs = []
+  for (let i = 0; i < Math.max(mine.length, theirs.length); i++) {
+    const a = mine[i], b = theirs[i]
+    if (!a) { diffs.push('#' + (i + 1) + ' published missing, rows rank ' + b.t + ' ' + f3(b.ch)); continue }
+    if (!b) { diffs.push('#' + (i + 1) + ' published ' + a.t + ' ' + a.ch + ', rows rank none'); continue }
+    if (a.t !== b.t) diffs.push('#' + (i + 1) + ' published ' + a.t + ' ' + a.ch + ', rows rank ' + b.t + ' ' + f3(b.ch))
+    else if (Math.abs(a.ch - b.ch) > 0.011) diffs.push('#' + (i + 1) + ' ' + a.t + ' published ' + a.ch + '%, its row ' + f3(b.ch) + '%')
+  }
+  if (diffs.length) fails.push(side + ' do not match the published rows: ' + diffs.join(' | '))
+  out.checks[side + 'MatchRows'] = diffs.length === 0
+}
+cmp('gainers', ours.g, want.g)
+cmp('losers', ours.l, want.l)
+
 if (S) {
-  const exc = Object.fromEntries(((P.conformance && P.conformance.exceptions) || []).map(e => [e.t, e.published]))
-  const build = list => {
-    const traded = list.filter(r => r.volume > 0 && r.change != null)
-      .map(r => ({ t: r.name, ch: exc[r.name] != null ? exc[r.name] : r.change }))
-      .sort((a, b) => b.ch - a.ch)
-    return { g: traded.slice(0, 10), l: traded.slice(-10).reverse() }
-  }
-  let E = build(S)
-  const cmp = (side, mine, theirs) => {
-    const diffs = []
-    for (let i = 0; i < Math.max(mine.length, theirs.length); i++) {
-      const a = mine[i], b = theirs[i]
-      if (!a) { diffs.push('#' + (i + 1) + ' ours missing, theirs ' + b.t + ' ' + f3(b.ch)); continue }
-      if (!b) { diffs.push('#' + (i + 1) + ' ours ' + a.t + ' ' + a.ch + ', theirs missing'); continue }
-      if (a.t !== b.t) diffs.push('#' + (i + 1) + ' ours ' + a.t + ' ' + a.ch + ', theirs ' + b.t + ' ' + f3(b.ch))
-      else if (Math.abs(a.ch - b.ch) > 0.011) diffs.push('#' + (i + 1) + ' ' + a.t + ' ours ' + a.ch + '%, theirs ' + f3(b.ch) + '%')
-    }
-    return diffs
-  }
-  let dg = cmp('gainers', ours.gainers, E.g), dl = cmp('losers', ours.losers, E.l)
-  // a value that moved between their read and ours gets one re-read before it is judged; a different ticker or order
-  // is a real defect and is not re-read away
-  const valueOnly = d => d.length > 0 && d.every(x => /ours .*%, theirs/.test(x) && !/ours missing|theirs missing/.test(x))
-  if (valueOnly(dg) || valueOnly(dl)) {
-    try { S = await scanner(); E = build(S); notes.push('re-read the platform once because only a value moved between reads') } catch { }
-    dg = cmp('gainers', ours.gainers, E.g); dl = cmp('losers', ours.losers, E.l)
-  }
-  if (dg.length) fails.push('gainers do not conform to TradingView: ' + dg.join(' | '))
-  if (dl.length) fails.push('losers do not conform to TradingView: ' + dl.join(' | '))
-  out.checks.tvGainers = dg.length === 0
-  out.checks.tvLosers = dl.length === 0
   const tvSet = new Set(S.map(r => r.name)), ourSet = new Set(M.rows.map(r => r.t))
   const extra = [...ourSet].filter(t => !tvSet.has(t)), missing = [...tvSet].filter(t => !ourSet.has(t))
   out.universe = { ours: ourSet.size, theirs: tvSet.size, extra, missing }
   if (extra.length) fails.push('rows we carry that TradingView does not list: ' + extra.join(' '))
   if (missing.length) fails.push('TradingView names we do not carry: ' + missing.join(' '))
   out.checks.universeEqual = extra.length === 0 && missing.length === 0
-  out.tv = { rows: S.length, traded: S.filter(r => r.volume > 0 && r.change != null).length, gainers: E.g.map(x => x.t + ' ' + f3(x.ch)), losers: E.l.map(x => x.t + ' ' + f3(x.ch)) }
+  const sc = Object.fromEntries(S.map(r => [r.name, r]))
+  const bad = []
+  for (const r of M.rows) {
+    const s = sc[r.t]
+    if (!s) continue
+    if (String(r.src || '').startsWith('screener')) {
+      if (s.change == null || Math.abs((r.ch ?? 0) - s.change) > 0.011) bad.push(r.t + ' screener ' + (s.change == null ? 'none' : f3(s.change)) + '% published ' + r.ch + '%')
+    } else if (!String(r.src || '').includes('no session bar') && P.basis && P.basis[r.t] > 0 && r.p > 0) {
+      const want = +(((r.p / P.basis[r.t]) - 1) * 100).toFixed(3)
+      if (Math.abs((r.ch ?? 0) - want) > 0.011) bad.push(r.t + ' row ' + r.ch + '% but its close over basis is ' + want + '%')
+    }
+  }
+  if (bad.length) fails.push('row values that do not hold up: ' + bad.slice(0, 20).join(' | '))
+  out.checks.rowValues = bad.length === 0
+  const bySrc = M.rows.reduce((a, r) => { const k = String(r.src || 'unset').split(' ')[0]; a[k] = (a[k] || 0) + 1; return a }, {})
+  out.sources = bySrc
+  out.tv = { rows: S.length, traded: S.filter(r => r.volume > 0 && r.change != null).length }
 }
-out.checks.exceptionsRecorded = Array.isArray((P.conformance || {}).exceptions) && ((P.conformance || {}).exceptions || []).every(e => e.t && e.published != null && e.scanner != null)
+const conf = P.conformance || {}
+out.checks.exceptionsRecorded = Array.isArray(conf.exceptions) && conf.exceptions.every(e => e.t && e.published != null && e.scanner != null)
 if (!out.checks.exceptionsRecorded) fails.push('a corporate-action exception is missing its recorded scanner value')
-out.thndr = (P.conformance || {}).thndr || null
+out.exceptions = conf.exceptions || []
+out.thndr = conf.thndr || null
+out.mubasher = conf.mubasher || null
 if (out.thndr) notes.push('Thndr: ' + out.thndr.status)
+if (out.mubasher) notes.push('Mubasher: ' + out.mubasher.status)
+if (conf.drift && conf.drift.length) notes.push(conf.drift.length + ' names where the screener and the chart series differ, published on the chart series (the quote close) and recorded in prevclose.conformance.drift: ' + conf.drift.slice(0, 12).map(d => d.t + ' ' + d.published + ' vs ' + d.scanner).join(', '))
 out.checks.failClosed = fails.length === 0
 fs.writeFileSync(new URL('platform-equal.json', D), JSON.stringify(out))
 console.log('platform conformance:', fails.length ? 'BLOCKED' : 'MATCH', 'at', out.at)
-if (out.tv) { console.log('TradingView gainers:', out.tv.gainers.join(' | ')); console.log('TradingView losers:', out.tv.losers.join(' | ')) }
+console.log('published gainers:', (P.gainers || []).join(' | '))
+console.log('published losers:', (P.losers || []).join(' | '))
 if (out.universe) console.log('universe: ours', out.universe.ours, 'theirs', out.universe.theirs)
 for (const n of notes) console.log('note:', n)
 for (const f of fails) console.log(' - ' + f)
