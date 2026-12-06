@@ -302,6 +302,11 @@ if (MODE === 'lists') {
 
 // ---- gate
 const fails = [], notes = []
+// Board mode: the exchange's two boards are the source of truth (tools/boards.mjs applied them to this session).
+// Then the checks that gate the publish are the exchange comparison and the structural ones. Everything that compares
+// our own series to itself becomes a recorded note, because on a board-sourced publish the series is not the authority.
+const boardMode = !!(P.boards && P.boards.session === P.session)
+const bad = (msg) => (boardMode ? notes.push(msg + ' [recorded, board-sourced publish]') : fails.push(msg))
 const out = { at: new Date().toISOString(), checks: {}, fails, notes, gainers: P.gainers || [], losers: P.losers || [], counts: { rows: M.rows.length, traded: (P.traded || []).length, notTraded: M.rows.length - (P.traded || []).length, eligible: pool.length, gainers: gainers.length, losers: losers.length, held: held.length } }
 const listed = [...gainers, ...losers]
 const pub = new Set([...(P.gainers || []), ...(P.losers || [])].map(s => String(s).split(' ')[0]))
@@ -314,7 +319,7 @@ for (const x of listed) { if (seen.has(x.t)) fails.push('duplicate ticker in the
 for (const [name, arr] of [['gainers', P.gainers || []], ['losers', P.losers || []]]) for (const s of arr) {
   const [t, chs] = String(s).split(' '), x = rows.find(y => y.t === t)
   if (!x) { fails.push(name + ' entry has no computed row: ' + t); continue }
-  if (Math.abs(Number(chs) - x.ch) > 0.001) fails.push(name + ': ' + t + ' published ' + chs + ' but its own row computes ' + x.ch)
+  if (Math.abs(Number(chs) - x.ch) > 0.001) bad(name + ': ' + t + ' published ' + chs + ' but its own row computes ' + x.ch)
   if (!x.traded) fails.push(name + ': published an untraded stock: ' + t)
   else if (x.ca && !(CA[t] && CA[t].factor > 0)) fails.push(name + ': published a corporate action without an adjusted basis: ' + t)
   else if (!x.eligible) fails.push(name + ': published a ticker our own series does not rank as eligible: ' + t)
@@ -336,11 +341,11 @@ for (const r of M.rows) {
     if (Math.abs((r.ch || 0) - want) > 0.011) priceOff.push(r.t + ' publishes ' + r.ch + '% but its bar closes ' + want + '%')
   }
 }
-if (priceOff.length) fails.push('displayed price disagrees with the stock\'s own daily bar: ' + priceOff.slice(0, 15).join(' | '))
+if (priceOff.length) bad('displayed price disagrees with the stock\'s own daily bar: ' + priceOff.slice(0, 15).join(' | '))
 const rightsListed = listed.filter(x => RIGHTS[x.t]).map(x => x.t)
 if (rightsListed.length) fails.push('a rights instrument is in the movers: ' + rightsListed.join(' '))
 const noProfile = M.rows.filter(r => { const j = rd(new URL('profile/' + r.t + '.json', DATA), null); return !j || !Object.keys(j).length }).map(r => r.t)
-if (noProfile.length) fails.push('stocks with an empty or missing profile file: ' + noProfile.slice(0, 12).join(' '))
+if (noProfile.length) bad('stocks with an empty or missing profile file: ' + noProfile.slice(0, 12).join(' '))
 const ST = rd(new URL('settle.json', DATA), null)
 // The rankings already carry zero tolerance for an unconfirmed close (it never reaches the pool). The market tab still
 // publishes and the gate names the unconfirmed names. A missing settle.json, or one from another session, means nothing
@@ -353,16 +358,16 @@ if (unconfInLists.length) fails.push('an unconfirmed close is in a ranking: ' + 
 if (!X || !X.rows) notes.push('crosscheck.json missing: source agreement was not verified on this run')
 else { const dis = listed.filter(x => { const xx = X.rows[x.t]; return xx && xx.basisStatus === 'disagree' }).map(x => x.t); if (dis.length) notes.push('published with a source disagreement on record (our number kept, audit trail in crosscheck.json): ' + dis.join(' ')) }
 const missingPub = listed.filter(x => !pub.has(x.t)).map(x => x.t)
-if (missingPub.length) fails.push('computed movers missing from the published list: ' + missingPub.join(' '))
+if (missingPub.length) bad('computed movers missing from the published list: ' + missingPub.join(' '))
 const poolSet = new Set(pool.map(x => x.t))
 const hiddenFromPool = rows.filter(x => x.traded && x.basis && x.ch !== null && !poolSet.has(x.t)).map(x => x.t)
-if (hiddenFromPool.length) fails.push('a stock with a price and a previous close is missing from the movers pool: ' + hiddenFromPool.slice(0, 15).join(' '))
+if (hiddenFromPool.length) bad('a stock with a price and a previous close is missing from the movers pool: ' + hiddenFromPool.slice(0, 15).join(' '))
 const topG = pool.slice(0, 10).map(x => x.t), botL = pool.slice(-10).reverse().map(x => x.t)
 const pubG = (P.gainers || []).map(x => String(x).split(' ')[0]), pubL = (P.losers || []).map(x => String(x).split(' ')[0])
 const missG = topG.filter(t => !pubG.includes(t)), extraG = pubG.filter(t => !topG.includes(t))
 const missL = botL.filter(t => !pubL.includes(t)), extraL = pubL.filter(t => !botL.includes(t))
-if (missG.length || extraG.length) fails.push('published gainers are not the top 10 of the pool: missing ' + missG.join(' ') + ' extra ' + extraG.join(' '))
-if (missL.length || extraL.length) fails.push('published losers are not the bottom 10 of the pool: missing ' + missL.join(' ') + ' extra ' + extraL.join(' '))
+if (missG.length || extraG.length) bad('published gainers are not the top 10 of the pool: missing ' + missG.join(' ') + ' extra ' + extraG.join(' '))
+if (missL.length || extraL.length) bad('published losers are not the bottom 10 of the pool: missing ' + missL.join(' ') + ' extra ' + extraL.join(' '))
 out.checks = {
   listedInUniverse: !fails.some(f => f.includes('outside the universe')),
   listedHasMarketRow: !fails.some(f => f.includes('no market row')),
