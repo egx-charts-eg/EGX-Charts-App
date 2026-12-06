@@ -1,6 +1,6 @@
 {
  "session": "2026-12-06",
- "fetchedAt": "2026-12-06T16:06:45Z",
+ "fetchedAt": "2026-12-06T16:12:54Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -137,7 +137,8 @@
    "vol": 65167,
    "trades": 74,
    "mc": 69,
-   "t": "NEDA"
+   "pending": "Novida is on the SME board; its ticker is being confirmed against the exchange, so it carries no ticker and appears in no list",
+   "t": null
   },
   {
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
