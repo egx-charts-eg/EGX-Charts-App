@@ -71,6 +71,13 @@ export default function App() {
     const load = async () => { let fb = false; try { const nm0 = { ...(await names()) }; try { const ov = await (await fetch('data/relay/overview.json')).json(); for (const [k, v] of Object.entries(ov.data.names || {}) as [string, { ar?: string; en?: string; secAr?: string }][]) { const o = nm0[k] || {}; nm0[k] = { ...o, ar: /[\u0600-\u06FF]/.test(o.ar || '') ? o.ar : v.ar || o.ar, en: o.en && !/[\u0600-\u06FF]/.test(o.en) ? o.en : v.en || o.en, secAr: o.secAr || v.secAr } } } catch { /* optional */ } let d: Data; try { d = import.meta.env.VITE_API_BASE ? await get(import.meta.env.VITE_API_BASE + '/api/market') : await get('data/market.json') } catch (e) { if (!import.meta.env.VITE_API_BASE) throw e; d = await get('data/market.json'); fb = true } // server down or wrong shape: fall back to the static snapshot
       if (!d.indices?.length) { try { const s = await get('data/market.json'); d = { ...d, indices: s.indices } } catch { /* keep empty */ } }
       if (!fb) { try { const st = await get('data/market.json'), m = new Map(st.rows.map(r => [r.t, r])); d = { ...d, rows: d.rows.map(r => { const x = m.get(r.t); return x ? { ...r, ...(x.lastClose != null ? { lastClose: x.lastClose } : {}), ...(x.lastDate ? { lastDate: x.lastDate } : {}), ...(x.perf !== undefined ? { perf: x.perf } : {}), ...(x.chartWarn ? { chartWarn: x.chartWarn } : {}), ...(x.chartWarnDate ? { chartWarnDate: x.chartWarnDate } : {}), ...(x.profile ? { profile: x.profile } : {}) } : r }) } } catch { /* static optional */ } }
+      // Own previous close per ticker: every percent change is today's price against that close, so the
+      // gainers and losers always agree with the percent shown on each row. Falls back to the feed flags if missing.
+      try {
+        const pc = await (await fetch('data/prevclose.json?' + Date.now(), { cache: 'no-store' })).json()
+        const P = Object.assign({}, pc.prev || {}, pc.basis || {}) as Record<string, number>, CA = new Set<string>(pc.ca || []), TR = new Set<string>(pc.traded || []), sess = pc.session
+        d = { ...d, rows: d.rows.map(r => { const prev = P[r.t]; const traded = TR.has(r.t) || (r.v > 0 && r.lastDate === sess); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : r.ch; const mv = traded && prev > 0 && !ca && Math.abs(ch) <= 25 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv } }) }
+      } catch { /* keep the feed flags */ }
       setFallback(fb); setData(norm(d, nm0)) } catch { setErr(true) } }
     let last = 0; const run = () => { if (marketOpen() || Date.now() - last > 55000) { last = Date.now(); load() } }
     run(); const i = setInterval(run, 30000); return () => clearInterval(i)
@@ -219,4 +226,4 @@ function Trades({ d, t, lang, trades, setTrades, open }: { d: Data; t: Record<st
       <button className="btn" onClick={e => { e.stopPropagation(); setTrades(a => a.filter((_, j) => j !== i)) }}>✕</button></div> })}
     {!!trades.length && <div className="lbl"><b>{t.pl}</b><b className={tot >= 0 ? 'up' : 'dn'} dir="ltr">{fmt(tot)} {t.egp}</b></div>}
     <p className="note">{lang === 'ar' ? 'محفوظ على جهازك فقط.' : 'Saved on this device only.'}</p></div>
-}
+    }
