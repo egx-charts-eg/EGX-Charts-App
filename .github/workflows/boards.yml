@@ -1,0 +1,42 @@
+name: Read the EGX boards
+
+# The exchange publishes its two boards only after its own JavaScript has run, so the read is a real browser visit.
+# This workflow is the single reader: nothing else in the pipeline opens egx.com.eg. Builds read the committed file.
+# Cairo is UTC+2 in winter: the session opens 08:00 UTC and closes 12:30 UTC.
+on:
+  schedule:
+    - cron: '*/25 8-12 * * 0-4'   # 10:00 to 14:50 Cairo, every 25 minutes through the session
+    - cron: '45 12 * * 0-4'       # 14:45 Cairo, once after the close
+  workflow_dispatch:
+
+concurrency:
+  group: egx-boards-reader
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Read both boards
+        run: node tools/egx-read.mjs
+      - name: Commit the read when it changed
+        run: |
+          git config user.name "egx-boards-reader"
+          git config user.email "egx-boards-reader@users.noreply.github.com"
+          if git diff --quiet -- tools/egx-official.json; then
+            echo "boards: the read is unchanged, nothing to commit"
+            exit 0
+          fi
+          git add tools/egx-official.json
+          git commit -m "boards: exchange read $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push
