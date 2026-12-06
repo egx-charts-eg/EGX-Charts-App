@@ -1,0 +1,156 @@
+// Turns the two exchange tables, as a browser extracts them, into tools/egx-official.json.
+// The browser part (opening the two pages and pulling the tables out of the DOM) is done by an agent with a cloud
+// browser; this script owns everything after that: parsing, the checks, and the file. Nothing is written unless every
+// check passes, so a bad or partial read can never replace a good file.
+//
+// Usage:
+//   node tools/official-from-tables.mjs <main-tables.json> <sme-tables.json> [--write] [--session YYYY-MM-DD]
+//
+// Each input file is the JSON an extraction snippet returns: an array of tables, each an array of rows, each row an
+// array of cell strings. The main board is read from the 6-cell rows (name, currency, P.C., open, close, %CHG) and the
+// SME board from the 9-cell rows (name, name, P.C., close, %CHG, value, volume, trades, market cap). A column the
+// exchange adds later does not shift these numbers: a row whose shape is unknown is ignored, and the check on the row
+// count fails loudly rather than publishing a short board.
+//
+// Without --write it prints what it would write and changes nothing. Exit code 1 means a check failed.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const OUT = path.join(HERE, 'egx-official.json');
+
+// The name the exchange prints against the ticker we publish. Longest match wins, on a normalised name.
+const ALIAS = {
+  'rekaz financial holding': 'RKAZ',
+  'international business corporation': 'IBCT',
+  'barbary investment group': 'BIGP',
+  'utopia': 'UTOP',
+  'novida for investment': 'NEDA',
+  'al fanar contracting': 'FNAR',
+  'first investment company and real estate': 'FIRE',
+  'integrated engineering group': 'INEG',
+  'vertika for industry': 'VERT',
+  'arab development & real estate': 'ADRI',
+  'union pharmacist': 'UPMS',
+  'fitness prime': 'FTNS',
+  'heibco for commercial': 'HBCO',
+  'golden textiles & clothes wool': 'GTWL',
+  'delta sugar': 'SUGR',
+  'tanmiya for real estate investment': 'TANM',
+  'abou kir fertilizers': 'ABUK',
+  'fawry for banking technology and electronic payment': 'FWRY',
+  'sharm dreams': 'SDTI',
+  'canal shipping agencies': 'CSAG',
+  'rowad tourism': 'ROTO',
+  'egyptian real estate group': 'AREH',
+  'egyptian iron & steel': 'IRON',
+};
+
+const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const tickerFor = (name) => {
+  const n = norm(name);
+  let best = null, bestLen = 0;
+  for (const [k, v] of Object.entries(ALIAS)) if (n.startsWith(k) && k.length > bestLen) { best = v; bestLen = k.length; }
+  return best;
+};
+const num = (s) => {
+  const t = String(s || '').replace(/,/g, '').replace(/%/g, '').trim();
+  return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+};
+const cairoToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+
+function rowsOf(tables, shape) {
+  const out = [];
+  for (const table of tables) {
+    for (const r of table) {
+      if (!Array.isArray(r) || r.length !== shape) continue;
+      const name = r[0];
+      let pc, close, chg, val, vol, trades, mc;
+      if (shape === 6) { pc = num(r[2]); close = num(r[4]); chg = num(r[5]); }
+      else { pc = num(r[2]); close = num(r[3]); chg = num(r[4]); val = num(r[5]); vol = num(r[6]); trades = num(r[7]); mc = num(r[8]); }
+      if (pc === null || close === null || chg === null) continue;
+      if (!name || norm(name) === 'company name') continue;
+      const rights = /rights|subscription/i.test(name);
+      const rec = { name, pc, close, chg };
+      if (val !== null) rec.val = val;
+      if (vol !== null) rec.vol = vol;
+      if (trades !== null) rec.trades = trades;
+      if (mc !== null) rec.mc = mc;
+      if (rights) rec.rights = true;
+      rec._t = rights ? null : tickerFor(name);
+      out.push(rec);
+    }
+  }
+  const seen = new Set(), uniq = [];
+  for (const r of out) {
+    const k = `${r.name}|${r.pc}|${r.close}|${r.chg}`;
+    if (seen.has(k)) continue;
+    seen.add(k); uniq.push(r);
+  }
+  return uniq;
+}
+
+const clean = (r) => { const o = { ...r }; o.t = o._t; delete o._t; return o; };
+
+const args = process.argv.slice(2);
+const write = args.includes('--write');
+const sessionArg = args.includes('--session') ? args[args.indexOf('--session') + 1] : null;
+const files = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--session');
+if (files.length !== 2) {
+  console.error('usage: node tools/official-from-tables.mjs <main-tables.json> <sme-tables.json> [--write] [--session YYYY-MM-DD]');
+  process.exit(2);
+}
+
+const readTables = (f) => {
+  let j;
+  try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { console.error(`cannot read ${f}: ${String(e.message || e)}`); process.exit(1); }
+  if (!Array.isArray(j)) { console.error(`${f} is not an array of tables`); process.exit(1); }
+  return j;
+};
+
+const main = rowsOf(readTables(files[0]), 6);
+const sme = rowsOf(readTables(files[1]), 9);
+const gain = main.filter((r) => r.chg > 0).sort((a, b) => b.chg - a.chg).slice(0, 5);
+const lose = main.filter((r) => r.chg < 0).sort((a, b) => a.chg - b.chg).slice(0, 5);
+
+const problems = [];
+const session = sessionArg || cairoToday();
+if (!/^\d{4}-\d{2}-\d{2}$/.test(session)) problems.push(`session ${session} is not a date`);
+if (!sessionArg && session !== cairoToday()) problems.push(`session ${session} is not today in Cairo`);
+if (main.length < 10) problems.push(`main board has ${main.length} rows, expected the exchange's ten (five up, five down)`);
+if (gain.length !== 5) problems.push(`main gainers ${gain.length}, expected 5`);
+if (lose.length !== 5) problems.push(`main losers ${lose.length}, expected 5`);
+if (sme.length < 10) problems.push(`sme board has ${sme.length} rows, expected the whole board`);
+const unmapped = [...gain, ...lose, ...sme].filter((r) => !r._t && !r.rights).map((r) => r.name);
+if (unmapped.length) problems.push(`names with no ticker: ${unmapped.join(' | ')}`);
+for (const r of [...gain, ...lose, ...sme]) {
+  if (!(r.pc > 0) || !(r.close > 0)) problems.push(`${r.name}: previous close ${r.pc}, close ${r.close}`);
+}
+const names = new Set([...gain, ...lose, ...sme].map((r) => norm(r.name)));
+if (names.size !== gain.length + lose.length + sme.length) problems.push('a name appears twice across the two boards');
+
+const out = {
+  session,
+  fetchedAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
+  readBy: 'cloud browser, egx.com.eg',
+  sources: { main: 'https://www.egx.com.eg/en/Top_GL.aspx', sme: 'https://www.egx.com.eg/en/NILEX.aspx' },
+  note: 'Main board: the exchange publishes its top five gainers and top five losers on Top_GL.aspx. SME board: NILEX.aspx carries the whole board. Every value is read from those pages; nothing is computed.',
+  main: { gainers: gain.map(clean), losers: lose.map(clean) },
+  sme: sme.map(clean),
+};
+
+console.log(`official: session ${session}, main ${main.length} rows (${gain.length} up, ${lose.length} down), sme ${sme.length} rows`);
+console.log(`official: main gainers ${gain.map((r) => `${r._t} ${r.close} ${r.chg}`).join(' | ')}`);
+console.log(`official: main losers  ${lose.map((r) => `${r._t} ${r.close} ${r.chg}`).join(' | ')}`);
+console.log(`official: sme names    ${sme.map((r) => r._t || 'RIGHTS').join(' ')}`);
+if (problems.length) {
+  for (const p of problems) console.error('official: FAIL ' + p);
+  console.error('official: nothing written, tools/egx-official.json left as it was');
+  process.exit(1);
+}
+if (!write) { console.log('official: checks passed, dry run only (add --write to replace tools/egx-official.json)'); process.exit(0); }
+const tmp = OUT + '.tmp';
+fs.writeFileSync(tmp, JSON.stringify(out, null, 1));
+fs.renameSync(tmp, OUT);
+console.log(`official: wrote tools/egx-official.json for session ${session}`);
