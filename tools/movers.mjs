@@ -75,6 +75,8 @@ if (MODE === 'basis') {
     if (traded) out.traded.push(r.t)
   }
   out.rows = M.rows.length
+  // Published so the app can rebase the chart and the indicators on the adjusted series, not the raw one.
+  out.caMeta = Object.fromEntries(Object.entries(CA).map(([t, c]) => [t, { factor: c.factor, effective: c.effective, type: c.type, source: c.source }]))
   wr(new URL('prevclose.json', DATA), out)
   universeLive()
   console.log('basis:', out.rows, 'rows,', out.traded.length, 'traded,', out.rows - out.traded.length, 'not traded,', out.ca.length, 'corporate actions,', out.caUnadjusted.length, 'action without a factor,', out.noPrev.length, 'without a previous close')
