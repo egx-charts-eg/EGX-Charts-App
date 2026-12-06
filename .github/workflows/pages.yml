@@ -33,6 +33,15 @@ jobs:
       - name: Daily and 15m history (free chart feed)
         timeout-minutes: 8
         run: node tools/fetch-history.mjs
+      - name: Previous close and corporate-action basis
+        run: node tools/movers.mjs basis
+      - name: Source agreement (two independent sources on the same basis)
+        continue-on-error: true
+        run: node tools/movers.mjs check
+      - name: Movers lists (hold anything the sources disagree on)
+        run: node tools/movers.mjs lists
+      - name: Movers gate (blocks the publish when the lists do not hold up)
+        run: node tools/movers.mjs gate
       - name: No-history instruments (registry check)
         timeout-minutes: 2
         continue-on-error: true
