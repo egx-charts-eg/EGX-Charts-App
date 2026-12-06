@@ -15,18 +15,43 @@ for (const r of mk.rows) {
 fs.writeFileSync(new URL('market.json', D), JSON.stringify(mk));
 console.log('lastClose from daily file', withLast, 'from row price', fromRow, 'of', mk.rows.length);
 // profiles
+// Every stock gets a profile card. Sector comes from our own listing data (universe.json) and the market feed, the ISIN from
+// universe.json or our snapshot of exchange identifiers (tools/isins.json). Wikidata + Wikipedia add a written description and
+// headquarters where an entry exists; that lookup is retried and honours Retry-After, and its failure no longer means zero profiles.
 const UA = 'TradinGoEGXCharts/1.0 (EGX charts app)';
 try {
-  const q = `SELECT ?item ?itemLabel ?tick ?hqLabel ?art WHERE { ?item p:P414 ?st . ?st ps:P414 wd:Q2509254 . OPTIONAL{?st pq:P249 ?tick} OPTIONAL{?item wdt:P159 ?hq} OPTIONAL{?art schema:about ?item; schema:isPartOf <https://en.wikipedia.org/>} SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }`;
-  const j = await (await fetch('https://query.wikidata.org/sparql?query=' + encodeURIComponent(q), { headers: { accept: 'application/sparql-results+json', 'user-agent': UA }, signal: AbortSignal.timeout(40000) })).json();
-  fs.mkdirSync(new URL('profile/', D), { recursive: true });
-  const ids = new Set(mk.rows.map(r => r.t)); const seen = {}; let n = 0;
-  for (const b of j.results.bindings) {
-    const t = (b.tick?.value || '').replace(/\.CA$/, ''); if (!ids.has(t) || seen[t]) continue; seen[t] = 1;
-    const o = { description: null, listing: null, shares: null, address: b.hqLabel?.value || null, source: 'Wikidata + Wikipedia', asOf: new Date().toISOString().slice(0, 10) };
-    if (b.art?.value) { try { const s = await (await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + b.art.value.split('/wiki/')[1], { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) })).json(); if (s.extract) o.description = s.extract; } catch { } }
-    if (!o.description && !o.address) continue;
-    fs.writeFileSync(new URL('profile/' + t + '.json', D), JSON.stringify(o)); n++;
+  const uni = JSON.parse(fs.readFileSync(new URL('./universe.json', import.meta.url)));
+  const uByT = Object.fromEntries(uni.map(u => [u.id, u]));
+  let isinSnap = {}; try { isinSnap = JSON.parse(fs.readFileSync(new URL('./isins.json', import.meta.url))); } catch { }
+  const clean = v => typeof v === 'string' ? v.replace(/\.CA$/i, '').trim() : '';
+  const SEC_EN = { 'بنوك وخدمات مالية': 'Banks & Financial Services', 'مستشفيات ورعاية صحية': 'Hospitals & Healthcare', 'موارد أساسية ومواد بناء': 'Basic Resources & Building Materials', 'كيماويات وصناعات تحويلية': 'Chemicals & Process Industries', 'أغذية ومشروبات وسلع استهلاكية': 'Food, Beverages & Consumer Goods', 'سياحة وخدمات استهلاكية': 'Tourism & Consumer Services', 'اتصالات وإعلام': 'Telecom & Media', 'السوق المصري': 'Egyptian Market' };
+  for (const u of uni) if (u.secAr && u.secEn && !SEC_EN[u.secAr]) SEC_EN[u.secAr] = u.secEn;
+  const sparql = `SELECT ?item ?itemLabel ?tick ?hqLabel ?art WHERE { ?item p:P414 ?st . ?st ps:P414 wd:Q2509254 . OPTIONAL{?st pq:P249 ?tick} OPTIONAL{?item wdt:P159 ?hq} OPTIONAL{?art schema:about ?item; schema:isPartOf <https://en.wikipedia.org/>} SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }`;
+  let wj = null;
+  for (let a = 0; a < 3 && !wj; a++) {
+    try {
+      const r = await fetch('https://query.wikidata.org/sparql?query=' + encodeURIComponent(sparql), { headers: { accept: 'application/sparql-results+json', 'user-agent': UA }, signal: AbortSignal.timeout(30000) });
+      if (r.status === 429 || r.status >= 500) { const w = +(r.headers.get('retry-after') || 20); await new Promise(z => setTimeout(z, Math.min(w, 60) * 1000)); continue }
+      if (r.ok) wj = await r.json();
+    } catch { await new Promise(z => setTimeout(z, 8000)); }
   }
-  console.log('profiles', n);
+  const extra = {}, seen = {};
+  for (const b of (wj?.results?.bindings || [])) {
+    const t = clean(b.tick?.value); if (!t || seen[t]) continue; seen[t] = 1;
+    const o = { description: null, address: b.hqLabel?.value || null };
+    if (b.art?.value) { try { const s2 = await (await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + b.art.value.split('/wiki/')[1], { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) })).json(); if (s2.extract) o.description = s2.extract; } catch { } }
+    if (o.description || o.address) extra[t] = o;
+  }
+  fs.mkdirSync(new URL('profile/', D), { recursive: true });
+  let n = 0, dsc = 0, sec = 0, isn = 0;
+  for (const r of mk.rows) {
+    const u = uByT[r.t] || {}, x = extra[r.t] || {};
+    const sectorAr = clean(u.secAr) || clean(r.secAr) || null;
+    const sector = clean(u.secEn) || (sectorAr ? (SEC_EN[sectorAr] || null) : null);
+    const isin = clean(u.isin) || clean(isinSnap[r.t]) || null;
+    const o = { description: x.description || null, listing: null, shares: null, address: x.address || null, sector, sectorAr, isin, source: (x.description || x.address) ? 'TradinGo EGX listing data + Wikidata + Wikipedia' : 'TradinGo EGX listing data', asOf: new Date().toISOString().slice(0, 10) };
+    fs.writeFileSync(new URL('profile/' + r.t + '.json', D), JSON.stringify(o)); n++;
+    if (o.description) dsc++; if (sectorAr) sec++; if (isin) isn++;
+  }
+  console.log('profiles', n, 'of', mk.rows.length, '| with description', dsc, '| with sector', sec, '| with isin', isn, '| wikidata rows', Object.keys(extra).length);
 } catch (e) { console.log('profile step failed', e.message); }
