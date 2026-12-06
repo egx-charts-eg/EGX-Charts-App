@@ -335,9 +335,16 @@ if (rightsListed.length) fails.push('a rights instrument is in the movers: ' + r
 const noProfile = M.rows.filter(r => { const j = rd(new URL('profile/' + r.t + '.json', DATA), null); return !j || !Object.keys(j).length }).map(r => r.t)
 if (noProfile.length) fails.push('stocks with an empty or missing profile file: ' + noProfile.slice(0, 12).join(' '))
 const ST = rd(new URL('settle.json', DATA), null)
-if (!ST) notes.push('session bars were not settled on this run: the published closes come from a single read of the delayed feed')
-else if (ST.session !== P.session) notes.push('settle.json is for session ' + ST.session + ', not ' + P.session + ': the published closes were not settled for this session')
-else if (ST.unsettled > 0) notes.push('session bar not confirmed on two identical reads for ' + ST.unsettled + ' tickers: ' + (ST.unsettledTickers || []).slice(0, 20).join(' '))
+// A close the feed has not confirmed on two identical reads is not published quietly. Up to 5% of the session may be
+// named and published; above that the publish is blocked, because the ranking would rest on numbers we have not
+// confirmed. Either way the unconfirmed tickers are named in the gate output.
+if (!ST) fails.push('session bars were not settled on this run: the published closes come from a single read of the delayed feed')
+else if (ST.session !== P.session) fails.push('settle.json is for session ' + ST.session + ', not ' + P.session + ': the published closes were not settled for this session')
+else if ((ST.unsettled || 0) > 0) {
+  const line = 'session bar not confirmed on two identical reads for ' + ST.unsettled + ' of ' + (ST.checked || 0) + ' traded tickers: ' + (ST.unsettledTickers || []).slice(0, 20).join(' ')
+  if (ST.unsettled / Math.max(1, ST.checked) > 0.05) fails.push(line + ' (more than 5% of the session unconfirmed)')
+  else notes.push(line + ' (published, under the 5% threshold)')
+}
 if (!X || !X.rows) notes.push('crosscheck.json missing: source agreement was not verified on this run')
 else { const dis = listed.filter(x => { const xx = X.rows[x.t]; return xx && xx.basisStatus === 'disagree' }).map(x => x.t); if (dis.length) notes.push('published with a source disagreement on record (our number kept, audit trail in crosscheck.json): ' + dis.join(' ')) }
 const missingPub = listed.filter(x => !pub.has(x.t)).map(x => x.t)
@@ -364,7 +371,7 @@ out.checks = {
   dataComplete: !fails.some(f => f.includes('universe stocks') || f.includes('profile file')),
   priceMatchesBar: !fails.some(f => f.includes('own daily bar')),
   noRightsInLists: !fails.some(f => f.includes('rights instrument')),
-  sessionSettled: !!ST && ST.session === P.session && !(ST.unsettled > 0)
+  sessionSettled: !fails.some(f => f.includes('session bar') || f.includes('not settled') || f.includes('single read'))
 }
 wr(new URL('movers-gate.json', DATA), out)
 console.log('gate:', fails.length ? 'FAIL' : 'PASS', '|', pool.length, 'eligible,', out.counts.traded, 'traded,', out.counts.notTraded, 'not traded,', held.length, 'held')
