@@ -76,7 +76,7 @@ export default function App() {
       if (!fb) { try { const st = await get('data/market.json'), m = new Map(st.rows.map(r => [r.t, r])); // The published snapshot is the classified list and the priced list. A row the worker returns that we have not
 // classified is dropped rather than shown unclassified, and the price the app displays is the close of the
 // stock's own daily bar, which is what its chart draws and what the reference platforms quote.
-        d = { ...d, rows: d.rows.filter(r => m.has(r.t)).map(r => { const x = m.get(r.t); return x ? { ...r, ...(x.p > 0 ? { p: x.p } : {}), ...(x.lastClose != null ? { lastClose: x.lastClose } : {}), ...(x.lastDate ? { lastDate: x.lastDate } : {}), ...(x.perf !== undefined ? { perf: x.perf } : {}), ...(x.chartWarn ? { chartWarn: x.chartWarn } : {}), ...(x.chartWarnDate ? { chartWarnDate: x.chartWarnDate } : {}), ...(x.profile ? { profile: x.profile } : {}) } : r }) } } catch { /* static optional */ } }
+        d = { ...d, rows: d.rows.filter(r => m.has(r.t)).map(r => { const x = m.get(r.t); return x ? { ...r, ...(x.p > 0 ? { p: x.p } : {}), ...(x.lastClose != null ? { lastClose: x.lastClose } : {}), ...(x.lastDate ? { lastDate: x.lastDate } : {}), ...(x.perf !== undefined ? { perf: x.perf } : {}), ...(x.chartWarn ? { chartWarn: x.chartWarn } : {}), ...(x.chartWarnDate ? { chartWarnDate: x.chartWarnDate } : {}), ...(x.profile ? { profile: x.profile } : {}), ...(x.board ? { board: x.board } : {}) } : r }) } } catch { /* static optional */ } }
       // Own previous close per ticker: every percent change is today's price against that close, so the
       // gainers and losers always agree with the percent shown on each row. Falls back to the feed flags if missing.
       try {
@@ -89,7 +89,7 @@ export default function App() {
       try {
         const sj: { sectors?: Record<string, { ar?: string; en?: string }> } = await (await fetch('data/sectors.json?' + Date.now(), { cache: 'no-store' })).json()
         const SM = (sj && sj.sectors) || {}
-        for (const v of Object.values(SM)) if (v && v.ar && v.en) SECNAME[v.ar] = v.en
+        for (const v of Object.values(SM)) if (v && v.ar && v.en) { SECNAME[v.ar] = v.en; SECAR[v.en] = v.ar }
         d = { ...d, rows: d.rows.map(r => { const s2 = SM[r.t]; return s2 && s2.ar ? { ...r, secAr: s2.ar } : r }) }
       } catch { /* keep the feed sectors */ }
       // Suspended instruments live in the universe registry, not in the market rows, so keep them reachable.
@@ -134,9 +134,14 @@ export default function App() {
 
 const SEC_EN: Record<string, string> = { 'بنوك': 'Banks', 'خدمات مالية غير مصرفية': 'Non-bank financial services', 'عقارات': 'Real estate', 'أغذية و مشروبات و تبغ': 'Food, beverages & tobacco', 'مقاولات و إنشاءات هندسية': 'Contracting & engineering', 'موارد أساسية': 'Basic resources', 'مواد البناء': 'Building materials', 'رعاية صحية و ادوية': 'Healthcare & pharma', 'اتصالات و اعلام و تكنولوجيا المعلومات': 'Telecom, media & IT', 'سياحة وترفيه': 'Tourism & leisure', 'خدمات و منتجات صناعية وسيارات': 'Industrial goods, services & autos', 'منسوجات و سلع معمرة': 'Textiles & durables', 'تجارة و موزعون': 'Trade & distributors', 'تجارة وتوزيع': 'Trade & distribution', 'طاقة وخدمات مساندة': 'Energy & support services', 'ورق ومواد تعبئة و تغليف': 'Paper & packaging', 'خدمات تعليمية': 'Education services', 'خدمات النقل والشحن': 'Transport & shipping', 'مرافق': 'Utilities', '': 'Other' }
 const SECNAME: Record<string, string> = {}
+const SECAR: Record<string, string> = {}
 const avgOk = (r: Row) => r.p > 0
 const secKey = (r: Row) => /[\u0600-\u06FF]/.test(r.secAr || '') ? r.secAr : ''
 const secName = (k: string, lang: string) => lang === 'ar' ? (k || 'أخرى') : (SECNAME[k] || SEC_EN[k] || 'Other')
+// One sector, one chip: the feed prints two Arabic labels for the same sector, so the chip is keyed on the canonical
+// English name and labelled in the current language.
+const secKeyEn = (r: Row) => { const a = secKey(r); return SECNAME[a] || SEC_EN[a] || a }
+const secLabel = (k: string, lang: string) => lang === 'ar' ? (SECAR[k] || k || 'أخرى') : (k || 'Other')
 let _names: Promise<Record<string, Partial<Row>>> | null = null
 const names = (): Promise<Record<string, Partial<Row>>> => _names ||= fetch('data/names.json').then(r => r.json()).then((a: Partial<Row>[]) => Object.fromEntries(a.map(x => [x.t!, x])) as Record<string, Partial<Row>>).catch(() => ({} as Record<string, Partial<Row>>))
 function RowItem({ r, lang, open, fav, toggle }: { r: Row; lang: string; open: (r: Row) => void; fav?: boolean; toggle?: () => void }) {
@@ -201,13 +206,13 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
   const [q, setQ] = useState(''); const [sort, setSort] = useState('liquid'); const [sec, setSec] = useState(''); const [view, setView] = useState('prices'); const [onlyFav, setOnlyFav] = useState(false)
   const [lim, setLim] = useState(60); const idx = useIdx(d)
   useEffect(() => { if (sub === 'gainers' || sub === 'losers' || sub === 'liquid') { setSort(sub); setView('prices'); setSec(''); setQ('') } else if (sub === 'indices' || sub === 'sectors') setView(sub) }, [sub])
-  const secs = useMemo(() => [...new Set(d.rows.map(secKey).filter(Boolean))].sort((a, b) => secName(a, lang).localeCompare(secName(b, lang))), [d, lang])
+  const secs = useMemo(() => [...new Set(d.rows.map(secKeyEn).filter(Boolean))].sort((a, b) => secLabel(a, lang).localeCompare(secLabel(b, lang))), [d, lang])
   const rows = useMemo(() => {
-    const r = d.rows.filter(x => (sort !== 'gainers' && sort !== 'losers' || x.mv === 1) && (!onlyFav || favs.includes(x.t)) && (!sec || secKey(x) === sec) && smatch(x.t + ' ' + (x.en || '') + ' ' + (x.ar || ''), q))
+    const r = d.rows.filter(x => (sort !== 'gainers' && sort !== 'losers' || x.mv === 1) && (!onlyFav || favs.includes(x.t)) && (!sec || secKeyEn(x) === sec) && smatch(x.t + ' ' + (x.en || '') + ' ' + (x.ar || ''), q))
     const s: Record<string, (a: Row, b: Row) => number> = { liquid: (a, b) => b.val - a.val, gainers: (a, b) => b.ch - a.ch, losers: (a, b) => a.ch - b.ch, az: (a, b) => a.t.localeCompare(b.t) }
     return r.sort(s[sort])
   }, [d, q, sort, sec, favs, onlyFav, lang])
-  const bySec = useMemo(() => { const m = new Map<string, Row[]>(); for (const r of d.rows) { const k = secKey(r); m.set(k, [...(m.get(k) || []), r]) } return [...m.entries()].map(([k, a]) => { const g = a.filter(avgOk); const w = g.reduce((x, y) => x + y.val, 0); return { k, n: a.length, avg: w > 0 ? g.reduce((x, y) => x + y.ch * y.val, 0) / w : 0, val: w } }).sort((a, b) => b.val - a.val) }, [d])
+  const bySec = useMemo(() => { const m = new Map<string, Row[]>(); for (const r of d.rows) { const k = secKeyEn(r); m.set(k, [...(m.get(k) || []), r]) } return [...m.entries()].map(([k, a]) => { const g = a.filter(avgOk); const w = g.reduce((x, y) => x + y.val, 0); return { k, n: a.length, avg: w > 0 ? g.reduce((x, y) => x + y.ch * y.val, 0) / w : 0, val: w } }).sort((a, b) => b.val - a.val) }, [d])
   useEffect(() => { const s = sessionStorage.getItem('mv'); if (s) { setView(s); sessionStorage.removeItem('mv') } }, [])
   const hasInv = useHas('investors')
   const views: [string, string][] = ([['prices', h.prices], ['indices', h.indices], ['sectors', h.sectors], ['investors', h.investors]] as [string, string][]).filter(([k]) => k !== 'investors' || hasInv !== false)
@@ -216,12 +221,12 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
     <div className="seg">{views.map(([k, l]) => <button key={k} className={view === k ? 'on' : ''} onClick={() => setView(k)}>{l}</button>)}</div>
     {view === 'investors' && <Investors lang={lang} />}
     {view === 'indices' && <div className="idxg">{idx.map(i => <IdxCard key={i.symbol} i={i} lang={lang} />)}</div>}
-    {view === 'sectors' && <div className="card flush">{bySec.map(x => <div className="row" key={x.k} onClick={() => { setSec(x.k); setView('prices') }}><div className="n"><b>{secName(x.k, lang)}</b><span>{x.n} {h.stocks} · {t.value} {big(x.val)}</span></div><div className="p"><Pill n={x.avg} /><small className="mut">{t.avgCh}</small></div></div>)}</div>}
+    {view === 'sectors' && <div className="card flush">{bySec.map(x => <div className="row" key={x.k} onClick={() => { setSec(x.k); setView('prices') }}><div className="n"><b>{secLabel(x.k, lang)}</b><span>{x.n} {h.stocks} · {t.value} {big(x.val)}</span></div><div className="p"><Pill n={x.avg} /><small className="mut">{t.avgCh}</small></div></div>)}</div>}
     {view === 'prices' && <>
       <div className="searchrow"><label className="sbox"><Ico k="search" /><input placeholder={t.search} value={q} onChange={e => { setQ(e.target.value); setLim(60) }} /></label>
         <button className={'ib sq' + (onlyFav ? ' on' : '')} onClick={() => setOnlyFav(!onlyFav)} aria-label={h.favOnly}>{onlyFav ? '★' : '☆'}</button></div>
       <div className="chips">{(['liquid', 'gainers', 'losers', 'az'] as const).map(k => <button key={k} className={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{t[k]}</button>)}</div>
-      <div className="chips"><button className={!sec ? 'on' : ''} onClick={() => setSec('')}>{t.all}</button>{secs.map(s => <button key={s} className={sec === s ? 'on' : ''} onClick={() => setSec(s)}>{secName(s, lang)}</button>)}</div>
+      <div className="chips"><button className={!sec ? 'on' : ''} onClick={() => setSec('')}>{t.all}</button>{secs.map(s => <button key={s} className={sec === s ? 'on' : ''} onClick={() => setSec(s)}>{secLabel(s, lang)}</button>)}</div>
       {(sort === 'gainers' || sort === 'losers') && d.boards && !sec && !onlyFav ? <>
         <Sec title={t.mainMkt} />
         <div className="card flush">{boardRows(d, sort === 'gainers' ? d.boards.main?.gainers : d.boards.main?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div>
@@ -272,4 +277,4 @@ function Trades({ d, t, lang, trades, setTrades, open }: { d: Data; t: Record<st
       <button className="btn" onClick={e => { e.stopPropagation(); setTrades(a => a.filter((_, j) => j !== i)) }}>✕</button></div> })}
     {!!trades.length && <div className="lbl"><b>{t.pl}</b><b className={tot >= 0 ? 'up' : 'dn'} dir="ltr">{fmt(tot)} {t.egp}</b></div>}
     <p className="note">{lang === 'ar' ? 'محفوظ على جهازك فقط.' : 'Saved on this device only.'}</p></div>
-      }
+    }
