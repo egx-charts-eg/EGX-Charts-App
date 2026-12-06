@@ -33,6 +33,11 @@ jobs:
       - name: Daily and 15m history (free chart feed)
         timeout-minutes: 8
         run: node tools/fetch-history.mjs
+      - name: Finalise the session bar (two identical reads of the delayed feed)
+        if: github.event.schedule != '17,47 7-12 * * 0-4'
+        timeout-minutes: 14
+        continue-on-error: true
+        run: node tools/settle.mjs
       - name: Previous close and corporate-action basis
         run: node tools/movers.mjs basis
       - name: Source agreement (two independent sources on the same basis)
