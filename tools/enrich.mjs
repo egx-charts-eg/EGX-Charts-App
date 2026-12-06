@@ -7,10 +7,30 @@ const day = t => new Date(t * 1000 + 2 * 3600e3).toISOString().slice(0, 10);
 let withLast = 0, fromRow = 0;
 for (const r of mk.rows) {
   let bars = null; try { bars = JSON.parse(fs.readFileSync(new URL('h/' + r.t + '.json', D))); } catch { }
-  let b = null;
-  if (bars?.length) { for (let i = bars.length - 1; i >= 0; i--) if (bars[i][5] > 0 && bars[i][4] > 0) { b = bars[i]; break; } if (!b) b = bars[bars.length - 1]; }
-  if (b) { r.lastClose = +b[4]; r.lastDate = day(b[0]); withLast++; }
+  let b = null, tb = null;
+  if (bars?.length) {
+    for (let i = bars.length - 1; i >= 0; i--) if (bars[i][4] > 0) { b = bars[i]; break }
+    for (let i = bars.length - 1; i >= 0; i--) if (bars[i][5] > 0 && bars[i][4] > 0) { tb = bars[i]; break }
+  }
+  if (b) { r.lastClose = +b[4]; r.seriesDate = day(b[0]); r.lastDate = tb ? day(tb[0]) : day(b[0]); withLast++; }
   else if (r.p > 0) { r.lastClose = r.p; r.lastDate = r.asOf && r.nt !== 1 ? new Date(r.asOf + 2 * 3600e3).toISOString().slice(0, 10) : null; fromRow++; }
+}
+// The displayed price and the percent are the app's own daily bar close and the adjusted basis, never the feed's
+// price field: that field is the last trade of the session, not the official closing price, and ranking on it put
+// stocks in the wrong movers list. Anything the app renders now equals what its chart draws.
+let pc = null; try { pc = JSON.parse(fs.readFileSync(new URL('prevclose.json', D))) } catch { }
+if (pc && pc.basis) {
+  const TR = new Set(pc.traded || [])
+  let fixed = 0
+  for (const r of mk.rows) {
+    if (!(r.lastClose > 0)) continue
+    if (Math.abs((r.p || 0) - r.lastClose) > Math.max(0.01, r.lastClose * 0.001)) { r.feedP = r.p; fixed++ }
+    r.p = r.lastClose
+    const basis = pc.basis[r.t]
+    if (TR.has(r.t) && basis > 0) r.ch = +(((r.p / basis) - 1) * 100).toFixed(3)
+    else if (!TR.has(r.t)) r.ch = 0
+  }
+  console.log('market rows priced from the daily series:', mk.rows.length, '| feed price replaced on', fixed)
 }
 fs.writeFileSync(new URL('market.json', D), JSON.stringify(mk));
 console.log('lastClose from daily file', withLast, 'from row price', fromRow, 'of', mk.rows.length);
@@ -46,8 +66,8 @@ try {
   let n = 0, dsc = 0, sec = 0, isn = 0;
   // The merge map folds a sector the listing source writes two ways into one canonical label, so the stock
   // page, the market row and the filter chip cannot disagree. The map lives in tools/sector-merge.json.
-  let CANON = {}
-  try { CANON = JSON.parse(fs.readFileSync(new URL('./sector-merge.json', import.meta.url), 'utf8')).canonical || {} } catch { }
+  let CANON = {}, FIX = {}
+  try { const sm = JSON.parse(fs.readFileSync(new URL('./sector-merge.json', import.meta.url), 'utf8')); CANON = sm.canonical || {}; FIX = sm.fix || {} } catch { }
   for (const r of mk.rows) {
     const u = uByT[r.t] || {}, x = extra[r.t] || {};
     const sectorRaw = clean(u.secAr) || clean(r.secAr) || null;
@@ -56,7 +76,9 @@ try {
     const sectorAr = sectorClean && CANON[sectorClean] ? CANON[sectorClean] : sectorClean;
     const sector = (sectorAr ? (SEC_EN[sectorAr] || null) : null) || (sectorRaw === 'السوق المصري' ? null : clean(u.secEn)) || null;
     const isin = clean(u.isin) || clean(isinSnap[r.t]) || null;
-    const o = { description: x.description || null, listing: null, shares: null, address: x.address || null, sector, sectorAr, sectorOriginal: sectorClean && sectorClean !== sectorAr ? sectorClean : undefined, isin, source: (x.description || x.address) ? 'TradinGo EGX listing data + Wikidata + Wikipedia' : 'TradinGo EGX listing data', asOf: new Date().toISOString().slice(0, 10) };
+    const fx = FIX[r.t]
+    const fxSrc = FIX[r.t] && FIX[r.t].src ? FIX[r.t].src : null
+    const o = { description: x.description || null, listing: null, shares: null, address: x.address || null, sector: fx ? fx.en : sector, sectorAr: fx ? fx.ar : sectorAr, sectorOriginal: sectorClean && sectorClean !== sectorAr ? sectorClean : undefined, isin, source: fxSrc || ((x.description || x.address) ? 'TradinGo EGX listing data + Wikidata + Wikipedia' : 'TradinGo EGX listing data'), sectorNote: FIX[r.t] ? FIX[r.t].note : undefined, asOf: new Date().toISOString().slice(0, 10) };
     fs.writeFileSync(new URL('profile/' + r.t + '.json', D), JSON.stringify(o)); n++;
     if (o.description) dsc++; if (sectorAr) sec++; if (isin) isn++;
   }
