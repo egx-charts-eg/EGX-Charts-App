@@ -1,0 +1,128 @@
+// Reads the exchange's two boards in a real browser and writes tools/egx-official.json.
+// Playwright renders the pages exactly as a visitor's browser does; the tables only exist after the page's own
+// JavaScript has run, which is why a plain HTTP fetch returns the challenge shell and no rows.
+// The file is written only when both boards were read. A failed read leaves the previous file untouched.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const OUT = path.join(HERE, 'egx-official.json');
+const PAGES = [
+  { board: 'main', url: 'https://www.egx.com.eg/en/Top_GL.aspx' },
+  { board: 'sme', url: 'https://www.egx.com.eg/en/NILEX.aspx' },
+];
+
+// Names the exchange prints against the tickers we publish. Matching is on a normalised name, longest key first.
+const ALIAS = {
+  'rekaz financial holding': 'RKAZ',
+  'international business corporation': 'IBCT',
+  'barbary investment group': 'BIGP',
+  'utopia': 'UTOP',
+  'novida for investment': 'NEDA',
+  'al fanar contracting': 'FNAR',
+  'first investment company and real estate': 'FIRE',
+  'integrated engineering group': 'INEG',
+  'vertika for industry': 'VERT',
+  'arab development & real estate': 'ADRI',
+  'union pharmacist': 'UPMS',
+  'fitness prime': 'FTNS',
+  'heibco for commercial': 'HBCO',
+  'golden textiles': 'GTWL',
+  'delta sugar': 'SUGR',
+  'tanmia for oil': 'TANM',
+  'abou kir fertilizers': 'ABUK',
+  'fawry for banking': 'FWRY',
+  'sharm dreams': 'SDTI',
+  'cairo for saudi agricultural': 'CSAG',
+  'roto graphic': 'ROTO',
+  'al arafa for investment': 'AREH',
+  'egyptian iron and steel': 'IRON',
+};
+const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const tickerFor = (name) => {
+  const n = norm(name);
+  let best = null, bestLen = 0;
+  for (const [k, v] of Object.entries(ALIAS)) if (n.startsWith(k) && k.length > bestLen) { best = v; bestLen = k.length; }
+  return best;
+};
+const num = (s) => {
+  const t = String(s || '').replace(/,/g, '').replace(/%/g, '').trim();
+  if (!/^-?\d+(\.\d+)?$/.test(t)) return null;
+  return Number(t);
+};
+
+async function readBoard(browser, page) {
+  const tab = await browser.newPage({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', locale: 'en-US' });
+  try {
+    await tab.goto(page.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await tab.waitForFunction(() => {
+      const rows = [...document.querySelectorAll('table tr')];
+      return rows.some((tr) => {
+        const c = [...tr.querySelectorAll('td')].map((x) => x.textContent.trim());
+        return c.length >= 4 && /^-?\d+(\.\d+)?$/.test((c[1] || '').replace(/,/g, '')) && /^-?\d+(\.\d+)?$/.test((c[2] || '').replace(/,/g, ''));
+      });
+    }, { timeout: 45000 });
+    const rows = await tab.evaluate(() => [...document.querySelectorAll('table tr')].map((tr) => [...tr.querySelectorAll('td')].map((x) => x.textContent.replace(/\s+/g, ' ').trim())));
+    const out = [];
+    for (const c of rows) {
+      if (c.length < 4) continue;
+      const pc = num(c[1]), close = num(c[2]), chg = num(c[3]);
+      if (pc === null || close === null || chg === null) continue;
+      if (!c[0] || num(c[0]) !== null) continue;
+      const rights = /rights|subscription/i.test(c[0]);
+      out.push({ t: rights ? null : tickerFor(c[0]), rights: rights || undefined, name: c[0], pc, close, chg, val: num(c[4]), vol: num(c[5]), trades: num(c[6]), mc: num(c[7]) });
+    }
+    return out;
+  } finally { await tab.close().catch(() => {}); }
+}
+
+async function launch() {
+  const { chromium } = await import('playwright');
+  for (const opts of [{ channel: 'chrome', args: ['--no-sandbox'] }, { args: ['--no-sandbox'] }]) {
+    try { return await chromium.launch(opts); } catch (e) { console.log('reader: launch attempt failed:', String(e.message || e).slice(0, 120)); }
+  }
+  throw new Error('no browser could be launched');
+}
+
+async function readBoth() {
+  const browser = await launch();
+  try {
+    const main = await readBoard(browser, PAGES[0]);
+    const sme = await readBoard(browser, PAGES[1]);
+    if (!main.length || !sme.length) throw new Error(`empty board: main ${main.length} rows, sme ${sme.length} rows`);
+    const gain = main.filter((r) => r.chg > 0).sort((a, b) => b.chg - a.chg);
+    const lose = main.filter((r) => r.chg < 0).sort((a, b) => a.chg - b.chg);
+    if (gain.length < 3 || lose.length < 3) throw new Error(`main board thin: ${gain.length} gainers, ${lose.length} losers`);
+    return { main: { gainers: gain, losers: lose }, sme };
+  } finally { await browser.close().catch(() => {}); }
+}
+
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+let lastErr = null;
+for (let attempt = 1; attempt <= 3; attempt++) {
+  try {
+    const boards = await readBoth();
+    const out = {
+      session: today(),
+      fetchedAt: new Date().toISOString(),
+      readBy: 'playwright, egx.com.eg',
+      sources: { main: PAGES[0].url, sme: PAGES[1].url },
+      note: 'Main board: the exchange publishes its top five gainers and top five losers on Top_GL.aspx. SME board: NILEX.aspx carries the whole board. Every value is read from those pages; nothing is computed.',
+      ...boards,
+    };
+    const tmp = OUT + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(out, null, 2));
+    fs.renameSync(tmp, OUT);
+    const unmapped = [...boards.main.gainers, ...boards.main.losers, ...boards.sme].filter((r) => !r.t && !r.rights).map((r) => r.name);
+    console.log(`reader: session ${out.session}, read at ${out.fetchedAt}, main ${boards.main.gainers.length} gainers + ${boards.main.losers.length} losers, sme ${boards.sme.length} rows`);
+    if (unmapped.length) console.log('reader: rows with no ticker mapped (left out of the lists, named here): ' + unmapped.join(' | '));
+    process.exit(0);
+  } catch (e) {
+    lastErr = e;
+    console.log(`reader: attempt ${attempt} failed: ${String(e.message || e).slice(0, 200)}`);
+    if (attempt < 3) await new Promise((r) => setTimeout(r, 20000 * attempt));
+  }
+}
+console.error('reader: FAIL both boards could not be read after three attempts, tools/egx-official.json left untouched: ' + String(lastErr && lastErr.message || lastErr).slice(0, 200));
+process.exit(1);
