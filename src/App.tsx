@@ -44,6 +44,7 @@ export default function App() {
   const [err, setErr] = useState(false)
   const [favs, setFavs] = useState<string[]>(ls('favs', []))
   const [sel, setSel] = useState<Row | null>(null)
+  const [susp, setSusp] = useState<Record<string, string>>({})
   const [hist, setHist] = useState<{ t: string; p: number; score?: number; at: number }[]>(ls('hist', []))
   useEffect(() => { localStorage.setItem('hist', JSON.stringify(hist)) }, [hist])
   const [trades, setTrades] = useState<Trade[]>(ls('trades', []))
@@ -86,12 +87,20 @@ export default function App() {
         for (const v of Object.values(SM)) if (v && v.ar && v.en) SECNAME[v.ar] = v.en
         d = { ...d, rows: d.rows.map(r => { const s2 = SM[r.t]; return s2 && s2.ar ? { ...r, secAr: s2.ar } : r }) }
       } catch { /* keep the feed sectors */ }
+      // Suspended instruments live in the universe registry, not in the market rows, so keep them reachable.
+      try {
+        const ul: { entries?: { id: string; suspended?: boolean; note?: string }[] } = await (await fetch('data/universe-live.json?' + Date.now(), { cache: 'no-store' })).json()
+        const sp: Record<string, string> = {}
+        for (const e of (ul.entries || [])) if (e && e.suspended) sp[e.id] = e.note || ''
+        setSusp(sp)
+      } catch { /* no suspended registry */ }
       setFallback(fb); setData(norm(d, nm0)) } catch { setErr(true) } }
     let last = 0; const run = () => { if (marketOpen() || Date.now() - last > 55000) { last = Date.now(); load() } }
     run(); const i = setInterval(run, 30000); return () => clearInterval(i)
   }, [])
   const openStock = (r: Row) => { setSel(r); setHist(x => [{ t: r.t, p: r.p, at: Date.now() }, ...x.filter(y => !(y.t === r.t && Date.now() - y.at < 3600e3))].slice(0, 100)) }
-  useEffect(() => { if (!data) return; const f = () => { const m = /^#\/?stock\/([A-Za-z0-9.\-]+)/.exec(location.hash); if (!m) return; const r = data.rows.find(y => y.t === m[1].toUpperCase()); if (r) { setSel(r); history.replaceState(null, "", location.pathname + location.search) } }; f(); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f) }, [data])
+  // A suspended stock has no market row, so the route has to fall back to the universe registry or the link lands on Home.
+  useEffect(() => { if (!data) return; const f = () => { const m = /^#\/?stock\/([A-Za-z0-9.\-]+)/.exec(location.hash); if (!m) return; const t0 = m[1].toUpperCase(); const r = data.rows.find(y => y.t === t0) || (susp[t0] !== undefined ? ({ t: t0, p: 0, ch: 0, nt: 1, susp: 1, note: susp[t0] } as unknown as Row) : null); if (r) { setSel(r); history.replaceState(null, "", location.pathname + location.search) } }; f(); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f) }, [data, susp])
   const toggle = (id: string) => setFavs(f => f.includes(id) ? f.filter(x => x !== id) : [...f, id])
   const go = (k: string, s = '') => { setTab(k); setSub(s); window.scrollTo(0, 0) }
   const tabs: [string, string, string][] = [['home', 'home', t.home], ['market', 'market', t.market], ['opp', 'opp', t.opp], ['chat', 'chat', lang === 'ar' ? 'المساعد' : 'Assistant'], ['more', 'more', t.more]]
