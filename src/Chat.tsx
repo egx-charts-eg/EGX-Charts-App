@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Row } from './util'
+import { nk, smatch, type Row } from './util'
 import { analysisMd, analyzeStock, getMine, setMine, type Draw } from './anl'
 import { Analysis } from './Analysis'
 import { loadPicks, loadScanRow } from './own'
@@ -48,7 +48,7 @@ export function Chat({ d, lang, sym, setSym, auto, onOpen }: { d: { rows: Row[];
   }, [auto])
   const openFull = async (s: string) => { const bars: Bar[] | null = await fetch(`data/h/${s}.json`).then(q => q.ok ? q.json() : null).catch(() => null); setFull({ sym: s, bars }) }
   useEffect(() => { localStorage.setItem('chat1', JSON.stringify(msgs.slice(-30))); end.current?.scrollIntoView({ block: 'end' }) }, [msgs, busy])
-  const hits = useMemo(() => { const k = q.trim().toLowerCase(); return k ? d.rows.filter(r => (r.t + r.en + r.ar).toLowerCase().includes(k)).slice(0, 6) : [] }, [q, d.rows])
+  const hits = useMemo(() => { const k = nk(q); return k ? d.rows.filter(r => smatch(r.t + ' ' + (r.en || '') + ' ' + (r.ar || ''), q)).slice(0, 6) : [] }, [q, d.rows])
   async function ask(text: string) {
     const t = text.trim(); if (!t || busy) return
     const next: Msg[] = [...msgs, { role: 'user', content: t }]; setMsgs(next); setInp(''); setBusy(true)

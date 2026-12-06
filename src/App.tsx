@@ -5,7 +5,7 @@ import { Chat } from './Chat'
 import { PicksLog } from './Picks'
 import { Screener } from './Old'
 import { Fair } from './Fair'
-import { Pill, big, fmt, fmtP, nm, type Alert, type Pick, type Row, type Trade } from './util'
+import { Pill, big, fmt, fmtP, nm, smatch, type Alert, type Pick, type Row, type Trade } from './util'
 
 
 type Idx = { t: string; name: string; p: number; ch: number }
@@ -155,7 +155,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
   useEffect(() => { if (sub === 'gainers' || sub === 'losers' || sub === 'liquid') { setSort(sub); setView('prices'); setSec(''); setQ('') } else if (sub === 'indices' || sub === 'sectors') setView(sub) }, [sub])
   const secs = useMemo(() => [...new Set(d.rows.map(secKey).filter(Boolean))].sort((a, b) => secName(a, lang).localeCompare(secName(b, lang))), [d, lang])
   const rows = useMemo(() => {
-    const r = d.rows.filter(x => (sort !== 'gainers' && sort !== 'losers' || x.mv === 1) && (!onlyFav || favs.includes(x.t)) && (!sec || secKey(x) === sec) && (x.t + x.en + x.ar).toLowerCase().includes(q.toLowerCase()))
+    const r = d.rows.filter(x => (sort !== 'gainers' && sort !== 'losers' || x.mv === 1) && (!onlyFav || favs.includes(x.t)) && (!sec || secKey(x) === sec) && smatch(x.t + ' ' + (x.en || '') + ' ' + (x.ar || ''), q))
     const s: Record<string, (a: Row, b: Row) => number> = { liquid: (a, b) => b.val - a.val, gainers: (a, b) => b.ch - a.ch, losers: (a, b) => a.ch - b.ch, az: (a, b) => a.t.localeCompare(b.t) }
     return r.sort(s[sort])
   }, [d, q, sort, sec, favs, onlyFav, lang])

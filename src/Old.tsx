@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { fmt, fmtP, Pill, type Row } from './util'
+import { fmt, fmtP, Pill, smatch, type Row } from './util'
 import { loadScan } from './own'
 
 // Read-only public data of the original charts site (scan, live bars). Nothing is written there.
@@ -34,7 +34,7 @@ export function Screener({ rows, lang, open, favs, toggle }: { rows: Row[]; lang
   const [f, setF] = useState(0), [q, setQ] = useState(''), [k, setK] = useState<keyof SR>('turn'), [lim, setLim] = useState(60)
   const strong = (r: SR) => !!(r.turn != null && r.turn >= 1e6 && r.s200 != null && r.s50 != null && r.s50 > r.s200 && r.last > r.s200 && !r.unv && !r.unc && r.rsi >= 40 && r.rsi <= 70)
   const F = [() => true, (r: SR) => r.rsi < 30, (r: SR) => r.rsi > 70, (r: SR) => r.fromHi > -0.05, (r: SR) => r.s200 != null && r.s50 != null && r.s50 > r.s200, (r: SR) => r.s200 != null && r.s50 != null && r.s50 < r.s200, (r: SR) => favs.includes(r.id), strong][f]
-  const data = useMemo(() => (R || []).filter(r => rows.some(y => y.t === r.id)).filter(F).filter(r => !q || (r.id + ' ' + nameOf(rows, r.id, 'ar') + ' ' + nameOf(rows, r.id, 'en')).toLowerCase().includes(q.toLowerCase())).sort((a, b) => ((b[k] as number) ?? -Infinity) - ((a[k] as number) ?? -Infinity)), [R, f, q, k, favs, rows])
+  const data = useMemo(() => (R || []).filter(r => rows.some(y => y.t === r.id)).filter(F).filter(r => !q || smatch(r.id + ' ' + nameOf(rows, r.id, 'ar') + ' ' + nameOf(rows, r.id, 'en'), q)).sort((a, b) => ((b[k] as number) ?? -Infinity) - ((a[k] as number) ?? -Infinity)), [R, f, q, k, favs, rows])
   if (err) return <div className="card">{x.err}</div>
   if (!R) return <div className="card">{x.loading}</div>
   const sorts: [keyof SR, string][] = [['turn', x.turn], ['d1', x.d], ['m1', x.m], ['y1', x.y], ['rsi', 'RSI'], ['fromHi', x.hi]]

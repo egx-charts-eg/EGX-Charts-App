@@ -67,6 +67,8 @@ export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, to
 function ProfileCard({ p, lang }: { p: Profile | null; lang: string }) {
   if (!p) return null
   const ar = lang === 'ar', rows: [string, string][] = []
+  if (p.sectorAr || p.sector) rows.push([ar ? 'القطاع' : 'Sector', (ar ? (p.sectorAr || p.sector) : (p.sector || p.sectorAr)) as string])
+  if (p.isin) rows.push(['ISIN', String(p.isin)])
   if (p.listing) rows.push([ar ? 'تاريخ القيد' : 'Listing', String(p.listing)])
   if (p.shares != null && p.shares !== '') rows.push([ar ? 'عدد الأسهم' : 'Shares', typeof p.shares === 'number' ? big(p.shares) : String(p.shares)])
   if (p.address) rows.push([ar ? 'العنوان' : 'Address', p.address])
