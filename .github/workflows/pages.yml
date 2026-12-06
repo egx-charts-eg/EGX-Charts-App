@@ -62,6 +62,9 @@ jobs:
         run: node tools/sectors.mjs
       - name: Movers gate (blocks the publish when the lists do not hold up)
         run: node tools/movers.mjs gate
+      - name: Platform equality (publishes only when our rankings and universe equal TradingView and Thndr)
+        timeout-minutes: 4
+        run: node tools/platform-equal.mjs
       - name: Own performance (week, month, year) and sanity-filtered ratios
         timeout-minutes: 2
         continue-on-error: true
