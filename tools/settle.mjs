@@ -20,7 +20,9 @@ const feedSession = M.updated ? day(Date.parse(M.updated) / 1000) : ''
 const session = feedSession || (P && P.session) || ''
 // A subscription right is not a share and never gets a session bar.
 const RIGHTS = new Set(['EGS924Q1C012'])
-const ids = M.rows.filter(r => r.t && !RIGHTS.has(r.t) && r.v > 0 && r.lastDate === session).map(r => r.t)
+// Traded today: the worker snapshot reports volume; lastDate is written later by enrich, so it is only used when it
+// is already there.
+const ids = M.rows.filter(r => r.t && !RIGHTS.has(r.t) && r.v > 0 && (!r.lastDate || r.lastDate === session)).map(r => r.t)
 const GAP = Number(process.env.SETTLE_GAP || 45) * 1000, CONC = Number(process.env.SETTLE_CONC || 4)
 const sleep = ms => new Promise(z => setTimeout(z, ms))
 
