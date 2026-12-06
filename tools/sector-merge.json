@@ -13,9 +13,45 @@
     "السوق المصري": "Placeholder, not a sector. Dropped rather than merged."
   },
   "fix": {
-    "DCRC": { "ar": "عقارات", "en": "Real Estate", "src": "https://english.mubasher.info/markets/EGX/stocks/DCRC/profile", "note": "Mubasher: operates within the Real Estate sector, diversified real estate activities. Mapped from another taxonomy." },
-    "WATP": { "ar": "مواد البناء", "en": "Building materials", "src": "https://english.mubasher.info/markets/EGX/stocks/WATP/profile", "note": "Mubasher: materials sector, construction materials. TradingView says Process Industries and disagrees; Mubasher is adopted because it names the exchange sector. Mapped from another taxonomy." },
-    "EGS48271C018-EGP": { "ar": "اتصالات و اعلام و تكنولوجيا المعلومات", "en": "Telecom, media and IT", "src": "https://www.tradingview.com/symbols/EGX-EGS48271C018-EGP/", "note": "TradingView publishes Communications. Mapped from another taxonomy." },
-    "EGS30AJ1C016-EGP": { "ar": "كيماويات وصناعات تحويلية", "en": "Chemicals and converting industries", "src": "https://www.tradingview.com/symbols/EGX-EGS30AJ1C016-EGP/", "note": "TradingView publishes Process Industries, industry Chemicals Major Diversified. Mapped from another taxonomy." }
+    "DCRC": {
+      "ar": "عقارات",
+      "en": "Real Estate",
+      "src": "https://english.mubasher.info/markets/EGX/stocks/DCRC/profile",
+      "note": "Mubasher: operates within the Real Estate sector, diversified real estate activities. Mapped from another taxonomy."
+    },
+    "WATP": {
+      "ar": "مواد البناء",
+      "en": "Building materials",
+      "src": "https://english.mubasher.info/markets/EGX/stocks/WATP/profile",
+      "note": "Mubasher: materials sector, construction materials. TradingView says Process Industries and disagrees; Mubasher is adopted because it names the exchange sector. Mapped from another taxonomy."
+    },
+    "EGS48271C018-EGP": {
+      "ar": "اتصالات و اعلام و تكنولوجيا المعلومات",
+      "en": "Telecom, media and IT",
+      "src": "https://www.tradingview.com/symbols/EGX-EGS48271C018-EGP/",
+      "note": "TradingView publishes Communications. Mapped from another taxonomy."
+    },
+    "EGS30AJ1C016-EGP": {
+      "ar": "كيماويات وصناعات تحويلية",
+      "en": "Chemicals and converting industries",
+      "src": "https://www.tradingview.com/symbols/EGX-EGS30AJ1C016-EGP/",
+      "note": "TradingView publishes Process Industries, industry Chemicals Major Diversified. Mapped from another taxonomy."
+    },
+    "EGS3E071C013-EGP": {
+      "ar": "مقاولات و إنشاءات هندسية",
+      "en": "Contracting and engineering construction",
+      "src": "https://english.mubasher.info/markets/EGX/stocks/ACRO/profile",
+      "note": "Mubasher (listed as ACRO): Capital Goods sector, Construction and Engineering. Mapped from another taxonomy. The EGX listing notice itself was not checked."
+    },
+    "NBCC": {
+      "ar": "مقاولات و إنشاءات هندسية",
+      "en": "Contracting & Construction",
+      "src": "TradinGo EGX listing data (ISIN EGS220N1C016)",
+      "note": "Our own listing data publishes this company's sector under its ISIN entry EGS220N1C016, which the universe registry already aliases to NBCC. The ticker-keyed row carries the placeholder السوق المصري, which is not a sector."
+    }
+  },
+  "none": {
+    "APPF": "Alamal Alsharif for Plastics. No published sector found: our listing data carries the placeholder السوق المصري, Mubasher returns 403 to us, and the TradingView symbol page for EGX-APPF names no sector. Left without a sector rather than classified from our own reading.",
+    "SPRK": "Spark For Acquisition, a SPAC. No source publishes a sector, and a shell company has no operating sector. Left without a sector."
   }
 }
