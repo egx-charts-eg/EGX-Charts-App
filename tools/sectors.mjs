@@ -17,16 +17,25 @@ for (const r of M.rows) {
   let en = p && typeof p.sector === 'string' ? p.sector.trim() : ''
   let src = (p && p.source) || '', note = ''
   if (ar === 'السوق المصري') { ar = ''; en = ''; note = 'placeholder dropped, not a sector' }
+  const wasRaw = p && typeof p.sectorOriginal === 'string' ? p.sectorOriginal : ''
+  if (wasRaw) merged[wasRaw] = (merged[wasRaw] || 0) + 1
   if (ar && CANON[ar]) { merged[ar] = (merged[ar] || 0) + 1; ar = CANON[ar]; note = 'merged into the canonical label' }
+  else if (wasRaw) note = 'merged into the canonical label when the profile was built'
   if (FIX[r.t]) { const f = FIX[r.t]; ar = f.ar; en = f.en; src = f.src; note = f.note; fixed.push(r.t) }
   if (ar || en) out[r.t] = { ar, en, src, note, asOf: (p && p.asOf) || '' }
   else missing.push(r.t)
 }
-fs.writeFileSync(new URL('sectors.json', DATA), JSON.stringify({ at: new Date().toISOString(), count: Object.keys(out).length, sectors: out, noSector: missing, merge: { canonical: CANON, held: HELD, applied: merged }, fixed }))
+fs.writeFileSync(new URL('sectors.json', DATA), JSON.stringify({ at: new Date().toISOString(), count: Object.keys(out).length, sectors: out, noSector: missing, merge: { canonical: CANON, held: HELD, applied: merged, none: MERGE.none || {} }, fixed }))
 
 const keys = new Set(Object.values(out).map(x => x.ar).filter(Boolean))
-const rowKeys = new Set(M.rows.map(r => r.secAr || '').filter(Boolean))
+// The stock page shows the profile sector and the filter chip shows sectors.json. Count the rows where those
+// two disagree, which is the number that has to be zero: a page may not contradict its own filter.
 let mismatch = 0
-for (const r of M.rows) { const s = out[r.t]; if (s && s.ar && r.secAr !== s.ar) mismatch++ }
-console.log('sectors:', Object.keys(out).length, 'stocks with a profile sector,', keys.size, 'distinct sectors,', rowKeys.size, 'on the market rows,', mismatch, 'rows disagree with the profile')
+for (const r of M.rows) {
+  const s = out[r.t]; if (!s || !s.ar) continue
+  const p2 = rd(new URL('profile/' + r.t + '.json', DATA), null)
+  const par = p2 && typeof p2.sectorAr === 'string' ? p2.sectorAr.trim() : ''
+  if (par && par !== s.ar) mismatch++
+}
+console.log('sectors:', Object.keys(out).length, 'stocks with a sector,', keys.size, 'distinct sectors,', mismatch, 'rows where the stock page and the chip disagree')
 if (missing.length) console.log('no sector anywhere:', missing.join(' '))
