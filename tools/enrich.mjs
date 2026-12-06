@@ -44,12 +44,19 @@ try {
   }
   fs.mkdirSync(new URL('profile/', D), { recursive: true });
   let n = 0, dsc = 0, sec = 0, isn = 0;
+  // The merge map folds a sector the listing source writes two ways into one canonical label, so the stock
+  // page, the market row and the filter chip cannot disagree. The map lives in tools/sector-merge.json.
+  let CANON = {}
+  try { CANON = JSON.parse(fs.readFileSync(new URL('./sector-merge.json', import.meta.url), 'utf8')).canonical || {} } catch { }
   for (const r of mk.rows) {
     const u = uByT[r.t] || {}, x = extra[r.t] || {};
-    const sectorAr = clean(u.secAr) || clean(r.secAr) || null;
-    const sector = clean(u.secEn) || (sectorAr ? (SEC_EN[sectorAr] || null) : null);
+    const sectorRaw = clean(u.secAr) || clean(r.secAr) || null;
+    // "Egyptian Market" is the feed's placeholder, not a sector. Drop it so the card shows no sector rather than a wrong one.
+    const sectorClean = sectorRaw === 'السوق المصري' ? null : sectorRaw
+    const sectorAr = sectorClean && CANON[sectorClean] ? CANON[sectorClean] : sectorClean;
+    const sector = (sectorAr ? (SEC_EN[sectorAr] || null) : null) || clean(u.secEn) || null;
     const isin = clean(u.isin) || clean(isinSnap[r.t]) || null;
-    const o = { description: x.description || null, listing: null, shares: null, address: x.address || null, sector, sectorAr, isin, source: (x.description || x.address) ? 'TradinGo EGX listing data + Wikidata + Wikipedia' : 'TradinGo EGX listing data', asOf: new Date().toISOString().slice(0, 10) };
+    const o = { description: x.description || null, listing: null, shares: null, address: x.address || null, sector, sectorAr, sectorOriginal: sectorClean && sectorClean !== sectorAr ? sectorClean : undefined, isin, source: (x.description || x.address) ? 'TradinGo EGX listing data + Wikidata + Wikipedia' : 'TradinGo EGX listing data', asOf: new Date().toISOString().slice(0, 10) };
     fs.writeFileSync(new URL('profile/' + r.t + '.json', D), JSON.stringify(o)); n++;
     if (o.description) dsc++; if (sectorAr) sec++; if (isin) isn++;
   }
