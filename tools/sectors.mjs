@@ -16,7 +16,7 @@ for (const r of M.rows) {
   let ar = p && typeof p.sectorAr === 'string' ? p.sectorAr.trim() : ''
   let en = p && typeof p.sector === 'string' ? p.sector.trim() : ''
   let src = (p && p.source) || '', note = ''
-  if (ar === 'السوق المصري') { ar = ''; en = ''; note = 'placeholder dropped, not a sector' }
+  if (ar === 'السوق المصري' || en === 'Egyptian Market') { ar = ''; en = ''; note = 'placeholder dropped, not a sector' }
   const wasRaw = p && typeof p.sectorOriginal === 'string' ? p.sectorOriginal : ''
   if (wasRaw) merged[wasRaw] = (merged[wasRaw] || 0) + 1
   if (ar && CANON[ar]) { merged[ar] = (merged[ar] || 0) + 1; ar = CANON[ar]; note = 'merged into the canonical label' }
