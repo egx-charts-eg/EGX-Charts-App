@@ -13,6 +13,16 @@ const X = {
   en: { back: 'Back', overview: 'Overview', levels: 'Levels', fund: 'Fundamentals', act: 'Alert & trade', trend: 'Trend', up: 'Up', down: 'Down', side: 'Sideways', mom: 'Momentum', hot: 'Overbought', cold: 'Oversold', pos: 'Positive', neg: 'Negative', neutral: 'Neutral', vol: 'Volume signal', high: 'High', normal: 'Normal', low: 'Weak', vs: 'vs 20-day average', atr: 'Volatility ATR(14)', macdL: 'MACD', hist: 'Histogram', pivots: 'Pivot points (last session)', sup: 'Supports', res: 'Resistances', r52: '52-week range', d: 'Daily', w: 'Weekly', ind: 'Indicators', levelsBtn: 'Levels', volume: 'Volume', keyStats: 'Key stats', pe: 'P/E', pb: 'P/B', eps: 'EPS', roe: 'Return on equity', dy: 'Dividend yield', de: 'Debt / equity', perf: 'Performance', pw: 'Week', pm: 'Month', py: 'Year to date', asOf: 'As of', noFund: 'No fundamentals available for this stock yet.', desc: 'A plain reading of the indicators. Not a recommendation or forecast.', sig: 'Signal', line: 'MACD line', ent: 'Entry zone', tradeLv: 'Suggested trade levels', noPick: 'This stock is not in the current screen, so there are no trade levels.', delayed: 'Delayed ~15 min', bars: 'Last daily bar', intraday: 'Intraday timeframes (1m/5m/1h) turn on with the live source.', range: 'Day range', liq: 'Turnover', nobars: 'No price history for this stock; prices and fundamentals still work.' }
 }
 
+// A corporate action rebases the price. The chart, the candle percent and every indicator have to run on
+// the adjusted series, otherwise a stock that split reads as a downtrend, oversold, with a huge daily loss.
+const adjBars = (b: Bar[] | null, ca: { factor?: number; effective?: string } | null): Bar[] | null => {
+  if (!Array.isArray(b) || !ca || !(Number(ca.factor) > 0) || !ca.effective) return b
+  const eff = Date.parse(ca.effective + 'T00:00:00+02:00') / 1000
+  if (!isFinite(eff)) return b
+  const f = Number(ca.factor)
+  return b.map(x => x[0] < eff ? [x[0], x[1] * f, x[2] * f, x[3] * f, x[4] * f, x[5]] : x)
+}
+
 export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, toggleFav, askAi }: { updated?: string; askAi: (s: string, auto?: boolean) => void; r: Row; t: Record<string, string>; lang: string; close: () => void; addTrade: (x: Trade) => void; addAlert: (a: Alert) => void; fav: boolean; toggleFav: () => void }) {
   const x = X[lang as 'ar' | 'en']; const [tab, setTab] = useState('overview')
   const [bars, setBars] = useState<Bar[] | null | undefined>(undefined)
@@ -25,7 +35,7 @@ export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, to
     setNh(undefined); fetch('data/nohist.json').then(q => q.ok ? q.json() : null).then(j => setNh((j?.items as NH[] | undefined)?.find(i => i.t === r.t) || null)).catch(() => setNh(null))
     setBars(undefined); setPk(null); setMet(null); setProf(r.profile || null)
     if (!r.profile) fetch(`data/profile/${r.t}.json`).then(q => q.ok ? q.json() : null).then(j => j && typeof j === 'object' && setProf((j.profile || j) as Profile)).catch(() => {})
-    fetch(`data/h/${r.t}.json`).then(q => q.ok ? q.json() : null).then(setBars).catch(() => setBars(null))
+    Promise.all([fetch(`data/h/${r.t}.json`).then(q => q.ok ? q.json() : null), fetch('data/prevclose.json').then(q => q.ok ? q.json() : null)]).then(([b, pc]) => setBars(adjBars(b, pc && pc.caMeta ? pc.caMeta[r.t] : null))).catch(() => setBars(null))
     fetch('data/scan.json').then(q => q.json()).then(s => setPk((s.picks as Pick[]).find(p => p.t === r.t) || null)).catch(() => {})
     fetch('data/metrics.json').then(q => q.ok ? q.json() : null).then(o => o?.metrics ? { m: o.metrics[r.t] || null, src: o.source as string | undefined, at: o.asOf as string | undefined } : null).catch(() => null).then(own => { if (own) { setMet(own.m ? { ...own.m, src: own.src, at: own.at } : null); return }
       fetch('data/relay/overview.json').then(q => q.ok ? q.json() : null).then(o => setMet(o?.data?.metrics?.[r.t] || null)).catch(() => {}) })
