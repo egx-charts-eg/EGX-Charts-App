@@ -63,11 +63,14 @@ jobs:
       - name: Conform to the trusted platforms (their close and change, their lists)
         timeout-minutes: 4
         run: node tools/conform.mjs
-      - name: Movers gate (blocks the publish when the lists do not hold up)
-        run: node tools/movers.mjs gate
       - name: Platform equality (publishes only when our rankings and universe equal TradingView and Thndr)
         timeout-minutes: 4
         run: node tools/platform-equal.mjs
+      - name: EGX official boards (P.C., close, percent and board per symbol, two lists)
+        timeout-minutes: 3
+        run: node tools/boards.mjs
+      - name: Movers gate (blocks the publish when the lists do not hold up)
+        run: node tools/movers.mjs gate
       - name: Own performance (week, month, year) and sanity-filtered ratios
         timeout-minutes: 2
         continue-on-error: true
