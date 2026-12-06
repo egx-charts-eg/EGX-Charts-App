@@ -38,6 +38,10 @@ jobs:
       - name: Source agreement (two independent sources on the same basis)
         continue-on-error: true
         run: node tools/movers.mjs check
+      - name: Second source for single-source rows (evening build only)
+        if: github.event.schedule == '40 16 * * 0-4'
+        continue-on-error: true
+        run: node tools/movers.mjs sa
       - name: Movers lists (hold anything the sources disagree on)
         run: node tools/movers.mjs lists
       - name: No-history instruments (registry check)
