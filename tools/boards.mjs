@@ -268,9 +268,12 @@ const prev = rd('prevclose.json', {});
 function fail(msg) { console.error('boards: FAIL ' + msg); process.exit(1); }
 
 if (!off) fail('tools/egx-official.json is missing');
-const session = prev.session || String(market.updated || '').slice(0, 10);
+const cairoToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const today = cairoToday();
+const buildSession = prev.session || market.session || String(market.updated || '').slice(0, 10) || today;
 if (!off.session) fail('the board file has no session');
-if (off.session !== session) fail(`the board file is from session ${off.session}, the build is for ${session}; refusing to publish another day's closes`);
+if (off.session !== buildSession && off.session !== today) fail(`the board file is from session ${off.session}, today is ${today} and the build is for ${buildSession}; refusing to publish another day's closes`);
+const session = off.session;
 
 const mainGain = (off.main && off.main.gainers) || [];
 const mainLose = (off.main && off.main.losers) || [];
