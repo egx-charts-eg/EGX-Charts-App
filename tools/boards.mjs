@@ -1,0 +1,382 @@
+// The two EGX boards are the source of truth for every name they carry.
+// tools/egx-official.json holds what the exchange publishes: board, P.C., close and percent per name.
+// This step applies it, publishes one list per board, and fails closed when the file is not from this session.
+import fs from 'node:fs';
+
+const OFFICIAL = {
+ "session": "2026-12-06",
+ "fetchedAt": "2026-12-06T14:05:00Z",
+ "readBy": "cloud browser, egx.com.eg",
+ "sources": {
+  "main": "https://www.egx.com.eg/en/Top_GL.aspx",
+  "sme": "https://www.egx.com.eg/en/NILEX.aspx"
+ },
+ "note": "Main board: the exchange publishes only its top five gainers and top five losers on Top_GL.aspx. SME board: NILEX.aspx carries the whole board. Every value here is read from those pages; nothing is computed.",
+ "main": {
+  "gainers": [
+   {
+    "t": "GTWL",
+    "name": "Golden Textiles & Clothes Wool",
+    "pc": 41.42,
+    "open": 41.42,
+    "close": 49.7,
+    "chg": 19.99
+   },
+   {
+    "t": "SUGR",
+    "name": "Delta Sugar",
+    "pc": 50.8,
+    "open": 50.8,
+    "close": 54.35,
+    "chg": 6.99
+   },
+   {
+    "t": "TANM",
+    "name": "Tanmia for Oil and Construction",
+    "pc": 5.16,
+    "open": 5.16,
+    "close": 5.44,
+    "chg": 5.43
+   },
+   {
+    "t": "ABUK",
+    "name": "Abou Kir Fertilizers",
+    "pc": 69.02,
+    "open": 69.02,
+    "close": 72.45,
+    "chg": 4.97
+   },
+   {
+    "t": "FWRY",
+    "name": "Fawry for Banking Technology",
+    "pc": 17.9,
+    "open": 17.9,
+    "close": 18.62,
+    "chg": 4.02
+   }
+  ],
+  "losers": [
+   {
+    "t": "SDTI",
+    "name": "Sharm Dreams for Tourism Investment",
+    "pc": 94.2,
+    "open": 94.2,
+    "close": 89.1,
+    "chg": -5.41
+   },
+   {
+    "t": "CSAG",
+    "name": "Cairo for Saudi Agricultural Investments",
+    "pc": 35.68,
+    "open": 35.68,
+    "close": 34.34,
+    "chg": -3.76
+   },
+   {
+    "t": "ROTO",
+    "name": "Roto Graphic",
+    "pc": 31.66,
+    "open": 31.66,
+    "close": 30.55,
+    "chg": -3.51
+   },
+   {
+    "t": "AREH",
+    "name": "Al Arafa for Investment and Consultancies",
+    "pc": 1.16,
+    "open": 1.16,
+    "close": 1.12,
+    "chg": -3.45
+   },
+   {
+    "t": "IRON",
+    "name": "Egyptian Iron and Steel",
+    "pc": 25.56,
+    "open": 25.56,
+    "close": 24.81,
+    "chg": -2.93
+   }
+  ]
+ },
+ "sme": [
+  {
+   "t": "RKAZ",
+   "name": "REKAZ Financial Holding",
+   "pc": 4.06,
+   "close": 4.06,
+   "chg": 0.0,
+   "val": 133106.96,
+   "vol": 33934,
+   "trades": 60,
+   "mc": 81
+  },
+  {
+   "t": "IBCT",
+   "name": "International Business Corporation For Trading and Agencies",
+   "pc": 9.99,
+   "close": 10.23,
+   "chg": 2.4,
+   "val": 179789.94,
+   "vol": 17678,
+   "trades": 33,
+   "mc": 249
+  },
+  {
+   "t": "BIGP",
+   "name": "Barbary Investment Group (BIG)",
+   "pc": 0.208,
+   "close": 0.206,
+   "chg": -0.96,
+   "val": 327508.33,
+   "vol": 1588708,
+   "trades": 116,
+   "mc": 68
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 80.63,
+   "close": 81.18,
+   "chg": 0.68,
+   "val": 299803.72,
+   "vol": 3731,
+   "trades": 60,
+   "mc": 244
+  },
+  {
+   "t": "NEDA",
+   "name": "Novida for Investment and Technology",
+   "pc": 2.3,
+   "close": 2.3,
+   "chg": 0.0,
+   "val": 147512.14,
+   "vol": 65167,
+   "trades": 74,
+   "mc": 69
+  },
+  {
+   "t": "FNAR",
+   "name": "Al Fanar Contracting Construction Trade Import And Export Co",
+   "pc": 9.67,
+   "close": 9.42,
+   "chg": -2.59,
+   "val": 781498.24,
+   "vol": 83171,
+   "trades": 134,
+   "mc": 151
+  },
+  {
+   "t": "FIRE",
+   "name": "First Investment Company And Real Estate Development",
+   "pc": 4.22,
+   "close": 4.14,
+   "chg": -1.9,
+   "val": 181074.74,
+   "vol": 43734,
+   "trades": 64,
+   "mc": 57
+  },
+  {
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.346,
+   "close": 0.353,
+   "chg": 2.02,
+   "val": 18528335.89,
+   "vol": 52809728,
+   "trades": 1032,
+   "mc": 177
+  },
+  {
+   "t": "VERT",
+   "name": "Vertika for Industry & Trade",
+   "pc": 3.31,
+   "close": 3.19,
+   "chg": -3.63,
+   "val": 1483315.6,
+   "vol": 465333,
+   "trades": 290,
+   "mc": 82
+  },
+  {
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 13.52,
+   "close": 13.61,
+   "chg": 0.67,
+   "val": 8247579.41,
+   "vol": 596391,
+   "trades": 229,
+   "mc": 956
+  },
+  {
+   "t": "UPMS",
+   "name": "Union Pharmacist Company For Medical Services and Investment",
+   "pc": 9.05,
+   "close": 9.05,
+   "chg": 0.0,
+   "val": 41965.64,
+   "vol": 4646,
+   "trades": 22,
+   "mc": 124
+  },
+  {
+   "t": "FTNS",
+   "name": "Fitness Prime",
+   "pc": 0.897,
+   "close": 0.904,
+   "chg": 0.78,
+   "val": 860875.95,
+   "vol": 964813,
+   "trades": 67,
+   "mc": 149
+  },
+  {
+   "t": "HBCO",
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 8.53,
+   "close": 8.2,
+   "chg": -3.87,
+   "val": 5101063.66,
+   "vol": 597288,
+   "trades": 365,
+   "mc": 590
+  },
+  {
+   "t": null,
+   "rights": true,
+   "name": "Subscription Rights Of Integrated Engineering Group S.A.E -3",
+   "pc": 0.211,
+   "close": 0.201,
+   "chg": -4.74,
+   "val": 8713394.2,
+   "vol": 43838388,
+   "trades": 1095,
+   "mc": 80
+  }
+ ]
+};
+
+const D = 'data';
+const rd = (f, d) => { try { return JSON.parse(fs.readFileSync(`${D}/${f}`, 'utf8')); } catch { return d; } };
+const wr = (f, o) => fs.writeFileSync(`${D}/${f}`, JSON.stringify(o));
+
+const off = rd('egx-official.json', null) || OFFICIAL;
+const market = rd('market.json', { rows: [] });
+const prev = rd('prevclose.json', {});
+
+function fail(msg) { console.error('boards: FAIL ' + msg); process.exit(1); }
+
+if (!off) fail('tools/egx-official.json is missing');
+const session = prev.session || String(market.updated || '').slice(0, 10);
+if (!off.session) fail('the board file has no session');
+if (off.session !== session) fail(`the board file is from session ${off.session}, the build is for ${session}; refusing to publish another day's closes`);
+
+const mainGain = (off.main && off.main.gainers) || [];
+const mainLose = (off.main && off.main.losers) || [];
+const sme = off.sme || [];
+const flat = [];
+for (const r of mainGain) flat.push({ ...r, board: 'main' });
+for (const r of mainLose) flat.push({ ...r, board: 'main' });
+for (const r of sme) flat.push({ ...r, board: 'sme' });
+
+const byT = new Map();
+for (const r of market.rows) byT.set(r.t, r);
+prev.basis = prev.basis || {};
+
+let applied = 0;
+const missing = [];
+const changed = [];
+for (const o of flat) {
+  if (!o.t) continue;
+  if (typeof o.pc === 'number' && prev.basis[o.t] !== o.pc) {
+    changed.push(`${o.t} basis ${prev.basis[o.t]} -> ${o.pc}`);
+    prev.basis[o.t] = o.pc;
+  }
+  const row = byT.get(o.t);
+  if (!row) { missing.push(o.t); continue; }
+  const before = `${row.p}/${row.ch}`;
+  row.p = o.close;
+  row.ch = o.chg;
+  row.board = o.board;
+  row.official = true;
+  row.officialSrc = o.board === 'main' ? 'egx Top_GL' : 'egx NILEX';
+  row.pcOfficial = o.pc;
+  if (typeof o.val === 'number') row.val = o.val;
+  if (typeof o.vol === 'number') row.v = o.vol;
+  row.src = `egx board (${o.board})`;
+  applied++;
+  if (before !== `${row.p}/${row.ch}`) changed.push(`${o.t} ${before} -> ${row.p}/${row.ch}`);
+}
+
+const boardOf = {};
+for (const o of flat) if (o.t) boardOf[o.t] = o.board;
+
+const fmt = (o) => `${o.t} ${o.chg.toFixed(3)}`;
+const detail = (o) => ({ t: o.t, ch: o.chg, p: o.close, pc: o.pc, board: o.board, src: 'egx' });
+const byDesc = (a, b) => b.chg - a.chg;
+const byAsc = (a, b) => a.chg - b.chg;
+const pick = (rows, dir) => rows.filter((o) => o.t && !o.rights && (dir > 0 ? o.chg > 0 : o.chg < 0)).sort(dir > 0 ? byDesc : byAsc).slice(0, 5);
+
+const mainUp = pick(mainGain, 1);
+const mainDown = pick(mainLose, -1);
+const smeUp = pick(sme, 1);
+const smeDown = pick(sme, -1);
+
+prev.gainers = mainUp.map(fmt);
+prev.losers = mainDown.map(fmt);
+prev.gainersDetail = mainUp.map(detail);
+prev.losersDetail = mainDown.map(detail);
+prev.boards = {
+  at: new Date().toISOString(),
+  session,
+  fetchedAt: off.fetchedAt || null,
+  source: off.sources || {},
+  readBy: off.readBy || null,
+  main: { gainers: mainUp.map(fmt), losers: mainDown.map(fmt), gainersDetail: mainUp.map(detail), losersDetail: mainDown.map(detail) },
+  sme: { gainers: smeUp.map(fmt), losers: smeDown.map(fmt), gainersDetail: smeUp.map(detail), losersDetail: smeDown.map(detail) },
+  excluded: [],
+};
+if (!boardOf.EOSB) prev.boards.excluded.push('EOSB: on neither exchange board, official close unresolved, out of both lists');
+prev.egxOfficial = {
+  session, fetchedAt: off.fetchedAt || null, names: flat.filter((o) => o.t).length,
+  mainNames: flat.filter((o) => o.board === 'main' && o.t).length,
+  smeNames: flat.filter((o) => o.board === 'sme' && o.t).length,
+  applied, missing, changed,
+};
+
+wr('market.json', market);
+wr('prevclose.json', prev);
+
+// gate
+const errs = [];
+const both = Object.keys(boardOf).filter((t) => flat.some((o) => o.t === t && o.board === 'main') && flat.some((o) => o.t === t && o.board === 'sme'));
+if (both.length) errs.push('a name is on both boards: ' + both.join(','));
+const check = (list, label, expected) => {
+  const got = list.map((o) => o.t);
+  const want = expected.map((o) => o.t);
+  if (got.join(',') !== want.join(',')) errs.push(`${label} order ${got.join(',')} != official ${want.join(',')}`);
+  for (const o of list) {
+    const row = byT.get(o.t);
+    if (!row) { errs.push(`${label}: ${o.t} has no row`); continue; }
+    if (Math.abs(row.p - o.close) > 1e-9) errs.push(`${label}: ${o.t} row price ${row.p} != official close ${o.close}`);
+    if (Math.abs(row.ch - o.chg) > 1e-9) errs.push(`${label}: ${o.t} row change ${row.ch} != official ${o.chg}`);
+  }
+};
+check(mainUp, 'main gainers', mainUp);
+check(mainDown, 'main losers', mainDown);
+check(smeUp, 'sme gainers', smeUp);
+check(smeDown, 'sme losers', smeDown);
+
+const allListed = [...mainUp, ...mainDown, ...smeUp, ...smeDown].map((o) => o.t);
+if (new Set(allListed).size !== allListed.length) errs.push('a name appears in two lists');
+
+console.log(`boards: session ${session}, file fetched ${off.fetchedAt}, ${applied} names applied (main ${prev.egxOfficial.mainNames}, sme ${prev.egxOfficial.smeNames})`);
+console.log(`boards: main gainers ${prev.gainers.join(' | ')}`);
+console.log(`boards: main losers  ${prev.losers.join(' | ')}`);
+console.log(`boards: sme gainers  ${prev.boards.sme.gainers.join(' | ')}`);
+console.log(`boards: sme losers   ${prev.boards.sme.losers.join(' | ')}`);
+if (missing.length) console.log('boards: on the board but not in our universe: ' + missing.join(','));
+if (changed.length) console.log('boards: changed from our own series: ' + changed.slice(0, 40).join('; '));
+if (errs.length) { for (const e of errs) console.error('boards: FAIL ' + e); process.exit(1); }
+console.log('boards: MATCH the two exchange boards');
