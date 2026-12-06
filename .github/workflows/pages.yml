@@ -60,6 +60,9 @@ jobs:
       - name: One sector per stock from the profile taxonomy
         continue-on-error: true
         run: node tools/sectors.mjs
+      - name: Conform to the trusted platforms (their close and change, their lists)
+        timeout-minutes: 4
+        run: node tools/conform.mjs
       - name: Movers gate (blocks the publish when the lists do not hold up)
         run: node tools/movers.mjs gate
       - name: Platform equality (publishes only when our rankings and universe equal TradingView and Thndr)
