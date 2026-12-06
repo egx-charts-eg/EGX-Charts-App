@@ -15,4 +15,8 @@ export const fmt = (n: number, d = 2) => n?.toLocaleString('en-US', { maximumFra
 export const fmtP = (n: number) => n > 0 && n < 1 ? fmt(n, 3) : fmt(n)
 export const big = (n: number) => n >= 1e9 ? fmt(n / 1e9) + 'B' : n >= 1e6 ? fmt(n / 1e6) + 'M' : n >= 1e3 ? fmt(n / 1e3, 1) + 'K' : fmt(n, 0)
 export const nm = (r: Row, lang: string) => lang === 'ar' ? r.ar : r.en
-export const Pill = ({ n }: { n: number }) => <span className={'pill ' + (n > 0 ? 'up' : n < 0 ? 'dn' : 'fl')} dir="ltr">{n > 0 ? '+' : ''}{fmt(n)}%</span>
+// A percent is only shown when it means something. A stock that did not trade today, or whose previous close is not
+// resolved, shows a dash rather than 0.00%, which would read as a real unchanged close.
+export const Pill = ({ n }: { n: number | null | undefined }) => n == null
+  ? <span className="pill fl" dir="ltr">—</span>
+  : <span className={'pill ' + (n > 0 ? 'up' : n < 0 ? 'dn' : 'fl')} dir="ltr">{n > 0 ? '+' : ''}{fmt(n)}%</span>
