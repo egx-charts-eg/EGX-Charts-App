@@ -1,0 +1,243 @@
+{
+ "session": "2026-12-06",
+ "fetchedAt": "2026-12-06T16:01:09Z",
+ "readBy": "cloud browser, egx.com.eg",
+ "sources": {
+  "main": "https://www.egx.com.eg/en/Top_GL.aspx",
+  "sme": "https://www.egx.com.eg/en/NILEX.aspx"
+ },
+ "note": "Main board: the exchange publishes its top five gainers and top five losers on Top_GL.aspx. SME board: NILEX.aspx carries the whole board. Every value is read from those pages; nothing is computed.",
+ "main": {
+  "gainers": [
+   {
+    "name": "Golden Textiles & Clothes Wool",
+    "pc": 41.42,
+    "close": 49.7,
+    "chg": 19.99,
+    "t": "GTWL"
+   },
+   {
+    "name": "Delta Sugar",
+    "pc": 50.8,
+    "close": 54.35,
+    "chg": 6.99,
+    "t": "SUGR"
+   },
+   {
+    "name": "Tanmiya for Real Estate Investment",
+    "pc": 5.16,
+    "close": 5.44,
+    "chg": 5.43,
+    "t": "TANM"
+   },
+   {
+    "name": "Abou Kir Fertilizers",
+    "pc": 69.02,
+    "close": 72.45,
+    "chg": 4.97,
+    "t": "ABUK"
+   },
+   {
+    "name": "Fawry For Banking Technology And Electronic Payment",
+    "pc": 17.9,
+    "close": 18.62,
+    "chg": 4.02,
+    "t": "FWRY"
+   }
+  ],
+  "losers": [
+   {
+    "name": "Sharm Dreams Co. for Tourism Investment",
+    "pc": 94.2,
+    "close": 89.1,
+    "chg": -5.41,
+    "t": "SDTI"
+   },
+   {
+    "name": "Canal Shipping Agencies",
+    "pc": 35.68,
+    "close": 34.34,
+    "chg": -3.76,
+    "t": "CSAG"
+   },
+   {
+    "name": "Rowad Tourism (Al Rowad)",
+    "pc": 31.66,
+    "close": 30.55,
+    "chg": -3.51,
+    "t": "ROTO"
+   },
+   {
+    "name": "Egyptian Real Estate Group",
+    "pc": 1.16,
+    "close": 1.12,
+    "chg": -3.45,
+    "t": "AREH"
+   },
+   {
+    "name": "Egyptian Iron & Steel",
+    "pc": 25.56,
+    "close": 24.81,
+    "chg": -2.93,
+    "t": "IRON"
+   }
+  ]
+ },
+ "sme": [
+  {
+   "name": "REKAZ Financial Holding",
+   "pc": 4.06,
+   "close": 4.06,
+   "chg": 0.0,
+   "val": 133106.96,
+   "vol": 33934.0,
+   "trades": 60.0,
+   "mc": 81.0,
+   "t": "RKAZ"
+  },
+  {
+   "name": "International Business Corporation For Trading and Agencies",
+   "pc": 9.99,
+   "close": 10.23,
+   "chg": 2.4,
+   "val": 179789.94,
+   "vol": 17678.0,
+   "trades": 33.0,
+   "mc": 249.0,
+   "t": "IBCT"
+  },
+  {
+   "name": "Barbary Investment Group ( BIG)",
+   "pc": 0.208,
+   "close": 0.206,
+   "chg": -0.96,
+   "val": 327508.33,
+   "vol": 1588708.0,
+   "trades": 116.0,
+   "mc": 68.0,
+   "t": "BIGP"
+  },
+  {
+   "name": "UTOPIA",
+   "pc": 80.63,
+   "close": 81.18,
+   "chg": 0.68,
+   "val": 299803.72,
+   "vol": 3731.0,
+   "trades": 60.0,
+   "mc": 244.0,
+   "t": "UTOP"
+  },
+  {
+   "name": "Novida for Investment and Technology",
+   "pc": 2.3,
+   "close": 2.3,
+   "chg": 0.0,
+   "val": 147512.14,
+   "vol": 65167.0,
+   "trades": 74.0,
+   "mc": 69.0,
+   "t": "NEDA"
+  },
+  {
+   "name": "Al Fanar Contracting Construction Trade Import And Export Co",
+   "pc": 9.67,
+   "close": 9.42,
+   "chg": -2.59,
+   "val": 781498.24,
+   "vol": 83171.0,
+   "trades": 134.0,
+   "mc": 151.0,
+   "t": "FNAR"
+  },
+  {
+   "name": "First Investment Company And Real Estate Development",
+   "pc": 4.22,
+   "close": 4.14,
+   "chg": -1.9,
+   "val": 181074.74,
+   "vol": 43734.0,
+   "trades": 64.0,
+   "mc": 57.0,
+   "t": "FIRE"
+  },
+  {
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.346,
+   "close": 0.353,
+   "chg": 2.02,
+   "val": 18528335.89,
+   "vol": 52809728.0,
+   "trades": 1032.0,
+   "mc": 177.0,
+   "t": "INEG"
+  },
+  {
+   "name": "Vertika for Industry & Trade",
+   "pc": 3.31,
+   "close": 3.19,
+   "chg": -3.63,
+   "val": 1483315.6,
+   "vol": 465333.0,
+   "trades": 290.0,
+   "mc": 82.0,
+   "t": "VERT"
+  },
+  {
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 13.52,
+   "close": 13.61,
+   "chg": 0.67,
+   "val": 8247579.41,
+   "vol": 596391.0,
+   "trades": 229.0,
+   "mc": 956.0,
+   "t": "ADRI"
+  },
+  {
+   "name": "Union Pharmacist Company For Medical Services and Investment",
+   "pc": 9.05,
+   "close": 9.05,
+   "chg": 0.0,
+   "val": 41965.64,
+   "vol": 4646.0,
+   "trades": 22.0,
+   "mc": 124.0,
+   "t": "UPMS"
+  },
+  {
+   "name": "Fitness Prime",
+   "pc": 0.897,
+   "close": 0.904,
+   "chg": 0.78,
+   "val": 860875.95,
+   "vol": 964813.0,
+   "trades": 67.0,
+   "mc": 149.0,
+   "t": "FTNS"
+  },
+  {
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 8.53,
+   "close": 8.2,
+   "chg": -3.87,
+   "val": 5101063.66,
+   "vol": 597288.0,
+   "trades": 365.0,
+   "mc": 590.0,
+   "t": "HBCO"
+  },
+  {
+   "name": "Subscription Rights Of Integrated Engineering Group S.A.E -3",
+   "pc": 0.211,
+   "close": 0.201,
+   "chg": -4.74,
+   "val": 8713394.2,
+   "vol": 43838388.0,
+   "trades": 1095.0,
+   "mc": 80.0,
+   "rights": true,
+   "t": null
+  }
+ ]
+}
