@@ -50,7 +50,7 @@ function universeLive() {
 }
 
 if (MODE === 'basis') {
-  const out = { at: new Date().toISOString(), session, prev: {}, basis: {}, ca: [], caUnadjusted: [], traded: [], noPrev: [], rows: 0 }
+  const out = { at: new Date().toISOString(), session, prev: {}, prevBarDate: {}, basis: {}, ca: [], caUnadjusted: [], traded: [], noPrev: [], rows: 0 }
   for (const r of M.rows) {
     let bars = null, intra = null
     try { bars = JSON.parse(fs.readFileSync(new URL('h/' + r.t + '.json', DATA), 'utf8')) } catch {}
@@ -69,6 +69,7 @@ if (MODE === 'basis') {
       out.ca.push(r.t)
     }
     if (prev) out.prev[r.t] = +prev.toFixed(4)
+    if (prevBar) out.prevBarDate[r.t] = day(prevBar[0])
     if (basis) out.basis[r.t] = basis
     if (!prev) out.noPrev.push(r.t)
     if (traded) out.traded.push(r.t)
@@ -124,8 +125,23 @@ if (MODE === 'check') {
     } else row.basisStatus = tvOk && tvr ? 'single-source' : 'no-second-source'
     out.rows[r.t] = row
   }
+  // The session every ticker with a fresh series agrees on. A ticker whose last bar is older than this
+  // has no previous close of its own for the last session, so its basis comes from the reference platforms.
+  const freq = {}
+  for (const d of Object.values(P.prevBarDate || {})) freq[d] = (freq[d] || 0) + 1
+  out.previousSession = Object.entries(freq).sort((a, b) => b[1] - a[1])[0] ? Object.entries(freq).sort((a, b) => b[1] - a[1])[0][0] : ''
+  out.basisFix = {}
+  for (const r of M.rows) {
+    if (CA[r.t]) continue
+    const pb = (P.prevBarDate || {})[r.t]
+    if (!pb || !out.previousSession || pb >= out.previousSession) continue
+    const yy = y.get(r.t) || {}, tvr = tv.get(r.t)
+    if (!(yy.prev > 0 && tvr && tvr.p > 0)) continue
+    if (Math.abs(yy.prev / tvr.p - 1) > 0.01) continue
+    out.basisFix[r.t] = { prev: +(+yy.prev).toFixed(4), src: 'tradingview latest close and yahoo previous close agree, yahoo dated ' + (yy.date || ''), ourLastBar: pb, why: 'our series has no bar for the ' + out.previousSession + ' session' }
+  }
   const v = Object.values(out.rows)
-  out.summary = { total: M.rows.length, twoSource: v.filter(x => x.basisStatus === 'two-source').length, singleSource: v.filter(x => x.basisStatus === 'single-source').length, noSecondSource: v.filter(x => x.basisStatus === 'no-second-source').length, disagree: out.disagree.length, tradingviewFresh: tvOk, yahooReachable: out.sources.yahoo.rows }
+  out.summary = { total: M.rows.length, twoSource: v.filter(x => x.basisStatus === 'two-source').length, singleSource: v.filter(x => x.basisStatus === 'single-source').length, noSecondSource: v.filter(x => x.basisStatus === 'no-second-source').length, disagree: out.disagree.length, basisSubstituted: Object.keys(out.basisFix).length, previousSession: out.previousSession, tradingviewFresh: tvOk, yahooReachable: out.sources.yahoo.rows }
   wr(new URL('crosscheck.json', DATA), out)
   console.log('check:', out.summary.twoSource, 'two sources,', out.summary.singleSource, 'single source,', out.summary.noSecondSource, 'no second source,', out.summary.disagree, 'disagree')
   if (out.disagree.length) console.log('disagree:', out.disagree.slice(0, 14).map(d => d.t + ' ' + d.ours + ' vs ' + d.yahoo).join(' | '))
@@ -148,6 +164,16 @@ const rows = M.rows.map(r => {
   const eligible = !!(traded && basis && ch !== null)
   return { t: r.t, p: r.p, ch, basis, traded, ca, held, eligible }
 })
+const sub = {}
+for (const [t, f] of Object.entries((X && X.basisFix) || {})) {
+  const row = rows.find(x => x.t === t)
+  if (!row || !(f.prev > 0)) continue
+  row.basis = f.prev
+  row.ch = row.p > 0 ? +(((row.p / f.prev) - 1) * 100).toFixed(3) : null
+  row.eligible = !!(row.traded && row.basis && row.ch !== null)
+  row.substituted = f.src
+  sub[t] = f
+}
 const pool = rows.filter(x => x.eligible).sort((a, b) => b.ch - a.ch)
 const gainers = pool.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p }))
 const losers = pool.slice(-10).reverse().map(x => ({ t: x.t, ch: x.ch, p: x.p }))
@@ -160,11 +186,13 @@ if (MODE === 'lists') {
   P.held = held
   P.eligible = pool.length
   P.tradedCount = (P.traded || []).length
+  if (Object.keys(sub).length) { for (const [t, f] of Object.entries(sub)) { P.prev[t] = f.prev; P.basis[t] = f.prev } P.basisSub = sub }
   wr(new URL('prevclose.json', DATA), P)
   console.log('lists:', M.rows.length, 'rows,', P.tradedCount, 'traded,', M.rows.length - P.tradedCount, 'not traded,', pool.length, 'eligible,', held.length, 'held for review')
   console.log('gainers:', P.gainers.join(' | '))
   console.log('losers:', P.losers.join(' | '))
   if (held.length) console.log('held (sources disagree):', held.join(' '))
+  if (Object.keys(sub).length) console.log('basis substituted from the reference platforms:', Object.entries(sub).map(([t, f]) => t + ' ' + f.prev + ' (our last bar ' + f.ourLastBar + ')').join(' | '))
   process.exit(0)
 }
 
