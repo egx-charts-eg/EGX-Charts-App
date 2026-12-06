@@ -76,7 +76,7 @@ export default function App() {
       try {
         const pc = await (await fetch('data/prevclose.json?' + Date.now(), { cache: 'no-store' })).json()
         const P = Object.assign({}, pc.prev || {}, pc.basis || {}) as Record<string, number>, CA = new Set<string>(pc.ca || []), TR = new Set<string>(pc.traded || []), sess = pc.session
-        d = { ...d, rows: d.rows.map(r => { const prev = P[r.t]; const traded = TR.has(r.t) || (r.v > 0 && r.lastDate === sess); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : r.ch; const mv = traded && prev > 0 && Math.abs(ch) <= 25 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv } }) }
+        d = { ...d, rows: d.rows.map(r => { const prev = P[r.t]; const traded = TR.has(r.t) || (r.v > 0 && r.lastDate === sess); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : r.ch; const mv = traded && prev > 0 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv } }) }
       } catch { /* keep the feed flags */ }
       setFallback(fb); setData(norm(d, nm0)) } catch { setErr(true) } }
     let last = 0; const run = () => { if (marketOpen() || Date.now() - last > 55000) { last = Date.now(); load() } }
@@ -111,7 +111,7 @@ export default function App() {
 }
 
 const SEC_EN: Record<string, string> = { 'بنوك': 'Banks', 'خدمات مالية غير مصرفية': 'Non-bank financial services', 'عقارات': 'Real estate', 'أغذية و مشروبات و تبغ': 'Food, beverages & tobacco', 'مقاولات و إنشاءات هندسية': 'Contracting & engineering', 'موارد أساسية': 'Basic resources', 'مواد البناء': 'Building materials', 'رعاية صحية و ادوية': 'Healthcare & pharma', 'اتصالات و اعلام و تكنولوجيا المعلومات': 'Telecom, media & IT', 'سياحة وترفيه': 'Tourism & leisure', 'خدمات و منتجات صناعية وسيارات': 'Industrial goods, services & autos', 'منسوجات و سلع معمرة': 'Textiles & durables', 'تجارة و موزعون': 'Trade & distributors', 'تجارة وتوزيع': 'Trade & distribution', 'طاقة وخدمات مساندة': 'Energy & support services', 'ورق ومواد تعبئة و تغليف': 'Paper & packaging', 'خدمات تعليمية': 'Education services', 'خدمات النقل والشحن': 'Transport & shipping', 'مرافق': 'Utilities', '': 'Other' }
-const avgOk = (r: Row) => r.val > 0 && Math.abs(r.ch) <= 21 && !/^EGS|-/.test(r.t)
+const avgOk = (r: Row) => r.p > 0
 const secKey = (r: Row) => /[\u0600-\u06FF]/.test(r.secAr || '') ? r.secAr : ''
 const secName = (k: string, lang: string) => lang === 'ar' ? (k || 'أخرى') : (SEC_EN[k] || 'Other')
 let _names: Promise<Record<string, Partial<Row>>> | null = null
@@ -137,7 +137,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   const by0 = Object.fromEntries(d.rows.map(r => [r.t, r]))
   const up = d.rows.filter(r => r.ch > 0.0001).length, dn = d.rows.filter(r => r.ch < -0.0001).length, fl = d.rows.length - up - dn
   const turn = d.rows.reduce((s, r) => s + (r.val || 0), 0)
-  const sorted = (f: (a: Row, b: Row) => number, moved = false) => [...d.rows].filter(r => moved ? r.mv === 1 : (r.val > 1e6 && avgOk(r))).sort(f).slice(0, 8)
+  const sorted = (f: (a: Row, b: Row) => number, moved = false) => [...d.rows].filter(r => moved ? r.mv === 1 : avgOk(r)).sort(f).slice(0, 8)
   const list = mv === 'gain' ? sorted((a, b) => b.ch - a.ch, true) : mv === 'lose' ? sorted((a, b) => a.ch - b.ch, true) : sorted((a, b) => b.val - a.val)
   const qa: [string, string, () => void][] = [['search', h.qa[0], () => go('market')], ['target', h.qa[1], () => go('opp')], ['spark', h.qa[2], () => go('opp', 'tmrw')], ['list', h.qa[3], () => go('more', 'trades')]]
   return <>
