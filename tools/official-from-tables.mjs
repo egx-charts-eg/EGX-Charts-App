@@ -26,7 +26,6 @@ const ALIAS = {
   'international business corporation': 'IBCT',
   'barbary investment group': 'BIGP',
   'utopia': 'UTOP',
-  'novida for investment': 'NEDA',
   'al fanar contracting': 'FNAR',
   'first investment company and real estate': 'FIRE',
   'integrated engineering group': 'INEG',
@@ -47,12 +46,24 @@ const ALIAS = {
   'egyptian iron & steel': 'IRON',
 };
 
+// A board name we know is a real listed company but whose ticker is not confirmed against the exchange yet. It is
+// carried with no ticker and appears in no list, which is honest; it is never attached to the nearest-looking ticker.
+// Novida was attached to NEDA once, and NEDA is a different company (Northern Upper Egypt), so a live site showed one
+// company's price on another's row. That is the class of error this table must not be able to make again.
+const PENDING = {
+  'novida for investment and technology': 'Novida is on the SME board; its ticker is being confirmed against the exchange, so it carries no ticker and appears in no list',
+};
+
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim();
 const tickerFor = (name) => {
   const n = norm(name);
-  let best = null, bestLen = 0;
-  for (const [k, v] of Object.entries(ALIAS)) if (n.startsWith(k) && k.length > bestLen) { best = v; bestLen = k.length; }
-  return best;
+  const hits = Object.entries(ALIAS).filter(([k]) => n.startsWith(k));
+  if (hits.length === 0) {
+    const pending = Object.keys(PENDING).find((k) => n.startsWith(k));
+    return pending ? { t: null, pending: PENDING[pending] } : { t: null };
+  }
+  if (hits.length > 1) return { t: null, ambiguous: hits.map(([k, v]) => `${k}->${v}`).join(', ') };
+  return { t: hits[0][1] };
 };
 const num = (s) => {
   const t = String(s || '').replace(/,/g, '').replace(/%/g, '').trim();
@@ -72,13 +83,16 @@ function rowsOf(tables, shape) {
       if (pc === null || close === null || chg === null) continue;
       if (!name || norm(name) === 'company name') continue;
       const rights = /rights|subscription/i.test(name);
+      const map = rights ? { t: null } : tickerFor(name);
       const rec = { name, pc, close, chg };
       if (val !== null) rec.val = val;
       if (vol !== null) rec.vol = vol;
       if (trades !== null) rec.trades = trades;
       if (mc !== null) rec.mc = mc;
       if (rights) rec.rights = true;
-      rec._t = rights ? null : tickerFor(name);
+      if (map.pending) rec.pending = map.pending;
+      if (map.ambiguous) rec.ambiguous = map.ambiguous;
+      rec._t = map.t;
       out.push(rec);
     }
   }
@@ -122,8 +136,15 @@ if (main.length < 10) problems.push(`main board has ${main.length} rows, expecte
 if (gain.length !== 5) problems.push(`main gainers ${gain.length}, expected 5`);
 if (lose.length !== 5) problems.push(`main losers ${lose.length}, expected 5`);
 if (sme.length < 10) problems.push(`sme board has ${sme.length} rows, expected the whole board`);
-const unmapped = [...gain, ...lose, ...sme].filter((r) => !r._t && !r.rights).map((r) => r.name);
+const all = [...gain, ...lose, ...sme];
+const unmapped = all.filter((r) => !r._t && !r.rights && !r.pending).map((r) => r.name);
 if (unmapped.length) problems.push(`names with no ticker: ${unmapped.join(' | ')}`);
+const ambiguous = all.filter((r) => r.ambiguous).map((r) => `${r.name} (${r.ambiguous})`);
+if (ambiguous.length) problems.push(`names that match more than one ticker, refusing to guess: ${ambiguous.join(' | ')}`);
+const dupTicker = {};
+for (const r of all) if (r._t) dupTicker[r._t] = (dupTicker[r._t] || 0) + 1;
+const doubled = Object.entries(dupTicker).filter(([, c]) => c > 1).map(([t]) => t);
+if (doubled.length) problems.push(`one ticker claimed by more than one board name: ${doubled.join(', ')}`);
 for (const r of [...gain, ...lose, ...sme]) {
   if (!(r.pc > 0) || !(r.close > 0)) problems.push(`${r.name}: previous close ${r.pc}, close ${r.close}`);
 }
@@ -143,7 +164,7 @@ const out = {
 console.log(`official: session ${session}, main ${main.length} rows (${gain.length} up, ${lose.length} down), sme ${sme.length} rows`);
 console.log(`official: main gainers ${gain.map((r) => `${r._t} ${r.close} ${r.chg}`).join(' | ')}`);
 console.log(`official: main losers  ${lose.map((r) => `${r._t} ${r.close} ${r.chg}`).join(' | ')}`);
-console.log(`official: sme names    ${sme.map((r) => r._t || 'RIGHTS').join(' ')}`);
+console.log(`official: sme names    ${sme.map((r) => r._t || (r.rights ? 'RIGHTS' : 'NO-TICKER')).join(' ')}`);
 if (problems.length) {
   for (const p of problems) console.error('official: FAIL ' + p);
   console.error('official: nothing written, tools/egx-official.json left as it was');
