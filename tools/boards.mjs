@@ -313,6 +313,17 @@ for (const o of flat) {
   if (before !== `${row.p}/${row.ch}`) changed.push(`${o.t} ${before} -> ${row.p}/${row.ch}`);
 }
 
+// The no-trade state belongs in the data, not only in the view: a row that did not trade today carries no percent,
+// because 0.00 in the file reads as a real unchanged close to anything that consumes it.
+const tradedSet = new Set(prev.traded || []);
+let noTrade = 0;
+for (const r of market.rows) {
+  if (tradedSet.has(r.t)) continue;
+  r.ch = null;
+  r.nt = 1;
+  noTrade++;
+}
+
 const boardOf = {};
 for (const o of flat) if (o.t) boardOf[o.t] = o.board;
 
@@ -375,6 +386,7 @@ check(smeDown, 'sme losers', smeDown);
 const allListed = [...mainUp, ...mainDown, ...smeUp, ...smeDown].map((o) => o.t);
 if (new Set(allListed).size !== allListed.length) errs.push('a name appears in two lists');
 
+console.log(`boards: ${noTrade} rows did not trade today and carry no percent`);
 console.log(`boards: session ${session}, file fetched ${off.fetchedAt}, ${applied} names applied (main ${prev.egxOfficial.mainNames}, sme ${prev.egxOfficial.smeNames})`);
 console.log(`boards: main gainers ${prev.gainers.join(' | ')}`);
 console.log(`boards: main losers  ${prev.losers.join(' | ')}`);
