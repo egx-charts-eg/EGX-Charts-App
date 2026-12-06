@@ -327,6 +327,34 @@ for (const r of market.rows) {
 const boardOf = {};
 for (const o of flat) if (o.t) boardOf[o.t] = o.board;
 
+// The exchange's P.C. is the arbiter for the bar behind today's percent. When our series' last bar is the previous
+// session and differs from it by rounding only (under 1%), the exchange's number is written into that bar, so the
+// chart strip and the header percent are the same number. A wider gap is a corporate-action scale difference: never
+// overwritten, named in the notes instead.
+const cairoDay = (sec) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(sec * 1000));
+const barFix = [];
+const barSkip = [];
+for (const o of flat) {
+  if (!o.t || typeof o.pc !== 'number' || !(o.pc > 0)) continue;
+  let bars = null;
+  try { bars = JSON.parse(fs.readFileSync(new URL(`h/${o.t}.json`, D), 'utf8')); } catch { continue; }
+  if (!Array.isArray(bars) || !bars.length) continue;
+  let last = null;
+  for (let k = bars.length - 1; k >= 0; k--) {
+    const b = bars[k];
+    if (Array.isArray(b) && b.length >= 5 && cairoDay(b[0]) < session) { last = b; break; }
+  }
+  if (!last) continue;
+  const day = cairoDay(last[0]);
+  const close = +last[4];
+  if (!(close > 0) || Math.abs(close - o.pc) < 1e-9) continue;
+  const gap = Math.abs(close - o.pc) / o.pc;
+  if (gap >= 0.01) { barSkip.push(`${o.t} series bar ${day} close ${close} vs exchange P.C. ${o.pc}, gap ${(gap * 100).toFixed(2)}%, left alone`); continue; }
+  last[4] = o.pc;
+  fs.writeFileSync(new URL(`h/${o.t}.json`, D), JSON.stringify(bars));
+  barFix.push(`${o.t} bar ${day} close ${close} -> ${o.pc} (exchange P.C.)`);
+}
+
 const fmt = (o) => `${o.t} ${o.chg.toFixed(3)}`;
 const detail = (o) => ({ t: o.t, ch: o.chg, p: o.close, pc: o.pc, board: o.board, src: 'egx' });
 const byDesc = (a, b) => b.chg - a.chg;
@@ -357,7 +385,7 @@ prev.egxOfficial = {
   session, fetchedAt: off.fetchedAt || null, names: flat.filter((o) => o.t).length,
   mainNames: flat.filter((o) => o.board === 'main' && o.t).length,
   smeNames: flat.filter((o) => o.board === 'sme' && o.t).length,
-  applied, missing, changed,
+  applied, missing, changed, barFix, barSkip,
 };
 
 wr('market.json', market);
@@ -387,6 +415,8 @@ const allListed = [...mainUp, ...mainDown, ...smeUp, ...smeDown].map((o) => o.t)
 if (new Set(allListed).size !== allListed.length) errs.push('a name appears in two lists');
 
 console.log(`boards: ${noTrade} rows did not trade today and carry no percent`);
+if (barFix.length) console.log('boards: previous-session bar set to the exchange P.C.: ' + barFix.join('; '));
+if (barSkip.length) console.log('boards: bar left alone, gap too wide to be rounding: ' + barSkip.join('; '));
 console.log(`boards: session ${session}, file fetched ${off.fetchedAt}, ${applied} names applied (main ${prev.egxOfficial.mainNames}, sme ${prev.egxOfficial.smeNames})`);
 console.log(`boards: main gainers ${prev.gainers.join(' | ')}`);
 console.log(`boards: main losers  ${prev.losers.join(' | ')}`);
