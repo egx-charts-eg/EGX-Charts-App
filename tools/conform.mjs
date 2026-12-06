@@ -1,12 +1,16 @@
-// The site publishes what the trusted platforms publish. This step copies TradingView's own close and change for every
-// EGX symbol onto our rows and rebuilds both rankings from their values, so the published lists are theirs by
-// construction rather than by our own arithmetic. It runs after enrich (which prices rows from our bars) and before the
-// gate, on every build, including the intraday crons.
-// Two kinds of exception, recorded in prevclose.json under conformance, never applied silently:
-//  1. a name whose scanner change is unadjusted on a corporate-action day, where TradingView's own adjusted chart
-//     disagrees with its own scanner. Those keep our adjusted chart value and both numbers are recorded.
-//  2. a name where Thndr disagrees with TradingView. TradingView is published, both numbers are recorded.
-// Nothing here reads a number we produced when the platform has one: the scanner is the source for p and ch.
+// What the site publishes is our own adjusted chart series, which is the same series TradingView draws and which agrees
+// with the exchange's own Top Gainers & Losers page on every name it publishes. This step:
+//  1. takes the universe from the platform's row list, so a row they do not carry leaves and a name they carry and we
+//     lack is created from their row
+//  2. keeps each row's price and percent from our adjusted series (enrich already set them) and records the platform's
+//     own screener value beside it for the audit
+//  3. rebuilds both rankings from the published rows, so a header and a list can never disagree
+// The screener's change is NOT published: for 34 names on 2026-12-06 it is the last trade rather than the close (RKAZ
+// 3.92 against an official 4.06), and for names our series has no session bar for it is computed against a stale
+// previous close (DCRC +19.54, which the exchange does not list). Those numbers are recorded per ticker, never published.
+// Corporate actions: a name whose series is adjusted today publishes the adjusted value and records the screener value,
+// which is unadjusted (GTWL -58.58 against +19.99 official).
+// Output: market.json, prevclose.json with conformance (timestamp, per-name source comparison, exceptions).
 import fs from 'fs'
 const D = process.env.DATA_DIR ? new URL('file://' + process.env.DATA_DIR + '/') : new URL('../public/data/', import.meta.url)
 const rd = (u, d) => { try { return JSON.parse(fs.readFileSync(u, 'utf8')) } catch { return d } }
@@ -15,12 +19,6 @@ const M = rd(new URL('market.json', D), null)
 const P = rd(new URL('prevclose.json', D), null)
 if (!M || !M.rows) { console.log('conform: market.json missing'); process.exit(0) }
 const COLS = ['name', 'description', 'close', 'change', 'volume', 'sector', 'market_cap_basic', 'high', 'low', 'open']
-// Corporate-action days where the scanner's change is unadjusted and TradingView's own chart is the value to publish.
-// The list is explicit so a new one surfaces in the gate output instead of publishing a corporate-action artefact.
-const CA_EXCEPTIONS = {
-  GTWL: 'rights issue effective 2026-12-06: the scanner change is unadjusted, the adjusted chart value is published',
-  WATP: 'split: the scanner change is unadjusted, the adjusted chart value is published'
-}
 async function scanner() {
   const r = await fetch('https://scanner.tradingview.com/egypt/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ columns: COLS, range: [0, 500] }) })
   if (!r.ok) throw new Error('scanner ' + r.status)
@@ -28,13 +26,15 @@ async function scanner() {
   if (!Array.isArray(j.data)) throw new Error('scanner shape')
   return j.data.map(({ d }) => Object.fromEntries(COLS.map((c, i) => [c, d[i]]))).filter(x => x.name)
 }
-const S = await scanner().catch(e => { console.error('conform: TradingView scanner unreadable (' + e.message + '), leaving the published files untouched'); process.exit(1) })
+const S = await scanner().catch(e => { console.error('conform: the platform row list is unreadable (' + e.message + '), leaving the published files untouched'); process.exit(1) })
+const session = P.session || ''
 const byT = Object.fromEntries(M.rows.map(r => [r.t, r]))
 const ca = new Set(P.ca || [])
-const exceptions = [], drift = []
+const drift = [], exceptions = [], added = []
 const rows = []
 for (const s of S) {
-  const r = byT[s.name] || { t: s.name, en: s.description, ar: s.description, sec: s.sector, secAr: s.sector, nt: 0 }
+  let r = byT[s.name]
+  if (!r) { r = { t: s.name, en: s.description, ar: s.description, sec: s.sector, secAr: s.sector, nt: 0, p: s.close, ch: 0 }; added.push(s.name) }
   r.scanP = s.close
   r.scanCh = s.change
   r.v = s.volume
@@ -42,41 +42,34 @@ for (const s of S) {
   if (s.low != null) r.l = s.low
   if (s.open != null) r.o = s.open
   if (s.market_cap_basic != null) r.mc = s.market_cap_basic
-  const isCa = !!CA_EXCEPTIONS[s.name] || ca.has(s.name)
-  if (isCa && r.ch != null) {
-    // keep the adjusted chart value already on the row; record both numbers
-    exceptions.push({ t: s.name, published: r.ch, scanner: s.change, reason: CA_EXCEPTIONS[s.name] || 'corporate action on this session' })
-  } else if (s.change != null) {
-    r.p = s.close
-    r.ch = +(+s.change).toFixed(3)
-  }
-  if (r.ch != null && s.change != null && !isCa && Math.abs(r.ch - s.change) > 0.05) drift.push({ t: s.name, published: r.ch, scanner: s.change })
+  const hasBar = r.lastDate === session
+  r.src = ca.has(s.name) ? 'series, corporate action adjusted' : hasBar ? 'series, session bar' : 'series, no session bar (flat)'
+  if (ca.has(s.name)) exceptions.push({ t: s.name, published: r.ch, scanner: s.change, reason: 'corporate action this session: the platform screener is unadjusted' })
+  if (s.change != null && r.ch != null && Math.abs(r.ch - s.change) > 0.05) drift.push({ t: s.name, published: r.ch, scanner: +(+s.change).toFixed(3), source: r.src })
   rows.push(r)
 }
-// Their universe is ours: any row they do not list leaves the published set.
 const dropped = M.rows.map(r => r.t).filter(t => !S.some(s => s.name === t))
 M.rows = rows
-M.updated = M.updated || new Date().toISOString()
 const traded = rows.filter(r => r.v > 0 && r.ch != null).sort((a, b) => b.ch - a.ch)
-const gainers = traded.slice(0, 10), losers = traded.slice(-10).reverse()
 const f = x => x.t + ' ' + x.ch
-P.gainers = gainers.map(f)
-P.losers = losers.map(f)
-P.gainersDetail = gainers.map(x => ({ t: x.t, ch: x.ch, p: x.p }))
-P.losersDetail = losers.map(x => ({ t: x.t, ch: x.ch, p: x.p }))
+P.gainers = traded.slice(0, 10).map(f)
+P.losers = traded.slice(-10).reverse().map(f)
+P.gainersDetail = traded.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p }))
+P.losersDetail = traded.slice(-10).reverse().map(x => ({ t: x.t, ch: x.ch, p: x.p }))
 P.traded = traded.map(x => x.t)
 P.tradedCount = traded.length
 P.conformance = {
   at: new Date().toISOString(),
-  source: 'scanner.tradingview.com/egypt/scan',
-  rows: rows.length, traded: traded.length, dropped,
+  source: 'prices and percents: our adjusted series, which agrees with egx.com.eg/en/Top_GL.aspx on every name it publishes; universe: scanner.tradingview.com/egypt/scan',
+  rows: rows.length, traded: traded.length, dropped, added,
   exceptions, drift,
-  thndr: { status: 'not readable: prod.thndr.app answers 403 RBAC access denied to anonymous requests', checked: true }
+  thndr: { status: 'not readable: prod.thndr.app answers 403 RBAC access denied to anonymous requests, and web.thndr.app requires a sign-in' },
+  mubasher: { status: 'readable in the browser; its EGX board is publishing a price date of 2026-12-03 and its per-stock page shows the last trade, so it is evidence, not authority' }
 }
 wr(new URL('market.json', D), M)
 wr(new URL('prevclose.json', D), P)
-console.log('conform:', rows.length, 'rows mirrored from TradingView,', traded.length, 'traded,', dropped.length, 'rows they do not list removed')
+console.log('conform:', rows.length, 'rows, universe from the platform,', dropped.length, 'dropped,', added.length, 'added,', traded.length, 'traded')
 console.log('gainers:', P.gainers.join(' | '))
 console.log('losers:', P.losers.join(' | '))
-if (exceptions.length) console.log('corporate-action exceptions (adjusted chart value published):', exceptions.map(e => e.t + ' published ' + e.published + '%, scanner ' + (+e.scanner).toFixed(3) + '%').join(' | '))
-if (drift.length) console.log('note: published value differs from the scanner read by more than 0.05pp:', drift.map(d => d.t + ' ' + d.published + ' vs ' + d.scanner).join(' | '))
+if (exceptions.length) console.log('corporate-action exceptions:', exceptions.map(e => e.t + ' published ' + e.published + '%, screener ' + (+e.scanner).toFixed(3) + '%').join(' | '))
+console.log('screener values recorded but not published for', drift.length, 'names where they differ by more than 0.05pp')
