@@ -52,20 +52,48 @@ const num = (s) => {
   return Number(t);
 };
 
+// One page: open it, then poll the DOM until rows that look like board rows exist. Every poll prints what the page
+// actually is (title, table/row/cell counts, first characters of the text), so a failure names the page state instead
+// of only saying a wait timed out. Polling avoids Playwright's default 30s wait, which a challenge page can outlast.
 async function readBoard(browser, page) {
   const tab = await browser.newPage({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', locale: 'en-US' });
+  let diag = null;
   try {
-    const resp = await tab.goto(page.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
-    const status = resp ? resp.status() : 0;
-    await tab.waitForFunction(() => {
-      const rows = [...document.querySelectorAll('table tr')];
-      return rows.some((tr) => {
-        const c = [...tr.querySelectorAll('td')].map((x) => x.textContent.trim());
-        return c.length >= 4 && /^-?\d+(\.\d+)?$/.test((c[1] || '').replace(/,/g, '')) && /^-?\d+(\.\d+)?$/.test((c[2] || '').replace(/,/g, ''));
-      });
-    }, { timeout: 60000 });
-    const diag = await tab.evaluate(() => ({ title: document.title, tables: document.querySelectorAll('table').length, trs: document.querySelectorAll('tr').length, tds: document.querySelectorAll('td').length, text: (document.body ? document.body.innerText : '').slice(0, 120).replace(/\s+/g, ' ') }));
-    console.log(`reader: ${page.board} http ${status} title "${diag.title}" tables ${diag.tables} tr ${diag.trs} td ${diag.tds} text "${diag.text}"`);
+    let status = 0;
+    try {
+      const resp = await tab.goto(page.url, { waitUntil: 'load', timeout: 60000 });
+      status = resp ? resp.status() : 0;
+    } catch (e) {
+      console.log(`reader: ${page.board} goto failed: ${String(e.message || e).slice(0, 160)}`);
+    }
+    const started = Date.now();
+    let cand = 0;
+    for (let i = 0; i < 45; i++) {
+      diag = await tab.evaluate(() => {
+        const trs = [...document.querySelectorAll('table tr')];
+        const good = trs.filter((tr) => {
+          const c = [...tr.querySelectorAll('td')].map((x) => x.textContent.trim());
+          return c.length >= 4 && /^-?\d+(\.\d+)?$/.test((c[1] || '').replace(/,/g, '')) && /^-?\d+(\.\d+)?$/.test((c[2] || '').replace(/,/g, ''));
+        }).length;
+        return {
+          url: location.href,
+          title: document.title,
+          tables: document.querySelectorAll('table').length,
+          trs: trs.length,
+          tds: document.querySelectorAll('td').length,
+          good,
+          text: (document.body ? document.body.innerText : '').slice(0, 200).replace(/\s+/g, ' '),
+        };
+      }).catch((e) => ({ err: String(e.message || e).slice(0, 120) }));
+      cand = diag && diag.good ? diag.good : 0;
+      if (i === 0 || cand > 0 || i % 10 === 0) {
+        const t = Math.round((Date.now() - started) / 1000);
+        console.log(`reader: ${page.board} t+${t}s http ${status} url ${diag && diag.url || page.url} title "${diag && diag.title || ''}" tables ${diag && diag.tables} tr ${diag && diag.trs} td ${diag && diag.tds} boardrows ${cand} text "${diag && diag.text || diag && diag.err || ''}"`);
+      }
+      if (cand > 0) break;
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+    if (!cand) throw new Error(`${page.board}: no board rows after 90s (tables ${diag && diag.tables}, tr ${diag && diag.trs}, td ${diag && diag.tds}, title "${diag && diag.title}")`);
     const rows = await tab.evaluate(() => [...document.querySelectorAll('table tr')].map((tr) => [...tr.querySelectorAll('td')].map((x) => x.textContent.replace(/\s+/g, ' ').trim())));
     const out = [];
     for (const c of rows) {
@@ -77,6 +105,9 @@ async function readBoard(browser, page) {
       out.push({ t: rights ? null : tickerFor(c[0]), rights: rights || undefined, name: c[0], pc, close, chg, val: num(c[4]), vol: num(c[5]), trades: num(c[6]), mc: num(c[7]) });
     }
     return out;
+  } catch (e) {
+    console.log(`reader: ${page.board} failed with page state: title "${diag && diag.title || ''}" tables ${diag && diag.tables} tr ${diag && diag.trs} td ${diag && diag.tds} text "${diag && diag.text || ''}"`);
+    throw e;
   } finally { await tab.close().catch(() => {}); }
 }
 
@@ -123,9 +154,9 @@ for (let attempt = 1; attempt <= 3; attempt++) {
     process.exit(0);
   } catch (e) {
     lastErr = e;
-    console.log(`reader: attempt ${attempt} failed: ${String(e.message || e).slice(0, 200)}`);
+    console.log(`reader: attempt ${attempt} failed: ${String(e.message || e).slice(0, 300)}`);
     if (attempt < 3) await new Promise((r) => setTimeout(r, 20000 * attempt));
   }
 }
-console.error('reader: FAIL both boards could not be read after three attempts, tools/egx-official.json left untouched: ' + String(lastErr && lastErr.message || lastErr).slice(0, 200));
+console.error('reader: FAIL both boards could not be read after three attempts, tools/egx-official.json left untouched: ' + String(lastErr && lastErr.message || lastErr).slice(0, 300));
 process.exit(1);
