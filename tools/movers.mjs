@@ -1,0 +1,217 @@
+// Movers pipeline, one file, four steps run in order by the workflow:
+//   node tools/movers.mjs basis   previous close per ticker from OUR daily series, corporate-action adjustment, traded flags
+//   node tools/movers.mjs check   source agreement: TradingView scanner plus Yahoo daily series, on the same basis
+//   node tools/movers.mjs lists   the gainers and losers, with anything the sources disagree on held back
+//   node tools/movers.mjs gate    validation; exits 1 so the publish never happens on a list that does not hold up
+// Nothing here trusts the feed's own change column or its movers flags.
+import fs from 'fs'
+const MODE = process.argv[2] || 'lists'
+const DATA = process.env.DATA_DIR ? new URL('file://' + process.env.DATA_DIR + '/') : new URL('../public/data/', import.meta.url)
+const TOOLS = new URL('./', import.meta.url)
+const rd = (u, d) => { try { return JSON.parse(fs.readFileSync(u, 'utf8')) } catch { return d } }
+const wr = (u, o) => fs.writeFileSync(u, JSON.stringify(o))
+const day = t => new Date(t * 1000 + 72e5).toISOString().slice(0, 10) // Cairo session date
+const UNIV = rd(new URL('universe.json', TOOLS), [])
+// A company can trade under a second ticker. One row per company, the current ticker is the key, the old symbol stays searchable.
+const ALIAS = {
+  EGS385S1C012: { to: 'FERC', why: 'Ferchem Misr trades under FERC today, same ISIN EGS385S1C012' },
+  EGS73M81C012: { to: 'NAMI', why: 'National Asset Management and Investment trades under NAMI' },
+  EGS220N1C016: { to: 'NBCC', why: 'ALNASR for Building and Construction trades under NBCC' },
+  FCMD: { to: 'EGS3I0S1C019', why: 'Future Care for Medical Industries trades under EGS3I0S1C019' }
+}
+// Instruments with no trade at all, documented rather than left as an empty card.
+const SUSPENDED = {
+  SEIGA: { since: '2022-01-20', why: 'Saudi Egyptian Investment and Finance: no trade since 2022-01-20 while the company still files EGX disclosures (FoudaLens archive, November 2026). Suspended, not delisted.', source: 'https://foudalens.com/en/disclosures/SEIG.CA' }
+}
+// Corporate actions, read per action, never guessed. factor is the ratio applied to the previous close.
+const CA = {
+  GTWL: { type: 'rights issue', factor: 0.34519, effective: '2026-12-06', sharesBefore: 14283363, sharesAfter: 50000000, issuePrice: 10, source: 'https://www.decypha.com/en/corporate-actions/232666' }
+}
+const M = rd(new URL('market.json', DATA), null)
+if (!M || !M.rows) { console.log('movers: market.json missing'); process.exit(MODE === 'gate' ? 1 : 0) }
+const session = day(Date.parse(M.updated) / 1000)
+
+// ---- universe reconciled with the market feed, so a real ticker can never sit outside it
+function universeLive() {
+  const ids = new Set(M.rows.map(r => r.t))
+  const out = []
+  for (const u of UNIV) {
+    const e = { id: u.id }
+    if (ALIAS[u.id]) { e.aliasOf = ALIAS[u.id].to; e.note = ALIAS[u.id].why; out.push(e); continue }
+    if (SUSPENDED[u.id]) { e.suspended = true; e.suspendedSince = SUSPENDED[u.id].since; e.note = SUSPENDED[u.id].why; out.push(e); continue }
+    e.listed = ids.has(u.id)
+    e.index = /مؤشر/.test(u.secAr || '') || /indices/i.test(u.secEn || '')
+    out.push(e)
+  }
+  const known = new Set(UNIV.map(x => x.id))
+  for (const t of ids) if (!known.has(t)) out.push({ id: t, listed: true, addedFromMarket: true })
+  wr(new URL('universe-live.json', DATA), { at: new Date().toISOString(), count: out.length, entries: out })
+  return out
+}
+
+if (MODE === 'basis') {
+  const out = { at: new Date().toISOString(), session, prev: {}, basis: {}, ca: [], caUnadjusted: [], traded: [], noPrev: [], rows: 0 }
+  for (const r of M.rows) {
+    let bars = null, intra = null
+    try { bars = JSON.parse(fs.readFileSync(new URL('h/' + r.t + '.json', DATA), 'utf8')) } catch {}
+    try { intra = JSON.parse(fs.readFileSync(new URL('i/' + r.t + '.json', DATA), 'utf8')) } catch {}
+    const todayBar = bars ? bars.find(b => day(b[0]) === session) : null
+    const prevBar = bars ? [...bars].reverse().find(b => day(b[0]) < session) : null
+    const prev = prevBar && prevBar[4] > 0 ? prevBar[4] : null
+    const intradayToday = Array.isArray(intra) && intra.some(b => day(b[0]) === session && b[5] > 0)
+    const traded = (todayBar && todayBar[5] > 0) || intradayToday || (r.v > 0 && r.lastDate === session)
+    const rebase = prev && r.o > 0 && Math.abs(r.o / prev - 1) > 0.2 && Math.abs(r.p / r.o - 1) < 0.2
+    let basis = prev
+    if (rebase) {
+      const ca = CA[r.t]
+      if (ca && ca.factor > 0 && ca.factor < 1) basis = +(prev * ca.factor).toFixed(4)
+      else { out.caUnadjusted.push(r.t); basis = null }
+      out.ca.push(r.t)
+    }
+    if (prev) out.prev[r.t] = +prev.toFixed(4)
+    if (basis) out.basis[r.t] = basis
+    if (!prev) out.noPrev.push(r.t)
+    if (traded) out.traded.push(r.t)
+  }
+  out.rows = M.rows.length
+  wr(new URL('prevclose.json', DATA), out)
+  universeLive()
+  console.log('basis:', out.rows, 'rows,', out.traded.length, 'traded,', out.rows - out.traded.length, 'not traded,', out.ca.length, 'corporate actions,', out.caUnadjusted.length, 'action without a factor,', out.noPrev.length, 'without a previous close')
+  if (out.caUnadjusted.length) console.log('held out of the movers, no factor on record:', out.caUnadjusted.join(' '))
+  process.exit(0)
+}
+
+if (MODE === 'check') {
+  const P = rd(new URL('prevclose.json', DATA), null)
+  if (!P) { console.log('check: prevclose.json missing'); process.exit(0) }
+  const TOL_PRICE = 0.005, TOL_PREV = 0.01
+  const out = { at: new Date().toISOString(), session: P.session, tolerance: { pricePct: TOL_PRICE * 100, prevClosePct: TOL_PREV * 100 }, sources: {}, summary: {}, rows: {}, disagree: [] }
+  let tv = new Map(), tvOk = false
+  try {
+    const r = await fetch('https://scanner.tradingview.com/egypt/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ columns: ['name', 'close', 'change', 'volume'], range: [0, 500] }), signal: AbortSignal.timeout(20000) })
+    const j = await r.json()
+    for (const row of j.data || []) if (row.d && row.d[0]) tv.set(row.d[0], { p: row.d[1], ch: row.d[2] })
+    tvOk = tv.size > 200
+  } catch (e) { out.sources.tradingview = { ok: false, error: String(e.message || e) } }
+  if (tvOk) out.sources.tradingview = { ok: true, rows: tv.size }
+  const ids = M.rows.map(r => r.t), y = new Map()
+  let i = 0
+  await Promise.all(Array.from({ length: 10 }, async () => {
+    while (i < ids.length) {
+      const t = ids[i++], sym = t.replace(/-EGP$/, '') + '.CA'
+      try {
+        const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=10d&interval=1d`, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) })
+        if (!r.ok) { y.set(t, { err: 'http ' + r.status }); continue }
+        const j = await r.json(), res = j && j.chart && j.chart.result && j.chart.result[0]
+        if (!res) { y.set(t, { err: 'no series' }); continue }
+        const ts = res.timestamp || [], cl = (res.indicators && res.indicators.quote && res.indicators.quote[0] && res.indicators.quote[0].close) || []
+        let prev = null, date = ''
+        for (let k = ts.length - 1; k >= 0; k--) { const d = day(ts[k]); if (d < P.session && cl[k] > 0) { prev = cl[k]; date = d; break } }
+        y.set(t, prev == null ? { err: 'no previous close' } : { prev, date })
+      } catch { y.set(t, { err: 'unreachable' }) }
+    }
+  }))
+  out.sources.yahoo = { ok: [...y.values()].filter(v => v.prev > 0).length > 100, rows: [...y.values()].filter(v => v.prev > 0).length }
+  for (const r of M.rows) {
+    const yy = y.get(r.t) || {}, tvr = tv.get(r.t), ca = !!CA[r.t]
+    const row = { basis: P.basis[r.t] || null, raw: P.prev[r.t] || null, ca, yahoo: yy.prev == null ? null : +(+yy.prev).toFixed(4), yahooDate: yy.date || '', yahooErr: yy.err || '', tv: tvr ? tvr.p : null }
+    const ours = ca ? row.raw : row.basis
+    if (yy.prev > 0 && ours > 0) {
+      const diff = Math.abs(yy.prev / ours - 1)
+      row.prevDiffPct = +(diff * 100).toFixed(2)
+      if (diff <= TOL_PREV) row.basisStatus = 'two-source'
+      else { row.basisStatus = 'disagree'; out.disagree.push({ t: r.t, ours: +ours.toFixed(4), yahoo: row.yahoo, diffPct: row.prevDiffPct, basis: ca ? 'pre-action close' : 'previous close' }) }
+    } else row.basisStatus = tvOk && tvr ? 'single-source' : 'no-second-source'
+    out.rows[r.t] = row
+  }
+  const v = Object.values(out.rows)
+  out.summary = { total: M.rows.length, twoSource: v.filter(x => x.basisStatus === 'two-source').length, singleSource: v.filter(x => x.basisStatus === 'single-source').length, noSecondSource: v.filter(x => x.basisStatus === 'no-second-source').length, disagree: out.disagree.length, tradingviewFresh: tvOk, yahooReachable: out.sources.yahoo.rows }
+  wr(new URL('crosscheck.json', DATA), out)
+  console.log('check:', out.summary.twoSource, 'two sources,', out.summary.singleSource, 'single source,', out.summary.noSecondSource, 'no second source,', out.summary.disagree, 'disagree')
+  if (out.disagree.length) console.log('disagree:', out.disagree.slice(0, 14).map(d => d.t + ' ' + d.ours + ' vs ' + d.yahoo).join(' | '))
+  process.exit(0)
+}
+
+// ---- lists and gate share this computation
+const P = rd(new URL('prevclose.json', DATA), null)
+const X = rd(new URL('crosscheck.json', DATA), null)
+if (!P) { console.log('movers: prevclose.json missing'); process.exit(MODE === 'gate' ? 1 : 0) }
+const ULIVE = (() => { const j = rd(new URL('universe-live.json', DATA), null); return j ? j.entries : universeLive() })()
+const univ = new Set(ULIVE.filter(x => !x.aliasOf && !x.suspended && !x.index).map(x => x.id))
+const byT = new Map(M.rows.map(r => [r.t, r]))
+const tradedSet = new Set(P.traded || [])
+const rows = M.rows.map(r => {
+  const basis = P.basis[r.t] || null, traded = tradedSet.has(r.t), ca = !!CA[r.t]
+  const ch = basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
+  const xx = X && X.rows && X.rows[r.t]
+  const held = !!(xx && xx.basisStatus === 'disagree')
+  const eligible = !!(traded && basis && ch !== null && Math.abs(ch) <= 25 && !held)
+  return { t: r.t, p: r.p, ch, basis, traded, ca, held, eligible }
+})
+const pool = rows.filter(x => x.eligible).sort((a, b) => b.ch - a.ch)
+const gainers = pool.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p }))
+const losers = pool.slice(-10).reverse().map(x => ({ t: x.t, ch: x.ch, p: x.p }))
+const held = rows.filter(x => x.held).map(x => x.t)
+
+if (MODE === 'lists') {
+  P.gainers = gainers.map(x => x.t + ' ' + x.ch)
+  P.losers = losers.map(x => x.t + ' ' + x.ch)
+  P.gainersDetail = gainers; P.losersDetail = losers
+  P.held = held
+  P.eligible = pool.length
+  P.tradedCount = (P.traded || []).length
+  wr(new URL('prevclose.json', DATA), P)
+  console.log('lists:', M.rows.length, 'rows,', P.tradedCount, 'traded,', M.rows.length - P.tradedCount, 'not traded,', pool.length, 'eligible,', held.length, 'held for review')
+  console.log('gainers:', P.gainers.join(' | '))
+  console.log('losers:', P.losers.join(' | '))
+  if (held.length) console.log('held (sources disagree):', held.join(' '))
+  process.exit(0)
+}
+
+// ---- gate
+const fails = [], notes = []
+const out = { at: new Date().toISOString(), checks: {}, fails, notes, gainers: P.gainers || [], losers: P.losers || [], counts: { rows: M.rows.length, traded: (P.traded || []).length, notTraded: M.rows.length - (P.traded || []).length, eligible: pool.length, gainers: gainers.length, losers: losers.length, held: held.length } }
+const listed = [...gainers, ...losers]
+const pub = new Set([...(P.gainers || []), ...(P.losers || [])].map(s => String(s).split(' ')[0]))
+for (const x of listed) {
+  if (!byT.has(x.t)) fails.push('listed ticker has no market row: ' + x.t)
+  if (!univ.has(x.t)) fails.push('listed ticker is outside the universe: ' + x.t)
+}
+const seen = new Set()
+for (const x of listed) { if (seen.has(x.t)) fails.push('duplicate ticker in the lists: ' + x.t); seen.add(x.t) }
+for (const [name, arr] of [['gainers', P.gainers || []], ['losers', P.losers || []]]) for (const s of arr) {
+  const [t, chs] = String(s).split(' '), x = rows.find(y => y.t === t)
+  if (!x) { fails.push(name + ' entry has no computed row: ' + t); continue }
+  if (Math.abs(Number(chs) - x.ch) > 0.001) fails.push(name + ': ' + t + ' published ' + chs + ' but its own row computes ' + x.ch)
+  if (!x.traded) fails.push(name + ': published an untraded stock: ' + t)
+  else if (x.ca && !(CA[t] && CA[t].factor > 0)) fails.push(name + ': published a corporate action without an adjusted basis: ' + t)
+  else if (x.held) fails.push(name + ': published a row the sources disagree on: ' + t)
+  else if (!x.eligible) fails.push(name + ': published a ticker our own series does not rank as eligible: ' + t)
+}
+for (const x of listed) if (x.ca) { const ca = CA[x.t]; if (!ca || !(ca.factor > 0 && ca.factor < 1)) fails.push('corporate action without a factor: ' + x.t); else if (Math.abs(x.basis - (P.prev[x.t] || 0) * ca.factor) > 0.01) fails.push('corporate action not ranked on the adjusted basis: ' + x.t) }
+if (gainers.length < 5 || losers.length < 5) fails.push('a movers list is shorter than 5: gainers ' + gainers.length + ', losers ' + losers.length)
+if (pool.length < 100) fails.push('eligible pool too small: ' + pool.length)
+const missingRow = [...univ].filter(t => !byT.has(t))
+if (missingRow.length) fails.push('universe stocks with no market row: ' + missingRow.slice(0, 12).join(' '))
+const noProfile = M.rows.filter(r => { const j = rd(new URL('profile/' + r.t + '.json', DATA), null); return !j || !Object.keys(j).length }).map(r => r.t)
+if (noProfile.length) fails.push('stocks with an empty or missing profile file: ' + noProfile.slice(0, 12).join(' '))
+if (!X || !X.rows) notes.push('crosscheck.json missing: source agreement was not verified on this run')
+else for (const x of listed) { const xx = X.rows[x.t]; if (xx && xx.basisStatus === 'disagree') fails.push('sources disagree on ' + x.t + ': ours ' + xx.basis + ' vs ' + xx.yahoo) }
+const missingPub = listed.filter(x => !pub.has(x.t)).map(x => x.t)
+if (missingPub.length) fails.push('computed movers missing from the published list: ' + missingPub.join(' '))
+out.checks = {
+  listedInUniverse: !fails.some(f => f.includes('outside the universe')),
+  listedHasMarketRow: !fails.some(f => f.includes('no market row')),
+  noDuplicates: !fails.some(f => f.includes('duplicate')),
+  percentMatchesRow: !fails.some(f => f.includes('its own row computes')),
+  noUntraded: !fails.some(f => f.includes('untraded')),
+  corporateActionAdjusted: !fails.some(f => f.includes('corporate action')),
+  sourcesAgree: !fails.some(f => f.includes('sources disagree') || f.includes('disagree on')),
+  listSizes: !fails.some(f => f.includes('shorter than') || f.includes('pool too small')),
+  dataComplete: !fails.some(f => f.includes('universe stocks') || f.includes('profile file'))
+}
+wr(new URL('movers-gate.json', DATA), out)
+console.log('gate:', fails.length ? 'FAIL' : 'PASS', '|', pool.length, 'eligible,', out.counts.traded, 'traded,', out.counts.notTraded, 'not traded,', held.length, 'held')
+console.log('gainers:', (P.gainers || []).join(' | '))
+console.log('losers:', (P.losers || []).join(' | '))
+if (fails.length) { console.log('FAILURES:'); for (const f of fails) console.log(' - ' + f); process.exit(1) }
