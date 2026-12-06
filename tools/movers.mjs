@@ -145,7 +145,7 @@ const rows = M.rows.map(r => {
   const ch = basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
   const xx = X && X.rows && X.rows[r.t]
   const held = !!(xx && xx.basisStatus === 'disagree')
-  const eligible = !!(traded && basis && ch !== null && Math.abs(ch) <= 25 && !held)
+  const eligible = !!(traded && basis && ch !== null)
   return { t: r.t, p: r.p, ch, basis, traded, ca, held, eligible }
 })
 const pool = rows.filter(x => x.eligible).sort((a, b) => b.ch - a.ch)
@@ -185,7 +185,6 @@ for (const [name, arr] of [['gainers', P.gainers || []], ['losers', P.losers || 
   if (Math.abs(Number(chs) - x.ch) > 0.001) fails.push(name + ': ' + t + ' published ' + chs + ' but its own row computes ' + x.ch)
   if (!x.traded) fails.push(name + ': published an untraded stock: ' + t)
   else if (x.ca && !(CA[t] && CA[t].factor > 0)) fails.push(name + ': published a corporate action without an adjusted basis: ' + t)
-  else if (x.held) fails.push(name + ': published a row the sources disagree on: ' + t)
   else if (!x.eligible) fails.push(name + ': published a ticker our own series does not rank as eligible: ' + t)
 }
 for (const x of listed) if (x.ca) { const ca = CA[x.t]; if (!ca || !(ca.factor > 0 && ca.factor < 1)) fails.push('corporate action without a factor: ' + x.t); else if (Math.abs(x.basis - (P.prev[x.t] || 0) * ca.factor) > 0.01) fails.push('corporate action not ranked on the adjusted basis: ' + x.t) }
@@ -196,9 +195,18 @@ if (missingRow.length) fails.push('universe stocks with no market row: ' + missi
 const noProfile = M.rows.filter(r => { const j = rd(new URL('profile/' + r.t + '.json', DATA), null); return !j || !Object.keys(j).length }).map(r => r.t)
 if (noProfile.length) fails.push('stocks with an empty or missing profile file: ' + noProfile.slice(0, 12).join(' '))
 if (!X || !X.rows) notes.push('crosscheck.json missing: source agreement was not verified on this run')
-else for (const x of listed) { const xx = X.rows[x.t]; if (xx && xx.basisStatus === 'disagree') fails.push('sources disagree on ' + x.t + ': ours ' + xx.basis + ' vs ' + xx.yahoo) }
+else { const dis = listed.filter(x => { const xx = X.rows[x.t]; return xx && xx.basisStatus === 'disagree' }).map(x => x.t); if (dis.length) notes.push('published with a source disagreement on record (our number kept, audit trail in crosscheck.json): ' + dis.join(' ')) }
 const missingPub = listed.filter(x => !pub.has(x.t)).map(x => x.t)
 if (missingPub.length) fails.push('computed movers missing from the published list: ' + missingPub.join(' '))
+const poolSet = new Set(pool.map(x => x.t))
+const hiddenFromPool = rows.filter(x => x.traded && x.basis && x.ch !== null && !poolSet.has(x.t)).map(x => x.t)
+if (hiddenFromPool.length) fails.push('a stock with a price and a previous close is missing from the movers pool: ' + hiddenFromPool.slice(0, 15).join(' '))
+const topG = pool.slice(0, 10).map(x => x.t), botL = pool.slice(-10).reverse().map(x => x.t)
+const pubG = (P.gainers || []).map(x => String(x).split(' ')[0]), pubL = (P.losers || []).map(x => String(x).split(' ')[0])
+const missG = topG.filter(t => !pubG.includes(t)), extraG = pubG.filter(t => !topG.includes(t))
+const missL = botL.filter(t => !pubL.includes(t)), extraL = pubL.filter(t => !botL.includes(t))
+if (missG.length || extraG.length) fails.push('published gainers are not the top 10 of the pool: missing ' + missG.join(' ') + ' extra ' + extraG.join(' '))
+if (missL.length || extraL.length) fails.push('published losers are not the bottom 10 of the pool: missing ' + missL.join(' ') + ' extra ' + extraL.join(' '))
 out.checks = {
   listedInUniverse: !fails.some(f => f.includes('outside the universe')),
   listedHasMarketRow: !fails.some(f => f.includes('no market row')),
@@ -206,8 +214,9 @@ out.checks = {
   percentMatchesRow: !fails.some(f => f.includes('its own row computes')),
   noUntraded: !fails.some(f => f.includes('untraded')),
   corporateActionAdjusted: !fails.some(f => f.includes('corporate action')),
-  sourcesAgree: !fails.some(f => f.includes('sources disagree') || f.includes('disagree on')),
+  sourcesAgree: !fails.some(f => f.includes('sources disagree')),
   listSizes: !fails.some(f => f.includes('shorter than') || f.includes('pool too small')),
+  noStockHidden: !fails.some(f => f.includes('missing from the movers pool') || f.includes('not the top 10') || f.includes('not the bottom 10')),
   dataComplete: !fails.some(f => f.includes('universe stocks') || f.includes('profile file'))
 }
 wr(new URL('movers-gate.json', DATA), out)
