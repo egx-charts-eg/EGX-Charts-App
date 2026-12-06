@@ -54,7 +54,7 @@ try {
     // "Egyptian Market" is the feed's placeholder, not a sector. Drop it so the card shows no sector rather than a wrong one.
     const sectorClean = sectorRaw === 'السوق المصري' ? null : sectorRaw
     const sectorAr = sectorClean && CANON[sectorClean] ? CANON[sectorClean] : sectorClean;
-    const sector = (sectorAr ? (SEC_EN[sectorAr] || null) : null) || clean(u.secEn) || null;
+    const sector = (sectorAr ? (SEC_EN[sectorAr] || null) : null) || (sectorRaw === 'السوق المصري' ? null : clean(u.secEn)) || null;
     const isin = clean(u.isin) || clean(isinSnap[r.t]) || null;
     const o = { description: x.description || null, listing: null, shares: null, address: x.address || null, sector, sectorAr, sectorOriginal: sectorClean && sectorClean !== sectorAr ? sectorClean : undefined, isin, source: (x.description || x.address) ? 'TradinGo EGX listing data + Wikidata + Wikipedia' : 'TradinGo EGX listing data', asOf: new Date().toISOString().slice(0, 10) };
     fs.writeFileSync(new URL('profile/' + r.t + '.json', D), JSON.stringify(o)); n++;
