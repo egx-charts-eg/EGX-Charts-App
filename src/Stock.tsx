@@ -43,6 +43,17 @@ export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, to
   const bad = r.chartWarn === 'mismatch'
   const rd = useMemo(() => !bad && bars && bars.length > 60 ? read(bars) : null, [bars, bad])
   const emptyBars = bars !== undefined && (!bars || !bars.length)
+  if ((r as unknown as { susp?: number }).susp === 1) return <div className="page"><div className="topbar">
+    <button className="ib" onClick={close} aria-label="back">{lang === 'ar' ? '→' : '←'}</button>
+    <div className="tt"><b>{r.t}</b><small>{nm(r, lang)}</small></div>
+    <button className={'ib' + (fav ? ' on' : '')} onClick={toggleFav} aria-label="favorite">{fav ? '★' : '☆'}</button></div>
+    <div className="pad stk"><div className="card">
+      <h2>{lang === 'ar' ? 'السهم موقوف عن التداول' : 'Suspended from trading'}</h2>
+      <p className="note" style={{ marginTop: 0 }}>{lang === 'ar' ? 'مفيش تداول مسجل على السهم ده، والحالة متسجلة من سجل البورصة مش من تقديرنا.' : 'There is no recorded trading on this stock. The state comes from the exchange record, not from our own reading.'}</p>
+      <div className="lbl"><span className="mut">{lang === 'ar' ? 'الاسم' : 'Name'}</span><b>{nm(r, lang)}</b></div>
+      <div className="lbl"><span className="mut">{lang === 'ar' ? 'الرمز' : 'Symbol'}</span><b dir="ltr">{r.t}</b></div>
+      <div className="lbl"><span className="mut">{lang === 'ar' ? 'المصدر' : 'Source'}</span><b style={{ textAlign: 'start' }}>{(r as unknown as { note?: string }).note || ''}</b></div>
+    </div></div></div>
   if (nh?.active || (emptyBars && nh === null)) return <NoHist r={r} nh={nh || null} lang={lang} t={t} close={close} fav={fav} toggleFav={toggleFav} />
   const tabs: [string, string][] = [['overview', x.overview], ['levels', x.levels], ['fund', x.fund], ['stats', lang === 'ar' ? 'إحصائيات' : 'Stats'], ['act', x.act]]
   return <div className="page"><div className="topbar">
