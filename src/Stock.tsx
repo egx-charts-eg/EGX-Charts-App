@@ -23,9 +23,12 @@ const adjBars = (b: Bar[] | null, ca: { factor?: number; effective?: string } | 
   return b.map(x => x[0] < eff ? [x[0], x[1] * f, x[2] * f, x[3] * f, x[4] * f, x[5]] : x)
 }
 
+const CAT: Record<string, string> = { 'rights issue': 'اكتتاب حقوق أولوية', split: 'تجزئة أسهم', 'stock split': 'تجزئة أسهم', bonus: 'أسهم مجانية', 'bonus issue': 'أسهم مجانية', consolidation: 'تجميع أسهم', 'reverse split': 'تجميع أسهم' }
+
 export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, toggleFav, askAi }: { updated?: string; askAi: (s: string, auto?: boolean) => void; r: Row; t: Record<string, string>; lang: string; close: () => void; addTrade: (x: Trade) => void; addAlert: (a: Alert) => void; fav: boolean; toggleFav: () => void }) {
   const x = X[lang as 'ar' | 'en']; const [tab, setTab] = useState('overview')
   const [bars, setBars] = useState<Bar[] | null | undefined>(undefined)
+  const [ca, setCa] = useState<{ factor?: number; effective?: string; type?: string; source?: string } | null>(null)
   const [prof, setProf] = useState<Profile | null>(null)
   const [pk, setPk] = useState<Pick | null>(null); const [met, setMet] = useState<M | null>(null)
   const [nh, setNh] = useState<NH | null | undefined>(undefined)
@@ -33,9 +36,9 @@ export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, to
   useEffect(() => { document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = '' } }, [])
   useEffect(() => {
     setNh(undefined); fetch('data/nohist.json').then(q => q.ok ? q.json() : null).then(j => setNh((j?.items as NH[] | undefined)?.find(i => i.t === r.t) || null)).catch(() => setNh(null))
-    setBars(undefined); setPk(null); setMet(null); setProf(r.profile || null)
+    setBars(undefined); setCa(null); setPk(null); setMet(null); setProf(r.profile || null)
     if (!r.profile) fetch(`data/profile/${r.t}.json`).then(q => q.ok ? q.json() : null).then(j => j && typeof j === 'object' && setProf((j.profile || j) as Profile)).catch(() => {})
-    Promise.all([fetch(`data/h/${r.t}.json`).then(q => q.ok ? q.json() : null), fetch('data/prevclose.json').then(q => q.ok ? q.json() : null)]).then(([b, pc]) => setBars(adjBars(b, pc && pc.caMeta ? pc.caMeta[r.t] : null))).catch(() => setBars(null))
+    Promise.all([fetch(`data/h/${r.t}.json`).then(q => q.ok ? q.json() : null), fetch('data/prevclose.json').then(q => q.ok ? q.json() : null)]).then(([b, pc]) => { const m = pc && pc.caMeta ? pc.caMeta[r.t] : null; setCa(m || null); setBars(adjBars(b, m)) }).catch(() => setBars(null))
     fetch('data/scan.json').then(q => q.json()).then(s => setPk((s.picks as Pick[]).find(p => p.t === r.t) || null)).catch(() => {})
     fetch('data/metrics.json').then(q => q.ok ? q.json() : null).then(o => o?.metrics ? { m: o.metrics[r.t] || null, src: o.source as string | undefined, at: o.asOf as string | undefined } : null).catch(() => null).then(own => { if (own) { setMet(own.m ? { ...own.m, src: own.src, at: own.at } : null); return }
       fetch('data/relay/overview.json').then(q => q.ok ? q.json() : null).then(o => setMet(o?.data?.metrics?.[r.t] || null)).catch(() => {}) })
@@ -67,7 +70,7 @@ export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, to
         return <div className="card"><p className="note" style={{ margin: 0 }}><b>{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</b>{lc != null && !isNaN(lc) && <> · {lang === 'ar' ? 'آخر إغلاق' : 'Last close'} <b dir="ltr">{fmtP(lc)}</b></>}{ld && <> · {lang === 'ar' ? 'آخر تداول' : 'Last trade'} <span dir="ltr">{ld}</span></>}</p></div> })()}
       <div className="skgrid"><div className="skm">{bad ? <div className="card"><p className="note" style={{ margin: 0 }}>{lang === 'ar' ? 'بيانات الشارت لهذا السهم قيد المراجعة' : 'Price history for this stock is being verified'}</p></div>
         : <><ChartBox nt={r.nt === 1} bars={bars} t={t} sym={r.t} lang={lang} price={r.p} onAnalyze={() => askAi(r.t, true)} />
-          {r.chartWarn === 'jump' && <p className="note">{lang === 'ar' ? 'التاريخ ممكن يشمل تقسيم سهم غير معدّل حوالين ' : 'History may include an unadjusted split around '}<span dir="ltr">{r.chartWarnDate || ''}</span></p>}</>}</div><div className="sks">
+          {ca && <p className="note">{lang === 'ar' ? 'التاريخ معدّل على إجراء مؤسسي: ' : 'History is adjusted for a corporate action: '}{CAT[String(ca.type || '')] || ca.type || (lang === 'ar' ? 'إجراء مؤسسي' : 'corporate action')}{ca.effective ? (lang === 'ar' ? ' بتاريخ ' : ' effective ') : ''}<span dir="ltr">{ca.effective || ''}</span>{ca.factor ? (lang === 'ar' ? ' بمعامل ' : ', factor ') : ''}<span dir="ltr">{ca.factor || ''}</span>{lang === 'ar' ? '. الشارت والمؤشرات كلها محسوبة على السلسلة المعدّلة.' : '. The chart and every indicator run on the adjusted series.'}</p>}{r.chartWarn === 'jump' && !ca && <p className="note">{lang === 'ar' ? 'السعر بيتغير حوالين ' : 'The price steps around '}<span dir="ltr">{r.chartWarnDate || ''}</span>{lang === 'ar' ? ' ومفيش إجراء مؤسسي مسجل عندنا على السهم ده، فالسلسلة معروضة زي ما هي من غير تعديل.' : ' and no corporate action is on record for this stock, so the series is shown unadjusted.'}</p>}</>}</div><div className="sks">
       <div className="strip"><div><small>{t.hi}</small><b className="up" dir="ltr">{r.nt === 1 ? "—" : fmtP(r.h)}</b></div><div><small>{t.lo}</small><b className="dn" dir="ltr">{r.nt === 1 ? "—" : fmtP(r.l)}</b></div><div><small>{t.open}</small><b dir="ltr">{r.nt === 1 ? "—" : fmtP(r.o)}</b></div><div><small>{x.liq}</small><b dir="ltr">{big(r.val)}</b></div><div><small>{t.vol}</small><b dir="ltr">{big(r.v)}</b></div></div>
       <ProfileCard p={prof} lang={lang} />
       <NewsList lang={lang} limit={8} match={{ t: r.t, ar: r.ar || '' }} title={lang === 'ar' ? 'أخبار السهم' : 'Stock news'} />
