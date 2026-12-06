@@ -252,13 +252,19 @@ const univ = new Set(ULIVE.filter(x => !x.aliasOf && !x.suspended && !x.index &&
 const byT = new Map(M.rows.map(r => [r.t, r]))
 const tradedSet = new Set(P.traded || [])
 const SC = P.close || {}
+// Zero tolerance for the rankings: a close the delayed feed has not confirmed on two identical reads cannot enter the
+// gainers or the losers, however few such names there are. The market row still publishes with the close we have and
+// the gate names it as unconfirmed, so one thin name never freezes the site and never puts an unconfirmed number in a
+// ranking.
+const ST0 = rd(new URL('settle.json', DATA), null)
+const UNCONF = new Set(ST0 && P && ST0.session === P.session ? (ST0.unsettledTickers || []) : [])
 const rows = M.rows.map(r => {
   const basis = P.basis[r.t] || null, traded = tradedSet.has(r.t), ca = !!CA[r.t]
   const px = SC[r.t] > 0 ? SC[r.t] : r.p
   const ch = basis && px > 0 ? +(((px / basis) - 1) * 100).toFixed(3) : null
   const xx = X && X.rows && X.rows[r.t]
   const held = !!(xx && xx.basisStatus === 'disagree')
-  const eligible = !!(traded && basis && ch !== null && !RIGHTS[r.t])
+  const eligible = !!(traded && basis && ch !== null && !RIGHTS[r.t] && !UNCONF.has(r.t))
   return { t: r.t, p: px, feedP: r.p, ch, basis, traded, ca, held, eligible }
 })
 const sub = {}
@@ -267,7 +273,7 @@ for (const [t, f] of Object.entries((X && X.basisFix) || {})) {
   if (!row || !(f.prev > 0)) continue
   row.basis = f.prev
   row.ch = row.p > 0 ? +(((row.p / f.prev) - 1) * 100).toFixed(3) : null
-  row.eligible = !!(row.traded && row.basis && row.ch !== null)
+  row.eligible = !!(row.traded && row.basis && row.ch !== null && !UNCONF.has(row.t))
   row.substituted = f.src
   sub[t] = f
 }
@@ -281,6 +287,7 @@ if (MODE === 'lists') {
   P.losers = losers.map(x => x.t + ' ' + x.ch)
   P.gainersDetail = gainers; P.losersDetail = losers
   P.held = held
+  P.unconfirmed = [...UNCONF]
   P.eligible = pool.length
   P.tradedCount = (P.traded || []).length
   if (Object.keys(sub).length) { for (const [t, f] of Object.entries(sub)) { P.prev[t] = f.prev; P.basis[t] = f.prev } P.basisSub = sub }
@@ -335,16 +342,14 @@ if (rightsListed.length) fails.push('a rights instrument is in the movers: ' + r
 const noProfile = M.rows.filter(r => { const j = rd(new URL('profile/' + r.t + '.json', DATA), null); return !j || !Object.keys(j).length }).map(r => r.t)
 if (noProfile.length) fails.push('stocks with an empty or missing profile file: ' + noProfile.slice(0, 12).join(' '))
 const ST = rd(new URL('settle.json', DATA), null)
-// A close the feed has not confirmed on two identical reads is not published quietly. Up to 5% of the session may be
-// named and published; above that the publish is blocked, because the ranking would rest on numbers we have not
-// confirmed. Either way the unconfirmed tickers are named in the gate output.
+// The rankings already carry zero tolerance for an unconfirmed close (it never reaches the pool). The market tab still
+// publishes and the gate names the unconfirmed names. A missing settle.json, or one from another session, means nothing
+// was confirmed at all, and that does block the publish.
 if (!ST) fails.push('session bars were not settled on this run: the published closes come from a single read of the delayed feed')
 else if (ST.session !== P.session) fails.push('settle.json is for session ' + ST.session + ', not ' + P.session + ': the published closes were not settled for this session')
-else if ((ST.unsettled || 0) > 0) {
-  const line = 'session bar not confirmed on two identical reads for ' + ST.unsettled + ' of ' + (ST.checked || 0) + ' traded tickers: ' + (ST.unsettledTickers || []).slice(0, 20).join(' ')
-  if (ST.unsettled / Math.max(1, ST.checked) > 0.05) fails.push(line + ' (more than 5% of the session unconfirmed)')
-  else notes.push(line + ' (published, under the 5% threshold)')
-}
+else if ((ST.unsettled || 0) > 0) notes.push('close not confirmed on two identical reads for ' + ST.unsettled + ' of ' + (ST.checked || 0) + ' traded tickers, kept out of both rankings and published in the market tab only: ' + (ST.unsettledTickers || []).slice(0, 25).join(' '))
+const unconfInLists = [...gainers, ...losers].map(x => x.t).filter(t => UNCONF.has(t))
+if (unconfInLists.length) fails.push('an unconfirmed close is in a ranking: ' + unconfInLists.join(' '))
 if (!X || !X.rows) notes.push('crosscheck.json missing: source agreement was not verified on this run')
 else { const dis = listed.filter(x => { const xx = X.rows[x.t]; return xx && xx.basisStatus === 'disagree' }).map(x => x.t); if (dis.length) notes.push('published with a source disagreement on record (our number kept, audit trail in crosscheck.json): ' + dis.join(' ')) }
 const missingPub = listed.filter(x => !pub.has(x.t)).map(x => x.t)
@@ -371,7 +376,8 @@ out.checks = {
   dataComplete: !fails.some(f => f.includes('universe stocks') || f.includes('profile file')),
   priceMatchesBar: !fails.some(f => f.includes('own daily bar')),
   noRightsInLists: !fails.some(f => f.includes('rights instrument')),
-  sessionSettled: !fails.some(f => f.includes('session bar') || f.includes('not settled') || f.includes('single read'))
+  sessionSettled: !!ST && ST.session === P.session,
+  noUnconfirmedInLists: !fails.some(f => f.includes('unconfirmed close is in a ranking'))
 }
 wr(new URL('movers-gate.json', DATA), out)
 console.log('gate:', fails.length ? 'FAIL' : 'PASS', '|', pool.length, 'eligible,', out.counts.traded, 'traded,', out.counts.notTraded, 'not traded,', held.length, 'held')
