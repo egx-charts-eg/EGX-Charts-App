@@ -76,7 +76,7 @@ export default function App() {
       try {
         const pc = await (await fetch('data/prevclose.json?' + Date.now(), { cache: 'no-store' })).json()
         const P = Object.assign({}, pc.prev || {}, pc.basis || {}) as Record<string, number>, CA = new Set<string>(pc.ca || []), TR = new Set<string>(pc.traded || []), sess = pc.session
-        d = { ...d, rows: d.rows.map(r => { const prev = P[r.t]; const traded = TR.has(r.t) || (r.v > 0 && r.lastDate === sess); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : r.ch; const mv = traded && prev > 0 && !ca && Math.abs(ch) <= 25 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv } }) }
+        d = { ...d, rows: d.rows.map(r => { const prev = P[r.t]; const traded = TR.has(r.t) || (r.v > 0 && r.lastDate === sess); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : r.ch; const mv = traded && prev > 0 && Math.abs(ch) <= 25 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv } }) }
       } catch { /* keep the feed flags */ }
       setFallback(fb); setData(norm(d, nm0)) } catch { setErr(true) } }
     let last = 0; const run = () => { if (marketOpen() || Date.now() - last > 55000) { last = Date.now(); load() } }
