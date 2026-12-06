@@ -55,14 +55,17 @@ const num = (s) => {
 async function readBoard(browser, page) {
   const tab = await browser.newPage({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', locale: 'en-US' });
   try {
-    await tab.goto(page.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    const resp = await tab.goto(page.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    const status = resp ? resp.status() : 0;
     await tab.waitForFunction(() => {
       const rows = [...document.querySelectorAll('table tr')];
       return rows.some((tr) => {
         const c = [...tr.querySelectorAll('td')].map((x) => x.textContent.trim());
         return c.length >= 4 && /^-?\d+(\.\d+)?$/.test((c[1] || '').replace(/,/g, '')) && /^-?\d+(\.\d+)?$/.test((c[2] || '').replace(/,/g, ''));
       });
-    }, { timeout: 45000 });
+    }, { timeout: 60000 });
+    const diag = await tab.evaluate(() => ({ title: document.title, tables: document.querySelectorAll('table').length, trs: document.querySelectorAll('tr').length, tds: document.querySelectorAll('td').length, text: (document.body ? document.body.innerText : '').slice(0, 120).replace(/\s+/g, ' ') }));
+    console.log(`reader: ${page.board} http ${status} title "${diag.title}" tables ${diag.tables} tr ${diag.trs} td ${diag.tds} text "${diag.text}"`);
     const rows = await tab.evaluate(() => [...document.querySelectorAll('table tr')].map((tr) => [...tr.querySelectorAll('td')].map((x) => x.textContent.replace(/\s+/g, ' ').trim())));
     const out = [];
     for (const c of rows) {
