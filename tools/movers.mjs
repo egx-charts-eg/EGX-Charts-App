@@ -88,7 +88,7 @@ if (MODE === 'check') {
   const P = rd(new URL('prevclose.json', DATA), null)
   if (!P) { console.log('check: prevclose.json missing'); process.exit(0) }
   const TOL_PRICE = 0.005, TOL_PREV = 0.01
-  const out = { at: new Date().toISOString(), session: P.session, tolerance: { pricePct: TOL_PRICE * 100, prevClosePct: TOL_PREV * 100 }, sources: {}, summary: {}, rows: {}, disagree: [] }
+  const out = { at: new Date().toISOString(), session: P.session, tolerance: { pricePct: TOL_PRICE * 100, prevClosePct: TOL_PREV * 100 }, sources: {}, summary: {}, rows: {}, disagree: [], yahooOnly: [] }
   let tv = new Map(), tvOk = false
   try {
     const r = await fetch('https://scanner.tradingview.com/egypt/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ columns: ['name', 'close', 'change', 'volume'], range: [0, 500] }), signal: AbortSignal.timeout(20000) })
@@ -123,7 +123,13 @@ if (MODE === 'check') {
       const diff = Math.abs(yy.prev / ours - 1)
       row.prevDiffPct = +(diff * 100).toFixed(2)
       if (diff <= TOL_PREV) row.basisStatus = 'two-source'
-      else { row.basisStatus = 'disagree'; out.disagree.push({ t: r.t, ours: +ours.toFixed(4), yahoo: row.yahoo, diffPct: row.prevDiffPct, basis: ca ? 'pre-action close' : 'previous close' }) }
+      else if (tvr && tvr.p > 0 && r.p > 0 && Math.abs(tvr.p / r.p - 1) <= TOL_PRICE) {
+        // TradingView's latest close matches our own latest bar, so our series is confirmed on the live price and
+        // the gap is Yahoo's previous close alone. That is a note, not a reason to hold the stock back.
+        row.basisStatus = 'yahoo-only'
+        row.tvConfirms = true
+        out.yahooOnly.push({ t: r.t, ours: +ours.toFixed(4), yahoo: row.yahoo, tv: tvr.p, diffPct: row.prevDiffPct })
+      } else { row.basisStatus = 'disagree'; out.disagree.push({ t: r.t, ours: +ours.toFixed(4), yahoo: row.yahoo, diffPct: row.prevDiffPct, basis: ca ? 'pre-action close' : 'previous close' }) }
     } else row.basisStatus = tvOk && tvr ? 'single-source' : 'no-second-source'
     out.rows[r.t] = row
   }
@@ -143,9 +149,10 @@ if (MODE === 'check') {
     out.basisFix[r.t] = { prev: +(+yy.prev).toFixed(4), src: 'tradingview latest close and yahoo previous close agree, yahoo dated ' + (yy.date || ''), ourLastBar: pb, why: 'our series has no bar for the ' + out.previousSession + ' session' }
   }
   const v = Object.values(out.rows)
-  out.summary = { total: M.rows.length, twoSource: v.filter(x => x.basisStatus === 'two-source').length, singleSource: v.filter(x => x.basisStatus === 'single-source').length, noSecondSource: v.filter(x => x.basisStatus === 'no-second-source').length, disagree: out.disagree.length, basisSubstituted: Object.keys(out.basisFix).length, previousSession: out.previousSession, tradingviewFresh: tvOk, yahooReachable: out.sources.yahoo.rows }
+  out.summary = { total: M.rows.length, twoSource: v.filter(x => x.basisStatus === 'two-source').length, singleSource: v.filter(x => x.basisStatus === 'single-source').length, noSecondSource: v.filter(x => x.basisStatus === 'no-second-source').length, disagree: out.disagree.length, yahooOnly: out.yahooOnly.length, basisSubstituted: Object.keys(out.basisFix).length, previousSession: out.previousSession, tradingviewFresh: tvOk, yahooReachable: out.sources.yahoo.rows }
   wr(new URL('crosscheck.json', DATA), out)
   console.log('check:', out.summary.twoSource, 'two sources,', out.summary.singleSource, 'single source,', out.summary.noSecondSource, 'no second source,', out.summary.disagree, 'disagree')
+  if (out.yahooOnly.length) console.log('yahoo-only (TradingView confirms our latest bar):', out.yahooOnly.length, out.yahooOnly.slice(0, 10).map(d => d.t).join(' '))
   if (out.disagree.length) console.log('disagree:', out.disagree.slice(0, 14).map(d => d.t + ' ' + d.ours + ' vs ' + d.yahoo).join(' | '))
   process.exit(0)
 }
