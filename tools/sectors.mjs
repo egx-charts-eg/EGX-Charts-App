@@ -1,0 +1,25 @@
+// One sector per stock, from the profile taxonomy, so the market row, the filter chip, the stock page
+// and the English label all say the same thing. The feed's own sector column stays in market.json untouched.
+import fs from 'fs'
+
+const DATA = process.env.DATA_DIR ? new URL('file://' + process.env.DATA_DIR + '/') : new URL('../public/data/', import.meta.url)
+const rd = (u, d) => { try { return JSON.parse(fs.readFileSync(u, 'utf8')) } catch { return d } }
+const M = rd(new URL('market.json', DATA), null)
+if (!M || !M.rows) { console.log('sectors: market.json missing'); process.exit(0) }
+
+const out = {}, missing = []
+for (const r of M.rows) {
+  const p = rd(new URL('profile/' + r.t + '.json', DATA), null)
+  const ar = p && typeof p.sectorAr === 'string' ? p.sectorAr.trim() : ''
+  const en = p && typeof p.sector === 'string' ? p.sector.trim() : ''
+  if (ar || en) out[r.t] = { ar, en, src: p.source || '', asOf: p.asOf || '' }
+  else missing.push(r.t)
+}
+fs.writeFileSync(new URL('sectors.json', DATA), JSON.stringify({ at: new Date().toISOString(), count: Object.keys(out).length, sectors: out, noSector: missing }))
+
+const keys = new Set(Object.values(out).map(x => x.ar).filter(Boolean))
+const rowKeys = new Set(M.rows.map(r => r.secAr || '').filter(Boolean))
+let mismatch = 0
+for (const r of M.rows) { const s = out[r.t]; if (s && s.ar && r.secAr !== s.ar) mismatch++ }
+console.log('sectors:', Object.keys(out).length, 'stocks with a profile sector,', keys.size, 'distinct sectors,', rowKeys.size, 'on the market rows,', mismatch, 'rows disagree with the profile')
+if (missing.length) console.log('no sector anywhere:', missing.join(' '))
