@@ -1,6 +1,6 @@
 {
  "session": "2026-12-06",
- "fetchedAt": "2026-12-06T16:01:09Z",
+ "fetchedAt": "2026-12-06T16:06:45Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -88,11 +88,11 @@
    "name": "REKAZ Financial Holding",
    "pc": 4.06,
    "close": 4.06,
-   "chg": 0.0,
+   "chg": 0,
    "val": 133106.96,
-   "vol": 33934.0,
-   "trades": 60.0,
-   "mc": 81.0,
+   "vol": 33934,
+   "trades": 60,
+   "mc": 81,
    "t": "RKAZ"
   },
   {
@@ -101,9 +101,9 @@
    "close": 10.23,
    "chg": 2.4,
    "val": 179789.94,
-   "vol": 17678.0,
-   "trades": 33.0,
-   "mc": 249.0,
+   "vol": 17678,
+   "trades": 33,
+   "mc": 249,
    "t": "IBCT"
   },
   {
@@ -112,9 +112,9 @@
    "close": 0.206,
    "chg": -0.96,
    "val": 327508.33,
-   "vol": 1588708.0,
-   "trades": 116.0,
-   "mc": 68.0,
+   "vol": 1588708,
+   "trades": 116,
+   "mc": 68,
    "t": "BIGP"
   },
   {
@@ -123,20 +123,20 @@
    "close": 81.18,
    "chg": 0.68,
    "val": 299803.72,
-   "vol": 3731.0,
-   "trades": 60.0,
-   "mc": 244.0,
+   "vol": 3731,
+   "trades": 60,
+   "mc": 244,
    "t": "UTOP"
   },
   {
    "name": "Novida for Investment and Technology",
    "pc": 2.3,
    "close": 2.3,
-   "chg": 0.0,
+   "chg": 0,
    "val": 147512.14,
-   "vol": 65167.0,
-   "trades": 74.0,
-   "mc": 69.0,
+   "vol": 65167,
+   "trades": 74,
+   "mc": 69,
    "t": "NEDA"
   },
   {
@@ -145,9 +145,9 @@
    "close": 9.42,
    "chg": -2.59,
    "val": 781498.24,
-   "vol": 83171.0,
-   "trades": 134.0,
-   "mc": 151.0,
+   "vol": 83171,
+   "trades": 134,
+   "mc": 151,
    "t": "FNAR"
   },
   {
@@ -156,9 +156,9 @@
    "close": 4.14,
    "chg": -1.9,
    "val": 181074.74,
-   "vol": 43734.0,
-   "trades": 64.0,
-   "mc": 57.0,
+   "vol": 43734,
+   "trades": 64,
+   "mc": 57,
    "t": "FIRE"
   },
   {
@@ -167,9 +167,9 @@
    "close": 0.353,
    "chg": 2.02,
    "val": 18528335.89,
-   "vol": 52809728.0,
-   "trades": 1032.0,
-   "mc": 177.0,
+   "vol": 52809728,
+   "trades": 1032,
+   "mc": 177,
    "t": "INEG"
   },
   {
@@ -178,9 +178,9 @@
    "close": 3.19,
    "chg": -3.63,
    "val": 1483315.6,
-   "vol": 465333.0,
-   "trades": 290.0,
-   "mc": 82.0,
+   "vol": 465333,
+   "trades": 290,
+   "mc": 82,
    "t": "VERT"
   },
   {
@@ -189,20 +189,20 @@
    "close": 13.61,
    "chg": 0.67,
    "val": 8247579.41,
-   "vol": 596391.0,
-   "trades": 229.0,
-   "mc": 956.0,
+   "vol": 596391,
+   "trades": 229,
+   "mc": 956,
    "t": "ADRI"
   },
   {
    "name": "Union Pharmacist Company For Medical Services and Investment",
    "pc": 9.05,
    "close": 9.05,
-   "chg": 0.0,
+   "chg": 0,
    "val": 41965.64,
-   "vol": 4646.0,
-   "trades": 22.0,
-   "mc": 124.0,
+   "vol": 4646,
+   "trades": 22,
+   "mc": 124,
    "t": "UPMS"
   },
   {
@@ -211,9 +211,9 @@
    "close": 0.904,
    "chg": 0.78,
    "val": 860875.95,
-   "vol": 964813.0,
-   "trades": 67.0,
-   "mc": 149.0,
+   "vol": 964813,
+   "trades": 67,
+   "mc": 149,
    "t": "FTNS"
   },
   {
@@ -222,9 +222,9 @@
    "close": 8.2,
    "chg": -3.87,
    "val": 5101063.66,
-   "vol": 597288.0,
-   "trades": 365.0,
-   "mc": 590.0,
+   "vol": 597288,
+   "trades": 365,
+   "mc": 590,
    "t": "HBCO"
   },
   {
@@ -233,9 +233,9 @@
    "close": 0.201,
    "chg": -4.74,
    "val": 8713394.2,
-   "vol": 43838388.0,
-   "trades": 1095.0,
-   "mc": 80.0,
+   "vol": 43838388,
+   "trades": 1095,
+   "mc": 80,
    "rights": true,
    "t": null
   }
