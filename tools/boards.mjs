@@ -257,11 +257,12 @@ const OFFICIAL = {
  ]
 };
 
-const D = 'data';
-const rd = (f, d) => { try { return JSON.parse(fs.readFileSync(`${D}/${f}`, 'utf8')); } catch { return d; } };
-const wr = (f, o) => fs.writeFileSync(`${D}/${f}`, JSON.stringify(o));
+const D = process.env.DATA_DIR ? new URL('file://' + process.env.DATA_DIR + '/') : new URL('../public/data/', import.meta.url);
+const rd = (f, d) => { try { return JSON.parse(fs.readFileSync(new URL(f, D), 'utf8')); } catch { return d; } };
+const wr = (f, o) => fs.writeFileSync(new URL(f, D), JSON.stringify(o));
 
-const off = rd('egx-official.json', null) || OFFICIAL;
+const offCache = (() => { try { return JSON.parse(fs.readFileSync(new URL('./egx-official.json', import.meta.url), 'utf8')); } catch { return null; } })();
+const off = offCache || OFFICIAL;
 const market = rd('market.json', { rows: [] });
 const prev = rd('prevclose.json', {});
 
