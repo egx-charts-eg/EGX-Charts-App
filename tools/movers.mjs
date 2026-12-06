@@ -19,6 +19,11 @@ const ALIAS = {
   EGS220N1C016: { to: 'NBCC', why: 'ALNASR for Building and Construction trades under NBCC' },
   FCMD: { to: 'EGS3I0S1C019', why: 'Future Care for Medical Industries trades under EGS3I0S1C019' }
 }
+// A subscription right is not a share: no previous close, no profile, no sector, and it must never enter the
+// stock universe or the movers. Kept here so a feed that adds one cannot slip it into a list unclassified.
+const RIGHTS = {
+  EGS924Q1C012: { name: 'Subscription Rights Of Golden Textiles', of: 'GTWL', why: 'Subscription rights of Golden Textiles (GTWL), not a share.' }
+}
 // Instruments with no trade at all, documented rather than left as an empty card.
 const SUSPENDED = {
   SEIGA: { since: '2022-01-20', why: 'Saudi Egyptian Investment and Finance: no trade since 2022-01-20 while the company still files EGX disclosures (FoudaLens archive, November 2026). Suspended, not delisted.', source: 'https://foudalens.com/en/disclosures/SEIG.CA' }
@@ -39,22 +44,30 @@ function universeLive() {
     const e = { id: u.id }
     if (ALIAS[u.id]) { e.aliasOf = ALIAS[u.id].to; e.note = ALIAS[u.id].why; out.push(e); continue }
     if (SUSPENDED[u.id]) { e.suspended = true; e.suspendedSince = SUSPENDED[u.id].since; e.note = SUSPENDED[u.id].why; out.push(e); continue }
+    if (RIGHTS[u.id]) { e.rights = true; e.note = RIGHTS[u.id].why; out.push(e); continue }
     e.listed = ids.has(u.id)
     e.index = /مؤشر/.test(u.secAr || '') || /indices/i.test(u.secEn || '')
     out.push(e)
   }
   const known = new Set(UNIV.map(x => x.id))
-  for (const t of ids) if (!known.has(t)) out.push({ id: t, listed: true, addedFromMarket: true })
+  // A ticker the feed added that we have not classified is flagged, not adopted: the gate fails on it until it is
+  // classified in universe.json, so a new instrument cannot slip into the app unclassified.
+  for (const t of ids) if (!known.has(t) && !RIGHTS[t]) out.push({ id: t, listed: true, addedFromMarket: true, unclassified: true })
   wr(new URL('universe-live.json', DATA), { at: new Date().toISOString(), count: out.length, entries: out })
   return out
 }
 
 if (MODE === 'basis') {
-  const out = { at: new Date().toISOString(), session, prev: {}, prevBarDate: {}, basis: {}, ca: [], caUnadjusted: [], traded: [], noPrev: [], rows: 0 }
+  const out = { at: new Date().toISOString(), session, prev: {}, prevBarDate: {}, basis: {}, close: {}, closeDate: {}, traded: [], ca: [], caUnadjusted: [], noPrev: [], rights: Object.keys(RIGHTS), rows: 0 }
   for (const r of M.rows) {
     let bars = null, intra = null
     try { bars = JSON.parse(fs.readFileSync(new URL('h/' + r.t + '.json', DATA), 'utf8')) } catch {}
     try { intra = JSON.parse(fs.readFileSync(new URL('i/' + r.t + '.json', DATA), 'utf8')) } catch {}
+    // The price the app shows and the percent it derives must be the close of the last bar of our own series,
+    // which is what the chart draws and what the reference platforms quote. The feed's price field is the last
+    // trade of the session, not the official closing price, so it cannot be displayed as the close.
+    const lastBar = bars && bars.length ? [...bars].reverse().find(b => b[4] > 0) : null
+    if (lastBar) { out.close[r.t] = +(+lastBar[4]).toFixed(4); out.closeDate[r.t] = day(lastBar[0]) }
     const todayBar = bars ? bars.find(b => day(b[0]) === session) : null
     const prevBar = bars ? [...bars].reverse().find(b => day(b[0]) < session) : null
     const prev = prevBar && prevBar[4] > 0 ? prevBar[4] : null
@@ -235,16 +248,18 @@ const P = rd(new URL('prevclose.json', DATA), null)
 const X = rd(new URL('crosscheck.json', DATA), null)
 if (!P) { console.log('movers: prevclose.json missing'); process.exit(MODE === 'gate' ? 1 : 0) }
 const ULIVE = (() => { const j = rd(new URL('universe-live.json', DATA), null); return j ? j.entries : universeLive() })()
-const univ = new Set(ULIVE.filter(x => !x.aliasOf && !x.suspended && !x.index).map(x => x.id))
+const univ = new Set(ULIVE.filter(x => !x.aliasOf && !x.suspended && !x.index && !x.rights && !x.unclassified).map(x => x.id))
 const byT = new Map(M.rows.map(r => [r.t, r]))
 const tradedSet = new Set(P.traded || [])
+const SC = P.close || {}
 const rows = M.rows.map(r => {
   const basis = P.basis[r.t] || null, traded = tradedSet.has(r.t), ca = !!CA[r.t]
-  const ch = basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
+  const px = SC[r.t] > 0 ? SC[r.t] : r.p
+  const ch = basis && px > 0 ? +(((px / basis) - 1) * 100).toFixed(3) : null
   const xx = X && X.rows && X.rows[r.t]
   const held = !!(xx && xx.basisStatus === 'disagree')
-  const eligible = !!(traded && basis && ch !== null)
-  return { t: r.t, p: r.p, ch, basis, traded, ca, held, eligible }
+  const eligible = !!(traded && basis && ch !== null && !RIGHTS[r.t])
+  return { t: r.t, p: px, feedP: r.p, ch, basis, traded, ca, held, eligible }
 })
 const sub = {}
 for (const [t, f] of Object.entries((X && X.basisFix) || {})) {
@@ -302,6 +317,21 @@ if (gainers.length < 5 || losers.length < 5) fails.push('a movers list is shorte
 if (pool.length < 100) fails.push('eligible pool too small: ' + pool.length)
 const missingRow = [...univ].filter(t => !byT.has(t))
 if (missingRow.length) fails.push('universe stocks with no market row: ' + missingRow.slice(0, 12).join(' '))
+// The check that was missing all day: the price the app displays against the close of the app's own daily bar.
+const priceOff = []
+for (const r of M.rows) {
+  const c = SC[r.t]
+  if (!(c > 0)) continue
+  const tick = Math.max(0.01, c * 0.001)
+  if (Math.abs((r.p || 0) - c) > tick) priceOff.push(r.t + ' shows ' + r.p + ' but its bar closes at ' + c)
+  else if (tradedSet.has(r.t) && P.basis[r.t] > 0) {
+    const want = +(((c / P.basis[r.t]) - 1) * 100).toFixed(3)
+    if (Math.abs((r.ch || 0) - want) > 0.011) priceOff.push(r.t + ' publishes ' + r.ch + '% but its bar closes ' + want + '%')
+  }
+}
+if (priceOff.length) fails.push('displayed price disagrees with the stock\'s own daily bar: ' + priceOff.slice(0, 15).join(' | '))
+const rightsListed = listed.filter(x => RIGHTS[x.t]).map(x => x.t)
+if (rightsListed.length) fails.push('a rights instrument is in the movers: ' + rightsListed.join(' '))
 const noProfile = M.rows.filter(r => { const j = rd(new URL('profile/' + r.t + '.json', DATA), null); return !j || !Object.keys(j).length }).map(r => r.t)
 if (noProfile.length) fails.push('stocks with an empty or missing profile file: ' + noProfile.slice(0, 12).join(' '))
 if (!X || !X.rows) notes.push('crosscheck.json missing: source agreement was not verified on this run')
@@ -327,7 +357,9 @@ out.checks = {
   sourcesAgree: !fails.some(f => f.includes('sources disagree')),
   listSizes: !fails.some(f => f.includes('shorter than') || f.includes('pool too small')),
   noStockHidden: !fails.some(f => f.includes('missing from the movers pool') || f.includes('not the top 10') || f.includes('not the bottom 10')),
-  dataComplete: !fails.some(f => f.includes('universe stocks') || f.includes('profile file'))
+  dataComplete: !fails.some(f => f.includes('universe stocks') || f.includes('profile file')),
+  priceMatchesBar: !fails.some(f => f.includes('own daily bar')),
+  noRightsInLists: !fails.some(f => f.includes('rights instrument'))
 }
 wr(new URL('movers-gate.json', DATA), out)
 console.log('gate:', fails.length ? 'FAIL' : 'PASS', '|', pool.length, 'eligible,', out.counts.traded, 'traded,', out.counts.notTraded, 'not traded,', held.length, 'held')
