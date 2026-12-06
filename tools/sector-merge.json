@@ -1,0 +1,21 @@
+{
+  "why": "The profile source writes some sectors two ways. This map folds a variant into one canonical label so the filter, the rows and the stock page agree. Auditable and reversible: delete an entry to undo a merge. Only the same sector written differently is merged; labels that differ in scope are listed under held, not merged.",
+  "canonical": {
+    "تجارة وتوزيع": "تجارة و موزعون",
+    "مستشفيات ورعاية صحية": "رعاية صحية و ادوية",
+    "سياحة وخدمات استهلاكية": "سياحة وترفيه"
+  },
+  "held": {
+    "بنوك وخدمات مالية": "Banks plus financial services, a wider scope than the بنوك chip. Not merged without a decision.",
+    "اتصالات وإعلام": "Telecom and media only, while the bigger chip also covers information technology.",
+    "أغذية ومشروبات وسلع استهلاكية": "Adds consumer goods, which the food and tobacco chip does not cover.",
+    "موارد أساسية ومواد بناء": "Combines basic resources with building materials, two sectors in one label.",
+    "السوق المصري": "Placeholder, not a sector. Dropped rather than merged."
+  },
+  "fix": {
+    "DCRC": { "ar": "عقارات", "en": "Real Estate", "src": "https://english.mubasher.info/markets/EGX/stocks/DCRC/profile", "note": "Mubasher: operates within the Real Estate sector, diversified real estate activities. Mapped from another taxonomy." },
+    "WATP": { "ar": "مواد البناء", "en": "Building materials", "src": "https://english.mubasher.info/markets/EGX/stocks/WATP/profile", "note": "Mubasher: materials sector, construction materials. TradingView says Process Industries and disagrees; Mubasher is adopted because it names the exchange sector. Mapped from another taxonomy." },
+    "EGS48271C018-EGP": { "ar": "اتصالات و اعلام و تكنولوجيا المعلومات", "en": "Telecom, media and IT", "src": "https://www.tradingview.com/symbols/EGX-EGS48271C018-EGP/", "note": "TradingView publishes Communications. Mapped from another taxonomy." },
+    "EGS30AJ1C016-EGP": { "ar": "كيماويات وصناعات تحويلية", "en": "Chemicals and converting industries", "src": "https://www.tradingview.com/symbols/EGX-EGS30AJ1C016-EGP/", "note": "TradingView publishes Process Industries, industry Chemicals Major Diversified. Mapped from another taxonomy." }
+  }
+}
