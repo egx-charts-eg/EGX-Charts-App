@@ -157,6 +157,79 @@ if (MODE === 'check') {
   process.exit(0)
 }
 
+// ---- a genuine second source for the rows Yahoo does not cover: stockanalysis.com publishes an EGX quote per symbol.
+// Evening build only, because it is one request per uncovered ticker and nobody else's site should be polled every
+// thirty minutes. The value it records is carried forward by the intraday builds.
+if (MODE === 'sa') {
+  const X = rd(new URL('crosscheck.json', DATA), null)
+  if (!X || !X.rows) { console.log('sa: crosscheck.json missing, nothing to fill'); process.exit(0) }
+  const today = new Date().toISOString().slice(0, 10)
+  let prev = {}
+  try {
+    const r = await fetch('https://egx-charts-eg.github.io/EGX-Charts-App/data/crosscheck.json?' + Date.now(), { signal: AbortSignal.timeout(15000) })
+    if (r.ok) { const j = await r.json(); prev = (j && j.sa) || {} }
+  } catch { /* first run, nothing carried forward */ }
+  const sa = { ...prev }
+  const targets = Object.entries(X.rows).filter(([, v]) => v.basisStatus === 'single-source').map(([t]) => t)
+  const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36'
+  let i = 0, got = 0
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (i < targets.length) {
+      const t = targets[i++], url = 'https://stockanalysis.com/quote/egx/' + encodeURIComponent(t) + '/'
+      try {
+        const r = await fetch(url, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(15000) })
+        if (!r.ok) { sa[t] = { ...(prev[t] || {}), err: 'http ' + r.status, checked: today }; continue }
+        const h = await r.text(), m = /text-4xl[^>]*>([\d.,]+)</.exec(h)
+        const p = m ? Number(m[1].replace(/,/g, '')) : null
+        if (p > 0) { sa[t] = { p, checked: today, src: url }; got++ } else sa[t] = { ...(prev[t] || {}), err: 'no price on page', checked: today }
+      } catch { sa[t] = { ...(prev[t] || {}), err: 'unreachable', checked: today } }
+      await new Promise(z => setTimeout(z, 500))
+    }
+  }))
+  // Our own last two closes, so a source that publishes a different session is still recorded honestly.
+  const mine = {}
+  let j2 = 0
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    while (j2 < targets.length) {
+      const t = targets[j2++]
+      try {
+        const r = await fetch('https://egx-charts-eg.github.io/EGX-Charts-App/data/h/' + encodeURIComponent(t) + '.json', { signal: AbortSignal.timeout(12000) })
+        if (!r.ok) continue
+        const b = await r.json()
+        if (Array.isArray(b) && b.length) mine[t] = { last: b[b.length - 1][4], lastDate: day(b[b.length - 1][0]), prev: b.length > 1 ? b[b.length - 2][4] : null }
+      } catch { /* no series */ }
+    }
+  }))
+  let upgraded = 0, seriesOnly = 0
+  for (const [t, row] of Object.entries(X.rows)) {
+    const s = sa[t]
+    if (!s || !(s.p > 0)) continue
+    row.sa = s.p; row.saSrc = s.src; row.saChecked = s.checked
+    const cmp = row.basis > 0 ? Math.abs(s.p / row.basis - 1) : null
+    row.saDiffPct = cmp == null ? null : +(cmp * 100).toFixed(2)
+    const m2 = mine[t]
+    if (cmp != null && cmp <= 0.01) {
+      if (row.basisStatus === 'single-source') { row.basisStatus = 'two-source'; upgraded++ }
+      row.saConfirms = 'previous close'
+    } else if (m2 && m2.last > 0 && Math.abs(s.p / m2.last - 1) <= 0.01) {
+      row.saConfirms = 'our last close (' + m2.lastDate + '), one session ahead of the published basis'
+      seriesOnly++
+    }
+  }
+  X.sa = sa
+  X.saAt = new Date().toISOString()
+  const v = Object.values(X.rows)
+  X.summary.twoSource = v.filter(x => x.basisStatus === 'two-source').length
+  X.summary.singleSource = v.filter(x => x.basisStatus === 'single-source').length
+  X.summary.noSecondSource = v.filter(x => x.basisStatus === 'no-second-source').length
+  X.summary.saQuotes = Object.values(sa).filter(x => x.p > 0).length
+  X.summary.saUpgraded = upgraded
+  X.summary.saSeriesOnly = seriesOnly
+  wr(new URL('crosscheck.json', DATA), X)
+  console.log('sa:', got, 'quotes fetched,', Object.values(sa).filter(x => x.p > 0).length, 'recorded,', upgraded, 'rows turned two-source,', seriesOnly, 'agree with our last close only')
+  process.exit(0)
+}
+
 // ---- lists and gate share this computation
 const P = rd(new URL('prevclose.json', DATA), null)
 const X = rd(new URL('crosscheck.json', DATA), null)
