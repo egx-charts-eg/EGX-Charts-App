@@ -25,6 +25,19 @@ for (const r of M.rows) {
   if (ar || en) out[r.t] = { ar, en, src, note, asOf: (p && p.asOf) || '' }
   else missing.push(r.t)
 }
+// The market row is what the filter chip and the row label read. Write the canonical label into it, and clear the
+// feed's placeholder, so the row, the chip and the stock page cannot disagree.
+let rowFixed = 0
+for (const r of M.rows) {
+  const s2 = out[r.t]
+  const ar = s2 && s2.ar ? s2.ar : null
+  const en = s2 && s2.en ? s2.en : null
+  if (r.secAr !== ar || (r.sec && r.sec !== en)) rowFixed++
+  r.secAr = ar
+  r.sec = en
+}
+fs.writeFileSync(new URL('market.json', DATA), JSON.stringify(M))
+console.log('sectors: market rows rewritten with the canonical label:', rowFixed)
 fs.writeFileSync(new URL('sectors.json', DATA), JSON.stringify({ at: new Date().toISOString(), count: Object.keys(out).length, sectors: out, noSector: missing, merge: { canonical: CANON, held: HELD, applied: merged, none: MERGE.none || {} }, fixed }))
 
 const keys = new Set(Object.values(out).map(x => x.ar).filter(Boolean))
