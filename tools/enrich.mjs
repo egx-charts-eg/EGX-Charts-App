@@ -4,6 +4,11 @@ import fs from 'fs';
 const D = new URL('../public/data/', import.meta.url);
 const mk = JSON.parse(fs.readFileSync(new URL('market.json', D)));
 const day = t => new Date(t * 1000 + 2 * 3600e3).toISOString().slice(0, 10);
+// A subscription right is not a share: it has no previous close, no profile and no sector, so it must not appear as a
+// stock row at all. Dropping it here keeps it out of the row count, the movers, the sector list and the app header.
+const RIGHTS = new Set(['EGS924Q1C012']);
+const droppedRights = mk.rows.filter(r => RIGHTS.has(r.t)).map(r => r.t);
+if (droppedRights.length) { mk.rows = mk.rows.filter(r => !RIGHTS.has(r.t)); console.log('dropped rights instruments from the market rows:', droppedRights.join(' '), '| rows now', mk.rows.length) }
 let withLast = 0, fromRow = 0;
 for (const r of mk.rows) {
   let bars = null; try { bars = JSON.parse(fs.readFileSync(new URL('h/' + r.t + '.json', D))); } catch { }
