@@ -18,7 +18,7 @@ const L = {
 }
 const f2 = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 3 : 2 })
 
-export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { nt?: boolean; onAnalyze: () => void; bars: Bar[] | null | undefined; t: Record<string, string>; sym: string; lang: string; price: number }) {
+export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast }: { nt?: boolean; onAnalyze: () => void; bars: Bar[] | null | undefined; t: Record<string, string>; sym: string; lang: string; price: number; chgLast?: number | null }) {
   const ar = lang === 'ar', x = L[ar ? 'ar' : 'en']
   const [full, setFull] = useState(false), [sheet, setSheet] = useState(false)
   const chR = useRef<IChartApi | null>(null), srR = useRef<ISeriesApi<'Candlestick'> | null>(null)
@@ -125,11 +125,15 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { nt?: boolea
   const si = data ? Math.min(sel ?? data.length - 1, data.length - 1) : 0, cb = data ? data[si] : null, pc = data && si > 0 ? data[si - 1][4] : cb ? cb[1] : 0
   const step = (d: number) => { if (!data) return; const i = Math.max(0, Math.min(data.length - 1, si + d)); setSel(i); try { chR.current?.setCrosshairPosition(data[i][4], data[i][0] as UTCTimestamp, srR.current as ISeriesApi<'Candlestick'>); const ts = chR.current?.timeScale(), r = ts?.getVisibleLogicalRange(); if (ts && r && (i < r.from + 1 || i > r.to - 1)) ts.scrollToPosition(i - data.length + 1 + (r.to - r.from) / 2, false) } catch { /* ignore */ } }
   const pick = (e: React.PointerEvent) => { if (tool || !data || e.pointerType !== 'touch') return; const r = (e.currentTarget as HTMLElement).getBoundingClientRect(), l = chR.current?.timeScale().coordinateToLogical(e.clientX - r.left); if (l != null) setSel(Math.max(0, Math.min(data.length - 1, Math.round(l as number)))) }
-  const dt = cb ? new Date(cb[0] * 1000).toISOString() : '', chg = cb && pc ? (cb[4] / pc - 1) * 100 : 0
+  const dt = cb ? new Date(cb[0] * 1000).toISOString() : '', chgBar = cb && pc ? (cb[4] / pc - 1) * 100 : 0
+  // The last bar's percent must agree with the header, which is priced against the session's previous close. A bar
+  // series can carry a different basis across a corporate action, and two percentages on one screen is a contradiction.
+  const onLast = !!data && si === data.length - 1
+  const chg: number | null = onLast ? (chgLast === undefined ? chgBar : chgLast) : chgBar
   const infoBar = cb && <div className="cinfo" dir="ltr"><button onClick={() => step(-1)} aria-label="prev">‹</button>
     <div className="ci"><b>{dt.slice(0, 10)}{intraday ? ' ' + dt.slice(11, 16) : ''}</b>
       <span>{ar ? 'فتح' : 'O'} {f2(cb[1])}</span><span>{ar ? 'أعلى' : 'H'} {f2(cb[2])}</span><span>{ar ? 'أدنى' : 'L'} {f2(cb[3])}</span><span>{ar ? 'إغلاق' : 'C'} {f2(cb[4])}</span><span>{ar ? 'حجم' : 'Vol'} {cb[5] >= 1e6 ? (cb[5] / 1e6).toFixed(2) + 'M' : cb[5] >= 1e3 ? (cb[5] / 1e3).toFixed(1) + 'K' : cb[5]}</span>
-      <span className={chg >= 0 ? 'up' : 'dn'}>{chg >= 0 ? '+' : ''}{chg.toFixed(2)}%</span></div><button onClick={() => step(1)} aria-label="next">›</button></div>
+      <span className={chg == null ? 'mut' : chg >= 0 ? 'up' : 'dn'}>{chg == null ? '—' : (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%'}</span></div><button onClick={() => step(1)} aria-label="next">›</button></div>
   const ev = (e: React.PointerEvent) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); const px = e.clientX - r.left, py = e.clientY - r.top; const l = chR.current?.timeScale().coordinateToLogical(px), p = srR.current?.coordinateToPrice(py); return l == null || p == null ? null : { l: l as number, p: p as number } }
   const xy = (q: { l: number; p: number }) => ({ x: chR.current?.timeScale().logicalToCoordinate(q.l as never) ?? -99, y: srR.current?.priceToCoordinate(q.p) ?? -99 })
   const down = (e: React.PointerEvent) => { if (!tool) return; const q = ev(e); if (!q) return; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); setCur({ k: tool, c: col, pts: tool === 'pen' ? [q] : [q, q] }) }
@@ -184,4 +188,4 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze }: { nt?: boolea
         <p className="note">{x.ownHint}</p></div>}
     </div></>}
     {!noDaily && <p className="note">{x.bars}: {new Date(data[data.length - 1][0] * 1000).toISOString().slice(0, 10)}</p>}</div>
-}
+                                                                            }
