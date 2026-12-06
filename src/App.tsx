@@ -78,6 +78,14 @@ export default function App() {
         const P = Object.assign({}, pc.prev || {}, pc.basis || {}) as Record<string, number>, CA = new Set<string>(pc.ca || []), TR = new Set<string>(pc.traded || []), sess = pc.session
         d = { ...d, rows: d.rows.map(r => { const prev = P[r.t]; const traded = TR.has(r.t) || (r.v > 0 && r.lastDate === sess); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : r.ch; const mv = traded && prev > 0 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv } }) }
       } catch { /* keep the feed flags */ }
+      // One sector per stock, from the profile taxonomy, so the market row, the filter chip, the stock page
+      // and the English label all say the same thing. The feed's own sector column is only a fallback.
+      try {
+        const sj: { sectors?: Record<string, { ar?: string; en?: string }> } = await (await fetch('data/sectors.json?' + Date.now(), { cache: 'no-store' })).json()
+        const SM = (sj && sj.sectors) || {}
+        for (const v of Object.values(SM)) if (v && v.ar && v.en) SECNAME[v.ar] = v.en
+        d = { ...d, rows: d.rows.map(r => { const s2 = SM[r.t]; return s2 && s2.ar ? { ...r, secAr: s2.ar } : r }) }
+      } catch { /* keep the feed sectors */ }
       setFallback(fb); setData(norm(d, nm0)) } catch { setErr(true) } }
     let last = 0; const run = () => { if (marketOpen() || Date.now() - last > 55000) { last = Date.now(); load() } }
     run(); const i = setInterval(run, 30000); return () => clearInterval(i)
@@ -111,9 +119,10 @@ export default function App() {
 }
 
 const SEC_EN: Record<string, string> = { 'بنوك': 'Banks', 'خدمات مالية غير مصرفية': 'Non-bank financial services', 'عقارات': 'Real estate', 'أغذية و مشروبات و تبغ': 'Food, beverages & tobacco', 'مقاولات و إنشاءات هندسية': 'Contracting & engineering', 'موارد أساسية': 'Basic resources', 'مواد البناء': 'Building materials', 'رعاية صحية و ادوية': 'Healthcare & pharma', 'اتصالات و اعلام و تكنولوجيا المعلومات': 'Telecom, media & IT', 'سياحة وترفيه': 'Tourism & leisure', 'خدمات و منتجات صناعية وسيارات': 'Industrial goods, services & autos', 'منسوجات و سلع معمرة': 'Textiles & durables', 'تجارة و موزعون': 'Trade & distributors', 'تجارة وتوزيع': 'Trade & distribution', 'طاقة وخدمات مساندة': 'Energy & support services', 'ورق ومواد تعبئة و تغليف': 'Paper & packaging', 'خدمات تعليمية': 'Education services', 'خدمات النقل والشحن': 'Transport & shipping', 'مرافق': 'Utilities', '': 'Other' }
+const SECNAME: Record<string, string> = {}
 const avgOk = (r: Row) => r.p > 0
 const secKey = (r: Row) => /[\u0600-\u06FF]/.test(r.secAr || '') ? r.secAr : ''
-const secName = (k: string, lang: string) => lang === 'ar' ? (k || 'أخرى') : (SEC_EN[k] || 'Other')
+const secName = (k: string, lang: string) => lang === 'ar' ? (k || 'أخرى') : (SECNAME[k] || SEC_EN[k] || 'Other')
 let _names: Promise<Record<string, Partial<Row>>> | null = null
 const names = (): Promise<Record<string, Partial<Row>>> => _names ||= fetch('data/names.json').then(r => r.json()).then((a: Partial<Row>[]) => Object.fromEntries(a.map(x => [x.t!, x])) as Record<string, Partial<Row>>).catch(() => ({} as Record<string, Partial<Row>>))
 function RowItem({ r, lang, open, fav, toggle }: { r: Row; lang: string; open: (r: Row) => void; fav?: boolean; toggle?: () => void }) {
