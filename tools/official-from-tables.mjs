@@ -70,6 +70,10 @@ const num = (s) => {
   return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
 };
 const cairoToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+// The exchange fills both boards as names trade, so a read taken during the session is short by design. The close read
+// is not short: it has to carry the whole board. 14:45 Cairo is the read the close is taken from.
+const cairoMinutes = () => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); const [h, m] = p.split(':').map(Number); return h * 60 + m; };
+const CLOSE_READ = 14 * 60 + 45;
 
 function rowsOf(tables, shape) {
   const out = [];
@@ -132,10 +136,18 @@ const problems = [];
 const session = sessionArg || cairoToday();
 if (!/^\d{4}-\d{2}-\d{2}$/.test(session)) problems.push(`session ${session} is not a date`);
 if (!sessionArg && session !== cairoToday()) problems.push(`session ${session} is not today in Cairo`);
-if (main.length < 10) problems.push(`main board has ${main.length} rows, expected the exchange's ten (five up, five down)`);
-if (gain.length !== 5) problems.push(`main gainers ${gain.length}, expected 5`);
-if (lose.length !== 5) problems.push(`main losers ${lose.length}, expected 5`);
-if (sme.length < 10) problems.push(`sme board has ${sme.length} rows, expected the whole board`);
+const closed = cairoMinutes() >= CLOSE_READ;
+if (main.length < 2) problems.push(`main board has ${main.length} rows, expected the exchange's ten (five up, five down)`);
+if (gain.length < 1 || lose.length < 1) problems.push(`main board split ${gain.length} up and ${lose.length} down, expected at least one each`);
+if (closed) {
+  if (main.length < 10) problems.push(`close read: main board has ${main.length} rows, expected the exchange's ten`);
+  if (gain.length !== 5) problems.push(`close read: main gainers ${gain.length}, expected 5`);
+  if (lose.length !== 5) problems.push(`close read: main losers ${lose.length}, expected 5`);
+  if (sme.length < 10) problems.push(`close read: sme board has ${sme.length} rows, expected the whole board`);
+} else if (sme.length < 1) problems.push('sme board is empty');
+// A read taken before the close may be short; it says so, carries its own row count, and can never replace a longer
+// read of the same session. It also never counts as evidence that a name is absent from a board.
+const partial = !closed && (main.length < 10 || gain.length !== 5 || lose.length !== 5 || sme.length < 10);
 const all = [...gain, ...lose, ...sme];
 const unmapped = all.filter((r) => !r._t && !r.rights && !r.pending).map((r) => r.name);
 if (unmapped.length) problems.push(`names with no ticker: ${unmapped.join(' | ')}`);
@@ -147,6 +159,9 @@ const doubled = Object.entries(dupTicker).filter(([, c]) => c > 1).map(([t]) => 
 if (doubled.length) problems.push(`one ticker claimed by more than one board name: ${doubled.join(', ')}`);
 for (const r of [...gain, ...lose, ...sme]) {
   if (!(r.pc > 0) || !(r.close > 0)) problems.push(`${r.name}: previous close ${r.pc}, close ${r.close}`);
+  // The row has to agree with itself: the exchange prints the percent, and it has to be the close against its own P.C.
+  const want = +(((r.close / r.pc) - 1) * 100).toFixed(2);
+  if (Math.abs(want - r.chg) > 0.05) problems.push(`${r.name}: percent ${r.chg} against ${r.pc} to ${r.close} reads ${want}, the row does not agree with itself`);
 }
 const names = new Set([...gain, ...lose, ...sme].map((r) => norm(r.name)));
 if (names.size !== gain.length + lose.length + sme.length) problems.push('a name appears twice across the two boards');
@@ -156,7 +171,9 @@ const out = {
   fetchedAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
   readBy: 'cloud browser, egx.com.eg',
   sources: { main: 'https://www.egx.com.eg/en/Top_GL.aspx', sme: 'https://www.egx.com.eg/en/NILEX.aspx' },
-  note: 'Main board: the exchange publishes its top five gainers and top five losers on Top_GL.aspx. SME board: NILEX.aspx carries the whole board. Every value is read from those pages; nothing is computed.',
+  note: 'Main board: the exchange publishes its top five gainers and top five losers on Top_GL.aspx. SME board: NILEX.aspx carries the whole board. Every value is read from those pages; nothing is computed.' + (partial ? ' This read was taken during the session, so it carries only the names that have traded so far; the row count and the read time are in this file and the site labels the lists as partial.' : ''),
+  partial,
+  rowCount: { main: main.length, gainers: gain.length, losers: lose.length, sme: sme.length },
   main: { gainers: gain.map(clean), losers: lose.map(clean) },
   sme: sme.map(clean),
 };
@@ -171,6 +188,16 @@ if (problems.length) {
   process.exit(1);
 }
 if (!write) { console.log('official: checks passed, dry run only (add --write to replace tools/egx-official.json)'); process.exit(0); }
+// A read taken later in the same session must not be shorter than one already on file: a blocked or half-rendered page
+// can only add names, never remove them.
+try {
+  const prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+  if (prev && prev.session === session) {
+    const before = prev.rowCount ? (prev.rowCount.gainers || 0) + (prev.rowCount.losers || 0) + (prev.rowCount.sme || 0) : ((prev.main && prev.main.gainers) || []).length + ((prev.main && prev.main.losers) || []).length + (prev.sme || []).length;
+    const now = gain.length + lose.length + sme.length;
+    if (now < before) { console.error(`official: FAIL this read carries ${now} rows and the file already holds ${before} for ${session}; a shorter read never replaces a longer one`); process.exit(1); }
+  }
+} catch { /* no file yet, nothing to compare */ }
 const tmp = OUT + '.tmp';
 fs.writeFileSync(tmp, JSON.stringify(out, null, 1));
 fs.renameSync(tmp, OUT);
