@@ -57,7 +57,11 @@ if (!M || !M.rows) { out.problems.push('market.json missing'); } else {
   for (const r of M.rows) {
     if (r.nt !== 1 && r.v === 0) out.zeroVol = (out.zeroVol || 0) + 1
     if (false) out.review.push(r.t + ': zero volume but marked traded')
-    if (r.nt === 1 && r.ch !== 0) sanity.push(r.t + ': not traded but ch != 0')
+    // A row that did not trade carries no percent at all: boards.mjs writes ch: null for it, because 0.00 in the file
+    // reads as a real unchanged close. This check used to test ch !== 0, so every one of those null rows counted as a
+    // wrong number and the self-check went red on correct data (52 rows on 2026-12-07). It now flags a not-traded row
+    // that still carries any number, which is the state the data must never be in.
+    if (r.nt === 1 && typeof r.ch === 'number') sanity.push(r.t + ': not traded but carries a percent (' + r.ch + ')')
     if (Math.abs(r.ch) > 21 && r.ca !== 1) sanity.push(r.t + ': outlier ' + r.ch + '% without ca flag')
     if (r.h && r.l && (r.p > r.h * 1.0001 || r.p < r.l * 0.9999)) sanity.push(r.t + ': price outside high/low')
   }
