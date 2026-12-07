@@ -71,18 +71,22 @@ export default function App() {
   useEffect(() => {
     const norm = (d: Data, nm0: Record<string, Partial<Row>>): Data => ({ ...d, indices: Array.isArray(d.indices) ? d.indices : [], rows: d.rows.map(r => ({ ...r, ...(nm0[r.t] || {}), p: r.p ?? 0, ch: r.ch ?? 0, v: r.v ?? 0, val: r.val ?? 0, mc: r.mc ?? 0, h: r.h ?? r.p, l: r.l ?? r.p, o: r.o ?? r.p, en: nm0[r.t]?.en || r.en || r.t, ar: /[\u0600-\u06FF]/.test(r.ar || '') ? r.ar : nm0[r.t]?.ar || r.ar || r.t, sec: r.sec || nm0[r.t]?.sec || '', secAr: nm0[r.t]?.secAr || r.secAr || '' })) })
     const get = (u: string) => fetch(u + '?' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json() }).then((d: Data) => { if (!d || !Array.isArray(d.rows) || d.rows.length < 50) throw 0; return d })
-    const load = async () => { let fb = false; try { const nm0 = { ...(await names()) }; try { const ov = await (await fetch('data/relay/overview.json')).json(); for (const [k, v] of Object.entries(ov.data.names || {}) as [string, { ar?: string; en?: string; secAr?: string }][]) { const o = nm0[k] || {}; nm0[k] = { ...o, ar: /[\u0600-\u06FF]/.test(o.ar || '') ? o.ar : v.ar || o.ar, en: o.en && !/[\u0600-\u06FF]/.test(o.en) ? o.en : v.en || o.en, secAr: o.secAr || v.secAr } } } catch { /* optional */ } let d: Data; try { d = import.meta.env.VITE_API_BASE ? await get(import.meta.env.VITE_API_BASE + '/api/market') : await get('data/market.json') } catch (e) { if (!import.meta.env.VITE_API_BASE) throw e; d = await get('data/market.json'); fb = true } // server down or wrong shape: fall back to the static snapshot
+    const load = async () => { let fb = false; let freshSess = false; try { const nm0 = { ...(await names()) }; try { const ov = await (await fetch('data/relay/overview.json')).json(); for (const [k, v] of Object.entries(ov.data.names || {}) as [string, { ar?: string; en?: string; secAr?: string }][]) { const o = nm0[k] || {}; nm0[k] = { ...o, ar: /[\u0600-\u06FF]/.test(o.ar || '') ? o.ar : v.ar || o.ar, en: o.en && !/[\u0600-\u06FF]/.test(o.en) ? o.en : v.en || o.en, secAr: o.secAr || v.secAr } } } catch { /* optional */ } let d: Data; try { d = import.meta.env.VITE_API_BASE ? await get(import.meta.env.VITE_API_BASE + '/api/market') : await get('data/market.json') } catch (e) { if (!import.meta.env.VITE_API_BASE) throw e; d = await get('data/market.json'); fb = true } // server down or wrong shape: fall back to the static snapshot
       if (!d.indices?.length) { try { const s = await get('data/market.json'); d = { ...d, indices: s.indices } } catch { /* keep empty */ } }
-      if (!fb) { try { const st = await get('data/market.json'), m = new Map(st.rows.map(r => [r.t, r])); // The published snapshot is the classified list and the priced list. A row the worker returns that we have not
+      if (!fb) { try { const st = await get('data/market.json'), m = new Map(st.rows.map(r => [r.t, r])); freshSess = cairoDay(d.updated) > cairoDay(st.updated) && d.rows.some(r => { const x = m.get(r.t); return !!x && (r.v !== x.v || r.h !== x.h || r.o !== x.o) }); // The published snapshot is the classified list and the priced list. A row the worker returns that we have not
 // classified is dropped rather than shown unclassified, and the price the app displays is the close of the
 // stock's own daily bar, which is what its chart draws and what the reference platforms quote.
-        d = { ...d, rows: d.rows.filter(r => m.has(r.t)).map(r => { const x = m.get(r.t); return x ? { ...r, ...(x.p > 0 ? { p: x.p } : {}), ...(x.lastClose != null ? { lastClose: x.lastClose } : {}), ...(x.lastDate ? { lastDate: x.lastDate } : {}), ...(x.perf !== undefined ? { perf: x.perf } : {}), ...(x.chartWarn ? { chartWarn: x.chartWarn } : {}), ...(x.chartWarnDate ? { chartWarnDate: x.chartWarnDate } : {}), ...(x.profile ? { profile: x.profile } : {}), ...(x.board ? { board: x.board } : {}) } : r }) } } catch { /* static optional */ } }
+        d = { ...d, rows: d.rows.filter(r => m.has(r.t)).map(r => { const x = m.get(r.t); return x ? { ...r, ...(!freshSess && x.p > 0 ? { p: x.p } : {}), ...(x.lastClose != null ? { lastClose: x.lastClose } : {}), ...(x.lastDate ? { lastDate: x.lastDate } : {}), ...(x.perf !== undefined ? { perf: x.perf } : {}), ...(x.chartWarn ? { chartWarn: x.chartWarn } : {}), ...(x.chartWarnDate ? { chartWarnDate: x.chartWarnDate } : {}), ...(x.profile ? { profile: x.profile } : {}), ...(x.board ? { board: x.board } : {}) } : r }) } } catch { /* static optional */ } }
       // Own previous close per ticker: every percent change is today's price against that close, so the
       // gainers and losers always agree with the percent shown on each row. Falls back to the feed flags if missing.
       try {
         const pc = await (await fetch('data/prevclose.json?' + Date.now(), { cache: 'no-store' })).json()
         const P = Object.assign({}, pc.prev || {}, pc.basis || {}) as Record<string, number>, CA = new Set<string>(pc.ca || []), TR = new Set<string>(pc.traded || []), sess = pc.session
-        d = { ...d, boards: (pc.boards && pc.boards.session === sess) ? pc.boards : null, rows: d.rows.map(r => { const prev = P[r.t]; const traded = TR.has(r.t) || (r.v > 0 && r.lastDate === sess); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : r.ch; const mv = traded && prev > 0 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv } }) }
+        // While the feed is on a session the snapshot has not published yet, the previous close is the last published
+        // close, which is the P.C. the exchange prints for today. Applying the published session's own P.C. here would
+        // show the change of a session that already ended, which is how every percent drifted one session behind.
+        const CL = (pc.close || {}) as Record<string, number>, prevOf = (t: string) => freshSess && CL[t] > 0 ? CL[t] : P[t]
+        d = { ...d, boards: (pc.boards && pc.boards.session === sess) ? pc.boards : null, rows: d.rows.map(r => { const prev = prevOf(r.t); const traded = freshSess ? (r.v > 0 && r.nt !== 1) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : r.ch; const mv = traded && prev > 0 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv } }) }
       } catch { /* keep the feed flags */ }
       // One sector per stock, from the profile taxonomy, so the market row, the filter chip, the stock page
       // and the English label all say the same thing. The feed's own sector column is only a fallback.
@@ -158,6 +162,9 @@ const idxName = (i: RIdx, lang: string) => (lang === 'ar' ? IDX_AR : IDX_EN)[i.s
 const IdxCard = ({ i, lang }: { i: RIdx; lang: string }) => <div className="idxc"><div className="top"><b dir="ltr">{idxName(i, lang)}</b><Pill n={i.changePercent} /></div><div className="val" dir="ltr">{fmt(i.value)}</div></div>
 // The movers come from the exchange's boards, which are a session of their own. When that session is not today's, the
 // page says so in plain words, because a list from Sunday's close shown next to a live market reads as if it were live.
+// A session is a Cairo trading day. The live feed and the published snapshot can be on different ones, and a page
+// that mixes them shows yesterday's close and percent beside today's high and volume.
+const cairoDay = (s?: string) => { const t = Date.parse(s || ''); return isFinite(t) ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date(t)) : '' }
 const BoardNote = ({ s, lang }: { s?: string; lang: string }) => {
   if (!s) return null
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date())
@@ -288,4 +295,4 @@ function Trades({ d, t, lang, trades, setTrades, open }: { d: Data; t: Record<st
       <button className="btn" onClick={e => { e.stopPropagation(); setTrades(a => a.filter((_, j) => j !== i)) }}>✕</button></div> })}
     {!!trades.length && <div className="lbl"><b>{t.pl}</b><b className={tot >= 0 ? 'up' : 'dn'} dir="ltr">{fmt(tot)} {t.egp}</b></div>}
     <p className="note">{lang === 'ar' ? 'محفوظ على جهازك فقط.' : 'Saved on this device only.'}</p></div>
-    }
+        }
