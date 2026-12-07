@@ -147,7 +147,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast }: { nt
     return <polyline key={i} points={P.map(q => q.x + ',' + q.y).join(' ')} fill="none" stroke={d.c} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /> }
   const tools: [Dr['k'], string][] = [['line', x.line], ['h', x.h], ['rect', x.rect], ['pen', x.pen]]
   const togKeys = ['s20', 's50', 's200', 'e20', 'bb', 'vol', 'rsi', 'macd', 'lv'] as const
-  const rsiNow = useMemo(() => { const c = (data || []).map(b => b[4]); if (!c.length) return NaN; const rr = rsi(c); return rr[rr.length - 1] }, [data])
+  const rsiNow = data && data.length ? (() => { const rr = rsi(data.map(b => b[4])); return rr[rr.length - 1] })() : NaN
   const rzone = rsiNow >= 70 ? 'hot' : rsiNow <= 30 ? 'cold' : 'neu'
   const tfRow = <div className="chips tfrow" dir="ltr">{TFS.map(k => <button key={k} className={tf === k ? 'on' : ''} onClick={() => setTf(k)}>{k}</button>)}</div>
   const pErr = pineRes && 'err' in pineRes ? pineRes.err : ''
