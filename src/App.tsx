@@ -214,24 +214,6 @@ const boardsFromOfficial = (o: any): Boards | null => {
 // A session is a Cairo trading day. The live feed and the published snapshot can be on different ones, and a page
 // that mixes them shows yesterday's close and percent beside today's high and volume.
 const cairoDay = (s?: string) => { const t = Date.parse(s || ''); return isFinite(t) ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date(t)) : '' }
-const BoardNote = ({ s, lang, readAt, partial, pricesAt, fromFile }: { s?: string; lang: string; readAt?: string; partial?: boolean; pricesAt?: string; fromFile?: boolean }) => {
-  if (!s) return null
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date())
-  const when = new Date(s + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long' })
-  const prev = s !== today
-  const rt = readAt && isFinite(Date.parse(readAt)) ? new Date(readAt).toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : ''
-  const readLbl = rt ? (lang === 'ar' ? ` · قُرئت ${rt}` : ` · read at ${rt}`) : ''
-  // The lists and the prices beside them come from two different reads. When their times differ, both are shown: a
-  // single time on a page that mixes them claims a freshness neither read has.
-  const pt = pricesAt && isFinite(Date.parse(pricesAt)) ? new Date(pricesAt).toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : ''
-  const diff = rt && pt && rt !== pt
-  const priceLbl = diff ? (lang === 'ar' ? ` · الأسعار ${pt}` : ` · prices ${pt}`) : ''
-  // Which copy of the lists is on screen, with its own read time: the board file the reader commits, or the published
-  // data the bundle carries. The fresher of the two is the one shown.
-  const srcLbl = lang === 'ar' ? (fromFile ? ' · من ملف القوائم' : ' · من البيانات المنشورة') : (fromFile ? ' · from the board file' : ' · from the published data')
-  const partLbl = partial ? (lang === 'ar' ? ' · قراءة جزئية' : ' · partial read') : ''
-  return <p className="note px">{prev ? (lang === 'ar' ? `قوائم جلسة سابقة، إغلاق ${when}` : `Previous session, close of ${when}`) : (lang === 'ar' ? `قوائم جلسة ${when}` : `Lists for the ${when} session`)}{readLbl}{srcLbl}{priceLbl}{partLbl}</p>
-}
 // A feed row carries the delayed feed's price, and the only honest time to print beside it is the feed's own. A chip
 // counting minutes since the snapshot labelled fifteen-minute-old prices as a minute old, so the row carries no
 // relative age at all: the section prints the feed's own price time, and it is the same time for every row in the list.
@@ -261,35 +243,6 @@ const boardFor = (b: Boards | null | undefined, t: string): { close: number; chg
   }
   return null
 }
-const boardRows = (d: Data, list?: BoardEntry[]): Row[] => {
-  if (!list || !list.length) return []
-  const by = new Map(d.rows.map(r => [r.t, r]))
-  const out: Row[] = []
-  for (const s of list) {
-    // A row whose ticker we do not carry has no market row to merge with: it is drawn from the exchange's own numbers.
-    if (typeof s !== 'string') {
-      if (!s || !s.name) continue
-      const t0 = s.t ? by.get(s.t) : undefined
-      if (t0) { out.push({ ...t0, ch: Number(s.chg) || 0 }); continue }
-      out.push({ t: '', en: s.name, ar: s.name, sec: '', secAr: '', p: Number(s.close) || 0, ch: Number(s.chg) || 0, v: 0, val: 0, mc: 0, h: 0, l: 0, o: 0, untracked: true })
-      continue
-    }
-    const [t, chs, cls] = s.split(' ')
-    const r = by.get(t)
-    if (!r) continue
-    const ch = Number(chs)
-    const cl = Number(cls)
-    // A board row's list membership and its percent come from the exchange's read, not from the price snapshot, so the
-    // row carries no freshness badge of its own: a relative age computed from the snapshot would label an hour-old list
-    // as a minute old. The section prints the board's own read time instead.
-    const { src: _s, age: _a, ...rest } = r
-    // The price beside a board percent is the exchange's close for that row, never the live price: the list is the
-    // exchange's list, so both numbers are the exchange's numbers and the section prints the board's read time.
-    const p = Number.isFinite(cl) && cl > 0 ? cl : rest.p
-    out.push(Number.isFinite(ch) ? { ...rest, p, ch } : { ...rest, p })
-  }
-  return out
-}
 const Sec = ({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) => <div className="sec"><h2>{title}</h2>{action && <button onClick={onAction}>{action} ‹</button>}</div>
 
 function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>; h: (typeof H)['ar']; lang: string; open: (r: Row) => void; go: (k: string, s?: string) => void }) {
@@ -302,8 +255,15 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   const tr = d.rows.filter(r => r.nt !== 1 && !r.noData)
   const up = tr.filter(r => r.ch > 0.0001).length, dn = tr.filter(r => r.ch < -0.0001).length, fl = tr.length - up - dn
   const turn = d.rows.reduce((s, r) => s + (r.val || 0), 0)
-  const sorted = (f: (a: Row, b: Row) => number, moved = false) => [...d.rows].filter(r => moved ? r.mv === 1 : avgOk(r)).sort(f).slice(0, 8)
-  const list = mv === 'gain' ? sorted((a, b) => b.ch - a.ch, true) : mv === 'lose' ? sorted((a, b) => a.ch - b.ch, true) : sorted((a, b) => b.val - a.val)
+  // The movers are our own ranking over every row that traded, not the exchange's five-name board lists. A row is
+  // ranked when it traded in the session: volume above zero and a real percent. A zero-volume row has no move to rank,
+  // and a name whose last trade was days ago is not a mover today. Equal percents are ordered by turnover, so a tie goes
+  // to the bigger name. The same rule serves both directions.
+  const movers = (dir: 1 | -1) => [...d.rows]
+    .filter(r => r.nt !== 1 && !r.noData && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
+    .sort((a, b) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch) || (b.val || 0) - (a.val || 0))
+    .slice(0, 8)
+  const list = mv === 'gain' ? movers(1) : mv === 'lose' ? movers(-1) : [...d.rows].filter(avgOk).sort((a, b) => b.val - a.val).slice(0, 8)
   const qa: [string, string, () => void][] = [['search', h.qa[0], () => go('market')], ['target', h.qa[1], () => go('opp')], ['spark', h.qa[2], () => go('opp', 'tmrw')], ['list', h.qa[3], () => go('more', 'trades')]]
   return <>
     <Sec title={t.indices} action={h.all} onAction={() => go('market', 'indices')} />
@@ -318,13 +278,8 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
     {su === null && scan && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{scan.picks.filter(p => by0[p.t]).slice(0, 5).map(p => { const r = by0[p.t]; return <div className="row" key={p.t} onClick={() => open(r)}><div className="n"><b>{p.t}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{p.score}<small>/100</small></b><small className="mut" dir="ltr">{fmt(p.entryLo)} - {fmt(p.entryHi)}</small></div></div> })}</div><p className="note px">{t.scoreNote}</p></>}
     <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
     <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
-    {mv !== 'liq' && d.boards ? <>
-      <BoardNote s={d.boards.session} readAt={d.boards.readAt || d.boards.fetchedAt} partial={d.boards.partial} fromFile={d.boards.fromOfficial} lang={lang} />
-      <Sec title={t.mainMkt} />
-      <div className="card flush">{boardRows(d, mv === 'gain' ? d.boards.main?.gainers : d.boards.main?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div>
-      <Sec title={t.smeBoard} />
-      <div className="card flush">{boardRows(d, mv === 'gain' ? d.boards.sme?.gainers : d.boards.sme?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div>
-    </> : <><FeedNote lang={lang} rows={list} at={d.updated} delayed={t.delayed} boardAt={d.boards && list.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div></>}</>
+    <FeedNote lang={lang} rows={list} at={d.updated} delayed={t.delayed} boardAt={d.boards && list.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div>
+  </>
 }
 
 function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record<string, string>; h: (typeof H)['ar']; lang: string; favs: string[]; toggle: (id: string) => void; open: (r: Row) => void; sub?: string }) {
@@ -333,8 +288,11 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
   useEffect(() => { if (sub === 'gainers' || sub === 'losers' || sub === 'liquid') { setSort(sub); setView('prices'); setSec(''); setQ('') } else if (sub === 'indices' || sub === 'sectors') setView(sub) }, [sub])
   const secs = useMemo(() => [...new Set(d.rows.map(secKeyEn).filter(Boolean))].sort((a, b) => secLabel(a, lang).localeCompare(secLabel(b, lang))), [d, lang])
   const rows = useMemo(() => {
-    const r = d.rows.filter(x => (sort !== 'gainers' && sort !== 'losers' || x.mv === 1) && (!onlyFav || favs.includes(x.t)) && (!sec || secKeyEn(x) === sec) && smatch(x.t + ' ' + (x.en || '') + ' ' + (x.ar || ''), q))
-    const s: Record<string, (a: Row, b: Row) => number> = { liquid: (a, b) => b.val - a.val, gainers: (a, b) => b.ch - a.ch, losers: (a, b) => a.ch - b.ch, az: (a, b) => a.t.localeCompare(b.t) }
+    // The same rule as the home card: every row that traded is ranked, zero volume out, ties by turnover. The list is
+    // ours, so it is never the exchange's five-name board list.
+    const tradedRow = (x: Row) => x.nt !== 1 && !x.noData && (x.v || 0) > 0 && typeof x.ch === 'number' && isFinite(x.ch)
+    const r = d.rows.filter(x => (sort !== 'gainers' && sort !== 'losers' || tradedRow(x)) && (!onlyFav || favs.includes(x.t)) && (!sec || secKeyEn(x) === sec) && smatch(x.t + ' ' + (x.en || '') + ' ' + (x.ar || ''), q))
+    const s: Record<string, (a: Row, b: Row) => number> = { liquid: (a, b) => b.val - a.val, gainers: (a, b) => (b.ch - a.ch) || (b.val - a.val), losers: (a, b) => (a.ch - b.ch) || (b.val - a.val), az: (a, b) => a.t.localeCompare(b.t) }
     return r.sort(s[sort])
   }, [d, q, sort, sec, favs, onlyFav, lang])
   const bySec = useMemo(() => { const m = new Map<string, Row[]>(); for (const r of d.rows) { const k = secKeyEn(r); m.set(k, [...(m.get(k) || []), r]) } return [...m.entries()].map(([k, a]) => { const g = a.filter(avgOk); const w = g.reduce((x, y) => x + y.val, 0); return { k, n: a.length, avg: w > 0 ? g.reduce((x, y) => x + y.ch * y.val, 0) / w : 0, val: w } }).sort((a, b) => b.val - a.val) }, [d])
@@ -352,13 +310,8 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
         <button className={'ib sq' + (onlyFav ? ' on' : '')} onClick={() => setOnlyFav(!onlyFav)} aria-label={h.favOnly}>{onlyFav ? '★' : '☆'}</button></div>
       <div className="chips">{(['liquid', 'gainers', 'losers', 'az'] as const).map(k => <button key={k} className={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{t[k]}</button>)}</div>
       <div className="chips"><button className={!sec ? 'on' : ''} onClick={() => setSec('')}>{t.all}</button>{secs.map(s => <button key={s} className={sec === s ? 'on' : ''} onClick={() => setSec(s)}>{secLabel(s, lang)}</button>)}</div>
-      {(sort === 'gainers' || sort === 'losers') && d.boards && !sec && !onlyFav ? <>
-        <BoardNote s={d.boards.session} readAt={d.boards.readAt || d.boards.fetchedAt} partial={d.boards.partial} fromFile={d.boards.fromOfficial} lang={lang} />
-        <Sec title={t.mainMkt} />
-        <div className="card flush">{boardRows(d, sort === 'gainers' ? d.boards.main?.gainers : d.boards.main?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div>
-        <Sec title={t.smeBoard} />
-        <div className="card flush">{boardRows(d, sort === 'gainers' ? d.boards.sme?.gainers : d.boards.sme?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div>
-      </> : <><FeedNote lang={lang} rows={rows} at={d.updated} delayed={t.delayed} boardAt={d.boards && rows.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} /><div className="card flush">{onlyFav && !rows.length ? <p className="empty">{t.nofav}</p> : rows.slice(0, lim).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div></>}
+      <FeedNote lang={lang} rows={rows} at={d.updated} delayed={t.delayed} boardAt={d.boards && rows.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} />
+      <div className="card flush">{onlyFav && !rows.length ? <p className="empty">{t.nofav}</p> : rows.slice(0, lim).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div>
       {rows.length > lim && <button className="btn wide" onClick={() => setLim(lim + 60)}>{lang === 'ar' ? 'عرض المزيد' : 'Show more'} ({rows.length - lim})</button>}</>}</>
 }
 
