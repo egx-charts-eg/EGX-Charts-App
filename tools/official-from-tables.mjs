@@ -20,13 +20,11 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, 'egx-official.json');
 
-// The name the exchange prints against the ticker we publish. Longest match wins, on a normalised name.
+// The name the exchange prints against the ticker we publish. Longest match wins, on a normalised name. Every entry here
+// is confirmed on the name itself: International Agricultural Products matches names.json exactly and its last close
+// 15.83 equals the P.C. 15.830 the exchange prints for it.
 const ALIAS = {
- // Confirmed against names.json and against the exchange's own P.C. for that name: IFAP's name matches exactly and its
- // last close 15.83 equals the P.C. 15.830; COPR is the only row whose last close is 0.487, the P.C. the exchange prints
- // for Copper, and names.json carries no name for COPR, so the ticker agrees with the printed name and the price.
  'international agricultural products': 'IFAP',
- 'copper for commercial investment': 'COPR',
   'rekaz financial holding': 'RKAZ',
   'international business corporation': 'IBCT',
   'barbary investment group': 'BIGP',
@@ -74,13 +72,28 @@ const PENDING = {
   'egyptians real estate fund certificates': 'This is a fund certificate the exchange prints on the main board. It has no row in our universe, so it carries no ticker and appears in no list until the instrument itself is confirmed',
 };
 
+// A name mapped on a price match rather than on its own name. One such match is a guess that a single old agreement
+// makes plausible, not a fact, so it is re-checked on every read and falls back to parked the moment our own price for
+// the ticker stops agreeing with the P.C. the exchange prints against that name. A ticker that stays wrong quietly is
+// worse than one that never mapped.
+const PRICE_ONLY = {
+ 'copper for commercial investment': {
+  t: 'COPR',
+  why: 'mapped on price, not on its name: names.json carries no name for COPR, and COPR was the only row whose last close 0.487 equalled the P.C. the exchange prints against Copper For Commercial Investment & Real Estate Development',
+  tolPct: 10,
+ },
+};
+
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim();
 const tickerFor = (name) => {
   const n = norm(name);
   const hits = Object.entries(ALIAS).filter(([k]) => n.startsWith(k));
   if (hits.length === 0) {
     const pending = Object.keys(PENDING).find((k) => n.startsWith(k));
-    return pending ? { t: null, pending: PENDING[pending] } : { t: null };
+    if (pending) return { t: null, pending: PENDING[pending] };
+    const po = Object.keys(PRICE_ONLY).find((k) => n.startsWith(k));
+    if (po) return { t: PRICE_ONLY[po].t, priceOnly: PRICE_ONLY[po] };
+    return { t: null };
   }
   if (hits.length > 1) return { t: null, ambiguous: hits.map(([k, v]) => `${k}->${v}`).join(', ') };
   return { t: hits[0][1] };
@@ -88,6 +101,18 @@ const tickerFor = (name) => {
 const num = (s) => {
   const t = String(s || '').replace(/,/g, '').replace(/%/g, '').trim();
   return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+};
+// Our own last close for a ticker, from the published series the site already carries. Used only to re-check a mapping
+// that rests on a price match.
+const DATA = path.join(HERE, '..', 'public', 'data');
+const ourClose = (t) => {
+  try {
+    const bars = JSON.parse(fs.readFileSync(path.join(DATA, 'h', `${t}.json`), 'utf8'));
+    const bar = Array.isArray(bars) ? bars[bars.length - 1] : null;
+    if (!Array.isArray(bar) || !bar.length) return null;
+    const v = Number(bar.length >= 6 ? bar[4] : bar[bar.length - 1]);
+    return Number.isFinite(v) && v > 0 ? v : null;
+  } catch { return null; }
 };
 const cairoToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 // The exchange fills both boards as names trade, so a read taken during the session is short by design. The close read
@@ -143,6 +168,19 @@ function rowsOf(tables) {
       if (trades !== null) rec.trades = trades;
       if (mc !== null) rec.mc = mc;
       if (rights) rec.rights = true;
+      if (tk.priceOnly) {
+        const mine = ourClose(tk.priceOnly.t);
+        if (mine && pc > 0) {
+          const gap = Math.abs(mine - pc) / pc * 100;
+          rec.priceCheck = { ticker: tk.priceOnly.t, ourClose: mine, printedPc: pc, gapPct: +gap.toFixed(2), tolPct: tk.priceOnly.tolPct };
+          if (gap > tk.priceOnly.tolPct) {
+            tk.t = null;
+            rec.pending = `${tk.priceOnly.why}; this read prints P.C. ${pc} against our own last close ${mine} for ${tk.priceOnly.t}, ${gap.toFixed(2)}% apart against a ${tk.priceOnly.tolPct}% tolerance, so the price match no longer holds and it carries no ticker until it is settled`;
+          }
+        } else {
+          rec.priceCheck = { ticker: tk.priceOnly.t, ourClose: null, printedPc: pc, note: 'our own price for the ticker was not available, so the price match could not be re-checked' };
+        }
+      }
       if (tk.pending) rec.pending = tk.pending;
       if (tk.ambiguous) rec.ambiguous = tk.ambiguous;
       rec._t = tk.t;
@@ -176,62 +214,82 @@ const readTables = (f) => {
   return j;
 };
 
-const main = rowsOf(readTables(files[0]));
-const sme = rowsOf(readTables(files[1]));
+const mainAll = rowsOf(readTables(files[0]));
+const smeAll = rowsOf(readTables(files[1]));
+// A row with no ticker is never published. The site shows the names it can price; a placeholder like NO-TICKER on a
+// visitor's board is worse than a shorter list. The row is kept in the file with its numbers and the reason it was held
+// back, so the shortfall is visible and accounted for instead of silent.
+const parkedReason = (r) => r.pending || r.ambiguous || (r.rights ? 'a rights or subscription line, not the share itself' : null);
+const main = mainAll.filter((r) => r._t);
+const sme = smeAll.filter((r) => r._t);
 const gain = main.filter((r) => r.chg > 0).sort((a, b) => b.chg - a.chg).slice(0, 5);
 const lose = main.filter((r) => r.chg < 0).sort((a, b) => a.chg - b.chg).slice(0, 5);
+const publishedRows = new Set([...gain, ...lose, ...sme]);
+const parkedOf = (rows, board) => rows.filter((r) => !r._t).map((r) => ({ name: r.name, board, pc: r.pc, close: r.close, chg: r.chg, reason: parkedReason(r) || 'no ticker and no recorded reason' }));
+const parked = [...parkedOf(mainAll, 'main'), ...parkedOf(smeAll, 'sme')];
+const mainUnlisted = main.filter((r) => !publishedRows.has(r)).length;
 
 const problems = [];
 const session = sessionArg || cairoToday();
 if (!/^\d{4}-\d{2}-\d{2}$/.test(session)) problems.push(`session ${session} is not a date`);
 if (!sessionArg && session !== cairoToday()) problems.push(`session ${session} is not today in Cairo`);
 const closed = cairoMinutes() >= CLOSE_READ;
-if (main.length < 2) problems.push(`main board has ${main.length} rows, expected the exchange's ten (five up, five down)`);
+if (mainAll.length < 2) problems.push(`main board has ${mainAll.length} rows, expected the exchange's ten (five up, five down)`);
 if (gain.length < 1 || lose.length < 1) problems.push(`main board split ${gain.length} up and ${lose.length} down, expected at least one each`);
 if (closed) {
-  if (main.length < 10) problems.push(`close read: main board has ${main.length} rows, expected the exchange's ten`);
-  if (gain.length !== 5) problems.push(`close read: main gainers ${gain.length}, expected 5`);
-  if (lose.length !== 5) problems.push(`close read: main losers ${lose.length}, expected 5`);
+  if (mainAll.length < 10) problems.push(`close read: main board has ${mainAll.length} rows, expected the exchange's ten`);
+  if (gain.length + parked.filter((p) => p.board === 'main').length < 5) problems.push(`close read: main gainers ${gain.length} with ${parked.filter((p) => p.board === 'main').length} held back, expected five of each`);
+  if (lose.length + parked.filter((p) => p.board === 'main').length < 5) problems.push(`close read: main losers ${lose.length} with ${parked.filter((p) => p.board === 'main').length} held back, expected five of each`);
   if (oddShapes.length) problems.push(`a board table arrived in a shape this parser does not know: ${oddShapes.join(', ')} cells per row, so those rows were not read`);
-if (sme.length < 10) problems.push(`close read: sme board has ${sme.length} rows, expected the whole board`);
-} else if (sme.length < 1) problems.push('sme board is empty');
+  if (smeAll.length < 10) problems.push(`close read: sme board has ${smeAll.length} rows, expected the whole board`);
+} else if (smeAll.length < 1) problems.push('sme board is empty');
 // A read taken before the close may be short; it says so, carries its own row count, and can never replace a longer
 // read of the same session. It also never counts as evidence that a name is absent from a board.
-const partial = !closed && (main.length < 10 || gain.length !== 5 || lose.length !== 5 || sme.length < 10);
-const all = [...gain, ...lose, ...sme];
-const unmapped = all.filter((r) => !r._t && !r.rights && !r.pending).map((r) => r.name);
-if (unmapped.length) problems.push(`names with no ticker: ${unmapped.join(' | ')}`);
+const partial = !closed && (mainAll.length < 10 || gain.length + lose.length < 10 || smeAll.length < 10);
+const all = [...mainAll, ...smeAll];
+// A held-back row is allowed. A row that vanished with nothing recorded about it is not: the count and the pending list
+// have to account for every row the exchange printed, and an unexplained gap still blocks the read.
+const unexplained = all.filter((r) => !r._t && !parkedReason(r)).map((r) => r.name);
+if (unexplained.length) problems.push(`names with no ticker and no recorded reason: ${unexplained.join(' | ')}`);
 const ambiguous = all.filter((r) => r.ambiguous).map((r) => `${r.name} (${r.ambiguous})`);
 if (ambiguous.length) problems.push(`names that match more than one ticker, refusing to guess: ${ambiguous.join(' | ')}`);
+const accountedSme = sme.length + parkedOf(smeAll, 'sme').length;
+if (accountedSme !== smeAll.length) problems.push(`sme board: ${smeAll.length} rows read, ${sme.length} published and ${accountedSme - sme.length} held back do not add up`);
+const accountedMain = gain.length + lose.length + mainUnlisted + parkedOf(mainAll, 'main').length;
+if (accountedMain !== mainAll.length) problems.push(`main board: ${mainAll.length} rows read, ${gain.length} gainers + ${lose.length} losers + ${mainUnlisted} unlisted + ${parkedOf(mainAll, 'main').length} held back do not add up`);
 const dupTicker = {};
 for (const r of all) if (r._t) dupTicker[r._t] = (dupTicker[r._t] || 0) + 1;
 const doubled = Object.entries(dupTicker).filter(([, c]) => c > 1).map(([t]) => t);
 if (doubled.length) problems.push(`one ticker claimed by more than one board name: ${doubled.join(', ')}`);
-for (const r of [...gain, ...lose, ...sme]) {
+for (const r of all) {
   if (!(r.pc > 0) || !(r.close > 0)) problems.push(`${r.name}: previous close ${r.pc}, close ${r.close}`);
   // The row has to agree with itself: the exchange prints the percent, and it has to be the close against its own P.C.
   const want = +(((r.close / r.pc) - 1) * 100).toFixed(2);
   if (Math.abs(want - r.chg) > 0.05) problems.push(`${r.name}: percent ${r.chg} against ${r.pc} to ${r.close} reads ${want}, the row does not agree with itself`);
 }
-const names = new Set([...gain, ...lose, ...sme].map((r) => norm(r.name)));
-if (names.size !== gain.length + lose.length + sme.length) problems.push('a name appears twice across the two boards');
+const names = new Set(all.map((r) => norm(r.name)));
+if (names.size !== all.length) problems.push('a name appears twice across the two boards');
 
 const out = {
   session,
   fetchedAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
   readBy: 'cloud browser, egx.com.eg',
   sources: { main: 'https://www.egx.com.eg/en/Top_GL.aspx', sme: 'https://www.egx.com.eg/en/NILEX.aspx' },
-  note: 'Main board: the exchange publishes its top five gainers and top five losers on Top_GL.aspx. SME board: NILEX.aspx carries the whole board. Every value is read from those pages; nothing is computed.' + (partial ? ' This read was taken during the session, so it carries only the names that have traded so far; the row count and the read time are in this file and the site labels the lists as partial.' : ''),
+  note: 'Main board: the exchange publishes its top five gainers and top five losers on Top_GL.aspx. SME board: NILEX.aspx carries the whole board. Every value is read from those pages; nothing is computed. A board row whose name has no confirmed ticker is held back from the lists and recorded under pending with the reason, so the row counts account for it.' + (partial ? ' This read was taken during the session, so it carries only the names that have traded so far; the row count and the read time are in this file and the site labels the lists as partial.' : ''),
   partial,
-  rowCount: { main: main.length, gainers: gain.length, losers: lose.length, sme: sme.length },
+  // Every row the read parsed, the ones published, and the ones held back with their reason: a reader can check that
+  // nothing went missing between the exchange's table and the site.
+  rowCount: { main: mainAll.length, gainers: gain.length, losers: lose.length, sme: sme.length, unlisted: mainUnlisted, pending: parked.length },
   main: { gainers: gain.map(clean), losers: lose.map(clean) },
   sme: sme.map(clean),
+  pending: parked,
 };
 
-console.log(`official: session ${session}, main ${main.length} rows (${gain.length} up, ${lose.length} down), sme ${sme.length} rows`);
+console.log(`official: session ${session}, main ${mainAll.length} rows read (${gain.length} up, ${lose.length} down published), sme ${smeAll.length} rows read, ${sme.length} published, ${parked.length} held back`);
 console.log(`official: main gainers ${gain.map((r) => `${r._t} ${r.close} ${r.chg}`).join(' | ')}`);
 console.log(`official: main losers  ${lose.map((r) => `${r._t} ${r.close} ${r.chg}`).join(' | ')}`);
-console.log(`official: sme names    ${sme.map((r) => r._t || (r.rights ? 'RIGHTS' : 'NO-TICKER')).join(' ')}`);
+console.log(`official: sme names    ${sme.map((r) => r._t).join(' ')}`);
+for (const p of parked) console.log(`official: held back ${p.board} ${p.name} (P.C. ${p.pc}, close ${p.close}): ${p.reason}`);
 if (problems.length) {
   for (const p of problems) console.error('official: FAIL ' + p);
   console.error('official: nothing written, tools/egx-official.json left as it was');
@@ -243,8 +301,9 @@ if (!write) { console.log('official: checks passed, dry run only (add --write to
 try {
   const prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
   if (prev && prev.session === session) {
-    const before = prev.rowCount ? (prev.rowCount.gainers || 0) + (prev.rowCount.losers || 0) + (prev.rowCount.sme || 0) : ((prev.main && prev.main.gainers) || []).length + ((prev.main && prev.main.losers) || []).length + (prev.sme || []).length;
-    const now = gain.length + lose.length + sme.length;
+    const rowsIn = (f) => (f.rowCount ? (f.rowCount.main || 0) + (f.rowCount.sme || 0) : (((f.main && f.main.gainers) || []).length + ((f.main && f.main.losers) || []).length + (f.sme || []).length));
+    const before = rowsIn(prev);
+    const now = mainAll.length + smeAll.length;
     if (now < before) { console.error(`official: FAIL this read carries ${now} rows and the file already holds ${before} for ${session}; a shorter read never replaces a longer one`); process.exit(1); }
   }
 } catch { /* no file yet, nothing to compare */ }
