@@ -44,6 +44,13 @@ const ALIAS = {
   'rowad tourism': 'ROTO',
   'egyptian real estate group': 'AREH',
   'egyptian iron & steel': 'IRON',
+  'iron and steel for mines and quarries': 'ISMQ',
+  'lotus for agricultural investments and development': 'LUTS',
+  'asec company for mining': 'ASCM',
+  'cairo for investment and real estate developments': 'CIRA',
+  'rubex international': 'RUBX',
+  'taaleem management services': 'TALM',
+  'm b engineering': 'MBEG',
 };
 
 // A board name we know is a real listed company but whose ticker is not confirmed against the exchange yet. It is
@@ -52,6 +59,7 @@ const ALIAS = {
 // company's price on another's row. That is the class of error this table must not be able to make again.
 const PENDING = {
   'novida for investment and technology': 'Novida is on the SME board; its ticker is being confirmed against the exchange, so it carries no ticker and appears in no list',
+  'egyptians real estate fund certificates': 'This is a fund certificate the exchange prints on the main board. It has no row in our universe, so it carries no ticker and appears in no list until the instrument itself is confirmed',
 };
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim();
