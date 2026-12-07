@@ -76,7 +76,7 @@ export default function App() {
       if (!fb) { try { const st = await get('data/market.json'), m = new Map(st.rows.map(r => [r.t, r])); freshSess = cairoDay(d.updated) > cairoDay(st.updated) && d.rows.some(r => { const x = m.get(r.t); return !!x && (r.v !== x.v || r.h !== x.h || r.o !== x.o) }); // The published snapshot is the classified list and the priced list. A row the worker returns that we have not
 // classified is dropped rather than shown unclassified, and the price the app displays is the close of the
 // stock's own daily bar, which is what its chart draws and what the reference platforms quote.
-        d = { ...d, rows: d.rows.filter(r => m.has(r.t)).map(r => { const x = m.get(r.t); return x ? { ...r, ...(!freshSess && x.p > 0 ? { p: x.p } : {}), ...(x.lastClose != null ? { lastClose: x.lastClose } : {}), ...(x.lastDate ? { lastDate: x.lastDate } : {}), ...(x.perf !== undefined ? { perf: x.perf } : {}), ...(x.chartWarn ? { chartWarn: x.chartWarn } : {}), ...(x.chartWarnDate ? { chartWarnDate: x.chartWarnDate } : {}), ...(x.profile ? { profile: x.profile } : {}), ...(x.board ? { board: x.board } : {}) } : r }) } } catch { /* static optional */ } }
+        d = { ...d, rows: d.rows.filter(r => m.has(r.t)).map(r => { const x = m.get(r.t); return x ? { ...r, ...(!freshSess && x.p > 0 ? { p: x.p } : {}), ...(x.lastClose != null ? { lastClose: x.lastClose } : {}), ...(x.lastDate ? { lastDate: x.lastDate } : {}), ...(x.perf !== undefined ? { perf: x.perf } : {}), ...(x.chartWarn ? { chartWarn: x.chartWarn } : {}), ...(x.chartWarnDate ? { chartWarnDate: x.chartWarnDate } : {}), ...(x.profile ? { profile: x.profile } : {}), ...(x.board ? { board: x.board } : {}), ...(x.official ? { official: true, officialSrc: x.officialSrc, pcOfficial: x.pcOfficial } : {}) } : r }) } } catch { /* static optional */ } }
       // Own previous close per ticker: every percent change is today's price against that close, so the
       // gainers and losers always agree with the percent shown on each row. Falls back to the feed flags if missing.
       try {
@@ -350,4 +350,4 @@ function Trades({ d, t, lang, trades, setTrades, open }: { d: Data; t: Record<st
       <button className="btn" onClick={e => { e.stopPropagation(); setTrades(a => a.filter((_, j) => j !== i)) }}>✕</button></div> })}
     {!!trades.length && <div className="lbl"><b>{t.pl}</b><b className={tot >= 0 ? 'up' : 'dn'} dir="ltr">{fmt(tot)} {t.egp}</b></div>}
     <p className="note">{lang === 'ar' ? 'محفوظ على جهازك فقط.' : 'Saved on this device only.'}</p></div>
-    }
+  }
