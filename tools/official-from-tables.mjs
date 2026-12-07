@@ -297,7 +297,9 @@ const smeAll = rowsOf(readTables(files[1]));
 // untracked, and it is not linked to a stock page. It is never dropped, and no placeholder word stands in for a name.
 // The reason it carries no ticker is kept in the pending list for our own records.
 const parkedReason = (r) => r.pending || r.ambiguous || (r.rights ? 'a rights or subscription line, not the share itself' : null);
-const entry = (r) => (r._t ? { t: r._t, name: r.name, close: r.close, chg: r.chg } : { untracked: true, name: r.name, close: r.close, chg: r.chg });
+// The P.C. the row was ranked from travels with the row: the gate re-derives every printed percent from its own P.C.
+// and close, so a row without one cannot be checked and blocks the publish.
+const entry = (r) => (r._t ? { t: r._t, name: r.name, pc: r.pc, close: r.close, chg: r.chg } : { untracked: true, name: r.name, close: r.close, chg: r.chg });
 const gain = mainAll.filter((r) => r.chg > 0).sort((a, b) => b.chg - a.chg).slice(0, 5).map(entry);
 const lose = mainAll.filter((r) => r.chg < 0).sort((a, b) => a.chg - b.chg).slice(0, 5).map(entry);
 const sme = smeAll.map(entry);
