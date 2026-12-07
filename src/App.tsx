@@ -156,7 +156,7 @@ export default function App() {
       </>}
     </div>
     <nav className="tabs">{tabs.map(([k, i, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)}><NavIco k={i} /><span>{l}</span></button>)}</nav>
-    {sel && <Detail updated={data?.updated} askAi={(s, auto) => { setCsym(s); setSel(null); setTab('chat'); if (auto) setAuto({ s, n: Date.now() }) }} r={data?.rows.find(y => y.t === sel.t) || sel} t={t} lang={lang} fav={favs.includes(sel.t)} toggleFav={() => toggle(sel.t)} addAlert={(a) => { setAlerts(x => [...x, a]); try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission() } catch {} }} close={() => setSel(null)} addTrade={(tr) => { setTrades(x => [...x, tr]); setSel(null); go('more', 'trades') }} />}
+    {sel && <Detail updated={data?.updated} askAi={(s, auto) => { setCsym(s); setSel(null); setTab('chat'); if (auto) setAuto({ s, n: Date.now() }) }} r={(() => { const base = data?.rows.find(y => y.t === sel.t) || sel; const b = boardFor(data?.boards, base.t); return b && b.close > 0 ? { ...base, p: b.close, ch: b.chg, boardAt: b.at, official: true } : base })()} t={t} lang={lang} fav={favs.includes(sel.t)} toggleFav={() => toggle(sel.t)} addAlert={(a) => { setAlerts(x => [...x, a]); try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission() } catch {} }} close={() => setSel(null)} addTrade={(tr) => { setTrades(x => [...x, tr]); setSel(null); go('more', 'trades') }} />}
   </>
 }
 
@@ -240,6 +240,23 @@ const FeedNote = ({ lang, rows, at, delayed }: { lang: string; rows: Row[]; at?:
   const d0 = ms ? new Date(ms) : (at && isFinite(Date.parse(at)) ? new Date(at) : null)
   const tm = d0 ? d0.toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : ''
   return <p className="note px">{lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed'}{tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : ''} · {delayed}</p>
+}
+// One session, one board price. The stock page used to take its price from the published market snapshot and its read
+// time from the board block inside prevclose.json, while the lists on Home took both from the board file the app fetches
+// itself. Those are two different reads of the exchange, minutes apart, so the same stock could show two closes and two
+// read times on one screen. The detail page now takes its board numbers and their read time from the same read the lists
+// use, and falls back to the row only when the stock is not on a board at all.
+const boardFor = (b: Boards | null | undefined, t: string): { close: number; chg: number; at?: string } | null => {
+  if (!b) return null
+  const at = b.readAt || b.fetchedAt
+  for (const side of [b.main, b.sme]) for (const list of [side?.gainers, side?.losers]) for (const e of list || []) {
+    if (typeof e !== 'string') continue
+    const [s, chs, cls] = e.split(' ')
+    if (s !== t) continue
+    const close = Number(cls), chg = Number(chs)
+    return { close: isFinite(close) ? close : 0, chg: isFinite(chg) ? chg : 0, at }
+  }
+  return null
 }
 const boardRows = (d: Data, list?: BoardEntry[]): Row[] => {
   if (!list || !list.length) return []
@@ -383,4 +400,4 @@ function Trades({ d, t, lang, trades, setTrades, open }: { d: Data; t: Record<st
       <button className="btn" onClick={e => { e.stopPropagation(); setTrades(a => a.filter((_, j) => j !== i)) }}>✕</button></div> })}
     {!!trades.length && <div className="lbl"><b>{t.pl}</b><b className={tot >= 0 ? 'up' : 'dn'} dir="ltr">{fmt(tot)} {t.egp}</b></div>}
     <p className="note">{lang === 'ar' ? 'محفوظ على جهازك فقط.' : 'Saved on this device only.'}</p></div>
-    }
+}
