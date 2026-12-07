@@ -127,16 +127,25 @@ const pcByVal = () => {
   if (_pcByVal !== null) return _pcByVal;
   try {
     const pc = JSON.parse(fs.readFileSync(path.join(DATA, 'prevclose.json'), 'utf8'));
-    const c = pc && pc.close;
-    if (!c || typeof c !== 'object') { _pcByVal = false; return false; }
+    // prev holds the raw previous close and basis the adjusted one; either can be the number the exchange prints as P.C.
+    // The close block is not a previous close at all, it is the price the app is showing, so matching a printed P.C.
+    // against it resolved the wrong ticker or none. prev is the map to use, and basis only stands in for a name that
+    // has no prev, so a corporate-action name is indexed once, by the number the exchange would print for it.
+    const prevMap = pc && pc.prev, basisMap = pc && pc.basis;
+    if ((!prevMap || typeof prevMap !== 'object') && (!basisMap || typeof basisMap !== 'object')) { _pcByVal = false; return false; }
     const m = new Map();
-    for (const [t, v] of Object.entries(c)) {
-      const n = Number(v);
-      if (!Number.isFinite(n) || n <= 0) continue;
-      const k = n.toFixed(3);
-      if (!m.has(k)) m.set(k, []);
-      m.get(k).push(t);
-    }
+    const put = (src, onlyMissing) => {
+      for (const [t, v] of Object.entries(src || {})) {
+        if (onlyMissing && Object.prototype.hasOwnProperty.call(prevMap || {}, t)) continue;
+        const n = Number(v);
+        if (!Number.isFinite(n) || n <= 0) continue;
+        const k = n.toFixed(3);
+        if (!m.has(k)) m.set(k, []);
+        if (!m.get(k).includes(t)) m.get(k).push(t);
+      }
+    };
+    put(prevMap, false);
+    put(basisMap, true);
     _pcByVal = m;
     return m;
   } catch { _pcByVal = false; return false; }
