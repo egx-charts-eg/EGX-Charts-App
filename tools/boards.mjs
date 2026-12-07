@@ -394,6 +394,14 @@ for (const o of flat) {
  else barFix.push(`${o.t} bar ${day} close ${close} -> ${o.pc} (exchange P.C.)`);
 }
 
+// The softer rule above corrects the bar instead of blocking, so the correction count is the alarm that says the series
+// feed is drifting: how many listed names needed the exchange's number written over ours, and the worst gap. More than
+// a third of the listed names is a feed problem worth saying out loud, without stopping the publish.
+const listedNames = flat.filter((o) => o.t && typeof o.pc === 'number' && o.pc > 0).length;
+const worstGap = barOverruled.map((x) => Number((x.match(/gap ([0-9.]+)%/) || [])[1] || 0)).sort((a, b) => b - a)[0] || 0;
+const drift = { listed: listedNames, corrected: barOverruled.length, worstPct: +worstGap.toFixed(2), flagged: listedNames > 0 && barOverruled.length / listedNames > 1 / 3 };
+console.log(`boards: series close corrected from the exchange P.C. on ${barOverruled.length} of ${listedNames} listed names, worst gap ${worstGap.toFixed(2)}%${drift.flagged ? ' | DRIFT: more than a third of the listed names needed correcting, our series feed is drifting' : ''}`);
+
 const fmt = (o) => `${o.t} ${o.chg.toFixed(3)}`;
 const detail = (o) => ({ t: o.t, ch: o.chg, p: o.close, pc: o.pc, board: o.board, src: 'egx' });
 const byDesc = (a, b) => b.chg - a.chg;
@@ -424,7 +432,7 @@ prev.egxOfficial = {
  session, fetchedAt: off.fetchedAt || null, names: flat.filter((o) => o.t).length,
  mainNames: flat.filter((o) => o.board === 'main' && o.t).length,
  smeNames: flat.filter((o) => o.board === 'sme' && o.t).length,
- applied, missing, changed, barFix, barOverruled, barSkip,
+ applied, missing, changed, barFix, barOverruled, barSkip, drift,
 };
 
 wr('market.json', market);
