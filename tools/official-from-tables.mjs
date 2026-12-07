@@ -283,18 +283,20 @@ const readTables = (f) => {
 
 const mainAll = rowsOf(readTables(files[0]));
 const smeAll = rowsOf(readTables(files[1]));
-// A row with no ticker is never published. The site shows the names it can price; a placeholder like NO-TICKER on a
-// visitor's board is worse than a shorter list. The row is kept in the file with its numbers and the reason it was held
-// back, so the shortfall is visible and accounted for instead of silent.
+// The board list has to be complete: five and five on the main board, every row the exchange prints on the SME board.
+// A row whose ticker we do not carry is published with the exchange's printed name, its price and its percent, flagged
+// untracked, and it is not linked to a stock page. It is never dropped, and no placeholder word stands in for a name.
+// The reason it carries no ticker is kept in the pending list for our own records.
 const parkedReason = (r) => r.pending || r.ambiguous || (r.rights ? 'a rights or subscription line, not the share itself' : null);
-const main = mainAll.filter((r) => r._t);
-const sme = smeAll.filter((r) => r._t);
-const gain = main.filter((r) => r.chg > 0).sort((a, b) => b.chg - a.chg).slice(0, 5);
-const lose = main.filter((r) => r.chg < 0).sort((a, b) => a.chg - b.chg).slice(0, 5);
-const publishedRows = new Set([...gain, ...lose, ...sme]);
-const parkedOf = (rows, board) => rows.filter((r) => !r._t).map((r) => ({ name: r.name, board, pc: r.pc, close: r.close, chg: r.chg, reason: parkedReason(r) || 'no ticker and no recorded reason' }));
-const parked = [...parkedOf(mainAll, 'main'), ...parkedOf(smeAll, 'sme')];
-const mainUnlisted = main.filter((r) => !publishedRows.has(r)).length;
+const entry = (r) => (r._t ? { t: r._t, name: r.name, close: r.close, chg: r.chg } : { untracked: true, name: r.name, close: r.close, chg: r.chg });
+const gain = mainAll.filter((r) => r.chg > 0).sort((a, b) => b.chg - a.chg).slice(0, 5).map(entry);
+const lose = mainAll.filter((r) => r.chg < 0).sort((a, b) => a.chg - b.chg).slice(0, 5).map(entry);
+const sme = smeAll.map(entry);
+const all = [...mainAll, ...smeAll];
+const parked = [
+  ...mainAll.filter((r) => !r._t).map((r) => ({ r, board: 'main' })),
+  ...smeAll.filter((r) => !r._t).map((r) => ({ r, board: 'sme' })),
+].map(({ r, board }) => ({ name: r.name, board, pc: r.pc, close: r.close, chg: r.chg, reason: parkedReason(r) || 'no ticker and no recorded reason' }));
 
 const problems = [];
 const session = sessionArg || cairoToday();
@@ -305,25 +307,23 @@ if (mainAll.length < 2) problems.push(`main board has ${mainAll.length} rows, ex
 if (gain.length < 1 || lose.length < 1) problems.push(`main board split ${gain.length} up and ${lose.length} down, expected at least one each`);
 if (closed) {
   if (mainAll.length < 10) problems.push(`close read: main board has ${mainAll.length} rows, expected the exchange's ten`);
-  if (gain.length + parked.filter((p) => p.board === 'main').length < 5) problems.push(`close read: main gainers ${gain.length} with ${parked.filter((p) => p.board === 'main').length} held back, expected five of each`);
-  if (lose.length + parked.filter((p) => p.board === 'main').length < 5) problems.push(`close read: main losers ${lose.length} with ${parked.filter((p) => p.board === 'main').length} held back, expected five of each`);
+  if (gain.length !== 5) problems.push(`close read: main gainers ${gain.length}, expected 5`);
+  if (lose.length !== 5) problems.push(`close read: main losers ${lose.length}, expected 5`);
   if (oddShapes.length) problems.push(`a board table arrived in a shape this parser does not know: ${oddShapes.join(', ')} cells per row, so those rows were not read`);
   if (smeAll.length < 10) problems.push(`close read: sme board has ${smeAll.length} rows, expected the whole board`);
 } else if (smeAll.length < 1) problems.push('sme board is empty');
 // A read taken before the close may be short; it says so, carries its own row count, and can never replace a longer
 // read of the same session. It also never counts as evidence that a name is absent from a board.
-const partial = !closed && (mainAll.length < 10 || gain.length + lose.length < 10 || smeAll.length < 10);
-const all = [...mainAll, ...smeAll];
-// A held-back row is allowed. A row that vanished with nothing recorded about it is not: the count and the pending list
-// have to account for every row the exchange printed, and an unexplained gap still blocks the read.
-const unexplained = all.filter((r) => !r._t && !parkedReason(r)).map((r) => r.name);
-if (unexplained.length) problems.push(`names with no ticker and no recorded reason: ${unexplained.join(' | ')}`);
+const partial = !closed && (mainAll.length < 10 || gain.length < 5 || lose.length < 5 || smeAll.length < 10);
+// Every row the exchange printed is published, so nothing can go missing silently. An untracked row still has to be a
+// real row: a name, a positive price and the reason it has no ticker, recorded for our own records.
+for (const e of [...gain, ...lose, ...sme]) {
+  if (e.untracked && !(e.name && e.close > 0)) problems.push(`an untracked board row arrived without a name or a price: ${JSON.stringify(e)}`);
+}
+const noReason = parked.filter((p) => !p.reason || p.reason === 'no ticker and no recorded reason');
+if (noReason.length) problems.push(`untracked rows with no recorded reason: ${noReason.map((p) => p.name).join(' | ')}`);
 const ambiguous = all.filter((r) => r.ambiguous).map((r) => `${r.name} (${r.ambiguous})`);
 if (ambiguous.length) problems.push(`names that match more than one ticker, refusing to guess: ${ambiguous.join(' | ')}`);
-const accountedSme = sme.length + parkedOf(smeAll, 'sme').length;
-if (accountedSme !== smeAll.length) problems.push(`sme board: ${smeAll.length} rows read, ${sme.length} published and ${accountedSme - sme.length} held back do not add up`);
-const accountedMain = gain.length + lose.length + mainUnlisted + parkedOf(mainAll, 'main').length;
-if (accountedMain !== mainAll.length) problems.push(`main board: ${mainAll.length} rows read, ${gain.length} gainers + ${lose.length} losers + ${mainUnlisted} unlisted + ${parkedOf(mainAll, 'main').length} held back do not add up`);
 const dupTicker = {};
 for (const r of all) if (r._t) dupTicker[r._t] = (dupTicker[r._t] || 0) + 1;
 const doubled = Object.entries(dupTicker).filter(([, c]) => c > 1).map(([t]) => t);
@@ -342,21 +342,22 @@ const out = {
   fetchedAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
   readBy: 'cloud browser, egx.com.eg',
   sources: { main: 'https://www.egx.com.eg/en/Top_GL.aspx', sme: 'https://www.egx.com.eg/en/NILEX.aspx' },
-  note: 'Main board: the exchange publishes its top five gainers and top five losers on Top_GL.aspx. SME board: NILEX.aspx carries the whole board. Every value is read from those pages; nothing is computed. A board row whose name has no confirmed ticker is held back from the lists and recorded under pending with the reason, so the row counts account for it.' + (partial ? ' This read was taken during the session, so it carries only the names that have traded so far; the row count and the read time are in this file and the site labels the lists as partial.' : ''),
+  note: 'Main board: the exchange publishes its top five gainers and top five losers on Top_GL.aspx. SME board: NILEX.aspx carries the whole board. Every value is read from those pages; nothing is computed. A board row whose ticker we do not carry is published with the printed name from the exchange and is not linked to a stock page; the reason it has no ticker is recorded under pending.' + (partial ? ' This read was taken during the session, so it carries only the names that have traded so far; the row count and the read time are in this file and the site labels the lists as partial.' : ''),
   partial,
-  // Every row the read parsed, the ones published, and the ones held back with their reason: a reader can check that
-  // nothing went missing between the exchange's table and the site.
-  rowCount: { main: mainAll.length, gainers: gain.length, losers: lose.length, sme: sme.length, unlisted: mainUnlisted, pending: parked.length },
-  main: { gainers: gain.map(clean), losers: lose.map(clean) },
-  sme: sme.map(clean),
+  // Every row the read parsed is published; the untracked ones are counted and carry their reason here, so a reader can
+  // check that nothing went missing between the exchange's table and the site.
+  rowCount: { main: mainAll.length, gainers: gain.length, losers: lose.length, sme: sme.length, untracked: parked.length },
+  main: { gainers: gain, losers: lose },
+  sme,
   pending: parked,
 };
 
-console.log(`official: session ${session}, main ${mainAll.length} rows read (${gain.length} up, ${lose.length} down published), sme ${smeAll.length} rows read, ${sme.length} published, ${parked.length} held back`);
-console.log(`official: main gainers ${gain.map((r) => `${r._t} ${r.close} ${r.chg}`).join(' | ')}`);
-console.log(`official: main losers  ${lose.map((r) => `${r._t} ${r.close} ${r.chg}`).join(' | ')}`);
-console.log(`official: sme names    ${sme.map((r) => r._t).join(' ')}`);
-for (const p of parked) console.log(`official: held back ${p.board} ${p.name} (P.C. ${p.pc}, close ${p.close}): ${p.reason}`);
+const show = (e) => `${e.t || `[untracked] ${e.name}`} ${e.close} ${e.chg}`;
+console.log(`official: session ${session}, main ${mainAll.length} rows read (${gain.length} up, ${lose.length} down published), sme ${smeAll.length} rows read, ${sme.length} published, ${parked.length} untracked`);
+console.log(`official: main gainers ${gain.map(show).join(' | ')}`);
+console.log(`official: main losers  ${lose.map(show).join(' | ')}`);
+console.log(`official: sme names    ${sme.map((e) => e.t || `[untracked] ${e.name}`).join(' ')}`);
+for (const p of parked) console.log(`official: untracked ${p.board} ${p.name} (P.C. ${p.pc}, close ${p.close}): ${p.reason}`);
 if (problems.length) {
   for (const p of problems) console.error('official: FAIL ' + p);
   console.error('official: nothing written, tools/egx-official.json left as it was');
