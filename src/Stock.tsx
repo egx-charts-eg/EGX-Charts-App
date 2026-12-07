@@ -39,7 +39,7 @@ export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, to
     setNh(undefined); fetch('data/nohist.json').then(q => q.ok ? q.json() : null).then(j => setNh((j?.items as NH[] | undefined)?.find(i => i.t === r.t) || null)).catch(() => setNh(null))
     setBars(undefined); setCa(null); setPk(null); setMet(null); setProf(r.profile || null)
     if (!r.profile) fetch(`data/profile/${r.t}.json`).then(q => q.ok ? q.json() : null).then(j => j && typeof j === 'object' && setProf((j.profile || j) as Profile)).catch(() => {})
-    Promise.all([fetch(`data/h/${r.t}.json`).then(q => q.ok ? q.json() : null), fetch('data/prevclose.json').then(q => q.ok ? q.json() : null)]).then(([b, pc]) => { const m = pc && pc.caMeta ? pc.caMeta[r.t] : null; setCa(m || null); setBars(adjBars(b, m)); setBoardAt((pc && pc.boards && pc.boards.fetchedAt) || null) }).catch(() => setBars(null))
+    Promise.all([fetch(`data/h/${r.t}.json`).then(q => q.ok ? q.json() : null), fetch('data/prevclose.json').then(q => q.ok ? q.json() : null)]).then(([b, pc]) => { const m = pc && pc.caMeta ? pc.caMeta[r.t] : null; setCa(m || null); setBars(adjBars(b, m)); setBoardAt(r.boardAt || (pc && pc.boards && pc.boards.fetchedAt) || null) }).catch(() => setBars(null))
     fetch('data/scan.json').then(q => q.json()).then(s => setPk((s.picks as Pick[]).find(p => p.t === r.t) || null)).catch(() => {})
     fetch('data/metrics.json').then(q => q.ok ? q.json() : null).then(o => o?.metrics ? { m: o.metrics[r.t] || null, src: o.source as string | undefined, at: o.asOf as string | undefined } : null).catch(() => null).then(own => { if (own) { setMet(own.m ? { ...own.m, src: own.src, at: own.at } : null); return }
       fetch('data/relay/overview.json').then(q => q.ok ? q.json() : null).then(o => setMet(o?.data?.metrics?.[r.t] || null)).catch(() => {}) })
@@ -165,4 +165,4 @@ function NoHist({ r, nh, lang, t, close, fav, toggleFav }: { r: Row; nh: NH | nu
         <p className="note">{ar ? 'السعر المسجل مرجعي وليس ناتجًا عن عملية تداول. لا توجد أسعار تاريخية لهذا الرمز عند أي مصدر مجاني، لذلك لا يوجد شارت ولا مؤشرات ولا إشارات له.' : 'The recorded price is a reference value, not the result of a trade. No free source has historical prices for this symbol, so it has no chart, indicators or signals.'}</p></div>
       <NewsList lang={lang} limit={8} match={{ t: r.t, ar: r.ar || '' }} title={ar ? 'أخبار السهم' : 'Stock news'} />
     </div></div>
-}
+    }
