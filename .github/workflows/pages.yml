@@ -7,6 +7,11 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    # A data commit is not a code change. The app reads the committed data files at runtime, so a commit that only
+    # touches the data must not rebuild the bundle: it would queue a full pipeline behind a read for no reason.
+    paths-ignore:
+      - 'public/data/**'
+      - 'tools/egx-official.json'
 permissions:
   contents: read
   pages: write
