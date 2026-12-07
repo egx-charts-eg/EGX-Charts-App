@@ -172,12 +172,17 @@ const secKeyEn = (r: Row) => { const a = secKey(r); return SECNAME[a] || SEC_EN[
 const secLabel = (k: string, lang: string) => lang === 'ar' ? (SECAR[k] || k || 'أخرى') : (k || 'Other')
 let _names: Promise<Record<string, Partial<Row>>> | null = null
 const names = (): Promise<Record<string, Partial<Row>>> => _names ||= fetch('data/names.json').then(r => r.json()).then((a: Partial<Row>[]) => Object.fromEntries(a.map(x => [x.t!, x])) as Record<string, Partial<Row>>).catch(() => ({} as Record<string, Partial<Row>>))
+// Some names carry no exchange ticker in our data and the ticker field holds their ISIN. An ISIN printed beside real
+// tickers reads as a broken row, so a row whose ticker is an ISIN is labelled with the company name and the code stays
+// out of sight. We never invent a ticker: where we hold none, the name is the honest label.
+const isinLike = (t?: string) => /^[A-Z]{2}[A-Z0-9]{9}[0-9](-[A-Z]{3})?$/.test(t || '')
 function RowItem({ r, lang, open, fav, toggle }: { r: Row; lang: string; open: (r: Row) => void; fav?: boolean; toggle?: () => void }) {
   // A board row whose ticker we do not carry: the exchange's printed name, its price and its percent, no link, no badge.
   if (r.untracked) return <div className="row"><div className="n"><b>{r.en || r.ar}</b></div><div className="p"><b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b><Pill n={r.ch} /></div></div>
+  const isin = isinLike(r.t)
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
-    <div className="n"><b>{r.t}{r.nt === 1 && <em className="catag">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</em>}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}</b><span>{nm(r, lang)}</span>{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}</div>
+    <div className="n"><b>{isin ? nm(r, lang) : r.t}{r.nt === 1 && <em className="catag">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</em>}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}</b>{!isin && <span>{nm(r, lang)}</span>}{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}</div>
     <div className="p">{r.noData ? <b>—<small> {lang === 'ar' ? 'لا بيانات' : 'no data'}</small></b> : <b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b>}{r.nt !== 1 && !r.noData && <Pill n={r.ch} />}{r.nt === 1 && !r.noData && r.lastDate && <small className="mut">{lang === 'ar' ? 'آخر تداول ' : 'last traded '}{new Date(r.lastDate + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}</small>}{r.src === 'live' && <small className="up">● LIVE</small>}</div></div>
 }
 type RIdx = { symbol: string; nameAr: string; value: number; change: number; changePercent: number }
