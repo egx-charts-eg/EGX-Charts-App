@@ -305,6 +305,9 @@ if (!sessionArg && session !== cairoToday()) problems.push(`session ${session} i
 const closed = cairoMinutes() >= CLOSE_READ;
 if (mainAll.length < 2) problems.push(`main board has ${mainAll.length} rows, expected the exchange's ten (five up, five down)`);
 if (gain.length < 1 || lose.length < 1) problems.push(`main board split ${gain.length} up and ${lose.length} down, expected at least one each`);
+// A board that is not five and five never replaces the previous one, whatever the time of day: a list missing its
+// second name reads as a market with four movers. The read reports the short board and writes nothing.
+if (gain.length !== 5 || lose.length !== 5) problems.push(`main board is ${gain.length} up and ${lose.length} down, and a board that is not five and five does not replace the previous one`);
 if (closed) {
   if (mainAll.length < 10) problems.push(`close read: main board has ${mainAll.length} rows, expected the exchange's ten`);
   if (gain.length !== 5) problems.push(`close read: main gainers ${gain.length}, expected 5`);
