@@ -269,4 +269,11 @@ console.log('gate:', fails.length ? 'FAIL' : 'PASS', '|', pool.length, 'eligible
 console.log('gainers:', (P.gainers || []).join(' | '))
 console.log('losers:', (P.losers || []).join(' | '))
 if (notes.length) { console.log('NOTES (' + (boardPublish ? 'board-sourced publish, the exchange is the arbiter' : 'advisory') + '):'); for (const n of notes) console.log(' ~ ' + n) }
-if (fails.length) { console.log('FAILURES:'); for (const f of fails) console.log(' - ' + f); process.exit(1) }
+// The step log is not readable without admin rights on this repository, but a workflow annotation is. Every failure is
+// emitted as one, so the reason a build refused to publish is visible from the run itself and not only from its exit code.
+if (fails.length) {
+ console.log('FAILURES:')
+ for (const f of fails) console.log(' - ' + f)
+ for (const f of fails.slice(0, 10)) console.log('::error::movers gate: ' + String(f).replace(/[\r\n]+/g, ' ').slice(0, 900))
+ process.exit(1)
+}
