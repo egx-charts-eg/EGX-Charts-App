@@ -1,6 +1,6 @@
 {
  "session": "2026-12-07",
- "fetchedAt": "2026-12-07T11:26:22Z",
+ "fetchedAt": "2026-12-07T11:51:28Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -21,36 +21,36 @@
     "t": "GTWL",
     "name": "Golden Textiles & Clothes Wool",
     "pc": 49.7,
-    "close": 56.12,
-    "chg": 12.92
-   },
-   {
-    "t": "ICFC",
-    "name": "International Company For Fertilizers & Chemicals",
-    "pc": 27.27,
-    "close": 30,
-    "chg": 10.01
+    "close": 55.65,
+    "chg": 11.97
    },
    {
     "t": "MBEG",
     "name": "M.B Engineering",
     "pc": 5.46,
-    "close": 5.97,
-    "chg": 9.34
+    "close": 6.06,
+    "chg": 10.99
+   },
+   {
+    "t": "ICFC",
+    "name": "International Company For Fertilizers & Chemicals",
+    "pc": 27.27,
+    "close": 29.82,
+    "chg": 9.35
    },
    {
     "t": "TANM",
     "name": "Tanmiya for Real Estate Investment",
     "pc": 5.44,
-    "close": 5.75,
-    "chg": 5.7
+    "close": 5.74,
+    "chg": 5.51
    },
    {
     "t": "KORA",
     "name": "KORRA",
     "pc": 1.74,
-    "close": 1.81,
-    "chg": 4.02
+    "close": 1.82,
+    "chg": 4.6
    }
   ],
   "losers": [
@@ -62,31 +62,31 @@
     "chg": -4.96
    },
    {
-    "t": "AMIA",
-    "name": "Arab Moltaka Investments Co",
-    "pc": 15.59,
-    "close": 15.09,
-    "chg": -3.21
-   },
-   {
-    "t": "CRST",
-    "name": "Creast Mark For Contracting And Real Estate Development",
-    "pc": 1.02,
-    "close": 0.99,
-    "chg": -2.94
+    "t": "AMER",
+    "name": "Amer Group Holding",
+    "pc": 4.03,
+    "close": 3.9,
+    "chg": -3.23
    },
    {
     "t": "SCTS",
     "name": "Sues Canal Company For Technology Settling",
     "pc": 511.53,
-    "close": 498.48,
-    "chg": -2.55
+    "close": 497.44,
+    "chg": -2.75
+   },
+   {
+    "t": "AMIA",
+    "name": "Arab Moltaka Investments Co",
+    "pc": 15.59,
+    "close": 15.2,
+    "chg": -2.5
    },
    {
     "untracked": true,
     "name": "Future Care for Medical Industries - FCMI",
-    "close": 9.43,
-    "chg": -2.28
+    "close": 9.41,
+    "chg": -2.49
    }
   ]
  },
@@ -109,8 +109,8 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.353,
-   "close": 0.352,
-   "chg": -0.28
+   "close": 0.351,
+   "chg": -0.57
   },
   {
    "t": "BIGP",
@@ -129,8 +129,8 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 9.42,
-   "close": 9.4,
-   "chg": -0.21
+   "close": 9.35,
+   "chg": -0.74
   },
   {
    "t": "FIRE",
@@ -164,8 +164,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.2,
-   "close": 8.14,
-   "chg": -0.73
+   "close": 8.16,
+   "chg": -0.49
   },
   {
    "t": "UTOP",
@@ -187,8 +187,8 @@
    "name": "Future Care for Medical Industries - FCMI",
    "board": "main",
    "pc": 9.65,
-   "close": 9.43,
-   "chg": -2.28,
+   "close": 9.41,
+   "chg": -2.49,
    "reason": "no ticker: its P.C. 9.650 matches no ticker in our previous-close map"
   },
   {
