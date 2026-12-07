@@ -156,6 +156,15 @@ const IDX_EN: Record<string, string> = { EGX30: 'EGX30', EGX70EWI: 'EGX70 EWI', 
 const IDX_AR: Record<string, string> = { EGX30: 'EGX30', EGX70EWI: 'EGX70 EWI', EGX100EWI: 'EGX100 EWI', SHARIAH: 'مؤشر الشريعة EGX33', EGX30CAPPED: 'EGX30 المحدد الأوزان', 'EGX35-LV': 'EGX35 منخفض التقلب', TAMAYUZ: 'تميز' }
 const idxName = (i: RIdx, lang: string) => (lang === 'ar' ? IDX_AR : IDX_EN)[i.symbol] || i.symbol
 const IdxCard = ({ i, lang }: { i: RIdx; lang: string }) => <div className="idxc"><div className="top"><b dir="ltr">{idxName(i, lang)}</b><Pill n={i.changePercent} /></div><div className="val" dir="ltr">{fmt(i.value)}</div></div>
+// The movers come from the exchange's boards, which are a session of their own. When that session is not today's, the
+// page says so in plain words, because a list from Sunday's close shown next to a live market reads as if it were live.
+const BoardNote = ({ s, lang }: { s?: string; lang: string }) => {
+  if (!s) return null
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date())
+  const when = new Date(s + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long' })
+  const prev = s !== today
+  return <p className="note px">{prev ? (lang === 'ar' ? `قوائم جلسة سابقة، إغلاق ${when}` : `Previous session, close of ${when}`) : (lang === 'ar' ? `قوائم جلسة ${when}` : `Lists for the ${when} session`)}</p>
+}
 const boardRows = (d: Data, list?: string[]): Row[] => {
   if (!list || !list.length) return []
   const by = new Map(d.rows.map(r => [r.t, r]))
@@ -195,6 +204,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
     <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
     <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
     {mv !== 'liq' && d.boards ? <>
+      <BoardNote s={d.boards.session} lang={lang} />
       <Sec title={t.mainMkt} />
       <div className="card flush">{boardRows(d, mv === 'gain' ? d.boards.main?.gainers : d.boards.main?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div>
       <Sec title={t.smeBoard} />
@@ -228,6 +238,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
       <div className="chips">{(['liquid', 'gainers', 'losers', 'az'] as const).map(k => <button key={k} className={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{t[k]}</button>)}</div>
       <div className="chips"><button className={!sec ? 'on' : ''} onClick={() => setSec('')}>{t.all}</button>{secs.map(s => <button key={s} className={sec === s ? 'on' : ''} onClick={() => setSec(s)}>{secLabel(s, lang)}</button>)}</div>
       {(sort === 'gainers' || sort === 'losers') && d.boards && !sec && !onlyFav ? <>
+        <BoardNote s={d.boards.session} lang={lang} />
         <Sec title={t.mainMkt} />
         <div className="card flush">{boardRows(d, sort === 'gainers' ? d.boards.main?.gainers : d.boards.main?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div>
         <Sec title={t.smeBoard} />
