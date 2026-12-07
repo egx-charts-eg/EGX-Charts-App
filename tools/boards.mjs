@@ -436,6 +436,16 @@ prev.egxOfficial = {
 };
 
 wr('market.json', market);
+// The file is read by the app, by the gate and by the cross-check, and they do not want the same field. A reader who
+// takes prev for a close sees a stale number and calls a correct percent broken, so the file says what it holds.
+prev._fields = {
+ prev: 'raw unadjusted previous close, before any corporate action. Nothing in the app displays it. tools/movers-gate.mjs compares against it to check that a corporate action was ranked on the adjusted basis, and tools/crosscheck.mjs reports it as the raw column.',
+ basis: "adjusted previous close. This is the previous close the app divides by, and for a name on an exchange board it is the exchange's printed P.C. Compare a displayed percent against this field.",
+ close: 'the previous close as printed by the exchange for the names on its boards, keyed by ticker. The app uses it when the live feed is on a session newer than this file. It is a previous close, not the close of the session being read.',
+ seriesClose: 'the series value that close replaced, kept so a disagreement between our series and the exchange stays visible.',
+ session: 'the session this file was built for. Every close in it belongs to the session before that one.',
+};
+
 wr('prevclose.json', prev);
 
 // gate
