@@ -11,7 +11,7 @@ import { Pill, big, fmt, fmtP, nm, smatch, type Alert, type Pick, type Row, type
 type Idx = { t: string; name: string; p: number; ch: number }
 type Scan = { asOf: number; picks: Pick[]; excluded: { t: string; why: string[] }[] }
 type BoardList = { gainers: string[]; losers: string[] }
-type Boards = { session?: string; fetchedAt?: string; main?: BoardList; sme?: BoardList }
+type Boards = { session?: string; fetchedAt?: string; main?: BoardList; sme?: BoardList; readAt?: string; partial?: boolean; rowCount?: { main?: number; sme?: number; gainers?: number; losers?: number }; fromOfficial?: boolean }
 type Data = { updated: string; delayed?: boolean; rows: Row[]; indices: Idx[]; boards?: Boards | null }
 
 const T: Record<string, Record<string, string>> = {
@@ -88,6 +88,17 @@ export default function App() {
         const CL = (pc.close || {}) as Record<string, number>, prevOf = (t: string) => freshSess && CL[t] > 0 ? CL[t] : P[t]
         d = { ...d, boards: (pc.boards && pc.boards.session === sess) ? pc.boards : null, rows: d.rows.map(r => { const prev = prevOf(r.t); const traded = freshSess ? (r.v > 0 && r.nt !== 1) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : r.ch; const mv = traded && prev > 0 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv } }) }
       } catch { /* keep the feed flags */ }
+      // The reader commits the exchange's boards to the repo, so the app reads that file itself on a 25 minute cadence
+      // and re-ranks in the browser: a same-session read shows up without a new bundle. A file whose session is older
+      // than the lists already on screen never replaces them.
+      try {
+        if (Date.now() - lastOfficial > OFFICIAL_MS) {
+          lastOfficial = Date.now()
+          const o = await (await fetch(OFFICIAL + '?v=' + Date.now(), { cache: 'no-store' })).json()
+          const ob = boardsFromOfficial(o)
+          if (ob && (!d.boards || String(ob.session || '') >= String(d.boards.session || ''))) d = { ...d, boards: ob }
+        }
+      } catch { /* keep the last published lists */ }
       // One sector per stock, from the profile taxonomy, so the market row, the filter chip, the stock page
       // and the English label all say the same thing. The feed's own sector column is only a fallback.
       try {
@@ -152,7 +163,7 @@ function RowItem({ r, lang, open, fav, toggle }: { r: Row; lang: string; open: (
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
     <div className="n"><b>{r.t}{r.nt === 1 && <em className="catag">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</em>}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}</b><span>{nm(r, lang)}</span>{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}</div>
-    <div className="p"><b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b>{r.nt !== 1 && <Pill n={r.ch} />}{r.src && <small className={r.src === 'live' ? 'up' : 'mut'}>{r.src === 'live' ? '● LIVE' : '◷ ' + Math.max(1, Math.round((r.age || 0) / 60)) + 'm'}</small>}</div></div>
+    <div className="p">{r.noData ? <b>—<small> {lang === 'ar' ? 'لا بيانات' : 'no data'}</small></b> : <b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b>}{r.nt !== 1 && !r.noData && <Pill n={r.ch} />}{r.nt === 1 && !r.noData && r.lastDate && <small className="mut">{lang === 'ar' ? 'آخر تداول ' : 'last traded '}{new Date(r.lastDate + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}</small>}{r.src && <small className={r.src === 'live' ? 'up' : 'mut'}>{r.src === 'live' ? '● LIVE' : '◷ ' + Math.max(1, Math.round((r.age || 0) / 60)) + 'm'}</small>}</div></div>
 }
 type RIdx = { symbol: string; nameAr: string; value: number; change: number; changePercent: number }
 const useIdx = (d: Data): RIdx[] => { const [x, setX] = useState<RIdx[] | null>(null); useEffect(() => { if (d.indices && d.indices.length) return; fetch('data/relay/overview.json').then(r => r.ok ? r.json() : null).then(o => setX(o?.data?.indices || null)).catch(() => {}) }, []); return d.indices && d.indices.length ? d.indices.map(i => ({ symbol: i.t, nameAr: i.name, value: i.p, change: 0, changePercent: i.ch })) : x && x.length ? x : d.indices.map(i => ({ symbol: i.t, nameAr: i.name, value: i.p, change: 0, changePercent: i.ch })) }
@@ -160,17 +171,42 @@ const IDX_EN: Record<string, string> = { EGX30: 'EGX30', EGX70EWI: 'EGX70 EWI', 
 const IDX_AR: Record<string, string> = { EGX30: 'EGX30', EGX70EWI: 'EGX70 EWI', EGX100EWI: 'EGX100 EWI', SHARIAH: 'مؤشر الشريعة EGX33', EGX30CAPPED: 'EGX30 المحدد الأوزان', 'EGX35-LV': 'EGX35 منخفض التقلب', TAMAYUZ: 'تميز' }
 const idxName = (i: RIdx, lang: string) => (lang === 'ar' ? IDX_AR : IDX_EN)[i.symbol] || i.symbol
 const IdxCard = ({ i, lang }: { i: RIdx; lang: string }) => <div className="idxc"><div className="top"><b dir="ltr">{idxName(i, lang)}</b><Pill n={i.changePercent} /></div><div className="val" dir="ltr">{fmt(i.value)}</div></div>
+// The exchange's boards are committed to the repo by the reader, so the app can read that file itself and show a
+// same-session read without waiting for a new bundle. The page keeps the read time and the session on screen, and when
+// the file is missing or older than the session it already has, it keeps the last published lists with their own label.
+const OFFICIAL = 'https://raw.githubusercontent.com/egx-charts-eg/EGX-Charts-App/main/tools/egx-official.json'
+const OFFICIAL_MS = 25 * 60 * 1000
+let lastOfficial = 0
+const boardsFromOfficial = (o: any): Boards | null => {
+  if (!o || !o.session) return null
+  const row = (r: any) => (r && r.t ? r.t + ' ' + (Number(r.chg) || 0).toFixed(3) : '')
+  const main = o.main || {}, smeRows = (Array.isArray(o.sme) ? o.sme : []).filter((r: any) => r && r.t)
+  const gain = smeRows.filter((r: any) => Number(r.chg) > 0).sort((a: any, b: any) => Number(b.chg) - Number(a.chg))
+  const lose = smeRows.filter((r: any) => Number(r.chg) < 0).sort((a: any, b: any) => Number(a.chg) - Number(b.chg))
+  const b: Boards = { session: String(o.session), fetchedAt: o.fetchedAt, readAt: o.fetchedAt, partial: !!o.partial, rowCount: o.rowCount || {}, fromOfficial: true,
+    main: { gainers: (main.gainers || []).map(row).filter(Boolean), losers: (main.losers || []).map(row).filter(Boolean) },
+    sme: { gainers: gain.map(row), losers: lose.map(row) } }
+  return b.main!.gainers.length || b.main!.losers.length || b.sme!.gainers.length || b.sme!.losers.length ? b : null
+}
 // The movers come from the exchange's boards, which are a session of their own. When that session is not today's, the
 // page says so in plain words, because a list from Sunday's close shown next to a live market reads as if it were live.
 // A session is a Cairo trading day. The live feed and the published snapshot can be on different ones, and a page
 // that mixes them shows yesterday's close and percent beside today's high and volume.
 const cairoDay = (s?: string) => { const t = Date.parse(s || ''); return isFinite(t) ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date(t)) : '' }
-const BoardNote = ({ s, lang }: { s?: string; lang: string }) => {
+const BoardNote = ({ s, lang, readAt, partial, pricesAt }: { s?: string; lang: string; readAt?: string; partial?: boolean; pricesAt?: string }) => {
   if (!s) return null
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date())
   const when = new Date(s + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long' })
   const prev = s !== today
-  return <p className="note px">{prev ? (lang === 'ar' ? `قوائم جلسة سابقة، إغلاق ${when}` : `Previous session, close of ${when}`) : (lang === 'ar' ? `قوائم جلسة ${when}` : `Lists for the ${when} session`)}</p>
+  const rt = readAt && isFinite(Date.parse(readAt)) ? new Date(readAt).toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : ''
+  const readLbl = rt ? (lang === 'ar' ? ` · قُرئت ${rt}` : ` · read at ${rt}`) : ''
+  // The lists and the prices beside them come from two different reads. When their times differ, both are shown: a
+  // single time on a page that mixes them claims a freshness neither read has.
+  const pt = pricesAt && isFinite(Date.parse(pricesAt)) ? new Date(pricesAt).toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : ''
+  const diff = rt && pt && rt !== pt
+  const priceLbl = diff ? (lang === 'ar' ? ` · الأسعار ${pt}` : ` · prices ${pt}`) : ''
+  const partLbl = partial ? (lang === 'ar' ? ' · قراءة جزئية' : ' · partial read') : ''
+  return <p className="note px">{prev ? (lang === 'ar' ? `قوائم جلسة سابقة، إغلاق ${when}` : `Previous session, close of ${when}`) : (lang === 'ar' ? `قوائم جلسة ${when}` : `Lists for the ${when} session`)}{readLbl}{priceLbl}{partLbl}</p>
 }
 const boardRows = (d: Data, list?: string[]): Row[] => {
   if (!list || !list.length) return []
@@ -181,7 +217,11 @@ const boardRows = (d: Data, list?: string[]): Row[] => {
     const r = by.get(t)
     if (!r) continue
     const ch = Number(chs)
-    out.push(Number.isFinite(ch) ? { ...r, ch } : r)
+    // A board row's list membership and its percent come from the exchange's read, not from the price snapshot, so the
+    // row carries no freshness badge of its own: a relative age computed from the snapshot would label an hour-old list
+    // as a minute old. The section prints the board's own read time instead.
+    const { src: _s, age: _a, ...rest } = r
+    out.push(Number.isFinite(ch) ? { ...rest, ch } : rest)
   }
   return out
 }
@@ -192,7 +232,10 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   useEffect(() => { fetch('data/setups.json?' + Math.floor(Date.now() / 300000)).then(x => x.ok ? x.json() : null).then(j => setSu(Array.isArray(j?.data?.buySetups) ? j.data.buySetups : null)).catch(() => setSu(null)); fetch('data/scan.json').then(x => x.json()).then(setScan).catch(() => {}) }, [])
   const [mv, setMv] = useState('gain'); const idx = useIdx(d)
   const by0 = Object.fromEntries(d.rows.map(r => [r.t, r]))
-  const up = d.rows.filter(r => r.ch > 0.0001).length, dn = d.rows.filter(r => r.ch < -0.0001).length, fl = d.rows.length - up - dn
+  // Breadth counts the names that actually traded in the session. A stock that last traded on 2 December is not a flat
+  // stock today, and a name with no bar at all is not a stock with a price: both stay out of up, down and flat.
+  const tr = d.rows.filter(r => r.nt !== 1 && !r.noData)
+  const up = tr.filter(r => r.ch > 0.0001).length, dn = tr.filter(r => r.ch < -0.0001).length, fl = tr.length - up - dn
   const turn = d.rows.reduce((s, r) => s + (r.val || 0), 0)
   const sorted = (f: (a: Row, b: Row) => number, moved = false) => [...d.rows].filter(r => moved ? r.mv === 1 : avgOk(r)).sort(f).slice(0, 8)
   const list = mv === 'gain' ? sorted((a, b) => b.ch - a.ch, true) : mv === 'lose' ? sorted((a, b) => a.ch - b.ch, true) : sorted((a, b) => b.val - a.val)
@@ -211,7 +254,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
     <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
     <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
     {mv !== 'liq' && d.boards ? <>
-      <BoardNote s={d.boards.session} lang={lang} />
+      <BoardNote s={d.boards.session} readAt={d.boards.readAt || d.boards.fetchedAt} partial={d.boards.partial} pricesAt={d.updated} lang={lang} />
       <Sec title={t.mainMkt} />
       <div className="card flush">{boardRows(d, mv === 'gain' ? d.boards.main?.gainers : d.boards.main?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div>
       <Sec title={t.smeBoard} />
@@ -245,7 +288,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
       <div className="chips">{(['liquid', 'gainers', 'losers', 'az'] as const).map(k => <button key={k} className={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{t[k]}</button>)}</div>
       <div className="chips"><button className={!sec ? 'on' : ''} onClick={() => setSec('')}>{t.all}</button>{secs.map(s => <button key={s} className={sec === s ? 'on' : ''} onClick={() => setSec(s)}>{secLabel(s, lang)}</button>)}</div>
       {(sort === 'gainers' || sort === 'losers') && d.boards && !sec && !onlyFav ? <>
-        <BoardNote s={d.boards.session} lang={lang} />
+        <BoardNote s={d.boards.session} readAt={d.boards.readAt || d.boards.fetchedAt} partial={d.boards.partial} pricesAt={d.updated} lang={lang} />
         <Sec title={t.mainMkt} />
         <div className="card flush">{boardRows(d, sort === 'gainers' ? d.boards.main?.gainers : d.boards.main?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div>
         <Sec title={t.smeBoard} />
