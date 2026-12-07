@@ -179,12 +179,12 @@ const fails = [], notes = []
 // boards for this session, a difference between its percent and our recomputation is a rounding note, not a reason to
 // hold the whole site. A gap above 0.05 percentage points, or a disagreement in sign, still blocks: that is a wrong
 // previous close, and it is the failure this gate exists to catch.
-const boardPublish = !!(P.boards && P.boards.session && P.boards.session <= P.session)
-// The published lists are a board session of their own. When that session is older than the data (the grace window
-// after the open, before the reader has delivered today's boards), the lists cannot be compared with today's
-// recomputation at all, so the comparison is recorded and not judged.
-const boardStale = !!(P.boards && P.boards.session && P.boards.session < P.session)
-const soft = (m) => (boardPublish ? notes : fails).push(m)
+const boardPublish = !!(P.boards && P.boards.session && P.boards.session === P.session)
+// The published lists are a board session of their own. When that session is not the data's session, in either
+// direction (the grace window after the open, or a board read that has printed before the price side has caught up),
+// the two sides cannot be compared at all, so the comparison is recorded with both sessions named and not judged.
+const boardDiffers = !!(P.boards && P.boards.session && P.boards.session !== P.session)
+const soft = (m) => (boardPublish || boardDiffers ? notes : fails).push(m)
 const out = { at: new Date().toISOString(), checks: {}, fails, notes, gainers: P.gainers || [], losers: P.losers || [], counts: { rows: M.rows.length, traded: (P.traded || []).length, notTraded: M.rows.length - (P.traded || []).length, eligible: pool.length, gainers: gainers.length, losers: losers.length, held: held.length } }
 const listed = [...gainers, ...losers]
 const pub = new Set([...(P.gainers || []), ...(P.losers || [])].map(s => String(s).split(' ')[0]))
@@ -201,7 +201,7 @@ for (const [name, arr] of [['gainers', P.gainers || []], ['losers', P.losers || 
  if (Math.abs(diff) > 0.001) {
  const m = name + ': ' + t + ' published ' + chs + ' but its own row computes ' + x.ch
  const big = Math.abs(diff) > 0.05 || (x.ch !== 0 && Number(chs) !== 0 && Math.sign(diff) !== Math.sign(x.ch))
- if (boardStale) notes.push(m + ' (published list is the ' + P.boards.session + ' session, the data is ' + P.session + ', not comparable)')
+ if (boardDiffers) notes.push(m + ' (published list is the ' + P.boards.session + ' session, the data is ' + P.session + ', not comparable)')
  else if (big || !boardPublish) fails.push(m)
  else notes.push(m + ' (rounding, the exchange is the arbiter)')
  }
