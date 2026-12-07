@@ -277,14 +277,15 @@ if (!off.session) fail('the board file has no session');
 // Before the exchange opens there is no read for today and there cannot be one: the pages still carry the previous
 // session's closes, so the reader has nothing new to fetch. The build must still publish prices, history and the rest
 // of the pipeline, so the board file already published is used as it is, never re-dated, and only while the Cairo
-// clock is before the 10:00 open. From the open onward the guard is strict again: a file that is not from this session
+// clock is before 10:30 (the exchange empties both board pages at the open and fills them as trades print, so an
+// early read finds nothing). From 10:30 onward the guard is strict again: a file that is not from this session
 // fails the build, which is the signal that the reader has not delivered.
 const cairoClock = () => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
 const clock = cairoClock();
 const daysOld = Math.round((Date.parse(today) - Date.parse(off.session)) / 86400000);
-const lastSessionFile = clock < '10:00' && off.session < today && daysOld >= 1 && daysOld <= 4;
+const lastSessionFile = clock < '10:30' && off.session < today && daysOld >= 1 && daysOld <= 4;
 if (off.session !== buildSession && off.session !== today && !lastSessionFile) fail(`the board file is from session ${off.session}, today is ${today} and the build is for ${buildSession}; refusing to publish another day's closes`);
-if (lastSessionFile) console.log(`boards: ${clock} Cairo, before the 10:00 open, so there are no boards for today yet; using the ${off.session} file (${daysOld} day old), nothing re-dated`);
+if (lastSessionFile) console.log(`boards: ${clock} Cairo, before 10:30, so today's boards may not exist yet; using the ${off.session} file (${daysOld} day old), nothing re-dated`);
 const session = off.session;
 
 const mainGain = (off.main && off.main.gainers) || [];
