@@ -95,9 +95,10 @@ export default function App() {
       // and re-ranks in the browser: a same-session read shows up without a new bundle. A file whose session is older
       // than the lists already on screen never replaces them.
       try {
-        if (Date.now() - lastOfficial > OFFICIAL_MS) {
+        if (Date.now() - lastOfficial > officialMs) {
           lastOfficial = Date.now()
           const o = await (await fetch(OFFICIAL + '?v=' + Date.now(), { cache: 'no-store' })).json()
+          officialMs = o && String(o.session || '') === cairoDay(new Date().toISOString()) ? OFFICIAL_MS_LIVE : OFFICIAL_MS
           const ob = boardsFromOfficial(o)
           if (ob) {
             // The fresher read wins, whichever side it came from. A file that is older than the lists the bundle
@@ -190,7 +191,11 @@ const IdxCard = ({ i, lang }: { i: RIdx; lang: string }) => <div className="idxc
 // the file is missing or older than the session it already has, it keeps the last published lists with their own label.
 const OFFICIAL = 'https://raw.githubusercontent.com/egx-charts-eg/EGX-Charts-App/main/tools/egx-official.json'
 const OFFICIAL_MS = 25 * 60 * 1000
+const OFFICIAL_MS_LIVE = 60 * 1000
 let lastOfficial = 0
+// How often to re-read the board file: every minute while the file is on today's session, so an open tab follows the
+// exchange within a minute of a publish, and every 25 minutes otherwise, when there is nothing new to pick up.
+let officialMs = OFFICIAL_MS
 const boardsFromOfficial = (o: any): Boards | null => {
   if (!o || !o.session) return null
   const row = (r: any): BoardEntry | null => (r && r.t ? r.t + ' ' + (Number(r.chg) || 0).toFixed(3) : (r && r.name ? { untracked: true, name: String(r.name), close: Number(r.close) || 0, chg: Number(r.chg) || 0 } : null))
