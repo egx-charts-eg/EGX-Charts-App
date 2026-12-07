@@ -106,14 +106,16 @@ function ProfileCard({ p, lang }: { p: Profile | null; lang: string }) {
 
 function Gauge({ v, lo, hi, mark }: { v: number; lo: number; hi: number; mark?: number[] }) {
   const pct = (n: number) => Math.max(0, Math.min(100, (n - lo) / (hi - lo) * 100))
-  return <div className="gauge"><i style={{ insetInlineStart: pct(v) + '%' }} />{mark?.map(m => <u key={m} style={{ insetInlineStart: pct(m) + '%' }} />)}</div>
+  const at = (f: number) => lo + f * (hi - lo)
+  const markColor = (m: number) => m >= at(0.7) ? 'var(--dn)' : m <= at(0.3) ? 'var(--up)' : '#94a3b8'
+  return <div className="gauge"><i style={{ insetInlineStart: pct(v) + '%' }} />{mark?.map(m => <u key={m} style={{ insetInlineStart: pct(m) + '%', background: markColor(m), top: -2, height: 12, width: 2 }} />)}</div>
 }
 
 function Indicators({ rd, x }: { rd: ReturnType<typeof read>; x: typeof X.ar }) {
   const trendCls = rd.trend === 'up' ? 'up' : rd.trend === 'down' ? 'dn' : 'fl'
   return <><div className="cards2">
     <div className="mini"><small>{x.trend}</small><span className={'pill ' + trendCls}>{x[rd.trend as 'up']}</span><div className="kv" dir="ltr"><span>SMA20 {fmt(rd.s20)}</span><span>SMA50 {fmt(rd.s50)}</span>{!isNaN(rd.s200) && <span>SMA200 {fmt(rd.s200)}</span>}</div></div>
-    <div className="mini"><small>RSI(14)</small><b dir="ltr">{fmt(rd.rsi, 1)}</b><Gauge v={rd.rsi} lo={0} hi={100} mark={[30, 70]} /><span className="mut sm">{x[rd.mom as 'pos']}</span></div>
+    <div className="mini"><small>RSI(14)</small><b dir="ltr">{fmt(rd.rsi, 1)}</b><Gauge v={rd.rsi} lo={0} hi={100} mark={[30, 70]} /><span className="sm" style={{ color: rd.mom === 'hot' ? 'var(--dn)' : rd.mom === 'cold' ? 'var(--up)' : 'var(--tx)' }}>{x[rd.mom as 'hot']}</span></div>
     <div className="mini"><small>{x.macdL}</small><span className={'pill ' + (rd.hist >= 0 ? 'up' : 'dn')} dir="ltr">{rd.hist >= 0 ? '+' : ''}{fmt(rd.hist)}</span><div className="kv" dir="ltr"><span>{x.line} {fmt(rd.macd)}</span><span>{x.sig} {fmt(rd.sig)}</span></div></div>
     <div className="mini"><small>{x.vol}</small><b>{x[rd.vol as 'high']}</b><div className="kv" dir="ltr"><span>{fmt(rd.rvol)}× {x.vs}</span></div></div>
     <div className="mini"><small>{x.atr}</small><b dir="ltr">{fmt(rd.atr)}</b><div className="kv" dir="ltr"><span>{fmt(rd.atrPct)}%</span></div></div>
