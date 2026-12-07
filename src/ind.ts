@@ -35,13 +35,16 @@ export function weekly(b: Bar[]): Bar[] {
 }
 export const last = (a: number[]) => { for (let i = a.length - 1; i >= 0; i--) if (!isNaN(a[i])) return a[i]; return NaN }
 export function pivots(b: Bar[]) { const x = b[b.length - 1]; const p = (x[2] + x[3] + x[4]) / 3; return { p, r1: 2 * p - x[3], s1: 2 * p - x[2], r2: p + (x[2] - x[3]), s2: p - (x[2] - x[3]), r3: x[2] + 2 * (p - x[3]), s3: x[3] - 2 * (x[2] - p) } }
+// One threshold set for the RSI, shared by the chart pane and the summary card.
+export function rsiZone(r: number): 'hot' | 'cold' | 'neutral' { return r >= 70 ? 'hot' : r <= 30 ? 'cold' : 'neutral' }
+
 // Plain-language reading of the indicators. Descriptive only: not a forecast.
 export function read(b: Bar[]) {
   const c = b.map(x => x[4]); const n = c.length; const px = c[n - 1]
   const s20 = last(sma(c, 20)), s50 = last(sma(c, 50)), s200 = last(sma(c, 200)), r = last(rsi(c)), m = macd(c), a = last(atr(b))
   const v20 = b.slice(-20).reduce((s, x) => s + x[5], 0) / Math.min(20, n); const rv = v20 ? b[n - 1][5] / v20 : NaN
   const trend = px > s20 && s20 > s50 ? 'up' : px < s20 && s20 < s50 ? 'down' : 'side'
-  const mom = r >= 70 ? 'hot' : r <= 30 ? 'cold' : r >= 55 ? 'pos' : r <= 45 ? 'neg' : 'neutral'
+  const mom = rsiZone(r)
   const mh = m.hist[n - 1]
   const hi52 = Math.max(...b.slice(-252).map(x => x[2])), lo52 = Math.min(...b.slice(-252).map(x => x[3]))
   return { px, s20, s50, s200, rsi: r, macd: m.line[n - 1], sig: m.sig[n - 1], hist: mh, atr: a, atrPct: a / px * 100, rvol: rv, trend, mom, hi52, lo52, vol: rv >= 1.5 ? 'high' : rv >= 0.85 ? 'normal' : 'low', piv: pivots(b) }
