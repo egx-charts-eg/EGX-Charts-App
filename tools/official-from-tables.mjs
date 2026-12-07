@@ -32,6 +32,8 @@ const ALIAS = {
  'minapharm pharmaceuticals': 'MIPH',
  'creast mark for contracting': 'CRST',
  'arabia investments holding': 'AIH',
+ 'beltone holding': 'BTFH',
+ 'rakta paper manufacturing': 'RAKT',
   'rekaz financial holding': 'RKAZ',
   'international business corporation': 'IBCT',
   'barbary investment group': 'BIGP',
