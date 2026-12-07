@@ -299,6 +299,11 @@ for (const r of sme) flat.push({ ...r, board: 'sme' });
 const byT = new Map();
 for (const r of market.rows) byT.set(r.t, r);
 prev.basis = prev.basis || {};
+// The previous close the app uses for a same-session percent. The exchange prints the P.C. it computes its own percent
+// from, so for every name it lists that number is the previous close; the series value it replaces is kept beside it,
+// because the two disagreeing is a defect in our series and has to stay visible.
+prev.close = prev.close || {};
+prev.seriesClose = prev.seriesClose || {};
 
 let applied = 0;
 const missing = [];
@@ -308,6 +313,10 @@ for (const o of flat) {
  if (typeof o.pc === 'number' && prev.basis[o.t] !== o.pc) {
  changed.push(`${o.t} basis ${prev.basis[o.t]} -> ${o.pc}`);
  prev.basis[o.t] = o.pc;
+ }
+ if (typeof o.pc === 'number' && o.pc > 0) {
+ if (typeof prev.close[o.t] === 'number' && prev.close[o.t] > 0) prev.seriesClose[o.t] = prev.close[o.t];
+ prev.close[o.t] = o.pc;
  }
  const row = byT.get(o.t);
  if (!row) { missing.push(o.t); continue; }
@@ -344,8 +353,22 @@ for (const o of flat) if (o.t) boardOf[o.t] = o.board;
 // chart strip and the header percent are the same number. A wider gap is a corporate-action scale difference: never
 // overwritten, named in the notes instead.
 const cairoDay = (sec) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(sec * 1000));
+// Every row needs the last published close, not only the names the exchange lists: the app's same-session percent reads
+// this map, and a missing entry there falls back to a previous close one session behind, which is how every percent
+// drifted on the first attempt today. Names the exchange lists were set above from its own P.C.
+for (const r of market.rows) {
+ if (typeof prev.close[r.t] === 'number' && prev.close[r.t] > 0) continue;
+ let bars = null;
+ try { bars = JSON.parse(fs.readFileSync(new URL(`h/${r.t}.json`, D), 'utf8')); } catch { continue; }
+ if (!Array.isArray(bars) || !bars.length) continue;
+ for (let k = bars.length - 1; k >= 0; k--) {
+ const b = bars[k];
+ if (Array.isArray(b) && b.length >= 5 && b[4] > 0 && cairoDay(b[0]) <= session) { prev.close[r.t] = +b[4]; break; }
+ }
+}
 const barFix = [];
 const barSkip = [];
+const barOverruled = [];
 for (const o of flat) {
  if (!o.t || typeof o.pc !== 'number' || !(o.pc > 0)) continue;
  let bars = null;
@@ -361,10 +384,14 @@ for (const o of flat) {
  const close = +last[4];
  if (!(close > 0) || Math.abs(close - o.pc) < 1e-9) continue;
  const gap = Math.abs(close - o.pc) / o.pc;
- if (gap >= 0.01) { barSkip.push(`${o.t} series bar ${day} close ${close} vs exchange P.C. ${o.pc}, gap ${(gap * 100).toFixed(2)}%, left alone`); continue; }
+ // A gap of 20 percent or more is a corporate-action scale difference, not a wrong close: that bar is never
+ // overwritten. Everything under it is the exchange's number winning over our series, and a gap above 0.05 percent is
+ // recorded as an overrule rather than a rounding fix, so the five-name class stays visible in the file.
+ if (gap >= 0.2) { barSkip.push(`${o.t} series bar ${day} close ${close} vs exchange P.C. ${o.pc}, gap ${(gap * 100).toFixed(2)}%, left alone`); continue; }
  last[4] = o.pc;
  fs.writeFileSync(new URL(`h/${o.t}.json`, D), JSON.stringify(bars));
- barFix.push(`${o.t} bar ${day} close ${close} -> ${o.pc} (exchange P.C.)`);
+ if (gap >= 0.0005) barOverruled.push(`${o.t} bar ${day} close ${close} -> ${o.pc} (exchange P.C.), gap ${(gap * 100).toFixed(2)}%`);
+ else barFix.push(`${o.t} bar ${day} close ${close} -> ${o.pc} (exchange P.C.)`);
 }
 
 const fmt = (o) => `${o.t} ${o.chg.toFixed(3)}`;
@@ -397,7 +424,7 @@ prev.egxOfficial = {
  session, fetchedAt: off.fetchedAt || null, names: flat.filter((o) => o.t).length,
  mainNames: flat.filter((o) => o.board === 'main' && o.t).length,
  smeNames: flat.filter((o) => o.board === 'sme' && o.t).length,
- applied, missing, changed, barFix, barSkip,
+ applied, missing, changed, barFix, barOverruled, barSkip,
 };
 
 wr('market.json', market);
