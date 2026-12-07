@@ -209,6 +209,29 @@ for (const [name, arr] of [['gainers', P.gainers || []], ['losers', P.losers || 
  else if (x.ca && !(CA[t] && CA[t].factor > 0)) soft(name + ': published a corporate action without an adjusted basis: ' + t)
  else if (!x.eligible) soft(name + ': published a ticker our own series does not rank as eligible: ' + t)
 }
+// The exchange prints the P.C. it computes its own percent from. For every name it lists, the bar behind our previous
+// close has to agree with it: where the two differ by more than 0.05 percent, the percent we would publish is computed
+// from a price the exchange does not recognise, which is exactly how five NILEX names carried a wrong percent. It
+// blocks, and the exchange is the arbiter: boards.mjs corrects that bar to the P.C., so a gap surviving to here means
+// the correction could not be made at all (no series file, or no bar before the session).
+const OFFICIAL = rd(new URL('../tools/egx-official.json', import.meta.url), null)
+if (OFFICIAL && OFFICIAL.session) {
+ const flat = [...((OFFICIAL.main || {}).gainers || []), ...((OFFICIAL.main || {}).losers || []), ...(Array.isArray(OFFICIAL.sme) ? OFFICIAL.sme : [])]
+ const gaps = []
+ for (const o of flat) {
+ if (!o || !o.t || !(o.pc > 0)) continue
+ let bars = null
+ try { bars = JSON.parse(fs.readFileSync(new URL('h/' + o.t + '.json', DATA), 'utf8')) } catch { gaps.push(o.t + ' no series file against P.C. ' + o.pc); continue }
+ if (!Array.isArray(bars) || !bars.length) { gaps.push(o.t + ' empty series against P.C. ' + o.pc); continue }
+ const pb = [...bars].reverse().find((b) => Array.isArray(b) && b.length >= 5 && day(b[0]) < OFFICIAL.session)
+ if (!pb || !(pb[4] > 0)) { gaps.push(o.t + ' no bar before ' + OFFICIAL.session + ' against P.C. ' + o.pc); continue }
+ const gap = Math.abs(pb[4] / o.pc - 1) * 100
+ if (gap > 0.05) gaps.push(o.t + ' series ' + pb[4] + ' vs exchange P.C. ' + o.pc + ' (' + gap.toFixed(2) + 'pp)')
+ }
+ if (gaps.length) fails.push('our series close disagrees with the exchange P.C. on names it lists: ' + gaps.join(' | '))
+ const overruled = (P.egxOfficial && P.egxOfficial.barOverruled) || []
+ if (overruled.length) notes.push('series bar corrected to the exchange P.C.: ' + overruled.join(' | '))
+}
 for (const x of listed) if (x.ca) { const ca = CA[x.t]; if (!ca || !(ca.factor > 0 && ca.factor < 1)) soft('corporate action without a factor: ' + x.t); else if (Math.abs(x.basis - (P.prev[x.t] || 0) * ca.factor) > 0.01) soft('corporate action not ranked on the adjusted basis: ' + x.t) }
 if (gainers.length < 5 || losers.length < 5) fails.push('a movers list is shorter than 5: gainers ' + gainers.length + ', losers ' + losers.length)
 if (pool.length < 100) fails.push('eligible pool too small: ' + pool.length)
