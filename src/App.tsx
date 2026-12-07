@@ -235,11 +235,14 @@ const BoardNote = ({ s, lang, readAt, partial, pricesAt, fromFile }: { s?: strin
 // A feed row carries the delayed feed's price, and the only honest time to print beside it is the feed's own. A chip
 // counting minutes since the snapshot labelled fifteen-minute-old prices as a minute old, so the row carries no
 // relative age at all: the section prints the feed's own price time, and it is the same time for every row in the list.
-const FeedNote = ({ lang, rows, at, delayed }: { lang: string; rows: Row[]; at?: string; delayed: string }) => {
+const FeedNote = ({ lang, rows, at, delayed, boardAt }: { lang: string; rows: Row[]; at?: string; delayed: string; boardAt?: string }) => {
   const ms = rows.reduce((m, r) => Math.max(m, Number(r.asOf) || 0), 0)
   const d0 = ms ? new Date(ms) : (at && isFinite(Date.parse(at)) ? new Date(at) : null)
   const tm = d0 ? d0.toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : ''
-  return <p className="note px">{lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed'}{tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : ''} · {delayed}</p>
+  // A list can hold two reads at once: the delayed feed for most names, the exchange board for the names on it. One time
+  // cannot describe both, so when the list holds a board name the note names the board read and its own time as well.
+  const bt = boardAt && isFinite(Date.parse(boardAt)) ? new Date(boardAt).toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : ''
+  return <p className="note px">{lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed'}{tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : ''}{bt ? (lang === 'ar' ? ` · وقوائم البورصة حتى ${bt}` : ` · exchange board read at ${bt}`) : ''} · {delayed}</p>
 }
 // One session, one board price. The stock page used to take its price from the published market snapshot and its read
 // time from the board block inside prevclose.json, while the lists on Home took both from the board file the app fetches
@@ -321,7 +324,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
       <div className="card flush">{boardRows(d, mv === 'gain' ? d.boards.main?.gainers : d.boards.main?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div>
       <Sec title={t.smeBoard} />
       <div className="card flush">{boardRows(d, mv === 'gain' ? d.boards.sme?.gainers : d.boards.sme?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div>
-    </> : <><FeedNote lang={lang} rows={list} at={d.updated} delayed={t.delayed} /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div></>}</>
+    </> : <><FeedNote lang={lang} rows={list} at={d.updated} delayed={t.delayed} boardAt={d.boards && list.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div></>}</>
 }
 
 function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record<string, string>; h: (typeof H)['ar']; lang: string; favs: string[]; toggle: (id: string) => void; open: (r: Row) => void; sub?: string }) {
@@ -355,7 +358,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
         <div className="card flush">{boardRows(d, sort === 'gainers' ? d.boards.main?.gainers : d.boards.main?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div>
         <Sec title={t.smeBoard} />
         <div className="card flush">{boardRows(d, sort === 'gainers' ? d.boards.sme?.gainers : d.boards.sme?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div>
-      </> : <><FeedNote lang={lang} rows={rows} at={d.updated} delayed={t.delayed} /><div className="card flush">{onlyFav && !rows.length ? <p className="empty">{t.nofav}</p> : rows.slice(0, lim).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div></>}
+      </> : <><FeedNote lang={lang} rows={rows} at={d.updated} delayed={t.delayed} boardAt={d.boards && rows.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} /><div className="card flush">{onlyFav && !rows.length ? <p className="empty">{t.nofav}</p> : rows.slice(0, lim).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div></>}
       {rows.length > lim && <button className="btn wide" onClick={() => setLim(lim + 60)}>{lang === 'ar' ? 'عرض المزيد' : 'Show more'} ({rows.length - lim})</button>}</>}</>
 }
 
@@ -400,4 +403,4 @@ function Trades({ d, t, lang, trades, setTrades, open }: { d: Data; t: Record<st
       <button className="btn" onClick={e => { e.stopPropagation(); setTrades(a => a.filter((_, j) => j !== i)) }}>✕</button></div> })}
     {!!trades.length && <div className="lbl"><b>{t.pl}</b><b className={tot >= 0 ? 'up' : 'dn'} dir="ltr">{fmt(tot)} {t.egp}</b></div>}
     <p className="note">{lang === 'ar' ? 'محفوظ على جهازك فقط.' : 'Saved on this device only.'}</p></div>
-}
+    }
