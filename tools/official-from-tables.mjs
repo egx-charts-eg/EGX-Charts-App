@@ -22,6 +22,11 @@ const OUT = path.join(HERE, 'egx-official.json');
 
 // The name the exchange prints against the ticker we publish. Longest match wins, on a normalised name.
 const ALIAS = {
+ // Confirmed against names.json and against the exchange's own P.C. for that name: IFAP's name matches exactly and its
+ // last close 15.83 equals the P.C. 15.830; COPR is the only row whose last close is 0.487, the P.C. the exchange prints
+ // for Copper, and names.json carries no name for COPR, so the ticker agrees with the printed name and the price.
+ 'international agricultural products': 'IFAP',
+ 'copper for commercial investment': 'COPR',
   'rekaz financial holding': 'RKAZ',
   'international business corporation': 'IBCT',
   'barbary investment group': 'BIGP',
@@ -61,6 +66,10 @@ const ALIAS = {
 // Novida was attached to NEDA once, and NEDA is a different company (Northern Upper Egypt), so a live site showed one
 // company's price on another's row. That is the class of error this table must not be able to make again.
 const PENDING = {
+ // International Co For Investment & Development is printed by the exchange but our nearest name, ICID (International
+ // Company for Investment & Development), carries a last close of 17.60 against the exchange's P.C. of 17.870. Name and
+ // price do not agree, so it stays without a ticker rather than being attached to the nearest-looking one.
+ 'international co for investment': 'Printed by the exchange with P.C. 17.870, but our closest ticker ICID last closed at 17.60, so the name and the price do not agree; carries no ticker until that is settled',
   'novida for investment and technology': 'Novida is on the SME board; its ticker is being confirmed against the exchange, so it carries no ticker and appears in no list',
   'egyptians real estate fund certificates': 'This is a fund certificate the exchange prints on the main board. It has no row in our universe, so it carries no ticker and appears in no list until the instrument itself is confirmed',
 };
@@ -86,28 +95,57 @@ const cairoToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Ca
 const cairoMinutes = () => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); const [h, m] = p.split(':').map(Number); return h * 60 + m; };
 const CLOSE_READ = 14 * 60 + 45;
 
-function rowsOf(tables, shape) {
+// The board tables do not keep one shape. NILEX served nine-cell rows at 10:52 and eight-cell rows at 11:40 (COMPANY
+// NAME, P.C., CLOSE, %CHG, VALUE, VOLUME, TRADES, MARKET CAP), so a parser keyed on the cell count read a full board as
+// empty. The columns are read from the header text; the counts below are only the fallback for a dump that arrives
+// without a header. A table whose rows are neither shape is named in the problems, never dropped silently.
+const COLWANT = {
+  pc: ['p c', 'previous close', 'pc'],
+  close: ['close', 'last', 'price'],
+  chg: ['chg', 'change'],
+  val: ['value'],
+  vol: ['volume'],
+  trades: ['trades'],
+  mc: ['market cap', 'mcap'],
+};
+const headerMap = (row) => {
+  const cells = row.map((c) => norm(c));
+  const at = (w) => cells.findIndex((c) => c && w.some((x) => c === x || c.startsWith(x)));
+  const m = { pc: at(COLWANT.pc), close: at(COLWANT.close), chg: at(COLWANT.chg), val: at(COLWANT.val), vol: at(COLWANT.vol), trades: at(COLWANT.trades), mc: at(COLWANT.mc) };
+  return m.pc >= 0 && m.close >= 0 && m.chg >= 0 ? m : null;
+};
+const isHeader = (row) => Array.isArray(row) && row.some((c) => /company\s*name|^\s*name\s*$/i.test(String(c)));
+const FALLBACK = {
+  6: { pc: 2, close: 4, chg: 5, val: -1, vol: -1, trades: -1, mc: -1 },
+  8: { pc: 1, close: 2, chg: 3, val: 4, vol: 5, trades: 6, mc: 7 },
+  9: { pc: 2, close: 3, chg: 4, val: 5, vol: 6, trades: 7, mc: 8 },
+};
+const oddShapes = [];
+function rowsOf(tables) {
   const out = [];
   for (const table of tables) {
+    let map = null, width = 0;
     for (const r of table) {
-      if (!Array.isArray(r) || r.length !== shape) continue;
+      if (!Array.isArray(r) || !r.length) continue;
+      if (isHeader(r)) { const m = headerMap(r); if (m) { map = m; width = r.length; } continue; }
+      const cols = map && r.length === width ? map : FALLBACK[r.length];
+      if (!cols) { const w = r.length; if (w > 2 && !oddShapes.includes(w)) oddShapes.push(w); continue; }
+      const pick = (i) => (i >= 0 && i < r.length ? num(r[i]) : null);
       const name = r[0];
-      let pc, close, chg, val, vol, trades, mc;
-      if (shape === 6) { pc = num(r[2]); close = num(r[4]); chg = num(r[5]); }
-      else { pc = num(r[2]); close = num(r[3]); chg = num(r[4]); val = num(r[5]); vol = num(r[6]); trades = num(r[7]); mc = num(r[8]); }
+      const pc = pick(cols.pc), close = pick(cols.close), chg = pick(cols.chg), val = pick(cols.val), vol = pick(cols.vol), trades = pick(cols.trades), mc = pick(cols.mc);
       if (pc === null || close === null || chg === null) continue;
       if (!name || norm(name) === 'company name') continue;
       const rights = /rights|subscription/i.test(name);
-      const map = rights ? { t: null } : tickerFor(name);
+      const tk = rights ? { t: null } : tickerFor(name);
       const rec = { name, pc, close, chg };
       if (val !== null) rec.val = val;
       if (vol !== null) rec.vol = vol;
       if (trades !== null) rec.trades = trades;
       if (mc !== null) rec.mc = mc;
       if (rights) rec.rights = true;
-      if (map.pending) rec.pending = map.pending;
-      if (map.ambiguous) rec.ambiguous = map.ambiguous;
-      rec._t = map.t;
+      if (tk.pending) rec.pending = tk.pending;
+      if (tk.ambiguous) rec.ambiguous = tk.ambiguous;
+      rec._t = tk.t;
       out.push(rec);
     }
   }
@@ -138,8 +176,8 @@ const readTables = (f) => {
   return j;
 };
 
-const main = rowsOf(readTables(files[0]), 6);
-const sme = rowsOf(readTables(files[1]), 9);
+const main = rowsOf(readTables(files[0]));
+const sme = rowsOf(readTables(files[1]));
 const gain = main.filter((r) => r.chg > 0).sort((a, b) => b.chg - a.chg).slice(0, 5);
 const lose = main.filter((r) => r.chg < 0).sort((a, b) => a.chg - b.chg).slice(0, 5);
 
@@ -154,7 +192,8 @@ if (closed) {
   if (main.length < 10) problems.push(`close read: main board has ${main.length} rows, expected the exchange's ten`);
   if (gain.length !== 5) problems.push(`close read: main gainers ${gain.length}, expected 5`);
   if (lose.length !== 5) problems.push(`close read: main losers ${lose.length}, expected 5`);
-  if (sme.length < 10) problems.push(`close read: sme board has ${sme.length} rows, expected the whole board`);
+  if (oddShapes.length) problems.push(`a board table arrived in a shape this parser does not know: ${oddShapes.join(', ')} cells per row, so those rows were not read`);
+if (sme.length < 10) problems.push(`close read: sme board has ${sme.length} rows, expected the whole board`);
 } else if (sme.length < 1) problems.push('sme board is empty');
 // A read taken before the close may be short; it says so, carries its own row count, and can never replace a longer
 // read of the same session. It also never counts as evidence that a name is absent from a board.
