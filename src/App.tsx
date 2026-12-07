@@ -10,7 +10,10 @@ import { Pill, big, fmt, fmtP, nm, smatch, type Alert, type Pick, type Row, type
 
 type Idx = { t: string; name: string; p: number; ch: number }
 type Scan = { asOf: number; picks: Pick[]; excluded: { t: string; why: string[] }[] }
-type BoardList = { gainers: string[]; losers: string[] }
+// A board entry is either "TICKER percent" for a name we track, or an object for a row whose ticker we do not carry:
+// it is shown with the exchange's printed name, its price and its percent, and it links nowhere.
+type BoardEntry = string | { t?: string; name?: string; close?: number; chg?: number; untracked?: boolean }
+type BoardList = { gainers: BoardEntry[]; losers: BoardEntry[] }
 type Boards = { session?: string; fetchedAt?: string; main?: BoardList; sme?: BoardList; readAt?: string; partial?: boolean; rowCount?: { main?: number; sme?: number; gainers?: number; losers?: number }; fromOfficial?: boolean }
 type Data = { updated: string; delayed?: boolean; rows: Row[]; indices: Idx[]; boards?: Boards | null }
 
@@ -169,6 +172,8 @@ const secLabel = (k: string, lang: string) => lang === 'ar' ? (SECAR[k] || k || 
 let _names: Promise<Record<string, Partial<Row>>> | null = null
 const names = (): Promise<Record<string, Partial<Row>>> => _names ||= fetch('data/names.json').then(r => r.json()).then((a: Partial<Row>[]) => Object.fromEntries(a.map(x => [x.t!, x])) as Record<string, Partial<Row>>).catch(() => ({} as Record<string, Partial<Row>>))
 function RowItem({ r, lang, open, fav, toggle }: { r: Row; lang: string; open: (r: Row) => void; fav?: boolean; toggle?: () => void }) {
+  // A board row whose ticker we do not carry: the exchange's printed name, its price and its percent, no link, no badge.
+  if (r.untracked) return <div className="row"><div className="n"><b>{r.en || r.ar}</b></div><div className="p"><b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b><Pill n={r.ch} /></div></div>
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
     <div className="n"><b>{r.t}{r.nt === 1 && <em className="catag">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</em>}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}</b><span>{nm(r, lang)}</span>{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}</div>
@@ -188,13 +193,13 @@ const OFFICIAL_MS = 25 * 60 * 1000
 let lastOfficial = 0
 const boardsFromOfficial = (o: any): Boards | null => {
   if (!o || !o.session) return null
-  const row = (r: any) => (r && r.t ? r.t + ' ' + (Number(r.chg) || 0).toFixed(3) : '')
+  const row = (r: any): BoardEntry | null => (r && r.t ? r.t + ' ' + (Number(r.chg) || 0).toFixed(3) : (r && r.name ? { untracked: true, name: String(r.name), close: Number(r.close) || 0, chg: Number(r.chg) || 0 } : null))
   const main = o.main || {}, smeRows = (Array.isArray(o.sme) ? o.sme : []).filter((r: any) => r && r.t)
   const gain = smeRows.filter((r: any) => Number(r.chg) > 0).sort((a: any, b: any) => Number(b.chg) - Number(a.chg))
   const lose = smeRows.filter((r: any) => Number(r.chg) < 0).sort((a: any, b: any) => Number(a.chg) - Number(b.chg))
   const b: Boards = { session: String(o.session), fetchedAt: o.fetchedAt, readAt: o.fetchedAt, partial: !!o.partial, rowCount: o.rowCount || {}, fromOfficial: true,
-    main: { gainers: (main.gainers || []).map(row).filter(Boolean), losers: (main.losers || []).map(row).filter(Boolean) },
-    sme: { gainers: gain.map(row), losers: lose.map(row) } }
+    main: { gainers: (main.gainers || []).map(row).filter((x: BoardEntry | null): x is BoardEntry => !!x), losers: (main.losers || []).map(row).filter((x: BoardEntry | null): x is BoardEntry => !!x) },
+    sme: { gainers: gain.map(row).filter((x: BoardEntry | null): x is BoardEntry => !!x), losers: lose.map(row).filter((x: BoardEntry | null): x is BoardEntry => !!x) } }
   return b.main!.gainers.length || b.main!.losers.length || b.sme!.gainers.length || b.sme!.losers.length ? b : null
 }
 // The movers come from the exchange's boards, which are a session of their own. When that session is not today's, the
@@ -220,12 +225,20 @@ const BoardNote = ({ s, lang, readAt, partial, pricesAt, fromFile }: { s?: strin
   const partLbl = partial ? (lang === 'ar' ? ' · قراءة جزئية' : ' · partial read') : ''
   return <p className="note px">{prev ? (lang === 'ar' ? `قوائم جلسة سابقة، إغلاق ${when}` : `Previous session, close of ${when}`) : (lang === 'ar' ? `قوائم جلسة ${when}` : `Lists for the ${when} session`)}{readLbl}{srcLbl}{priceLbl}{partLbl}</p>
 }
-const boardRows = (d: Data, list?: string[]): Row[] => {
+const boardRows = (d: Data, list?: BoardEntry[]): Row[] => {
   if (!list || !list.length) return []
   const by = new Map(d.rows.map(r => [r.t, r]))
   const out: Row[] = []
   for (const s of list) {
-    const [t, chs] = String(s).split(' ')
+    // A row whose ticker we do not carry has no market row to merge with: it is drawn from the exchange's own numbers.
+    if (typeof s !== 'string') {
+      if (!s || !s.name) continue
+      const t0 = s.t ? by.get(s.t) : undefined
+      if (t0) { out.push({ ...t0, ch: Number(s.chg) || 0 }); continue }
+      out.push({ t: '', en: s.name, ar: s.name, sec: '', secAr: '', p: Number(s.close) || 0, ch: Number(s.chg) || 0, v: 0, val: 0, mc: 0, h: 0, l: 0, o: 0, untracked: true })
+      continue
+    }
+    const [t, chs] = s.split(' ')
     const r = by.get(t)
     if (!r) continue
     const ch = Number(chs)
@@ -350,4 +363,4 @@ function Trades({ d, t, lang, trades, setTrades, open }: { d: Data; t: Record<st
       <button className="btn" onClick={e => { e.stopPropagation(); setTrades(a => a.filter((_, j) => j !== i)) }}>✕</button></div> })}
     {!!trades.length && <div className="lbl"><b>{t.pl}</b><b className={tot >= 0 ? 'up' : 'dn'} dir="ltr">{fmt(tot)} {t.egp}</b></div>}
     <p className="note">{lang === 'ar' ? 'محفوظ على جهازك فقط.' : 'Saved on this device only.'}</p></div>
-  }
+    }
