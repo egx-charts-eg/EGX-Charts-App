@@ -1,6 +1,6 @@
 {
  "session": "2026-12-07",
- "fetchedAt": "2026-12-07T11:00:38Z",
+ "fetchedAt": "2026-12-07T11:22:29Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -20,64 +20,73 @@
    {
     "t": "GTWL",
     "name": "Golden Textiles & Clothes Wool",
-    "close": 56.18,
-    "chg": 13.04
+    "pc": 49.7,
+    "close": 56,
+    "chg": 12.68
    },
    {
     "t": "ICFC",
     "name": "International Company For Fertilizers & Chemicals",
-    "close": 30.43,
-    "chg": 11.59
+    "pc": 27.27,
+    "close": 29.99,
+    "chg": 9.97
    },
    {
     "t": "MBEG",
     "name": "M.B Engineering",
-    "close": 5.96,
-    "chg": 9.16
-   },
-   {
-    "t": "SMFR",
-    "name": "Samad Misr -EGYFERT",
-    "close": 233.24,
-    "chg": 4.16
+    "pc": 5.46,
+    "close": 5.98,
+    "chg": 9.52
    },
    {
     "t": "TANM",
     "name": "Tanmiya for Real Estate Investment",
-    "close": 5.66,
-    "chg": 4.04
+    "pc": 5.44,
+    "close": 5.78,
+    "chg": 6.25
+   },
+   {
+    "t": "ORAS",
+    "name": "Orascom Construction PLC",
+    "pc": 722.52,
+    "close": 750.26,
+    "chg": 3.84
    }
   ],
   "losers": [
    {
     "t": "RAKT",
     "name": "Rakta Paper Manufacturing",
+    "pc": 21.36,
     "close": 20.3,
     "chg": -4.96
    },
    {
     "t": "CRST",
     "name": "Creast Mark For Contracting And Real Estate Development",
+    "pc": 1.02,
     "close": 0.99,
     "chg": -2.94
    },
    {
     "untracked": true,
     "name": "Future Care for Medical Industries - FCMI",
-    "close": 9.41,
-    "chg": -2.49
+    "close": 9.4,
+    "chg": -2.59
    },
    {
     "t": "SCTS",
     "name": "Sues Canal Company For Technology Settling",
-    "close": 499.12,
-    "chg": -2.43
+    "pc": 511.53,
+    "close": 498.48,
+    "chg": -2.55
    },
    {
-    "t": "RACC",
-    "name": "Raya Customer Experience",
-    "close": 8.13,
-    "chg": -2.05
+    "t": "AMIA",
+    "name": "Arab Moltaka Investments Co",
+    "pc": 15.59,
+    "close": 15.22,
+    "chg": -2.37
    }
   ]
  },
@@ -85,26 +94,30 @@
   {
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
+   "pc": 4.06,
    "close": 4.06,
    "chg": 0
   },
   {
    "t": "IBCT",
    "name": "International Business Corporation For Trading and Agencies",
+   "pc": 10.23,
    "close": 10.23,
    "chg": 0
   },
   {
-   "t": "BIGP",
-   "name": "Barbary Investment Group ( BIG)",
-   "close": 0.203,
-   "chg": -1.46
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.353,
+   "close": 0.352,
+   "chg": -0.28
   },
   {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "close": 81.18,
-   "chg": 0
+   "t": "BIGP",
+   "name": "Barbary Investment Group ( BIG)",
+   "pc": 0.206,
+   "close": 0.203,
+   "chg": -1.46
   },
   {
    "untracked": true,
@@ -115,50 +128,58 @@
   {
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
-   "close": 9.42,
-   "chg": 0
+   "pc": 9.42,
+   "close": 9.4,
+   "chg": -0.21
   },
   {
    "t": "FIRE",
    "name": "First Investment Company And Real Estate Development",
+   "pc": 4.14,
    "close": 4.14,
    "chg": 0
   },
   {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "close": 0.349,
-   "chg": -1.13
-  },
-  {
-   "t": "VERT",
-   "name": "Vertika for Industry & Trade",
-   "close": 3.09,
-   "chg": -3.13
-  },
-  {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
+   "pc": 13.61,
    "close": 13.77,
    "chg": 1.18
   },
   {
-   "t": "UPMS",
-   "name": "Union Pharmacist Company For Medical Services and Investment",
-   "close": 9.05,
-   "chg": 0
+   "t": "VERT",
+   "name": "Vertika for Industry & Trade",
+   "pc": 3.19,
+   "close": 3.12,
+   "chg": -2.19
   },
   {
-   "t": "FTNS",
-   "name": "Fitness Prime",
-   "close": 0.904,
+   "t": "UPMS",
+   "name": "Union Pharmacist Company For Medical Services and Investment",
+   "pc": 9.05,
+   "close": 9.05,
    "chg": 0
   },
   {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
-   "close": 8.13,
-   "chg": -0.85
+   "pc": 8.2,
+   "close": 8.14,
+   "chg": -0.73
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 81.18,
+   "close": 81.18,
+   "chg": 0
+  },
+  {
+   "t": "FTNS",
+   "name": "Fitness Prime",
+   "pc": 0.904,
+   "close": 0.904,
+   "chg": 0
   }
  ],
  "pending": [
@@ -166,8 +187,8 @@
    "name": "Future Care for Medical Industries - FCMI",
    "board": "main",
    "pc": 9.65,
-   "close": 9.41,
-   "chg": -2.49,
+   "close": 9.4,
+   "chg": -2.59,
    "reason": "no ticker: its P.C. 9.650 matches no ticker in our previous-close map"
   },
   {
