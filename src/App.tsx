@@ -96,7 +96,16 @@ export default function App() {
           lastOfficial = Date.now()
           const o = await (await fetch(OFFICIAL + '?v=' + Date.now(), { cache: 'no-store' })).json()
           const ob = boardsFromOfficial(o)
-          if (ob && (!d.boards || String(ob.session || '') >= String(d.boards.session || ''))) d = { ...d, boards: ob }
+          if (ob) {
+            // The fresher read wins, whichever side it came from. A file that is older than the lists the bundle
+            // already carries must never replace them, and the note says which side the lists on screen came from.
+            const mine = d.boards
+            const tFile = Date.parse(String(ob.readAt || ob.fetchedAt || '')) || 0
+            const tMine = mine ? (Date.parse(String(mine.readAt || mine.fetchedAt || '')) || 0) : 0
+            const newerSession = !mine || String(ob.session || '') > String(mine.session || '')
+            const sameSessionNewerRead = !!mine && String(ob.session || '') === String(mine.session || '') && tFile > tMine
+            if (newerSession || sameSessionNewerRead) d = { ...d, boards: { ...ob, fromOfficial: true } }
+          }
         }
       } catch { /* keep the last published lists */ }
       // One sector per stock, from the profile taxonomy, so the market row, the filter chip, the stock page
@@ -193,7 +202,7 @@ const boardsFromOfficial = (o: any): Boards | null => {
 // A session is a Cairo trading day. The live feed and the published snapshot can be on different ones, and a page
 // that mixes them shows yesterday's close and percent beside today's high and volume.
 const cairoDay = (s?: string) => { const t = Date.parse(s || ''); return isFinite(t) ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date(t)) : '' }
-const BoardNote = ({ s, lang, readAt, partial, pricesAt }: { s?: string; lang: string; readAt?: string; partial?: boolean; pricesAt?: string }) => {
+const BoardNote = ({ s, lang, readAt, partial, pricesAt, fromFile }: { s?: string; lang: string; readAt?: string; partial?: boolean; pricesAt?: string; fromFile?: boolean }) => {
   if (!s) return null
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date())
   const when = new Date(s + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long' })
@@ -205,8 +214,11 @@ const BoardNote = ({ s, lang, readAt, partial, pricesAt }: { s?: string; lang: s
   const pt = pricesAt && isFinite(Date.parse(pricesAt)) ? new Date(pricesAt).toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : ''
   const diff = rt && pt && rt !== pt
   const priceLbl = diff ? (lang === 'ar' ? ` · الأسعار ${pt}` : ` · prices ${pt}`) : ''
+  // Which copy of the lists is on screen, with its own read time: the board file the reader commits, or the published
+  // data the bundle carries. The fresher of the two is the one shown.
+  const srcLbl = lang === 'ar' ? (fromFile ? ' · من ملف القوائم' : ' · من البيانات المنشورة') : (fromFile ? ' · from the board file' : ' · from the published data')
   const partLbl = partial ? (lang === 'ar' ? ' · قراءة جزئية' : ' · partial read') : ''
-  return <p className="note px">{prev ? (lang === 'ar' ? `قوائم جلسة سابقة، إغلاق ${when}` : `Previous session, close of ${when}`) : (lang === 'ar' ? `قوائم جلسة ${when}` : `Lists for the ${when} session`)}{readLbl}{priceLbl}{partLbl}</p>
+  return <p className="note px">{prev ? (lang === 'ar' ? `قوائم جلسة سابقة، إغلاق ${when}` : `Previous session, close of ${when}`) : (lang === 'ar' ? `قوائم جلسة ${when}` : `Lists for the ${when} session`)}{readLbl}{srcLbl}{priceLbl}{partLbl}</p>
 }
 const boardRows = (d: Data, list?: string[]): Row[] => {
   if (!list || !list.length) return []
@@ -254,7 +266,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
     <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
     <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
     {mv !== 'liq' && d.boards ? <>
-      <BoardNote s={d.boards.session} readAt={d.boards.readAt || d.boards.fetchedAt} partial={d.boards.partial} pricesAt={d.updated} lang={lang} />
+      <BoardNote s={d.boards.session} readAt={d.boards.readAt || d.boards.fetchedAt} partial={d.boards.partial} pricesAt={d.updated} fromFile={d.boards.fromOfficial} lang={lang} />
       <Sec title={t.mainMkt} />
       <div className="card flush">{boardRows(d, mv === 'gain' ? d.boards.main?.gainers : d.boards.main?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div>
       <Sec title={t.smeBoard} />
@@ -288,7 +300,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
       <div className="chips">{(['liquid', 'gainers', 'losers', 'az'] as const).map(k => <button key={k} className={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{t[k]}</button>)}</div>
       <div className="chips"><button className={!sec ? 'on' : ''} onClick={() => setSec('')}>{t.all}</button>{secs.map(s => <button key={s} className={sec === s ? 'on' : ''} onClick={() => setSec(s)}>{secLabel(s, lang)}</button>)}</div>
       {(sort === 'gainers' || sort === 'losers') && d.boards && !sec && !onlyFav ? <>
-        <BoardNote s={d.boards.session} readAt={d.boards.readAt || d.boards.fetchedAt} partial={d.boards.partial} pricesAt={d.updated} lang={lang} />
+        <BoardNote s={d.boards.session} readAt={d.boards.readAt || d.boards.fetchedAt} partial={d.boards.partial} pricesAt={d.updated} fromFile={d.boards.fromOfficial} lang={lang} />
         <Sec title={t.mainMkt} />
         <div className="card flush">{boardRows(d, sort === 'gainers' ? d.boards.main?.gainers : d.boards.main?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div>
         <Sec title={t.smeBoard} />
@@ -338,4 +350,4 @@ function Trades({ d, t, lang, trades, setTrades, open }: { d: Data; t: Record<st
       <button className="btn" onClick={e => { e.stopPropagation(); setTrades(a => a.filter((_, j) => j !== i)) }}>✕</button></div> })}
     {!!trades.length && <div className="lbl"><b>{t.pl}</b><b className={tot >= 0 ? 'up' : 'dn'} dir="ltr">{fmt(tot)} {t.egp}</b></div>}
     <p className="note">{lang === 'ar' ? 'محفوظ على جهازك فقط.' : 'Saved on this device only.'}</p></div>
-        }
+    }
