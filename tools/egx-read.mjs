@@ -71,9 +71,13 @@ async function readBoard(browser, page) {
     for (let i = 0; i < 45; i++) {
       diag = await tab.evaluate(() => {
         const trs = [...document.querySelectorAll('table tr')];
+        // Both boards put the numbers at a different offset: Top_GL is name, currency, P.C., open, close, %CHG and
+        // NILEX is name, name, P.C., close, %CHG, value, volume, trades, market cap. Count any row that carries two
+        // numbers in the first five cells instead of pinning columns 1 and 2, which NILEX never fills.
+        const isNum = (s) => /^-?\d+(\.\d+)?$/.test(String(s || '').replace(/,/g, '').trim());
         const good = trs.filter((tr) => {
           const c = [...tr.querySelectorAll('td')].map((x) => x.textContent.trim());
-          return c.length >= 4 && /^-?\d+(\.\d+)?$/.test((c[1] || '').replace(/,/g, '')) && /^-?\d+(\.\d+)?$/.test((c[2] || '').replace(/,/g, ''));
+          return c.length >= 4 && !!c[0] && !isNum(c[0]) && c.slice(1, 5).filter(isNum).length >= 2;
         }).length;
         return {
           url: location.href,
@@ -95,14 +99,30 @@ async function readBoard(browser, page) {
     }
     if (!cand) throw new Error(`${page.board}: no board rows after 90s (tables ${diag && diag.tables}, tr ${diag && diag.trs}, td ${diag && diag.tds}, title "${diag && diag.title}")`);
     const rows = await tab.evaluate(() => [...document.querySelectorAll('table tr')].map((tr) => [...tr.querySelectorAll('td')].map((x) => x.textContent.replace(/\s+/g, ' ').trim())));
+    // One row shape per board, chosen by which mapping makes the row's own numbers agree: the percent must be the
+    // close against the P.C. If neither mapping agrees the row is not a board row and is left out.
+    const parseRow = (c) => {
+      if (!c || c.length < 4) return null;
+      const name = c[0];
+      if (!name || num(name) !== null) return null;
+      const shapes = [];
+      if (c.length >= 6 && num(c[1]) === null) shapes.push({ pc: num(c[2]), close: num(c[4]), chg: num(c[5]), rest: 6 }); // Top_GL
+      if (c.length >= 5 && norm(c[1]) === norm(c[0])) shapes.push({ pc: num(c[2]), close: num(c[3]), chg: num(c[4]), rest: 5 }); // NILEX
+      shapes.push({ pc: num(c[1]), close: num(c[2]), chg: num(c[3]), rest: 4 }); // plain name, P.C., close, %CHG
+      for (const s of shapes) {
+        if (s.pc === null || s.close === null || s.chg === null || !(s.pc > 0)) continue;
+        const want = +(((s.close / s.pc) - 1) * 100).toFixed(2);
+        if (Math.abs(want - s.chg) > 0.02) continue;
+        return { name, pc: s.pc, close: s.close, chg: s.chg, val: num(c[s.rest]), vol: num(c[s.rest + 1]), trades: num(c[s.rest + 2]), mc: num(c[s.rest + 3]) };
+      }
+      return null;
+    };
     const out = [];
     for (const c of rows) {
-      if (c.length < 4) continue;
-      const pc = num(c[1]), close = num(c[2]), chg = num(c[3]);
-      if (pc === null || close === null || chg === null) continue;
-      if (!c[0] || num(c[0]) !== null) continue;
-      const rights = /rights|subscription/i.test(c[0]);
-      out.push({ t: rights ? null : tickerFor(c[0]), rights: rights || undefined, name: c[0], pc, close, chg, val: num(c[4]), vol: num(c[5]), trades: num(c[6]), mc: num(c[7]) });
+      const r = parseRow(c);
+      if (!r) continue;
+      const rights = /rights|subscription/i.test(r.name);
+      out.push({ t: rights ? null : tickerFor(r.name), rights: rights || undefined, name: r.name, pc: r.pc, close: r.close, chg: r.chg, val: r.val, vol: r.vol, trades: r.trades, mc: r.mc });
     }
     return out;
   } catch (e) {
