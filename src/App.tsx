@@ -178,7 +178,7 @@ function RowItem({ r, lang, open, fav, toggle }: { r: Row; lang: string; open: (
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
     <div className="n"><b>{r.t}{r.nt === 1 && <em className="catag">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</em>}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}</b><span>{nm(r, lang)}</span>{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}</div>
-    <div className="p">{r.noData ? <b>—<small> {lang === 'ar' ? 'لا بيانات' : 'no data'}</small></b> : <b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b>}{r.nt !== 1 && !r.noData && <Pill n={r.ch} />}{r.nt === 1 && !r.noData && r.lastDate && <small className="mut">{lang === 'ar' ? 'آخر تداول ' : 'last traded '}{new Date(r.lastDate + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}</small>}{r.src && <small className={r.src === 'live' ? 'up' : 'mut'}>{r.src === 'live' ? '● LIVE' : '◷ ' + Math.max(1, Math.round((r.age || 0) / 60)) + 'm'}</small>}</div></div>
+    <div className="p">{r.noData ? <b>—<small> {lang === 'ar' ? 'لا بيانات' : 'no data'}</small></b> : <b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b>}{r.nt !== 1 && !r.noData && <Pill n={r.ch} />}{r.nt === 1 && !r.noData && r.lastDate && <small className="mut">{lang === 'ar' ? 'آخر تداول ' : 'last traded '}{new Date(r.lastDate + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}</small>}{r.src === 'live' && <small className="up">● LIVE</small>}</div></div>
 }
 type RIdx = { symbol: string; nameAr: string; value: number; change: number; changePercent: number }
 const useIdx = (d: Data): RIdx[] => { const [x, setX] = useState<RIdx[] | null>(null); useEffect(() => { if (d.indices && d.indices.length) return; fetch('data/relay/overview.json').then(r => r.ok ? r.json() : null).then(o => setX(o?.data?.indices || null)).catch(() => {}) }, []); return d.indices && d.indices.length ? d.indices.map(i => ({ symbol: i.t, nameAr: i.name, value: i.p, change: 0, changePercent: i.ch })) : x && x.length ? x : d.indices.map(i => ({ symbol: i.t, nameAr: i.name, value: i.p, change: 0, changePercent: i.ch })) }
@@ -231,6 +231,15 @@ const BoardNote = ({ s, lang, readAt, partial, pricesAt, fromFile }: { s?: strin
   const srcLbl = lang === 'ar' ? (fromFile ? ' · من ملف القوائم' : ' · من البيانات المنشورة') : (fromFile ? ' · from the board file' : ' · from the published data')
   const partLbl = partial ? (lang === 'ar' ? ' · قراءة جزئية' : ' · partial read') : ''
   return <p className="note px">{prev ? (lang === 'ar' ? `قوائم جلسة سابقة، إغلاق ${when}` : `Previous session, close of ${when}`) : (lang === 'ar' ? `قوائم جلسة ${when}` : `Lists for the ${when} session`)}{readLbl}{srcLbl}{priceLbl}{partLbl}</p>
+}
+// A feed row carries the delayed feed's price, and the only honest time to print beside it is the feed's own. A chip
+// counting minutes since the snapshot labelled fifteen-minute-old prices as a minute old, so the row carries no
+// relative age at all: the section prints the feed's own price time, and it is the same time for every row in the list.
+const FeedNote = ({ lang, rows, at, delayed }: { lang: string; rows: Row[]; at?: string; delayed: string }) => {
+  const ms = rows.reduce((m, r) => Math.max(m, Number(r.asOf) || 0), 0)
+  const d0 = ms ? new Date(ms) : (at && isFinite(Date.parse(at)) ? new Date(at) : null)
+  const tm = d0 ? d0.toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : ''
+  return <p className="note px">{lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed'}{tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : ''} · {delayed}</p>
 }
 const boardRows = (d: Data, list?: BoardEntry[]): Row[] => {
   if (!list || !list.length) return []
@@ -295,7 +304,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
       <div className="card flush">{boardRows(d, mv === 'gain' ? d.boards.main?.gainers : d.boards.main?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div>
       <Sec title={t.smeBoard} />
       <div className="card flush">{boardRows(d, mv === 'gain' ? d.boards.sme?.gainers : d.boards.sme?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div>
-    </> : <><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div><p className="note px">{t.delayed}</p></>}</>
+    </> : <><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} />)}</div><FeedNote lang={lang} rows={list} at={d.updated} delayed={t.delayed} /></>}</>
 }
 
 function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record<string, string>; h: (typeof H)['ar']; lang: string; favs: string[]; toggle: (id: string) => void; open: (r: Row) => void; sub?: string }) {
@@ -329,7 +338,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
         <div className="card flush">{boardRows(d, sort === 'gainers' ? d.boards.main?.gainers : d.boards.main?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div>
         <Sec title={t.smeBoard} />
         <div className="card flush">{boardRows(d, sort === 'gainers' ? d.boards.sme?.gainers : d.boards.sme?.losers).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div>
-      </> : <div className="card flush">{onlyFav && !rows.length ? <p className="empty">{t.nofav}</p> : rows.slice(0, lim).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div>}
+      </> : <><div className="card flush">{onlyFav && !rows.length ? <p className="empty">{t.nofav}</p> : rows.slice(0, lim).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div><FeedNote lang={lang} rows={rows} at={d.updated} delayed={t.delayed} /></>}
       {rows.length > lim && <button className="btn wide" onClick={() => setLim(lim + 60)}>{lang === 'ar' ? 'عرض المزيد' : 'Show more'} ({rows.length - lim})</button>}</>}</>
 }
 
@@ -374,4 +383,4 @@ function Trades({ d, t, lang, trades, setTrades, open }: { d: Data; t: Record<st
       <button className="btn" onClick={e => { e.stopPropagation(); setTrades(a => a.filter((_, j) => j !== i)) }}>✕</button></div> })}
     {!!trades.length && <div className="lbl"><b>{t.pl}</b><b className={tot >= 0 ? 'up' : 'dn'} dir="ltr">{fmt(tot)} {t.egp}</b></div>}
     <p className="note">{lang === 'ar' ? 'محفوظ على جهازك فقط.' : 'Saved on this device only.'}</p></div>
-    }
+  }
