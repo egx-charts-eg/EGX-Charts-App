@@ -51,6 +51,9 @@ const ALIAS = {
   'rubex international': 'RUBX',
   'taaleem management services': 'TALM',
   'm b engineering': 'MBEG',
+  'international company for fertilizers': 'ICFC',
+  'sues canal company for technology settling': 'SCTS',
+  'lecico egypt': 'LCSW',
 };
 
 // A board name we know is a real listed company but whose ticker is not confirmed against the exchange yet. It is
