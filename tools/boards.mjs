@@ -281,10 +281,10 @@ if (!off.session) fail('the board file has no session');
 // fails the build, which is the signal that the reader has not delivered.
 const cairoClock = () => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
 const clock = cairoClock();
-const publishedBoardSession = (prev.boards && prev.boards.session) || null;
-const lastSessionFile = clock < '10:00' && off.session < today && publishedBoardSession === off.session;
+const daysOld = Math.round((Date.parse(today) - Date.parse(off.session)) / 86400000);
+const lastSessionFile = clock < '10:00' && off.session < today && daysOld >= 1 && daysOld <= 4;
 if (off.session !== buildSession && off.session !== today && !lastSessionFile) fail(`the board file is from session ${off.session}, today is ${today} and the build is for ${buildSession}; refusing to publish another day's closes`);
-if (lastSessionFile) console.log(`boards: ${clock} Cairo, before the 10:00 open, so there are no boards for today yet; using the file already published for ${off.session}, nothing re-dated`);
+if (lastSessionFile) console.log(`boards: ${clock} Cairo, before the 10:00 open, so there are no boards for today yet; using the ${off.session} file (${daysOld} day old), nothing re-dated`);
 const session = off.session;
 
 const mainGain = (off.main && off.main.gainers) || [];
