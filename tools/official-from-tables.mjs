@@ -7,10 +7,12 @@
 //   node tools/official-from-tables.mjs <main-tables.json> <sme-tables.json> [--write] [--session YYYY-MM-DD]
 //
 // Each input file is the JSON an extraction snippet returns: an array of tables, each an array of rows, each row an
-// array of cell strings. The main board is read from the 6-cell rows (name, currency, P.C., open, close, %CHG) and the
-// SME board from the 9-cell rows (name, name, P.C., close, %CHG, value, volume, trades, market cap). A column the
-// exchange adds later does not shift these numbers: a row whose shape is unknown is ignored, and the check on the row
-// count fails loudly rather than publishing a short board.
+// array of cell strings. Columns are read from the header text, so the 6-cell main board, the 9-cell SME layout and the
+// 8-cell SME layout the exchange served on 7 December all parse; a table in a shape the parser does not know fails loudly.
+// A printed name is mapped to a ticker three ways: an alias table for names confirmed by name, a price match against our
+// own previous close (the exchange's P.C. for that name, which is deterministic and needs no maintenance), or nothing, in
+// which case the row is parked with its numbers and the reason and the read still commits. The board's membership turns
+// over during the session, so a read that refuses to write whenever a new name appears would freeze the site's lists.
 //
 // Without --write it prints what it would write and changes nothing. Exit code 1 means a check failed.
 import fs from 'node:fs';
@@ -25,6 +27,11 @@ const OUT = path.join(HERE, 'egx-official.json');
 // 15.83 equals the P.C. 15.830 the exchange prints for it.
 const ALIAS = {
  'international agricultural products': 'IFAP',
+ 'international co for investment': 'ICID',
+ 'macro group pharmaceutical': 'MCRO',
+ 'minapharm pharmaceuticals': 'MIPH',
+ 'creast mark for contracting': 'CRST',
+ 'arabia investments holding': 'AIH',
   'rekaz financial holding': 'RKAZ',
   'international business corporation': 'IBCT',
   'barbary investment group': 'BIGP',
@@ -64,10 +71,6 @@ const ALIAS = {
 // Novida was attached to NEDA once, and NEDA is a different company (Northern Upper Egypt), so a live site showed one
 // company's price on another's row. That is the class of error this table must not be able to make again.
 const PENDING = {
- // International Co For Investment & Development is printed by the exchange but our nearest name, ICID (International
- // Company for Investment & Development), carries a last close of 17.60 against the exchange's P.C. of 17.870. Name and
- // price do not agree, so it stays without a ticker rather than being attached to the nearest-looking one.
- 'international co for investment': 'Printed by the exchange with P.C. 17.870, but our closest ticker ICID last closed at 17.60, so the name and the price do not agree; carries no ticker until that is settled',
   'novida for investment and technology': 'Novida is on the SME board; its ticker is being confirmed against the exchange, so it carries no ticker and appears in no list',
   'egyptians real estate fund certificates': 'This is a fund certificate the exchange prints on the main board. It has no row in our universe, so it carries no ticker and appears in no list until the instrument itself is confirmed',
 };
@@ -104,7 +107,7 @@ const num = (s) => {
 };
 // Our own last close for a ticker, from the published series the site already carries. Used only to re-check a mapping
 // that rests on a price match.
-const DATA = path.join(HERE, '..', 'public', 'data');
+const DATA = process.env.EGX_DATA || path.join(HERE, '..', 'public', 'data');
 const ourClose = (t) => {
   try {
     const bars = JSON.parse(fs.readFileSync(path.join(DATA, 'h', `${t}.json`), 'utf8'));
@@ -113,6 +116,59 @@ const ourClose = (t) => {
     const v = Number(bar.length >= 6 ? bar[4] : bar[bar.length - 1]);
     return Number.isFinite(v) && v > 0 ? v : null;
   } catch { return null; }
+};
+// Our previous close for every ticker, indexed by value to three decimals. The exchange prints a P.C. per row, and that
+// P.C. is our own previous close for the right ticker, so a printed P.C. that matches exactly one ticker identifies that
+// ticker without a name and without maintenance. It is how COPR was resolved by hand this morning.
+let _pcByVal = null;
+const pcByVal = () => {
+  if (_pcByVal !== null) return _pcByVal;
+  try {
+    const pc = JSON.parse(fs.readFileSync(path.join(DATA, 'prevclose.json'), 'utf8'));
+    const c = pc && pc.close;
+    if (!c || typeof c !== 'object') { _pcByVal = false; return false; }
+    const m = new Map();
+    for (const [t, v] of Object.entries(c)) {
+      const n = Number(v);
+      if (!Number.isFinite(n) || n <= 0) continue;
+      const k = n.toFixed(3);
+      if (!m.has(k)) m.set(k, []);
+      m.get(k).push(t);
+    }
+    _pcByVal = m;
+    return m;
+  } catch { _pcByVal = false; return false; }
+};
+let _nameOf = null;
+const nameOf = (t) => {
+  if (_nameOf === null) {
+    try {
+      const a = JSON.parse(fs.readFileSync(path.join(DATA, 'names.json'), 'utf8'));
+      _nameOf = new Map((Array.isArray(a) ? a : []).map((x) => [x.t, norm(x.en || x.ar || '')]));
+    } catch { _nameOf = new Map(); }
+  }
+  return _nameOf.get(t) || '';
+};
+// A P.C. match is a number agreeing with a number, and two companies can close at the same price. On 7 December the
+// printed P.C. of Creast Mark (1.02) was also the previous close of CERA, a ceramics company with nothing else in
+// common, so a bare value match would have put CERA's row under Creast Mark's name. The match is only used when the two
+// names also share a word of four letters or more, which keeps a real name variant mapping and refuses a coincidence.
+const words = (n) => new Set(norm(n).split(' ').filter((w) => w.length >= 4));
+const sharesWord = (a, b) => { const w = words(b); return [...words(a)].some((x) => w.has(x)); };
+const claimed = new Set();
+const mapByPc = (pc, pcName) => {
+  const m = pcByVal();
+  if (!m) return { reason: 'no previous-close map was available to match its P.C. against' };
+  if (!(pc > 0)) return { reason: 'it printed no P.C. to match' };
+  const k = pc.toFixed(3);
+  const hits = m.get(k) || [];
+  if (!hits.length) return { reason: `its P.C. ${k} matches no ticker in our previous-close map` };
+  const free = hits.filter((t) => !claimed.has(t));
+  if (!hits.length || !free.length) return { reason: `its P.C. ${k} matches ${hits.join(', ')}, already printed under another name in this read` };
+  if (free.length > 1) return { reason: `its P.C. ${k} matches ${free.join(', ')}, more than one ticker, so it is not mapped` };
+  const t = free[0];
+  if (!sharesWord(pcName, nameOf(t))) return { reason: `its P.C. ${k} matches ${t}, but the printed name shares no word with our name for ${t} (${nameOf(t) || 'no name on file'}), so the match could be a coincidence of two prices` };
+  return { t, evidence: `printed P.C. ${k} equals our previous close for ${t}, it is the only ticker that does, and the printed name shares a word with our name for it` };
 };
 const cairoToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 // The exchange fills both boards as names trade, so a read taken during the session is short by design. The close read
@@ -162,6 +218,14 @@ function rowsOf(tables) {
       if (!name || norm(name) === 'company name') continue;
       const rights = /rights|subscription/i.test(name);
       const tk = rights ? { t: null } : tickerFor(name);
+      // An unmapped name is parked, never a failed read: the board's membership turns over during the session, and a
+      // read that refuses to write because a new name appeared would freeze the lists for the rest of the day.
+      if (!rights && !tk.t && !tk.ambiguous) {
+        const byPc = mapByPc(pc, name);
+        if (byPc.t) { tk.t = byPc.t; tk.mappedByPc = byPc.evidence; }
+        else if (!tk.pending) tk.pending = `no ticker: ${byPc.reason}`;
+      }
+      if (tk.t) claimed.add(tk.t);
       const rec = { name, pc, close, chg };
       if (val !== null) rec.val = val;
       if (vol !== null) rec.vol = vol;
@@ -181,6 +245,7 @@ function rowsOf(tables) {
           rec.priceCheck = { ticker: tk.priceOnly.t, ourClose: null, printedPc: pc, note: 'our own price for the ticker was not available, so the price match could not be re-checked' };
         }
       }
+      if (tk.mappedByPc) rec.mappedByPc = tk.mappedByPc;
       if (tk.pending) rec.pending = tk.pending;
       if (tk.ambiguous) rec.ambiguous = tk.ambiguous;
       rec._t = tk.t;
