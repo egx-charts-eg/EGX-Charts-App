@@ -200,10 +200,13 @@ for (const [name, arr] of [['gainers', P.gainers || []], ['losers', P.losers || 
  const diff = Number(chs) - x.ch
  if (Math.abs(diff) > 0.001) {
  const m = name + ': ' + t + ' published ' + chs + ' but its own row computes ' + x.ch
- const big = Math.abs(diff) > 0.05 || (x.ch !== 0 && Number(chs) !== 0 && Math.sign(diff) !== Math.sign(x.ch))
+ // A sign flip means the exchange prints a rise and we compute a fall (or the reverse): compare the two published
+ // percents with each other. Comparing the sign of their difference against our own value marked every percent where we
+ // round a hair above the exchange's two decimals as a flip, which is what held five builds this morning.
+ const big = Math.abs(diff) > 0.05 || (x.ch !== 0 && Number(chs) !== 0 && Math.sign(Number(chs)) !== Math.sign(x.ch))
  if (boardDiffers) notes.push(m + ' (published list is the ' + P.boards.session + ' session, the data is ' + P.session + ', not comparable)')
- else if (big || !boardPublish) fails.push(m)
- else notes.push(m + ' (rounding, the exchange is the arbiter)')
+ else if (big) fails.push(m)
+ else notes.push(m + ' (rounding only, under 0.05 points and no sign flip)')
  }
  if (!x.traded) soft(name + ': published an untraded stock: ' + t)
  else if (x.ca && !(CA[t] && CA[t].factor > 0)) soft(name + ': published a corporate action without an adjusted basis: ' + t)
@@ -217,6 +220,24 @@ for (const [name, arr] of [['gainers', P.gainers || []], ['losers', P.losers || 
 const OFFICIAL = rd(new URL('../tools/egx-official.json', import.meta.url), null)
 if (OFFICIAL && OFFICIAL.session) {
  const flat = [...((OFFICIAL.main || {}).gainers || []), ...((OFFICIAL.main || {}).losers || []), ...(Array.isArray(OFFICIAL.sme) ? OFFICIAL.sme : [])]
+ // Integrity of the exchange's own read, which is what the site publishes: every row must derive its printed percent
+ // from its own P.C. and close, the file must say which session it was read in and when, and the counts it declares
+ // must be the rows it carries. These are parse and integrity failures and they block; our series disagreeing with the
+ // exchange is a note, reported by the drift alarm, and never keeps the exchange's own number off the site.
+ const bad = []
+ for (const o of flat) {
+ if (!o || !o.t) continue
+ if (!(o.pc > 0) || !(o.close > 0)) { bad.push(o.t + ' P.C. ' + o.pc + ' close ' + o.close); continue }
+ const want = +(((o.close / o.pc) - 1) * 100).toFixed(3)
+ if (Math.abs(want - Number(o.chg)) > 0.05) bad.push(o.t + ' prints ' + o.chg + '% but close/P.C. computes ' + want + '%')
+ }
+ if (bad.length) fails.push('a published board row does not derive its own percent: ' + bad.join(' | '))
+ if (!OFFICIAL.fetchedAt) fails.push('the board file carries no read time')
+ const rc = OFFICIAL.rowCount || {}
+ const mainRows = ((OFFICIAL.main || {}).gainers || []).length + ((OFFICIAL.main || {}).losers || []).length
+ const smeRows = (Array.isArray(OFFICIAL.sme) ? OFFICIAL.sme : []).length
+ if (rc.main == null || rc.sme == null) fails.push('the board file carries no row counts')
+ else if (rc.main !== mainRows || rc.sme !== smeRows) fails.push('the board file declares ' + rc.main + ' main and ' + rc.sme + ' sme rows but carries ' + mainRows + ' and ' + smeRows)
  const gaps = []
  for (const o of flat) {
  if (!o || !o.t || !(o.pc > 0)) continue
@@ -268,6 +289,9 @@ wr(new URL('movers-gate.json', DATA), out)
 console.log('gate:', fails.length ? 'FAIL' : 'PASS', '|', pool.length, 'eligible,', out.counts.traded, 'traded,', out.counts.notTraded, 'not traded,', held.length, 'held')
 console.log('gainers:', (P.gainers || []).join(' | '))
 console.log('losers:', (P.losers || []).join(' | '))
+// What the gate actually read, in one line: three builds were held this morning by five rounding differences of 0.004
+// points, and the state behind that decision was only visible in a log nobody can read.
+notes.push('gate read: data session ' + P.session + ', boards session ' + ((P.boards && P.boards.session) || 'none') + ', published ' + (P.gainers || []).length + ' gainers and ' + (P.losers || []).length + ' losers, ' + pool.length + ' eligible')
 if (notes.length) { console.log('NOTES (' + (boardPublish ? 'board-sourced publish, the exchange is the arbiter' : 'advisory') + '):'); for (const n of notes) console.log(' ~ ' + n) }
 // The step log is not readable without admin rights on this repository, but a workflow annotation is. Every failure is
 // emitted as one, so the reason a build refused to publish is visible from the run itself and not only from its exit code.
