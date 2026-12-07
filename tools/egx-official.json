@@ -1,6 +1,6 @@
 {
  "session": "2026-12-07",
- "fetchedAt": "2026-12-07T10:53:01Z",
+ "fetchedAt": "2026-12-07T11:00:38Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,39 +13,39 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 3
+  "untracked": 2
  },
  "main": {
   "gainers": [
    {
     "t": "GTWL",
     "name": "Golden Textiles & Clothes Wool",
-    "close": 55.94,
-    "chg": 12.56
+    "close": 56.18,
+    "chg": 13.04
    },
    {
     "t": "ICFC",
     "name": "International Company For Fertilizers & Chemicals",
-    "close": 30.48,
-    "chg": 11.77
+    "close": 30.43,
+    "chg": 11.59
    },
    {
     "t": "MBEG",
     "name": "M.B Engineering",
-    "close": 6,
-    "chg": 9.89
+    "close": 5.96,
+    "chg": 9.16
    },
    {
-    "untracked": true,
+    "t": "SMFR",
     "name": "Samad Misr -EGYFERT",
-    "close": 233.48,
-    "chg": 4.27
+    "close": 233.24,
+    "chg": 4.16
    },
    {
-    "t": "IFAP",
-    "name": "International Agricultural Products",
-    "close": 16.44,
-    "chg": 3.85
+    "t": "TANM",
+    "name": "Tanmiya for Real Estate Investment",
+    "close": 5.66,
+    "chg": 4.04
    }
   ],
   "losers": [
@@ -54,12 +54,6 @@
     "name": "Rakta Paper Manufacturing",
     "close": 20.3,
     "chg": -4.96
-   },
-   {
-    "t": "SCTS",
-    "name": "Sues Canal Company For Technology Settling",
-    "close": 496.03,
-    "chg": -3.03
    },
    {
     "t": "CRST",
@@ -74,10 +68,16 @@
     "chg": -2.49
    },
    {
-    "t": "COPR",
-    "name": "Copper For Commercial Investment & Real Estate Development",
-    "close": 0.476,
-    "chg": -2.26
+    "t": "SCTS",
+    "name": "Sues Canal Company For Technology Settling",
+    "close": 499.12,
+    "chg": -2.43
+   },
+   {
+    "t": "RACC",
+    "name": "Raya Customer Experience",
+    "close": 8.13,
+    "chg": -2.05
    }
   ]
  },
@@ -133,8 +133,8 @@
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
-   "close": 3.08,
-   "chg": -3.45
+   "close": 3.09,
+   "chg": -3.13
   },
   {
    "t": "ADRI",
@@ -162,14 +162,6 @@
   }
  ],
  "pending": [
-  {
-   "name": "Samad Misr -EGYFERT",
-   "board": "main",
-   "pc": 223.92,
-   "close": 233.48,
-   "chg": 4.27,
-   "reason": "no ticker: its P.C. 223.920 matches no ticker in our previous-close map"
-  },
   {
    "name": "Future Care for Medical Industries - FCMI",
    "board": "main",
