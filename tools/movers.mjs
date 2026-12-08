@@ -62,15 +62,12 @@ if (MODE === 'basis') {
  try { intra = JSON.parse(fs.readFileSync(new URL('i/' + r.t + '.json', DATA), 'utf8')) } catch {}
  const todayBar = bars ? bars.find(b => day(b[0]) === session) : null
  const prevBar = bars ? [...bars].reverse().find(b => day(b[0]) < session) : null
- // STOPGAP, not the real fix. For these names our own last bar before the session disagrees with the close the exchange
- // records for that same session, so today's percent is computed off the wrong base. Both values below were read off
- // egx.com.eg on 2026-12-07 and belong to the session the exchange prints for the name. ELNA: our bar says 39.22 dated
- // 2026-12-03 while our own turnover for today (47,338.54 = 1,207 x 39.22) proves the session traded at 39.22, so the
- // previous close is what is wrong. The real fix is a per-stock P.C. read from the exchange, which the board read does
- // not give us (it covers only the names on its two lists); when that read exists this map goes away.
- const PC_STOPGAP = { ELNA: 41.28, GMCI: 1.53 }
+ // No stopgap divisors. A previous close is our own last bar before the session, and nothing else: the two names that
+ // carried an override were each divided by a value that is not a previous close. ELNA was divided by 41.28 while its
+ // last close is 39.22 and it has no session bar on 2026-12-08 at all (the 1,207 shares its row carries are 2026-12-07's),
+ // so the override manufactured a 4.99 percent loss for a name that did not trade. GMCI closed 2026-12-07 at 1.46, not
+ // 1.53. A name the exchange lists still gets its P.C. from the board read, which boards.mjs writes into basis.
  let prev = prevBar && prevBar[4] > 0 ? prevBar[4] : null
- if (PC_STOPGAP[r.t] && PC_STOPGAP[r.t] !== prev) { out.pcStopgap = { ...(out.pcStopgap || {}), [r.t]: { ours: prev, used: PC_STOPGAP[r.t] } }; prev = PC_STOPGAP[r.t] }
  const intradayToday = Array.isArray(intra) && intra.some(b => day(b[0]) === session && b[5] > 0)
  const traded = (todayBar && todayBar[5] > 0) || intradayToday || (r.v > 0 && r.lastDate === session)
  const rebase = prev && r.o > 0 && Math.abs(r.o / prev - 1) > 0.2 && Math.abs(r.p / r.o - 1) < 0.2
@@ -308,4 +305,4 @@ if (fails.length) {
  for (const f of fails) console.log(' - ' + f)
  for (const f of fails.slice(0, 10)) console.log('::error::movers gate: ' + String(f).replace(/[\r\n]+/g, ' ').slice(0, 900))
  process.exit(1)
-                                                  }
+}
