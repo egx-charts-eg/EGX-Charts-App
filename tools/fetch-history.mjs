@@ -1,7 +1,7 @@
 // Daily (about 2 years) and 15-minute bars per stock from TradingView's free public chart feed (15 min delayed, split-adjusted, not dividend-adjusted).
 // Daily  -> public/data/h/<ticker>.json  [t,o,h,l,c,v]
 // 15m    -> public/data/i/<ticker>.json  [t,o,h,l,c,v] (UTC seconds)
-// The last daily bar is today's partial candle, built by the same feed as the 15m bars, so the timeframes end on the same price.
+// The last daily bar is today's partial candle, rebuilt from today's 15m bars so the two timeframes end on the same price.
 import fs from 'fs';
 const root = process.env.OUT_DIR ? new URL('file://' + process.env.OUT_DIR) : new URL('../public/data/', import.meta.url);
 const dH = new URL('h/', root), dI = new URL('i/', root); fs.mkdirSync(dH, { recursive: true }); fs.mkdirSync(dI, { recursive: true });
@@ -40,9 +40,25 @@ let k = 0;
 await Promise.all(Array.from({ length: Number(process.env.CONC || 4) }, async () => { while (k < ids.length) { const id = ids[k++];
   let d = await hist('EGX:' + id, '1D', 600); if (!d || !d.length) { d = await hist('EGX:' + id, '1D', 600); }
   if (!d || !d.length) { d = await yahoo(id); if (d && d.length) stats.yahoo++; }
-  if (d && d.length) { fs.writeFileSync(new URL(id + '.json', dH), JSON.stringify(clean(d))); stats.d++; } else stats.noD.push(id);
   let i = await hist('EGX:' + id, '15', 1200);
+  // The daily and 15-minute series are separate feed sessions, so their snapshots can be minutes apart and the daily
+  // bar's close was ending on an older print than the last 15-minute bar (FIRE closed 4.18 on the daily while its last
+  // 15-minute bars printed 4.10, NCCW 5.69 against 5.66). Today's daily bar is rebuilt from today's 15-minute bars, the
+  // same feed and the later snapshot, so the chart's last daily candle and its last intraday candle end on one price.
+  if (d && d.length && i && i.length) {
+    const day = (s) => new Date(s * 1000).toISOString().slice(0, 10);
+    const lastDay = day(d[d.length - 1][0]);
+    const today = i.filter(b => day(b[0]) === lastDay);
+    if (today.length) {
+      const o = today[0][1], c = today[today.length - 1][4];
+      const hi = Math.max(...today.map(b => b[2])), lo = Math.min(...today.map(b => b[3]));
+      const v = Math.max(d[d.length - 1][5] || 0, today.reduce((a, b) => a + (b[5] || 0), 0));
+      d[d.length - 1] = [d[d.length - 1][0], o, hi, lo, c, v];
+      stats.reconciled = (stats.reconciled || 0) + 1;
+    }
+  }
+  if (d && d.length) { fs.writeFileSync(new URL(id + '.json', dH), JSON.stringify(clean(d))); stats.d++; } else stats.noD.push(id);
   if (i && i.length) { fs.writeFileSync(new URL(id + '.json', dI), JSON.stringify(clean(i))); stats.i++; } else stats.noI.push(id);
 } }));
-console.log('daily ok', stats.d, '(yahoo fallback', stats.yahoo + ')', 'no daily', stats.noD.length, stats.noD.join(), '| 15m ok', stats.i, 'no 15m', stats.noI.length, stats.noI.join());
+console.log('daily ok', stats.d, '(rebuilt from 15m', (stats.reconciled || 0) + ')', '(yahoo fallback', stats.yahoo + ')', 'no daily', stats.noD.length, stats.noD.join(), '| 15m ok', stats.i, 'no 15m', stats.noI.length, stats.noI.join());
 if (stats.d < ids.length * 0.5) { console.error('too many history failures, keeping last good deploy'); process.exit(1); }
