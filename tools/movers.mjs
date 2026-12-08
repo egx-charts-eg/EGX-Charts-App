@@ -69,7 +69,12 @@ if (MODE === 'basis') {
  // 1.53. A name the exchange lists still gets its P.C. from the board read, which boards.mjs writes into basis.
  let prev = prevBar && prevBar[4] > 0 ? prevBar[4] : null
  const intradayToday = Array.isArray(intra) && intra.some(b => day(b[0]) === session && b[5] > 0)
- const traded = (todayBar && todayBar[5] > 0) || intradayToday || (r.v > 0 && r.lastDate === session)
+ // A name is traded today only with a print dated today. The market row's volume alone cannot say so: a row for a name
+ // that did not trade carries the previous session's volume forward, and the builder marks exactly those rows
+ // "series, no session bar (flat)". That is how ELNA, last traded 2026-12-07, was counted as a session trade and given a
+ // percent. So the row's own last trade date must be today and the row must not be one of the carried-over rows.
+ const carriedOver = /no session bar/i.test(r.src || '')
+ const traded = (todayBar && todayBar[5] > 0) || intradayToday || (r.v > 0 && r.lastDate === session && !carriedOver)
  const rebase = prev && r.o > 0 && Math.abs(r.o / prev - 1) > 0.2 && Math.abs(r.p / r.o - 1) < 0.2
  let basis = prev
  if (rebase) {
