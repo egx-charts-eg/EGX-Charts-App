@@ -73,8 +73,12 @@ export default function App() {
   useEffect(() => { localStorage.setItem('favs', JSON.stringify(favs)) }, [favs])
   useEffect(() => {
     const norm = (d: Data, nm0: Record<string, Partial<Row>>): Data => ({ ...d, indices: Array.isArray(d.indices) ? d.indices : [], rows: d.rows.map(r => ({ ...r, ...(nm0[r.t] || {}), p: r.p ?? 0, ch: r.ch ?? 0, v: r.v ?? 0, val: r.val ?? 0, mc: r.mc ?? 0, h: r.h ?? r.p, l: r.l ?? r.p, o: r.o ?? r.p, en: nm0[r.t]?.en || r.en || r.t, ar: /[\u0600-\u06FF]/.test(r.ar || '') ? r.ar : nm0[r.t]?.ar || r.ar || r.t, sec: r.sec || nm0[r.t]?.sec || '', secAr: nm0[r.t]?.secAr || r.secAr || '' })) })
-    const get = (u: string) => fetch(u + '?' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json() }).then((d: Data) => { if (!d || !Array.isArray(d.rows) || d.rows.length < 50) throw 0; return d })
-    const load = async () => { let fb = false; let freshSess = false; try { const nm0 = { ...(await names()) }; try { const ov = await (await fetch('data/relay/overview.json')).json(); for (const [k, v] of Object.entries(ov.data.names || {}) as [string, { ar?: string; en?: string; secAr?: string }][]) { const o = nm0[k] || {}; nm0[k] = { ...o, ar: /[\u0600-\u06FF]/.test(o.ar || '') ? o.ar : v.ar || o.ar, en: o.en && !/[\u0600-\u06FF]/.test(o.en) ? o.en : v.en || o.en, secAr: o.secAr || v.secAr } } } catch { /* optional */ } let d: Data; try { d = import.meta.env.VITE_API_BASE ? await get(import.meta.env.VITE_API_BASE + '/api/market') : await get('data/market.json') } catch (e) { if (!import.meta.env.VITE_API_BASE) throw e; d = await get('data/market.json'); fb = true } // server down or wrong shape: fall back to the static snapshot
+    // One load cycle asks for every file at once and each step below reads its own answer from here, so the cycle costs
+    // the slowest single request instead of the sum of them. The same file asked for twice in a cycle is one request.
+    let cyc = new Map<string, Promise<any>>()
+    const J = (u: string, bust = '?'): Promise<any> => { let p = cyc.get(u); if (!p) { p = fetch(u + bust + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json() }); cyc.set(u, p); p.catch(() => {}) } return p }
+    const get = (u: string) => J(u).then((d: Data) => { if (!d || !Array.isArray(d.rows) || d.rows.length < 50) throw 0; return d })
+    const load = async () => { cyc = new Map(); void names(); const base = import.meta.env.VITE_API_BASE; if (base) J(base + '/api/market'); J('data/market.json'); J('data/prevclose.json'); J('data/relay/overview.json'); J('data/sectors.json'); J('data/universe-live.json'); if (Date.now() - lastOfficial > officialMs) J(OFFICIAL, '?v='); let fb = false; let freshSess = false; try { const nm0 = { ...(await names()) }; try { const ov = await J('data/relay/overview.json'); for (const [k, v] of Object.entries(ov.data.names || {}) as [string, { ar?: string; en?: string; secAr?: string }][]) { const o = nm0[k] || {}; nm0[k] = { ...o, ar: /[\u0600-\u06FF]/.test(o.ar || '') ? o.ar : v.ar || o.ar, en: o.en && !/[\u0600-\u06FF]/.test(o.en) ? o.en : v.en || o.en, secAr: o.secAr || v.secAr } } } catch { /* optional */ } let d: Data; try { d = import.meta.env.VITE_API_BASE ? await get(import.meta.env.VITE_API_BASE + '/api/market') : await get('data/market.json') } catch (e) { if (!import.meta.env.VITE_API_BASE) throw e; d = await get('data/market.json'); fb = true } // server down or wrong shape: fall back to the static snapshot
       if (!d.indices?.length) { try { const s = await get('data/market.json'); d = { ...d, indices: s.indices } } catch { /* keep empty */ } }
       if (!fb) { try { const st = await get('data/market.json'), m = new Map(st.rows.map(r => [r.t, r])); const apiDay = cairoDay(d.updated), stLast = st.rows.reduce((a: string, r: Row) => (typeof r.lastDate === 'string' && r.lastDate > a ? r.lastDate : a), ''), mx = (rs: Row[]) => rs.reduce((a: number, r: Row) => Math.max(a, Number(r.asOf) || 0), 0)
         // Live prices win when they differ from the snapshot and are newer: on a later Cairo day, or the snapshot's newest trade
@@ -87,7 +91,7 @@ export default function App() {
       // Own previous close per ticker: every percent change is today's price against that close, so the
       // gainers and losers always agree with the percent shown on each row. Falls back to the feed flags if missing.
       try {
-        const pc = await (await fetch('data/prevclose.json?' + Date.now(), { cache: 'no-store' })).json()
+        const pc = await J('data/prevclose.json')
         const P = Object.assign({}, pc.prev || {}, pc.basis || {}) as Record<string, number>, CA = new Set<string>(pc.ca || []), TR = new Set<string>(pc.traded || []), sess = pc.session
         // While the feed is on a session the snapshot has not published yet, the previous close is the last published
         // close, which is the P.C. the exchange prints for today. Applying the published session's own P.C. here would
@@ -101,7 +105,7 @@ export default function App() {
       try {
         if (Date.now() - lastOfficial > officialMs) {
           lastOfficial = Date.now()
-          const o = await (await fetch(OFFICIAL + '?v=' + Date.now(), { cache: 'no-store' })).json()
+          const o = await J(OFFICIAL, '?v=')
           officialMs = o && String(o.session || '') === cairoDay(new Date().toISOString()) ? OFFICIAL_MS_LIVE : OFFICIAL_MS
           const ob = boardsFromOfficial(o)
           if (ob) {
@@ -119,14 +123,14 @@ export default function App() {
       // One sector per stock, from the profile taxonomy, so the market row, the filter chip, the stock page
       // and the English label all say the same thing. The feed's own sector column is only a fallback.
       try {
-        const sj: { sectors?: Record<string, { ar?: string; en?: string }> } = await (await fetch('data/sectors.json?' + Date.now(), { cache: 'no-store' })).json()
+        const sj: { sectors?: Record<string, { ar?: string; en?: string }> } = await J('data/sectors.json')
         const SM = (sj && sj.sectors) || {}
         for (const v of Object.values(SM)) if (v && v.ar && v.en) { SECNAME[v.ar] = v.en; SECAR[v.en] = v.ar }
         d = { ...d, rows: d.rows.map(r => { const s2 = SM[r.t]; return s2 && s2.ar ? { ...r, secAr: s2.ar } : r }) }
       } catch { /* keep the feed sectors */ }
       // Suspended instruments live in the universe registry, not in the market rows, so keep them reachable.
       try {
-        const ul: { entries?: { id: string; suspended?: boolean; note?: string }[] } = await (await fetch('data/universe-live.json?' + Date.now(), { cache: 'no-store' })).json()
+        const ul: { entries?: { id: string; suspended?: boolean; note?: string }[] } = await J('data/universe-live.json')
         const sp: Record<string, string> = {}
         for (const e of (ul.entries || [])) if (e && e.suspended) sp[e.id] = e.note || ''
         setSusp(sp)
@@ -259,6 +263,8 @@ function Home({ d, susp, t, h, lang, open, go }: { d: Data; susp: Record<string,
   useEffect(() => { fetch('data/setups.json?' + Math.floor(Date.now() / 300000)).then(x => x.ok ? x.json() : null).then(j => setSu(Array.isArray(j?.data?.buySetups) ? j.data.buySetups : null)).catch(() => setSu(null)); fetch('data/scan.json').then(x => x.json()).then(setScan).catch(() => {}) }, [])
   const [mv, setMv] = useState('gain'); const idx = useIdx(d)
   const by0 = Object.fromEntries(d.rows.map(r => [r.t, r]))
+  // Breadth counts the names that actually traded in the session. A stock that last traded on 2 December is not a flat
+  // stock today, and a name with no bar at all is not a stock with a price: both stay out of up, down and flat.
   // Breadth is over every tracked name. A name counts as traded today only with a trade in the session (volume above zero),
   // and then it is up, down or flat by its change. A name with no trade today, or with no price history at all, is not flat:
   // it is its own group, so the grey segment is only names that traded and closed unchanged, and the total is the universe.
