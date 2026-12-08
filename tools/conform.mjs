@@ -37,12 +37,14 @@ for (const s of S) {
   if (!r) { r = { t: s.name, en: s.description, ar: s.description, sec: s.sector, secAr: s.sector, nt: 0, p: s.close, ch: 0 }; added.push(s.name) }
   r.scanP = s.close
   r.scanCh = s.change
-  r.v = s.volume
+  // A row with no print dated this session carries no volume: the screener's volume for it is the previous session's
+  // carried forward, and writing it back here would undo the no-trade state enrich just set.
+  const hasBar = r.lastDate === session
+  if (hasBar) r.v = s.volume
   if (s.high != null) r.h = s.high
   if (s.low != null) r.l = s.low
   if (s.open != null) r.o = s.open
   if (s.market_cap_basic != null) r.mc = s.market_cap_basic
-  const hasBar = r.lastDate === session
   r.src = ca.has(s.name) ? 'series, corporate action adjusted' : hasBar ? 'series, session bar' : 'series, no session bar (flat)'
   if (ca.has(s.name)) exceptions.push({ t: s.name, published: r.ch, scanner: s.change, reason: 'corporate action this session: the platform screener is unadjusted' })
   if (s.change != null && r.ch != null && Math.abs(r.ch - s.change) > 0.05) drift.push({ t: s.name, published: r.ch, scanner: +(+s.change).toFixed(3), source: r.src })

@@ -9,21 +9,53 @@ const day = t => new Date(t * 1000 + 2 * 3600e3).toISOString().slice(0, 10);
 const RIGHTS = new Set(['EGS924Q1C012']);
 const droppedRights = mk.rows.filter(r => RIGHTS.has(r.t)).map(r => r.t);
 if (droppedRights.length) { mk.rows = mk.rows.filter(r => !RIGHTS.has(r.t)); console.log('dropped rights instruments from the market rows:', droppedRights.join(' '), '| rows now', mk.rows.length) }
+let pc = null; try { pc = JSON.parse(fs.readFileSync(new URL('prevclose.json', D))) } catch { }
+const session = (pc && pc.session) || null;
+const sameBar = (a, b) => !!a && !!b && a[1] === b[1] && a[2] === b[2] && a[3] === b[3] && a[4] === b[4] && a[5] === b[5];
+const prevVolumeBar = (bars, i) => { for (let j = i - 1; j >= 0; j--) if (bars[j][5] > 0 && bars[j][4] > 0) return bars[j]; return null };
+// A print dated the session, unless it repeats the last print before it. An identical repeat is the provider
+// re-stamping an older trade as today's (SAIB on 2026-12-08 repeats its 2026-11-18 bar exactly), which is worse than
+// a stale close: it looks like a trade and silently moves the name into the traded pool. Both series are checked and
+// every hit is printed with the date the print really belongs to.
+const sessionPrint = (bars) => {
+  if (!Array.isArray(bars) || !session) return { bar: null, restampOf: null };
+  let i = -1;
+  for (let k = bars.length - 1; k >= 0; k--) if (bars[k][5] > 0 && bars[k][4] > 0 && day(bars[k][0]) === session) { i = k; break }
+  if (i < 0) return { bar: null, restampOf: null };
+  const p2 = prevVolumeBar(bars, i);
+  return sameBar(p2, bars[i]) ? { bar: null, restampOf: p2 } : { bar: bars[i], restampOf: null };
+};
+const restamped = [];
 let withLast = 0, fromRow = 0;
 for (const r of mk.rows) {
   let bars = null; try { bars = JSON.parse(fs.readFileSync(new URL('h/' + r.t + '.json', D))); } catch { }
+  let intra = null; try { intra = JSON.parse(fs.readFileSync(new URL('i/' + r.t + '.json', D))); } catch { }
+  const dp = sessionPrint(bars), ip = sessionPrint(intra);
+  if (dp.restampOf) restamped.push(r.t + ' ' + session + ' repeats ' + day(dp.restampOf[0]));
+  if (ip.restampOf) restamped.push(r.t + ' ' + session + ' intraday repeats ' + day(ip.restampOf[0]));
+  const hasSeries = Array.isArray(bars) && bars.length > 0;
   let b = null, tb = null;
-  if (bars?.length) {
+  if (hasSeries) {
     for (let i = bars.length - 1; i >= 0; i--) if (bars[i][4] > 0) { b = bars[i]; break }
-    for (let i = bars.length - 1; i >= 0; i--) if (bars[i][5] > 0 && bars[i][4] > 0) { tb = bars[i]; break }
+    if (dp.bar) tb = dp.bar;
+    else for (let i = bars.length - 1; i >= 0; i--) if (bars[i][5] > 0 && bars[i][4] > 0 && (!session || day(bars[i][0]) !== session)) { tb = bars[i]; break }
+    if (!tb) for (let i = bars.length - 1; i >= 0; i--) if (bars[i][5] > 0 && bars[i][4] > 0) { tb = bars[i]; break }
   }
   if (b) { r.lastClose = +b[4]; r.seriesDate = day(b[0]); r.lastDate = tb ? day(tb[0]) : day(b[0]); withLast++; }
   else if (r.p > 0) { r.lastClose = r.p; r.lastDate = r.asOf && r.nt !== 1 ? new Date(r.asOf + 2 * 3600e3).toISOString().slice(0, 10) : null; fromRow++; }
+  // A row with a series but no print dated the session did not trade, whatever the feed's volume column says: it
+  // keeps its last close and date, and carries no percent and no volume, because a carried-forward volume reads as a
+  // session's trading just as a 0.00 percent reads as an unchanged close.
+  if (hasSeries && session) {
+    const tradedToday = !!(dp.bar || ip.bar);
+    if (tradedToday && r.lastDate !== session) r.lastDate = session;
+    if (!tradedToday) { r.nt = 1; r.mv = 0; r.ch = null; r.v = 0 }
+  }
 }
+console.log('re-stamped bars (today repeats the previous bar, not a trade):', restamped.length, restamped.join(' | '));
 // The displayed price and the percent are the app's own daily bar close and the adjusted basis, never the feed's
 // price field: that field is the last trade of the session, not the official closing price, and ranking on it put
 // stocks in the wrong movers list. Anything the app renders now equals what its chart draws.
-let pc = null; try { pc = JSON.parse(fs.readFileSync(new URL('prevclose.json', D))) } catch { }
 if (pc && pc.basis) {
   const TR = new Set(pc.traded || [])
   let fixed = 0
@@ -31,6 +63,7 @@ if (pc && pc.basis) {
     if (!(r.lastClose > 0)) continue
     if (Math.abs((r.p || 0) - r.lastClose) > Math.max(0.01, r.lastClose * 0.001)) { r.feedP = r.p; fixed++ }
     r.p = r.lastClose
+    if (r.nt === 1) { r.ch = null; continue }
     const basis = pc.basis[r.t]
     if (TR.has(r.t) && basis > 0) r.ch = +(((r.p / basis) - 1) * 100).toFixed(3)
     else if (!TR.has(r.t)) r.ch = 0
