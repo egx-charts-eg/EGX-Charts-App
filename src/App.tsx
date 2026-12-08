@@ -97,7 +97,7 @@ export default function App() {
         // close, which is the P.C. the exchange prints for today. Applying the published session's own P.C. here would
         // show the change of a session that already ended, which is how every percent drifted one session behind.
         const CL = (pc.close || {}) as Record<string, number>, newerFeed = !!sess && cairoDay(d.updated) > sess, prevOf = (t: string) => newerFeed && CL[t] > 0 ? CL[t] : P[t]
-        d = { ...d, boards: (pc.boards && pc.boards.session === sess) ? pc.boards : null, rows: d.rows.map(r => { const prev = prevOf(r.t); const traded = freshSess ? (r.v > 0 && r.nt !== 1) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : r.ch; const mv = traded && prev > 0 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv } }) }
+        d = { ...d, boards: (pc.boards && pc.boards.session === sess) ? pc.boards : null, rows: d.rows.map(r => { const prev = prevOf(r.t); const traded = freshSess ? (r.v > 0 && r.nt !== 1) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : r.ch; const mv = traded && prev > 0 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv, hp: prev > 0 ? 1 : 0 } }) }
       } catch { /* keep the feed flags */ }
       // The reader commits the exchange's boards to the repo, so the app reads that file itself on a 25 minute cadence
       // and re-ranks in the browser: a same-session read shows up without a new bundle. A file whose session is older
@@ -155,7 +155,7 @@ export default function App() {
     <div className="main">
       {!data ? <div className="card">{err ? t.err : t.loading}</div> : <>
         {fallback ? <div className="warn">{lang === 'ar' ? `السيرفر مش متاح دلوقتي. البيانات من ${Math.round(ageMin)} دقيقة فاتت.` : `Server unavailable. Showing data from ${Math.round(ageMin)} min ago.`}</div> : ageMin > 90 && isOpen && <div className="warn">{h.stale} {Math.round(ageMin)} {lang === 'ar' ? 'دقيقة' : 'min'}</div>}
-        {tab === 'home' && <Home d={data} susp={susp} t={t} h={h} lang={lang} open={openStock} go={go} />}
+        {tab === 'home' && <Home d={data} t={t} h={h} lang={lang} open={openStock} go={go} />}
         {tab === 'market' && <Market sub={sub} d={data} t={t} h={h} lang={lang} favs={favs} toggle={toggle} open={openStock} />}
         {tab === 'chat' && <Chat d={data} lang={lang} sym={csym} setSym={setCsym} auto={auto} onOpen={(s) => { const r = data.rows.find(y => y.t === s); if (r) openStock(r) }} />}
         {tab === 'opp' && <Opps sub={sub} d={data} t={t} lang={lang} open={openStock} favs={favs} toggle={toggle} />}
@@ -258,20 +258,21 @@ const boardFor = (b: Boards | null | undefined, t: string): { close: number; chg
 }
 const Sec = ({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) => <div className="sec"><h2>{title}</h2>{action && <button onClick={onAction}>{action} ‹</button>}</div>
 
-function Home({ d, susp, t, h, lang, open, go }: { d: Data; susp: Record<string, string>; t: Record<string, string>; h: (typeof H)['ar']; lang: string; open: (r: Row) => void; go: (k: string, s?: string) => void }) {
+function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>; h: (typeof H)['ar']; lang: string; open: (r: Row) => void; go: (k: string, s?: string) => void }) {
   const [scan, setScan] = useState<Scan | null>(null); const [su, setSu] = useState<{ symbol: string; grade?: string; entryLow?: number; entryHigh?: number }[] | null | undefined>(undefined)
   useEffect(() => { fetch('data/setups.json?' + Math.floor(Date.now() / 300000)).then(x => x.ok ? x.json() : null).then(j => setSu(Array.isArray(j?.data?.buySetups) ? j.data.buySetups : null)).catch(() => setSu(null)); fetch('data/scan.json').then(x => x.json()).then(setScan).catch(() => {}) }, [])
   const [mv, setMv] = useState('gain'); const idx = useIdx(d)
   const by0 = Object.fromEntries(d.rows.map(r => [r.t, r]))
   // Breadth counts the names that actually traded in the session. A stock that last traded on 2 December is not a flat
   // stock today, and a name with no bar at all is not a stock with a price: both stay out of up, down and flat.
-  // Breadth is over every tracked name. A name counts as traded today only with a trade in the session (volume above zero),
-  // and then it is up, down or flat by its change. A name with no trade today, or with no price history at all, is not flat:
-  // it is its own group, so the grey segment is only names that traded and closed unchanged, and the total is the universe.
-  // A name the exchange has suspended is a fifth state of its own and is never folded into the names that did not trade.
-  const spN = d.rows.filter(r => susp[r.t] !== undefined).length
-  const tr = d.rows.filter(r => susp[r.t] === undefined && r.nt !== 1 && !r.noData && (r.v || 0) > 0)
-  const up = tr.filter(r => r.ch > 0.0001).length, dn = tr.filter(r => r.ch < -0.0001).length, fl = tr.length - up - dn, idle = d.rows.length - tr.length - spN
+  // Breadth is over the names that have a previous close, the same universe every percent change on screen is measured
+  // against. A name with no previous close has no change to count, up, down or flat, so it is not in the total. Up and down
+  // are the names that traded today and moved; grey is every other name in the universe, traded unchanged or not traded.
+  // The three always add up to the total.
+  const known = d.rows.some(r => r.hp !== undefined)
+  const uni = known ? d.rows.filter(r => r.hp === 1) : d.rows
+  const tr = uni.filter(r => r.nt !== 1 && !r.noData && (r.v || 0) > 0)
+  const up = tr.filter(r => r.ch > 0.0001).length, dn = tr.filter(r => r.ch < -0.0001).length, fl = uni.length - up - dn
   const turn = d.rows.reduce((s, r) => s + (r.val || 0), 0)
   // The movers are our own ranking over every row that traded, not the exchange's five-name board lists. A row is
   // ranked when it traded in the session: volume above zero and a real percent. A zero-volume row has no move to rank,
@@ -290,9 +291,9 @@ function Home({ d, susp, t, h, lang, open, go }: { d: Data; susp: Record<string,
     <div className="qa">{qa.map(([, l, f]) => <button key={l} onClick={f}><span>{l}</span></button>)}</div>
     <Sec title={h.pulse} action={t.sectors} onAction={() => go('market', 'sectors')} />
     <div className="card"><div className="lbl nb"><span className="mut">{t.breadth}</span><b dir="ltr">{big(turn)} {t.egp}</b></div>
-      <div className="bar"><i style={{ flex: up, background: 'var(--up)' }} /><i style={{ flex: fl, background: '#94a3b8' }} /><i style={{ flex: dn, background: 'var(--dn)' }} /><i style={{ flex: idle, background: '#dbe2ea' }} />{spN > 0 && <i style={{ flex: spN, background: '#f59e0b' }} />}</div>
+      <div className="bar"><i style={{ flex: up, background: 'var(--up)' }} /><i style={{ flex: fl, background: '#94a3b8' }} /><i style={{ flex: dn, background: 'var(--dn)' }} /></div>
       <div className="trio"><span className="up">{t.up} {up}</span><span className="mut">{t.flat} {fl}</span><span className="dn">{t.down} {dn}</span></div>
-      <p className="note" style={{ margin: '6px 0 0' }}>{lang === 'ar' ? `لم يتداول اليوم ${idle}${spN > 0 ? ` · موقوف ${spN}` : ''} · من إجمالي ${d.rows.length} سهم` : `Did not trade today ${idle}${spN > 0 ? ` · Suspended ${spN}` : ''} · of ${d.rows.length} stocks`}</p></div>
+      <p className="note" style={{ margin: '6px 0 0' }}>{lang === 'ar' ? `من إجمالي ${uni.length} سهم` : `of ${uni.length} stocks`}</p></div>
     {su && su.length > 0 && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{su.filter(b => by0[b.symbol]).slice(0, 5).map(b => { const r = by0[b.symbol]; return <div className="row" key={b.symbol} onClick={() => open(r)}><div className="n"><b>{b.symbol}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{b.grade || ''}</b>{b.entryLow != null && <small className="mut" dir="ltr">{fmt(b.entryLow)} - {fmt(b.entryHigh || 0)}</small>}</div></div> })}</div></>}
     {su === null && scan && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{scan.picks.filter(p => by0[p.t]).slice(0, 5).map(p => { const r = by0[p.t]; return <div className="row" key={p.t} onClick={() => open(r)}><div className="n"><b>{p.t}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{p.score}<small>/100</small></b><small className="mut" dir="ltr">{fmt(p.entryLo)} - {fmt(p.entryHi)}</small></div></div> })}</div><p className="note px">{t.scoreNote}</p></>}
     <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
