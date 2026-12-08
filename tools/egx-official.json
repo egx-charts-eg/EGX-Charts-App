@@ -1,6 +1,6 @@
 {
  "session": "2026-12-08",
- "fetchedAt": "2026-12-08T11:01:44Z",
+ "fetchedAt": "2026-12-08T11:26:09Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -21,72 +21,72 @@
     "t": "MBEG",
     "name": "M.B Engineering",
     "pc": 6.5,
-    "close": 7.16,
-    "chg": 10.15
+    "close": 7.12,
+    "chg": 9.54
    },
    {
     "t": "NCCW",
     "name": "Nasr Company for Civil Works",
     "pc": 5.3,
-    "close": 5.73,
-    "chg": 8.11
+    "close": 5.74,
+    "chg": 8.3
    },
    {
     "t": "CCRS",
     "name": "Gulf Canadian Real Estate Investment Co.",
     "pc": 2.2,
-    "close": 2.33,
-    "chg": 5.91
-   },
-   {
-    "t": "TANM",
-    "name": "Tanmiya for Real Estate Investment",
-    "pc": 5.92,
-    "close": 6.26,
-    "chg": 5.74
+    "close": 2.38,
+    "chg": 8.18
    },
    {
     "t": "SCTS",
     "name": "Sues Canal Company For Technology Settling",
     "pc": 494.91,
-    "close": 522.7,
-    "chg": 5.62
+    "close": 533.74,
+    "chg": 7.85
+   },
+   {
+    "t": "TANM",
+    "name": "Tanmiya for Real Estate Investment",
+    "pc": 5.92,
+    "close": 6.21,
+    "chg": 4.9
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 28.61,
-    "chg": -8.94
+    "close": 28.56,
+    "chg": -9.1
    },
    {
     "t": "GTWL",
     "name": "Golden Textiles & Clothes Wool",
     "pc": 54.31,
-    "close": 50.71,
-    "chg": -6.63
+    "close": 50.69,
+    "chg": -6.67
    },
    {
     "t": "COPR",
     "name": "Copper For Commercial Investment & Real Estate Development",
     "pc": 0.469,
-    "close": 0.441,
-    "chg": -5.97
+    "close": 0.444,
+    "chg": -5.33
    },
    {
     "t": "NINH",
     "name": "Nozha International Hospital",
     "pc": 14.83,
-    "close": 14.21,
-    "chg": -4.18
+    "close": 14.25,
+    "chg": -3.91
    },
    {
     "t": "ASCM",
     "name": "ASEC Company For Mining - ASCOM",
     "pc": 55,
-    "close": 53.23,
-    "chg": -3.22
+    "close": 53.01,
+    "chg": -3.62
    }
   ]
  },
@@ -102,8 +102,8 @@
    "t": "IBCT",
    "name": "International Business Corporation For Trading and Agencies",
    "pc": 10.23,
-   "close": 10.23,
-   "chg": 0
+   "close": 9.96,
+   "chg": -2.64
   },
   {
    "t": "BIGP",
@@ -157,8 +157,8 @@
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 13.8,
-   "close": 13.71,
-   "chg": -0.65
+   "close": 13.7,
+   "chg": -0.72
   },
   {
    "t": "UPMS",
@@ -178,8 +178,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.31,
-   "close": 8.4,
-   "chg": 1.08
+   "close": 8.41,
+   "chg": 1.2
   }
  ],
  "pending": [
@@ -187,8 +187,8 @@
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 31.42,
-   "close": 28.61,
-   "chg": -8.94,
+   "close": 28.56,
+   "chg": -9.1,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
