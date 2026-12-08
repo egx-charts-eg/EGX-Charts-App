@@ -8,6 +8,13 @@ const day = t => new Date(t * 1000 + 2 * 3600e3).toISOString().slice(0, 10);
 // stock row at all. Dropping it here keeps it out of the row count, the movers, the sector list and the app header.
 const RIGHTS = new Set(['EGS924Q1C012']);
 const droppedRights = mk.rows.filter(r => RIGHTS.has(r.t)).map(r => r.t);
+// A row whose last real trade is older than the session, settled against the exchange's own record and not against our
+// series, which can carry a re-stamped bar that no longer repeats anything. The row keeps the exchange's price and last
+// trading date and carries no percent and no volume. If the exchange ever prints a reconciled row for that date, the
+// record replaces this pin; the pin is not defended.
+const SETTLED = {
+  SAIB: { lastClose: 2.53, lastDate: '2026-11-18', source: 'EGX CompanyDetails, ISIN EGS60142C014, read 2026-12-08 16:28 Cairo: "Additional Information as of Last Trading Date (18/11/2026)", Closing Price 2.53, Traded Volume 57, Traded Value 9,281. No volume is shown on purpose: 9,281 / 2.53 = 3,668 shares, so 57 is a trade count and not a share count, and 57 x 2.53 = 144.21 does not equal the printed traded value, so the two cannot both be right beside a 2.53 price.' }
+};
 if (droppedRights.length) { mk.rows = mk.rows.filter(r => !RIGHTS.has(r.t)); console.log('dropped rights instruments from the market rows:', droppedRights.join(' '), '| rows now', mk.rows.length) }
 let pc = null; try { pc = JSON.parse(fs.readFileSync(new URL('prevclose.json', D))) } catch { }
 const session = (pc && pc.session) || null;
@@ -39,6 +46,7 @@ const sessionPrint = (bars) => {
   return rep ? { bar: null, restampOf: rep } : { bar: bars[i], restampOf: null };
 };
 const restamped = [];
+const settled = [];
 let withLast = 0, fromRow = 0;
 for (const r of mk.rows) {
   let bars = null; try { bars = JSON.parse(fs.readFileSync(new URL('h/' + r.t + '.json', D))); } catch { }
@@ -64,8 +72,11 @@ for (const r of mk.rows) {
     if (tradedToday && r.lastDate !== session) r.lastDate = session;
     if (!tradedToday) { r.nt = 1; r.mv = 0; r.ch = null; r.v = 0 }
   }
+  const st = SETTLED[r.t]
+  if (st) { r.lastClose = st.lastClose; r.lastDate = st.lastDate; r.nt = 1; r.mv = 0; r.ch = null; r.v = 0; r.settledSrc = st.source; settled.push(r.t + ' ' + st.lastClose + ' on ' + st.lastDate) }
 }
 console.log('re-stamped bars (today repeats the previous bar, not a trade):', restamped.length, restamped.join(' | '));
+console.log('rows settled against the exchange record (last trade older than the session):', settled.length, settled.join(' | '));
 // The displayed price and the percent are the app's own daily bar close and the adjusted basis, never the feed's
 // price field: that field is the last trade of the session, not the official closing price, and ranking on it put
 // stocks in the wrong movers list. Anything the app renders now equals what its chart draws.
