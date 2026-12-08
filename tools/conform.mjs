@@ -48,7 +48,18 @@ for (const s of S) {
   if (s.change != null && r.ch != null && Math.abs(r.ch - s.change) > 0.05) drift.push({ t: s.name, published: r.ch, scanner: +(+s.change).toFixed(3), source: r.src })
   rows.push(r)
 }
-const dropped = M.rows.map(r => r.t).filter(t => !S.some(s => s.name === t))
+// A name the platform leaves out of its row list today has not left the market: our own feed still prices it. Keep the
+// row with its last close and mark it no trade today, so a gap in the platform's list cannot silently shrink the
+// published universe. It carries no volume, so it stays out of every ranking and no list is padded with it.
+const carried = []
+const dropped = []
+for (const r of M.rows) {
+  if (S.some(s => s.name === r.t)) continue
+  const last = r.lastClose != null && r.lastClose > 0 ? r.lastClose : r.p
+  if (!(last > 0)) { dropped.push(r.t); continue }
+  rows.push({ ...r, p: last, ch: 0, v: 0, nt: 1, mv: 0, src: 'carried: the platform has no row today, no trade today' })
+  carried.push(r.t)
+}
 M.rows = rows
 const traded = rows.filter(r => r.v > 0 && r.ch != null).sort((a, b) => b.ch - a.ch)
 const f = x => x.t + ' ' + x.ch
@@ -61,14 +72,15 @@ P.tradedCount = traded.length
 P.conformance = {
   at: new Date().toISOString(),
   source: 'prices and percents: our adjusted series, which agrees with egx.com.eg/en/Top_GL.aspx on every name it publishes; universe: scanner.tradingview.com/egypt/scan',
-  rows: rows.length, traded: traded.length, dropped, added,
+  rows: rows.length, traded: traded.length, dropped, carried, added,
   exceptions, drift,
   thndr: { status: 'not readable: prod.thndr.app answers 403 RBAC access denied to anonymous requests, and web.thndr.app requires a sign-in' },
   mubasher: { status: 'readable in the browser; its EGX board is publishing a price date of 2026-12-03 and its per-stock page shows the last trade, so it is evidence, not authority' }
 }
 wr(new URL('market.json', D), M)
 wr(new URL('prevclose.json', D), P)
-console.log('conform:', rows.length, 'rows, universe from the platform,', dropped.length, 'dropped,', added.length, 'added,', traded.length, 'traded')
+console.log('conform:', rows.length, 'rows, universe from the platform,', dropped.length, 'dropped,', carried.length, 'carried as no trade today,', added.length, 'added,', traded.length, 'traded')
+if (carried.length) console.log('carried:', carried.join(' '))
 console.log('gainers:', P.gainers.join(' | '))
 console.log('losers:', P.losers.join(' | '))
 if (exceptions.length) console.log('corporate-action exceptions:', exceptions.map(e => e.t + ' published ' + e.published + '%, screener ' + (+e.scanner).toFixed(3) + '%').join(' | '))
