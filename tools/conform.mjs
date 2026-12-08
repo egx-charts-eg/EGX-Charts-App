@@ -46,7 +46,9 @@ for (const s of S) {
   if (s.open != null) r.o = s.open
   if (s.market_cap_basic != null) r.mc = s.market_cap_basic
   r.src = ca.has(s.name) ? 'series, corporate action adjusted' : hasBar ? 'series, session bar' : 'series, no session bar (flat)'
-  if (ca.has(s.name)) exceptions.push({ t: s.name, published: r.ch, scanner: s.change, reason: 'corporate action this session: the platform screener is unadjusted' })
+  // An exception explains a published percent that differs from the screener. A row with no print today carries no
+  // percent to explain, so it records nothing here and the exception list stays complete for every entry it holds.
+  if (ca.has(s.name) && r.ch != null) exceptions.push({ t: s.name, published: r.ch, scanner: s.change, reason: 'corporate action this session: the platform screener is unadjusted' })
   if (s.change != null && r.ch != null && Math.abs(r.ch - s.change) > 0.05) drift.push({ t: s.name, published: r.ch, scanner: +(+s.change).toFixed(3), source: r.src })
   rows.push(r)
 }
