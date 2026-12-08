@@ -268,6 +268,15 @@ if (gainers.length < 5 || losers.length < 5) fails.push('a movers list is shorte
 if (pool.length < 100) fails.push('eligible pool too small: ' + pool.length)
 const missingRow = [...univ].filter(t => !byT.has(t))
 if (missingRow.length) soft('universe stocks with no market row: ' + missingRow.slice(0, 12).join(' '))
+// The close field beside a row is the anchor it falls back on when the name has not traded, so it has to be the row's
+// own close. A board close that never replaced the series value leaves a row whose lastClose cannot reproduce the price
+// beside it, and a series value that moved under a settled row does the same. The gate only compared a row to its own
+// percent before, so this class was invisible: it put SAIB at the top of the losers list and left RKAZ carrying 3.96
+// beside a 3.86 price. Both checks block.
+const closeGap = M.rows.filter((r) => typeof r.lastClose === 'number' && r.lastClose > 0 && r.p > 0 && Math.abs(r.lastClose - r.p) > Math.max(0.011, r.p * 0.001)).map((r) => r.t + ' p ' + r.p + ' lastClose ' + r.lastClose)
+if (closeGap.length) fails.push('rows whose lastClose does not match their own price: ' + closeGap.slice(0, 12).join(' | '))
+const noTradeLeak = M.rows.filter((r) => r.nt === 1 && ((r.v || 0) > 0 || r.ch != null)).map((r) => r.t)
+if (noTradeLeak.length) fails.push('rows marked no trade that still carry a percent or a volume: ' + noTradeLeak.slice(0, 12).join(' '))
 const noProfile = M.rows.filter(r => { const j = rd(new URL('profile/' + r.t + '.json', DATA), null); return !j || !Object.keys(j).length }).map(r => r.t)
 if (noProfile.length) soft('stocks with an empty or missing profile file: ' + noProfile.slice(0, 12).join(' '))
 if (!X || !X.rows) notes.push('crosscheck.json missing: source agreement was not verified on this run')
