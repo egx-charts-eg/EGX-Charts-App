@@ -1,6 +1,7 @@
 import { createChart, createSeriesMarkers, CandlestickSeries, HistogramSeries, LineSeries, LineStyle, type IChartApi, type ISeriesApi, type SeriesMarker, type UTCTimestamp, type Time } from 'lightweight-charts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { boll, macd, read, rsi, sma, ema, weekly, type Bar } from './ind'
+import { fmt } from './util'
 import { ZoneBands } from './bands'
 import { getMine, setMine, type Draw as AD } from './anl'
 import { loadPicks, loadScanRow, type P, type SR } from './own'
@@ -150,7 +151,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
   const infoBar = cb && <div className="cinfo" dir="ltr"><button onClick={() => step(-1)} aria-label="prev">‹</button>
     <div className="ci"><b>{dt.slice(0, 10)}{intraday ? ' ' + dt.slice(11, 16) : ''}</b>
       <span>{ar ? 'فتح' : 'O'} {f2(cb[1])}</span><span>{ar ? 'أعلى' : 'H'} {f2(cb[2])}</span><span>{ar ? 'أدنى' : 'L'} {f2(cb[3])}</span><span>{ar ? 'إغلاق' : 'C'} {f2(cb[4])}</span><span>{ar ? 'حجم' : 'Vol'} {cb[5] >= 1e6 ? (cb[5] / 1e6).toFixed(2) + 'M' : cb[5] >= 1e3 ? (cb[5] / 1e3).toFixed(1) + 'K' : cb[5]}</span>
-      <span className={chg == null ? 'mut' : chg >= 0 ? 'up' : 'dn'}>{chg == null ? '—' : (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%'}</span></div><button onClick={() => step(1)} aria-label="next">›</button></div>
+      <span className={chg == null ? 'mut' : chg >= 0 ? 'up' : 'dn'}>{chg == null ? '—' : (chg > 0 ? '+' : '') + fmt(chg) + '%'}</span></div><button onClick={() => step(1)} aria-label="next">›</button></div>
   const ev = (e: React.PointerEvent) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); const px = e.clientX - r.left, py = e.clientY - r.top; const l = chR.current?.timeScale().coordinateToLogical(px), p = srR.current?.coordinateToPrice(py); return l == null || p == null ? null : { l: l as number, p: p as number } }
   const xy = (q: { l: number; p: number }) => ({ x: chR.current?.timeScale().logicalToCoordinate(q.l as never) ?? -99, y: srR.current?.priceToCoordinate(q.p) ?? -99 })
   const down = (e: React.PointerEvent) => { if (!tool) return; const q = ev(e); if (!q) return; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); setCur({ k: tool, c: col, pts: tool === 'pen' ? [q] : [q, q] }) }
