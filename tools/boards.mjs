@@ -330,6 +330,7 @@ for (const o of flat) {
  if (!row) { missing.push(o.t); continue; }
  const before = `${row.p}/${row.ch}`;
  row.p = o.close;
+ row.lastClose = o.close; // the close beside the row is the exchange's own close, so the anchor can never disagree with the price it sits next to
  row.ch = o.chg;
  row.board = o.board;
  row.official = true;
