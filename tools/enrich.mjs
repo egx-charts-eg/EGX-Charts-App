@@ -13,17 +13,30 @@ let pc = null; try { pc = JSON.parse(fs.readFileSync(new URL('prevclose.json', D
 const session = (pc && pc.session) || null;
 const sameBar = (a, b) => !!a && !!b && a[1] === b[1] && a[2] === b[2] && a[3] === b[3] && a[4] === b[4] && a[5] === b[5];
 const prevVolumeBar = (bars, i) => { for (let j = i - 1; j >= 0; j--) if (bars[j][5] > 0 && bars[j][4] > 0) return bars[j]; return null };
-// A print dated the session, unless it repeats the last print before it. An identical repeat is the provider
-// re-stamping an older trade as today's (SAIB on 2026-12-08 repeats its 2026-11-18 bar exactly), which is worse than
-// a stale close: it looks like a trade and silently moves the name into the traded pool. Both series are checked and
-// every hit is printed with the date the print really belongs to.
+const repeatBar = (bars, i) => {
+  const b = bars[i]
+  if (!(b[5] > 0)) return null
+  for (let j = i - 1; j >= 0; j--) {
+    const x = bars[j]
+    if (x[5] !== b[5]) continue
+    if (x[4] === b[4] || (x[1] === b[1] && x[2] === b[2] && x[3] === b[3])) return x
+  }
+  return null
+};
+// A print dated the session, unless it repeats an older print. That repeat is the provider re-stamping an older trade
+// as today's, which is worse than a stale close: it looks like a trade and silently moves the name into the traded
+// pool. The repeat is tested against the whole series, not just the bar before it, because the provider rewrites the
+// re-stamped bar itself from one refresh to the next: SAIB on 2026-12-08 carried 2.53/3.03/2.53/2.53 v 57 at 15:19
+// Cairo and 3.03/3.03/3.03/3.03 v 57 at 15:34, both the 2026-11-18 trade (2.53/3.03/2.53/3.03 v 57). So a bar repeats
+// when it carries the same volume with the same close, or the same volume with the same open, high and low. Both
+// series are checked and every hit is printed with the date the print really belongs to.
 const sessionPrint = (bars) => {
   if (!Array.isArray(bars) || !session) return { bar: null, restampOf: null };
   let i = -1;
   for (let k = bars.length - 1; k >= 0; k--) if (bars[k][5] > 0 && bars[k][4] > 0 && day(bars[k][0]) === session) { i = k; break }
   if (i < 0) return { bar: null, restampOf: null };
-  const p2 = prevVolumeBar(bars, i);
-  return sameBar(p2, bars[i]) ? { bar: null, restampOf: p2 } : { bar: bars[i], restampOf: null };
+  const rep = repeatBar(bars, i);
+  return rep ? { bar: null, restampOf: rep } : { bar: bars[i], restampOf: null };
 };
 const restamped = [];
 let withLast = 0, fromRow = 0;
