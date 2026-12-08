@@ -305,12 +305,14 @@ prev.basis = prev.basis || {};
 prev.close = prev.close || {};
 prev.seriesClose = prev.seriesClose || {};
 
+// basis is the previous close for the build's session. A board from another session prints that session's P.C., which is the
+// close one session too early here, so it is written only when the board is for the session this file was built for.
 let applied = 0;
 const missing = [];
 const changed = [];
 for (const o of flat) {
  if (!o.t) continue;
- if (typeof o.pc === 'number' && prev.basis[o.t] !== o.pc) {
+ if (typeof o.pc === 'number' && off.session === buildSession && prev.basis[o.t] !== o.pc) {
  changed.push(`${o.t} basis ${prev.basis[o.t]} -> ${o.pc}`);
  prev.basis[o.t] = o.pc;
  }
