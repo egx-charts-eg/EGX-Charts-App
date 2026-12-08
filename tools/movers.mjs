@@ -161,11 +161,11 @@ const rows = M.rows.map(r => {
  const xx = X && X.rows && X.rows[r.t]
  const held = !!(xx && xx.basisStatus === 'disagree')
  const eligible = !!(traded && basis && ch !== null)
- return { t: r.t, p: r.p, ch, basis, traded, ca, held, eligible }
+ return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible }
 })
 const pool = rows.filter(x => x.eligible).sort((a, b) => b.ch - a.ch)
-const gainers = pool.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p }))
-const losers = pool.slice(-10).reverse().map(x => ({ t: x.t, ch: x.ch, p: x.p }))
+const gainers = pool.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
+const losers = pool.slice(-10).reverse().map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
 const held = rows.filter(x => x.held).map(x => x.t)
 
 if (MODE === 'lists') {
