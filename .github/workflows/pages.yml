@@ -52,8 +52,6 @@ jobs:
         if: github.event.schedule == '40 16 * * 0-4'
         continue-on-error: true
         run: node tools/movers.mjs sa
-      - name: Movers lists (hold anything the sources disagree on)
-        run: node tools/movers.mjs lists
       - name: No-history instruments (registry check)
         timeout-minutes: 2
         continue-on-error: true
@@ -74,6 +72,8 @@ jobs:
       - name: EGX official boards (P.C., close, percent and board per symbol, two lists)
         timeout-minutes: 3
         run: node tools/boards.mjs
+      - name: Movers lists (our own ranking of the whole market, on the post-board closes)
+        run: node tools/movers.mjs lists
       - name: Movers gate (blocks the publish when the lists do not hold up)
         run: node tools/movers.mjs gate
       - name: Own performance (week, month, year) and sanity-filtered ratios
