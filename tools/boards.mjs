@@ -426,10 +426,6 @@ const smeUp = pick(sme, 1);
 const smeDown = pick(sme, -1);
 
 if (!STALE) {
-prev.gainers = mainUp.map(fmt);
-prev.losers = mainDown.map(fmt);
-prev.gainersDetail = mainUp.map(detail);
-prev.losersDetail = mainDown.map(detail);
 prev.boards = {
  at: new Date().toISOString(),
  session,
@@ -490,9 +486,9 @@ if (barFix.length) console.log('boards: previous-session bar set to the exchange
 if (barSkip.length) console.log('boards: bar left alone, gap too wide to be rounding: ' + barSkip.join('; '));
 if (!STALE) {
 console.log(`boards: session ${session}, file fetched ${off.fetchedAt}, ${applied} names applied (main ${prev.egxOfficial.mainNames}, sme ${prev.egxOfficial.smeNames})`);
-console.log(`boards: main gainers ${prev.gainers.join(' | ')}`);
+console.log(`boards: main gainers ${prev.boards.main.gainers.join(' | ')}`);
 }
-if (!STALE) console.log(`boards: main losers ${prev.losers.join(' | ')}`);
+if (!STALE) console.log(`boards: main losers ${prev.boards.main.losers.join(' | ')}`);
 if (!STALE) console.log(`boards: sme gainers ${prev.boards.sme.gainers.join(' | ')}`);
 if (!STALE) console.log(`boards: sme losers ${prev.boards.sme.losers.join(' | ')}`);
 if (missing.length) console.log('boards: on the board but not in our universe: ' + missing.join(','));
