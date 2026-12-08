@@ -284,17 +284,23 @@ const cairoClock = () => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Ca
 const clock = cairoClock();
 const daysOld = Math.round((Date.parse(today) - Date.parse(off.session)) / 86400000);
 const lastSessionFile = clock < '10:30' && off.session < today && daysOld >= 1 && daysOld <= 4;
-if (off.session !== buildSession && off.session !== today && !lastSessionFile) fail(`the board file is from session ${off.session}, today is ${today} and the build is for ${buildSession}; refusing to publish another day's closes`);
-if (lastSessionFile) console.log(`boards: ${clock} Cairo, before 10:30, so today's boards may not exist yet; using the ${off.session} file (${daysOld} day old), nothing re-dated`);
+// A board file for an older session is never laid over this session's rows. It used to fail the whole build from 10:30 on,
+// which stopped prices, history and picks from publishing at all while the exchange had not printed today's boards. Now
+// the overlay is skipped and said so, boards stay null, the lists stay our own ranking, and everything else publishes.
+// A board file for this session, or for today, is applied exactly as before.
+const STALE = off.session !== buildSession && off.session !== today;
+if (STALE) console.log(`boards: the board file is from session ${off.session}, the build is for ${buildSession} (today ${today}, ${clock} Cairo); overlay skipped, boards left null, nothing from that file is applied or published`);
 const session = off.session;
 
-const mainGain = (off.main && off.main.gainers) || [];
-const mainLose = (off.main && off.main.losers) || [];
-const sme = off.sme || [];
+const mainGain = STALE ? [] : (off.main && off.main.gainers) || [];
+const mainLose = STALE ? [] : (off.main && off.main.losers) || [];
+const sme = STALE ? [] : off.sme || [];
 const flat = [];
+if (!STALE) {
 for (const r of mainGain) flat.push({ ...r, board: 'main' });
 for (const r of mainLose) flat.push({ ...r, board: 'main' });
 for (const r of sme) flat.push({ ...r, board: 'sme' });
+}
 
 const byT = new Map();
 for (const r of market.rows) byT.set(r.t, r);
@@ -415,6 +421,7 @@ const mainDown = pick(mainLose, -1);
 const smeUp = pick(sme, 1);
 const smeDown = pick(sme, -1);
 
+if (!STALE) {
 prev.gainers = mainUp.map(fmt);
 prev.losers = mainDown.map(fmt);
 prev.gainersDetail = mainUp.map(detail);
@@ -429,13 +436,14 @@ prev.boards = {
  sme: { gainers: smeUp.map(fmt), losers: smeDown.map(fmt), gainersDetail: smeUp.map(detail), losersDetail: smeDown.map(detail) },
  excluded: [],
 };
-if (!boardOf.EOSB) prev.boards.excluded.push('EOSB: on neither exchange board, official close unresolved, out of both lists');
+if (!STALE && !boardOf.EOSB) prev.boards.excluded.push('EOSB: on neither exchange board, official close unresolved, out of both lists');
 prev.egxOfficial = {
  session, fetchedAt: off.fetchedAt || null, names: flat.filter((o) => o.t).length,
  mainNames: flat.filter((o) => o.board === 'main' && o.t).length,
  smeNames: flat.filter((o) => o.board === 'sme' && o.t).length,
  applied, missing, changed, barFix, barOverruled, barSkip, drift,
 };
+}
 
 wr('market.json', market);
 // The file is read by the app, by the gate and by the cross-check, and they do not want the same field. A reader who
@@ -476,11 +484,13 @@ if (new Set(allListed).size !== allListed.length) errs.push('a name appears in t
 console.log(`boards: ${noTrade} rows did not trade today and carry no percent`);
 if (barFix.length) console.log('boards: previous-session bar set to the exchange P.C.: ' + barFix.join('; '));
 if (barSkip.length) console.log('boards: bar left alone, gap too wide to be rounding: ' + barSkip.join('; '));
+if (!STALE) {
 console.log(`boards: session ${session}, file fetched ${off.fetchedAt}, ${applied} names applied (main ${prev.egxOfficial.mainNames}, sme ${prev.egxOfficial.smeNames})`);
 console.log(`boards: main gainers ${prev.gainers.join(' | ')}`);
-console.log(`boards: main losers ${prev.losers.join(' | ')}`);
-console.log(`boards: sme gainers ${prev.boards.sme.gainers.join(' | ')}`);
-console.log(`boards: sme losers ${prev.boards.sme.losers.join(' | ')}`);
+}
+if (!STALE) console.log(`boards: main losers ${prev.losers.join(' | ')}`);
+if (!STALE) console.log(`boards: sme gainers ${prev.boards.sme.gainers.join(' | ')}`);
+if (!STALE) console.log(`boards: sme losers ${prev.boards.sme.losers.join(' | ')}`);
 if (missing.length) console.log('boards: on the board but not in our universe: ' + missing.join(','));
 if (changed.length) console.log('boards: changed from our own series: ' + changed.slice(0, 40).join('; '));
 if (errs.length) { for (const e of errs) console.error('boards: FAIL ' + e); process.exit(1); }
