@@ -19,7 +19,7 @@ const L = {
 }
 const f2 = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 3 : 2 })
 
-export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast }: { nt?: boolean; onAnalyze: () => void; bars: Bar[] | null | undefined; t: Record<string, string>; sym: string; lang: string; price: number; chgLast?: number | null }) {
+export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }: { live?: { p: number; h: number; l: number; v: number; day?: string } | null; nt?: boolean; onAnalyze: () => void; bars: Bar[] | null | undefined; t: Record<string, string>; sym: string; lang: string; price: number; chgLast?: number | null }) {
   const ar = lang === 'ar', x = L[ar ? 'ar' : 'en']
   const [full, setFull] = useState(false), [sheet, setSheet] = useState(false)
   const chR = useRef<IChartApi | null>(null), srR = useRef<ISeriesApi<'Candlestick'> | null>(null)
@@ -44,12 +44,27 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast }: { nt
   useEffect(() => { if (noDaily && tf === '1D') setTf('15m') }, [noDaily])
   useEffect(() => { setRow(null); setPks([]); setIntra(undefined); loadScanRow(sym).then(setRow); loadPicks(sym).then(setPks) }, [sym])
   useEffect(() => { if ((wantI || noDaily) && intra === undefined) import('./own').then(m => m.loadIntra(sym)).then(setIntra) }, [tf, sym, intra, noDaily])
+  // The history file is rebuilt by the build; the row is live. Left alone, the last candle and the header beside it are two
+  // reads of different age (a low that rises, a volume that shrinks, a percent that disagrees with the candle's close).
+  // So when the last bar is the row's own session, that bar takes the row's close and widens with the row's high, low and
+  // volume. Day high only rises, day low only falls and volume only grows, so the fresher read wins each field whichever
+  // side it came from. The open and every earlier bar stay as the history file has them. When the row stops being live
+  // (after the close) it holds the session's final numbers, so the overlay is the settled bar until the next build puts
+  // the same numbers in the file. No row with trades, no overlay.
+  const bars2 = useMemo(() => {
+    if (!bars || !bars.length || !live || !(live.p > 0) || !(live.v > 0)) return bars
+    const lb = bars[bars.length - 1], day = new Date(lb[0] * 1000).toISOString().slice(0, 10)
+    const sess = live.day || new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' })
+    if (day !== sess) return bars
+    const hi = Math.max(lb[2], live.p, live.h > 0 ? live.h : 0), lo = Math.min(lb[3], live.p, live.l > 0 ? live.l : Infinity)
+    return [...bars.slice(0, -1), [lb[0], lb[1], hi, lo, live.p, Math.max(lb[5] || 0, live.v), ...lb.slice(6)]]
+  }, [bars, live?.p, live?.h, live?.l, live?.v, live?.day])
   const data = useMemo(() => {
     if (noDaily) return intra && intra.length ? agg(intra, MINS[tf] || 15) : null
-    if (!bars) return null
-    if (wantI) return intra ? agg(intra, MINS[tf]) : bars
-    return tf === '1W' ? weekly(bars) : tf === '1M' ? monthly(bars) : bars
-  }, [bars, tf, intra, noDaily])
+    if (!bars2) return null
+    if (wantI) return intra ? agg(intra, MINS[tf]) : bars2
+    return tf === '1W' ? weekly(bars2) : tf === '1M' ? monthly(bars2) : bars2
+  }, [bars2, tf, intra, noDaily])
   const vis = intraday ? (tf === '15m' ? 70 : tf === '1h' ? 60 : 50) : tf === '1Y' ? 252 : tf === '1D' ? 120 : 9999
   const dkey = `dr:${sym}:${tf === '1W' ? 'w' : tf === '1M' ? 'm' : intraday ? 'i' + tf : 'd'}`
   useEffect(() => { try { setDrs(JSON.parse(localStorage.getItem(dkey) || '[]')) } catch { setDrs([]) } }, [dkey])
