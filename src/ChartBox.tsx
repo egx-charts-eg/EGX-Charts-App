@@ -19,7 +19,7 @@ const L = {
 }
 const f2 = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 3 : 2 })
 
-export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }: { live?: { p: number; h: number; l: number; v: number; day?: string } | null; nt?: boolean; onAnalyze: () => void; bars: Bar[] | null | undefined; t: Record<string, string>; sym: string; lang: string; price: number; chgLast?: number | null }) {
+export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }: { live?: { p: number; h: number; l: number; v: number; o?: number; day?: string } | null; nt?: boolean; onAnalyze: () => void; bars: Bar[] | null | undefined; t: Record<string, string>; sym: string; lang: string; price: number; chgLast?: number | null }) {
   const ar = lang === 'ar', x = L[ar ? 'ar' : 'en']
   const [full, setFull] = useState(false), [sheet, setSheet] = useState(false)
   const chR = useRef<IChartApi | null>(null), srR = useRef<ISeriesApi<'Candlestick'> | null>(null)
@@ -48,7 +48,8 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
   // reads of different age (a low that rises, a volume that shrinks, a percent that disagrees with the candle's close).
   // So when the last bar is the row's own session, that bar takes the row's close and widens with the row's high, low and
   // volume. Day high only rises, day low only falls and volume only grows, so the fresher read wins each field whichever
-  // side it came from. The open and every earlier bar stay as the history file has them. When the row stops being live
+  // side it came from. The open comes from the row too: the row's open is the same read as the open printed in the stats
+  // beside the chart, and the history file's open can be a piaster off it. Every earlier bar stays as the history file has it. When the row stops being live
   // (after the close) it holds the session's final numbers, so the overlay is the settled bar until the next build puts
   // the same numbers in the file. No row with trades, no overlay.
   const bars2 = useMemo(() => {
@@ -57,8 +58,8 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
     const sess = live.day || new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' })
     if (day !== sess) return bars
     const hi = Math.max(lb[2], live.p, live.h > 0 ? live.h : 0), lo = Math.min(lb[3], live.p, live.l > 0 ? live.l : Infinity)
-    return [...bars.slice(0, -1), [lb[0], lb[1], hi, lo, live.p, Math.max(lb[5] || 0, live.v), ...lb.slice(6)]]
-  }, [bars, live?.p, live?.h, live?.l, live?.v, live?.day])
+    return [...bars.slice(0, -1), [lb[0], live.o && live.o > 0 ? live.o : lb[1], hi, lo, live.p, Math.max(lb[5] || 0, live.v), ...lb.slice(6)]]
+  }, [bars, live?.p, live?.h, live?.l, live?.v, live?.o, live?.day])
   const data = useMemo(() => {
     if (noDaily) return intra && intra.length ? agg(intra, MINS[tf] || 15) : null
     if (!bars2) return null
