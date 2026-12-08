@@ -1,6 +1,6 @@
 {
  "session": "2026-12-08",
- "fetchedAt": "2026-12-08T10:28:08Z",
+ "fetchedAt": "2026-12-08T11:01:44Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -18,54 +18,54 @@
  "main": {
   "gainers": [
    {
+    "t": "MBEG",
+    "name": "M.B Engineering",
+    "pc": 6.5,
+    "close": 7.16,
+    "chg": 10.15
+   },
+   {
     "t": "NCCW",
     "name": "Nasr Company for Civil Works",
     "pc": 5.3,
-    "close": 5.6,
-    "chg": 5.66
-   },
-   {
-    "t": "RAKT",
-    "name": "Rakta Paper Manufacturing",
-    "pc": 20.3,
-    "close": 21.25,
-    "chg": 4.68
+    "close": 5.73,
+    "chg": 8.11
    },
    {
     "t": "CCRS",
     "name": "Gulf Canadian Real Estate Investment Co.",
     "pc": 2.2,
-    "close": 2.3,
-    "chg": 4.55
+    "close": 2.33,
+    "chg": 5.91
    },
    {
-    "t": "SAUD",
-    "name": "Al Baraka Bank Egypt",
-    "pc": 22.57,
-    "close": 23.55,
-    "chg": 4.34
+    "t": "TANM",
+    "name": "Tanmiya for Real Estate Investment",
+    "pc": 5.92,
+    "close": 6.26,
+    "chg": 5.74
    },
    {
-    "t": "HELI",
-    "name": "Heliopolis Housing",
-    "pc": 6.38,
-    "close": 6.62,
-    "chg": 3.76
+    "t": "SCTS",
+    "name": "Sues Canal Company For Technology Settling",
+    "pc": 494.91,
+    "close": 522.7,
+    "chg": 5.62
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 28.78,
-    "chg": -8.4
+    "close": 28.61,
+    "chg": -8.94
    },
    {
     "t": "GTWL",
     "name": "Golden Textiles & Clothes Wool",
     "pc": 54.31,
-    "close": 50.67,
-    "chg": -6.7
+    "close": 50.71,
+    "chg": -6.63
    },
    {
     "t": "COPR",
@@ -75,18 +75,18 @@
     "chg": -5.97
    },
    {
-    "t": "SCFM",
-    "name": "South Cairo & Giza Mills & Bakeries",
-    "pc": 201.16,
-    "close": 194.54,
-    "chg": -3.29
+    "t": "NINH",
+    "name": "Nozha International Hospital",
+    "pc": 14.83,
+    "close": 14.21,
+    "chg": -4.18
    },
    {
-    "t": "LUTS",
-    "name": "Lotus For Agricultural Investments And Development",
-    "pc": 0.597,
-    "close": 0.58,
-    "chg": -2.85
+    "t": "ASCM",
+    "name": "ASEC Company For Mining - ASCOM",
+    "pc": 55,
+    "close": 53.23,
+    "chg": -3.22
    }
   ]
  },
@@ -143,22 +143,22 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.351,
-   "close": 0.344,
-   "chg": -1.99
+   "close": 0.345,
+   "chg": -1.71
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.18,
-   "close": 3.14,
-   "chg": -1.26
+   "close": 3.15,
+   "chg": -0.94
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 13.8,
-   "close": 13.72,
-   "chg": -0.58
+   "close": 13.71,
+   "chg": -0.65
   },
   {
    "t": "UPMS",
@@ -171,8 +171,8 @@
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.91,
-   "close": 0.91,
-   "chg": 0
+   "close": 0.92,
+   "chg": 1.1
   },
   {
    "t": "HBCO",
@@ -187,8 +187,8 @@
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 31.42,
-   "close": 28.78,
-   "chg": -8.4,
+   "close": 28.61,
+   "chg": -8.94,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
