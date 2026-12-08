@@ -1,6 +1,6 @@
 {
  "session": "2026-12-08",
- "fetchedAt": "2026-12-08T12:05:27Z",
+ "fetchedAt": "2026-12-08T12:51:37Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -18,75 +18,75 @@
  "main": {
   "gainers": [
    {
-    "t": "ATLC",
-    "name": "Al Tawfeek Leasing Company-A.T.LEASE",
-    "pc": 5.1,
-    "close": 5.62,
-    "chg": 10.2
-   },
-   {
-    "t": "NCCW",
-    "name": "Nasr Company for Civil Works",
-    "pc": 5.3,
-    "close": 5.65,
-    "chg": 6.6
-   },
-   {
     "t": "CCRS",
     "name": "Gulf Canadian Real Estate Investment Co.",
     "pc": 2.2,
-    "close": 2.33,
-    "chg": 5.91
+    "close": 2.36,
+    "chg": 7.27
    },
    {
-    "t": "MBEG",
-    "name": "M.B Engineering",
-    "pc": 6.5,
-    "close": 6.86,
-    "chg": 5.54
+    "t": "ATLC",
+    "name": "Al Tawfeek Leasing Company-A.T.LEASE",
+    "pc": 5.1,
+    "close": 5.44,
+    "chg": 6.67
    },
    {
     "t": "EBSC",
     "name": "Osool ESB Securities Brokerage",
     "pc": 1.55,
-    "close": 1.63,
-    "chg": 5.16
+    "close": 1.65,
+    "chg": 6.45
+   },
+   {
+    "t": "NCCW",
+    "name": "Nasr Company for Civil Works",
+    "pc": 5.3,
+    "close": 5.61,
+    "chg": 5.85
+   },
+   {
+    "t": "RAKT",
+    "name": "Rakta Paper Manufacturing",
+    "pc": 20.3,
+    "close": 21.31,
+    "chg": 4.98
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 28.21,
-    "chg": -10.22
+    "close": 27.68,
+    "chg": -11.9
    },
    {
     "t": "GTWL",
     "name": "Golden Textiles & Clothes Wool",
     "pc": 54.31,
-    "close": 49.78,
-    "chg": -8.34
+    "close": 48.87,
+    "chg": -10.02
    },
    {
     "t": "COPR",
     "name": "Copper For Commercial Investment & Real Estate Development",
     "pc": 0.469,
-    "close": 0.442,
-    "chg": -5.76
+    "close": 0.441,
+    "chg": -5.97
    },
    {
-    "t": "NINH",
-    "name": "Nozha International Hospital",
-    "pc": 14.83,
-    "close": 14.15,
-    "chg": -4.59
+    "t": "SCFM",
+    "name": "South Cairo & Giza Mills & Bakeries",
+    "pc": 201.16,
+    "close": 191.28,
+    "chg": -4.91
    },
    {
     "t": "DTPP",
     "name": "Delta For Printing & Packaging",
     "pc": 56.63,
-    "close": 54.43,
-    "chg": -3.88
+    "close": 54.05,
+    "chg": -4.56
    }
   ]
  },
@@ -102,22 +102,22 @@
    "t": "IBCT",
    "name": "International Business Corporation For Trading and Agencies",
    "pc": 10.23,
-   "close": 9.94,
-   "chg": -2.83
+   "close": 10.25,
+   "chg": 0.2
   },
   {
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.351,
-   "close": 0.343,
-   "chg": -2.28
+   "close": 0.344,
+   "chg": -1.99
   },
   {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.203,
-   "close": 0.203,
-   "chg": 0
+   "close": 0.204,
+   "chg": 0.49
   },
   {
    "untracked": true,
@@ -129,8 +129,8 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 9.41,
-   "close": 9.29,
-   "chg": -1.28
+   "close": 9.31,
+   "chg": -1.06
   },
   {
    "t": "FIRE",
@@ -143,15 +143,15 @@
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 13.8,
-   "close": 13.75,
-   "chg": -0.36
+   "close": 13.78,
+   "chg": -0.14
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.18,
-   "close": 3.15,
-   "chg": -0.94
+   "close": 3.14,
+   "chg": -1.26
   },
   {
    "t": "UPMS",
@@ -164,8 +164,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.31,
-   "close": 8.42,
-   "chg": 1.32
+   "close": 8.52,
+   "chg": 2.53
   },
   {
    "t": "UTOP",
@@ -187,8 +187,8 @@
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 31.42,
-   "close": 28.21,
-   "chg": -10.22,
+   "close": 27.68,
+   "chg": -11.9,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
