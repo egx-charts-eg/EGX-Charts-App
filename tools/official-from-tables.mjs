@@ -165,8 +165,29 @@ const nameOf = (t) => {
 // common, so a bare value match would have put CERA's row under Creast Mark's name. The match is only used when the two
 // names also share a word of four letters or more, which keeps a real name variant mapping and refuses a coincidence.
 const words = (n) => new Set(norm(n).split(' ').filter((w) => w.length >= 4));
-const sharesWord = (a, b) => { const w = words(b); return [...words(a)].some((x) => w.has(x)); };
+const flat = (n) => norm(n).replace(/ /g, '');
+// Spacing is not part of a company name: the exchange prints Glaxo Smith Kline for the company we hold as
+// GlaxoSmithKline S.A.E. So a shared word still counts, and so does one unspaced name being a prefix of the other,
+// which is how a name we hold with a suffix reads against the shorter form the exchange prints (main, 13:53). The
+// prefix test needs six characters on both sides so a short form cannot match by accident.
+const sharesWord = (a, b) => {
+  const w = words(b);
+  if ([...words(a)].some((x) => w.has(x))) return true;
+  const fa = flat(a), fb = flat(b);
+  return fa.length >= 6 && fb.length >= 6 && (fa.startsWith(fb) || fb.startsWith(fa));
+};
 const claimed = new Set();
+// An exact printed-name match beats a price match (main, 13:53): when the exchange prints exactly the name we hold for
+// a ticker, there is nothing left to infer, so an ambiguous P.C. must not outrank it. Two tickers sharing a name are
+// refused rather than guessed.
+const mapByExactName = (pcName) => {
+  const n = norm(pcName);
+  if (!n) return null;
+  nameOf('');
+  const hits = [];
+  for (const [t, v] of _nameOf || []) if (v === n && !claimed.has(t)) hits.push(t);
+  return hits.length === 1 ? hits[0] : null;
+};
 const mapByPc = (pc, pcName) => {
   const m = pcByVal();
   if (!m) return { reason: 'no previous-close map was available to match its P.C. against' };
@@ -232,9 +253,13 @@ function rowsOf(tables) {
       // An unmapped name is parked, never a failed read: the board's membership turns over during the session, and a
       // read that refuses to write because a new name appeared would freeze the lists for the rest of the day.
       if (!rights && !tk.t && !tk.ambiguous) {
-        const byPc = mapByPc(pc, name);
-        if (byPc.t) { tk.t = byPc.t; tk.mappedByPc = byPc.evidence; }
-        else if (!tk.pending) tk.pending = `no ticker: ${byPc.reason}`;
+        const byName = mapByExactName(name);
+        if (byName) { tk.t = byName; tk.mappedByName = 'the exchange prints exactly the name we hold for this ticker, so an ambiguous previous-close match does not outrank it'; }
+        else {
+          const byPc = mapByPc(pc, name);
+          if (byPc.t) { tk.t = byPc.t; tk.mappedByPc = byPc.evidence; }
+          else if (!tk.pending) tk.pending = `no ticker: ${byPc.reason}`;
+        }
       }
       if (tk.t) claimed.add(tk.t);
       const rec = { name, pc, close, chg };
@@ -257,6 +282,7 @@ function rowsOf(tables) {
         }
       }
       if (tk.mappedByPc) rec.mappedByPc = tk.mappedByPc;
+      if (tk.mappedByName) rec.mappedByName = tk.mappedByName;
       if (tk.pending) rec.pending = tk.pending;
       if (tk.ambiguous) rec.ambiguous = tk.ambiguous;
       rec._t = tk.t;
