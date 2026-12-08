@@ -1,6 +1,6 @@
 {
  "session": "2026-12-08",
- "fetchedAt": "2026-12-08T08:43:59Z",
+ "fetchedAt": "2026-12-08T09:11:12Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -21,51 +21,65 @@
     "t": "NCCW",
     "name": "Nasr Company for Civil Works",
     "pc": 5.3,
-    "close": 5.62,
-    "chg": 6.04
+    "close": 5.7,
+    "chg": 7.55
    },
    {
-    "t": "OBRI",
-    "name": "El Obour Real Estate Investment",
-    "pc": 22.63,
-    "close": 23.83,
-    "chg": 5.3
+    "t": "MBEG",
+    "name": "M.B Engineering",
+    "pc": 6.5,
+    "close": 6.95,
+    "chg": 6.92
    },
    {
-    "t": "RREI",
-    "name": "Arab Real Estate Investment CO.-ALICO",
-    "pc": 2.61,
-    "close": 2.74,
-    "chg": 4.98
-   },
-   {
-    "t": "HELI",
-    "name": "Heliopolis Housing",
-    "pc": 6.38,
-    "close": 6.6,
-    "chg": 3.45
+    "t": "TANM",
+    "name": "Tanmiya for Real Estate Investment",
+    "pc": 5.92,
+    "close": 6.27,
+    "chg": 5.91
    },
    {
     "t": "AMII",
     "name": "Arabian Metal Industries And Industrial Investments",
     "pc": 8.23,
-    "close": 8.47,
-    "chg": 2.92
+    "close": 8.57,
+    "chg": 4.13
+   },
+   {
+    "t": "HELI",
+    "name": "Heliopolis Housing",
+    "pc": 6.38,
+    "close": 6.63,
+    "chg": 3.92
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 29.58,
-    "chg": -5.86
+    "close": 29.14,
+    "chg": -7.26
    },
    {
     "t": "GTWL",
     "name": "Golden Textiles & Clothes Wool",
     "pc": 54.31,
-    "close": 51.77,
-    "chg": -4.68
+    "close": 50.93,
+    "chg": -6.22
+   },
+   {
+    "t": "COPR",
+    "name": "Copper For Commercial Investment & Real Estate Development",
+    "pc": 0.469,
+    "close": 0.457,
+    "chg": -2.56
+   },
+   {
+    "t": "EGS3I0S1C019",
+    "name": "Future Care for Medical Industries - FCMI",
+    "pc": 9.4,
+    "close": 9.16,
+    "chg": -2.55
    },
    {
     "t": "DGTZ",
@@ -73,20 +87,6 @@
     "pc": 1.91,
     "close": 1.87,
     "chg": -2.09
-   },
-   {
-    "t": "COPR",
-    "name": "Copper For Commercial Investment & Real Estate Development",
-    "pc": 0.469,
-    "close": 0.46,
-    "chg": -1.92
-   },
-   {
-    "t": "CIRA",
-    "name": "Cairo For Investment And Real Estate Developments-CIRA Edu",
-    "pc": 38.79,
-    "close": 38.08,
-    "chg": -1.83
    }
   ]
  },
@@ -104,13 +104,6 @@
    "pc": 10.23,
    "close": 10.23,
    "chg": 0
-  },
-  {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.351,
-   "close": 0.348,
-   "chg": -0.85
   },
   {
    "t": "BIGP",
@@ -140,25 +133,25 @@
    "chg": 0
   },
   {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 13.8,
-   "close": 13.85,
-   "chg": 0.36
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.351,
+   "close": 0.346,
+   "chg": -1.42
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.18,
-   "close": 3.01,
-   "chg": -5.35
+   "close": 3.04,
+   "chg": -4.4
   },
   {
-   "t": "HBCO",
-   "name": "Heibco for commercial investments & real estate development",
-   "pc": 8.31,
-   "close": 8.3,
-   "chg": -0.12
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 13.8,
+   "close": 13.76,
+   "chg": -0.29
   },
   {
    "t": "FTNS",
@@ -166,6 +159,13 @@
    "pc": 0.91,
    "close": 0.91,
    "chg": 0
+  },
+  {
+   "t": "HBCO",
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 8.31,
+   "close": 8.48,
+   "chg": 2.05
   }
  ],
  "pending": [
@@ -173,8 +173,8 @@
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 31.42,
-   "close": 29.58,
-   "chg": -5.86,
+   "close": 29.14,
+   "chg": -7.26,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
