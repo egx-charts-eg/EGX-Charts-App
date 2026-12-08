@@ -49,8 +49,14 @@ cmp('losers', ours.l, want.l)
 
 if (S) {
   const tvSet = new Set(S.map(r => r.name)), ourSet = new Set(M.rows.map(r => r.t))
-  const extra = [...ourSet].filter(t => !tvSet.has(t)), missing = [...tvSet].filter(t => !ourSet.has(t))
-  out.universe = { ours: ourSet.size, theirs: tvSet.size, extra, missing }
+  // A row we carry as no trade today because the platform has no row for it (prevclose.conformance.carried) is not an
+  // extra row: conform keeps it so a gap in the platform's list cannot shrink our universe, and it carries no volume.
+  // It is recorded as a note. Every other difference still blocks the publish.
+  const carriedSet = new Set((P.conformance && P.conformance.carried) || [])
+  const extra = [...ourSet].filter(t => !tvSet.has(t) && !carriedSet.has(t)), missing = [...tvSet].filter(t => !ourSet.has(t))
+  const carried = [...ourSet].filter(t => !tvSet.has(t) && carriedSet.has(t))
+  out.universe = { ours: ourSet.size, theirs: tvSet.size, extra, missing, carried }
+  if (carried.length) notes.push('carried as no trade today, the platform has no row: ' + carried.join(' '))
   if (extra.length) fails.push('rows we carry that TradingView does not list: ' + extra.join(' '))
   if (missing.length) fails.push('TradingView names we do not carry: ' + missing.join(' '))
   out.checks.universeEqual = extra.length === 0 && missing.length === 0
