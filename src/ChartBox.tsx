@@ -24,8 +24,12 @@ const f2 = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: n <
 // already hold: both pivots are real bars and every level is a retracement of the distance between them. When no
 // swing has completed on the screen we return null rather than guess one.
 type Piv = { i: number; t: number; p: number }
-type Gz = { dir: 'up' | 'down'; a: Piv; b: Piv; hi: number; lo: number; r382: number; r500: number; r618: number; r786: number }
-function pivots(b: Bar[], pct: number): Piv[] {
+// A swing whose own leg holds a higher high or a lower low than the pivot is reading a bad print or a bar
+// that swallowed the real extreme, so its zone is not drawn at all. A swing whose pivot sits within 0.5% of
+// the next extreme in its leg, or whose closing retracement sits within 10% of its threshold, can change
+// bars on a small revision of the feed, so it is drawn and named as unconfirmed.
+type Gz = { dir: 'up' | 'down'; a: Piv; b: Piv; hi: number; lo: number; r382: number; r500: number; r618: number; r786: number; thr: number; tie: number | null; tieHi: number | null; tieLo: number | null; slack: number | null; unc: boolean; bad: 'hi' | 'lo' | null }
+function pivots(b: Bar[], pct: number, trig?: number[]): Piv[] {
   if (!Array.isArray(b) || b.length < 2 || !(pct > 0)) return []
   const out: Piv[] = []
   let dir: 1 | -1 | 0 = 0
@@ -34,24 +38,39 @@ function pivots(b: Bar[], pct: number): Piv[] {
     const H = b[i][2], Lo = b[i][3]
     if (dir >= 0 && H >= hi.p) hi = { i, t: b[i][0], p: H }
     if (dir <= 0 && Lo <= lo.p) lo = { i, t: b[i][0], p: Lo }
-    if (dir >= 0 && hi.p > 0 && Lo <= hi.p * (1 - pct)) { out.push(hi); dir = -1; lo = { i, t: b[i][0], p: Lo } }
-    else if (dir <= 0 && lo.p > 0 && H >= lo.p * (1 + pct)) { out.push(lo); dir = 1; hi = { i, t: b[i][0], p: H } }
+    if (dir >= 0 && hi.p > 0 && Lo <= hi.p * (1 - pct)) { out.push(hi); if (trig) trig.push((hi.p - Lo) / hi.p); dir = -1; lo = { i, t: b[i][0], p: Lo } }
+    else if (dir <= 0 && lo.p > 0 && H >= lo.p * (1 + pct)) { out.push(lo); if (trig) trig.push((H - lo.p) / lo.p); dir = 1; hi = { i, t: b[i][0], p: H } }
   }
-  if (dir === 1) out.push(hi)
-  else if (dir === -1) out.push(lo)
+  if (dir === 1) { out.push(hi); if (trig) trig.push(NaN) }
+  else if (dir === -1) { out.push(lo); if (trig) trig.push(NaN) }
   return out
 }
 function goldenZone(b: Bar[] | null, thresholds: number[]): Gz | null {
   if (!Array.isArray(b) || b.length < 5) return null
   for (const pct of thresholds) {
-    const p = pivots(b, pct)
+    const trig: number[] = []
+    const p = pivots(b, pct, trig)
     if (p.length < 2) continue
     const a = p[p.length - 2], c = p[p.length - 1]
     if (!(a.p > 0) || !(c.p > 0) || a.p === c.p || a.i === c.i) continue
     const hi = Math.max(a.p, c.p), lo = Math.min(a.p, c.p), d = hi - lo
     if (!(d > 0)) continue
     const up = c.p > a.p, at = (r: number) => up ? hi - d * r : lo + d * r
-    return { dir: up ? 'up' : 'down', a, b: c, hi, lo, r382: at(0.382), r500: at(0.5), r618: at(0.618), r786: at(0.786) }
+    const i0 = Math.min(a.i, c.i), i1 = Math.max(a.i, c.i)
+    const hiIdx = a.p >= c.p ? a.i : c.i, loIdx = a.p >= c.p ? c.i : a.i
+    let otherHi = -Infinity, otherLo = Infinity
+    for (let k = i0; k <= i1; k++) {
+      if (k !== hiIdx && b[k][2] > otherHi) otherHi = b[k][2]
+      if (k !== loIdx && b[k][3] < otherLo) otherLo = b[k][3]
+    }
+    const tieHi = isFinite(otherHi) ? (hi - otherHi) / hi * 100 : null
+    const tieLo = isFinite(otherLo) ? (otherLo - lo) / lo * 100 : null
+    const bad = otherHi > hi * 1.0025 ? 'hi' as const : otherLo < lo * 0.9975 ? 'lo' as const : null
+    const tie = tieHi == null && tieLo == null ? null : Math.max(0, Math.min(tieHi ?? 99, tieLo ?? 99))
+    const t0 = trig.length >= 3 && isFinite(trig[trig.length - 3]) ? trig[trig.length - 3] : null
+    const slack = t0 == null ? null : Math.abs(t0 - pct) / pct * 100
+    const unc = !!bad || (tie != null && tie < 0.5) || (slack != null && slack < 10)
+    return { dir: up ? 'up' : 'down', a, b: c, hi, lo, r382: at(0.382), r500: at(0.5), r618: at(0.618), r786: at(0.786), thr: Math.round(pct * 100), tie, tieHi, tieLo, slack, unc, bad }
   }
   return null
 }
@@ -146,7 +165,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
     if (on.macd) { const m = macd(closes); const hs = ch.addSeries(HistogramSeries, { priceLineVisible: false, lastValueVisible: true }, pane); hs.setData(data.map((b, i) => ({ time: T(b), value: m.hist[i], color: m.hist[i] >= 0 ? '#16a34a88' : '#dc262688' })).filter(p => !isNaN(p.value))); hs.createPriceLine({ price: 0, color: c0.tx, lineWidth: 1, lineStyle: LineStyle.Solid, axisLabelVisible: false, title: '' }); line(m.line, '#0ea5e9', pane); line(m.sig, '#f59e0b', pane); pane++ }
     const pl = (price: number, color: string, title: string, dash = true) => c.createPriceLine({ price, color, lineWidth: 1, lineStyle: dash ? LineStyle.Dashed : LineStyle.Solid, axisLabelVisible: true, title })
     if (on.lv && !intraday && bars && bars.length > 60) { const rr = read(bars as Bar[]); pl(rr.piv.r1, '#dc2626', '', true); pl(rr.piv.s1, '#16a34a', '', true); pl(rr.hi52, '#dc262666', ar ? 'أعلى سعر في السنة' : 'Yearly high', true); pl(rr.lo52, '#16a34a66', ar ? 'أدنى سعر في السنة' : 'Yearly low', true) }
-    if (gz) { pl(gz.r382, '#f59e0b88', '0.382'); pl(gz.r500, '#f59e0b', '0.5'); pl(gz.r618, '#f59e0b', '0.618'); pl(gz.r786, '#f59e0b88', '0.786') }
+    if (gz && !gz.bad) { pl(gz.r382, '#f59e0b88', '0.382'); pl(gz.r500, '#f59e0b', '0.5'); pl(gz.r618, '#f59e0b', '0.618'); pl(gz.r786, '#f59e0b88', '0.786') }
     const marks: SeriesMarker<Time>[] = []
     if (mine) {
       for (const v of mine.levels) pl(v.p, v.c, v.t)
@@ -210,6 +229,16 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
   const rzone = rsiNow >= 70 ? 'hot' : rsiNow <= 30 ? 'cold' : 'neu'
   const tfRow = <div className="chips tfrow" dir="ltr">{TFS.map(k => <button key={k} className={tf === k ? 'on' : ''} onClick={() => setTf(k)}>{k}</button>)}</div>
   const pErr = pineRes && 'err' in pineRes ? pineRes.err : ''
+  // Why a zone is named unconfirmed, in one short line: the pivot is a hair from the next extreme in its own
+  // leg, or the retracement that closed the swing is a hair from its threshold, so a small revision of the
+  // feed's bars can pick a different pair.
+  const gzWhy = gz && gz.unc && !gz.bad
+    ? (gz.tie != null && gz.tie < 0.5
+      ? (ar ? 'أقرب ' + (gz.tieHi != null && gz.tieHi <= (gz.tieLo ?? 99) ? 'قمة' : 'قاع') + ' على ' + gz.tie.toFixed(2) + '% من الطرف'
+        : 'the next extreme is ' + gz.tie.toFixed(2) + '% away')
+      : (ar ? 'الارتكاس ' + (gz.slack ?? 0).toFixed(0) + '% من حد ' + gz.thr + '%'
+        : 'the closing retracement is ' + (gz.slack ?? 0).toFixed(0) + '% of its ' + gz.thr + '% threshold'))
+    : ''
 
   return <div className={'card chartbox' + (full ? ' full' : '')}>
     <div className="chead"><button className="btn sm" onClick={() => { setFull(f => !f); setSheet(false) }}>{full ? x.shrink : x.expand}</button>{full && <b className="fsym">{sym}</b>}<span className="sp" />{full && <button className="btn sm" onClick={() => setSheet(o => !o)} aria-expanded={sheet}>{ar ? 'أدوات' : 'Tools'}</button>}
@@ -218,12 +247,14 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
     {data && data.length < 20 && !(wantI && intra === null) && <p className="note">{ar ? 'تاريخ قصير' : 'Short history'}</p>}
     {infoBar}
     <div className="cwrap" onPointerDown={pick} onPointerMove={e => { bump(n => n + 1); if (e.pointerType === 'touch') pick(e) }} onWheel={() => bump(n => n + 1)}><div ref={setRef} dir="ltr" />
-      <svg className={'ov' + (tool ? ' act' : '')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{(() => { if (!on.fz || !gz) return null; const y1 = srR.current?.priceToCoordinate(gz.r500), y2 = srR.current?.priceToCoordinate(gz.r618); if (y1 == null || y2 == null) return null; const top = Math.min(y1, y2), hgt = Math.max(2, Math.abs(y2 - y1)); return <g><rect x={0} y={top} width={ref?.clientWidth || 0} height={hgt} fill="#f59e0b22" stroke="#f59e0b66" /><text x={8} y={top + hgt / 2 + 3} fontSize="10" fill="#d97706" textAnchor="start" style={{ direction: 'ltr' }}>{ar ? 'المنطقة الذهبية' : 'Golden zone'}</text></g> })()}{mine?.zones.map((z, i) => { const y1 = srR.current?.priceToCoordinate(z.hi), y2 = srR.current?.priceToCoordinate(z.lo); return y1 == null || y2 == null ? null : <g key={'z' + i}><rect x={0} y={y1} width={ref?.clientWidth || 0} height={Math.max(2, y2 - y1)} fill={z.c + '26'} stroke={z.c + '77'} /><text x={6} y={y1 - 3} fontSize="10" fill={z.c}>{z.t}</text></g> })}{[...drs, ...(cur ? [cur] : [])].map(shape)}</svg></div>
+      <svg className={'ov' + (tool ? ' act' : '')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{(() => { if (!on.fz || !gz || gz.bad) return null; const y1 = srR.current?.priceToCoordinate(gz.r500), y2 = srR.current?.priceToCoordinate(gz.r618); if (y1 == null || y2 == null) return null; const top = Math.min(y1, y2), hgt = Math.max(2, Math.abs(y2 - y1)); return <g><rect x={0} y={top} width={ref?.clientWidth || 0} height={hgt} fill="#f59e0b22" stroke="#f59e0b66" /><text x={8} y={top + hgt / 2 + 3} fontSize="10" fill="#d97706" textAnchor="start" style={{ direction: 'ltr' }}>{ar ? (gz.unc ? 'المنطقة الذهبية · سوينج غير مؤكد' : 'المنطقة الذهبية') : (gz.unc ? 'Golden zone · swing unconfirmed' : 'Golden zone')}</text></g> })()}{mine?.zones.map((z, i) => { const y1 = srR.current?.priceToCoordinate(z.hi), y2 = srR.current?.priceToCoordinate(z.lo); return y1 == null || y2 == null ? null : <g key={'z' + i}><rect x={0} y={y1} width={ref?.clientWidth || 0} height={Math.max(2, y2 - y1)} fill={z.c + '26'} stroke={z.c + '77'} /><text x={6} y={y1 - 3} fontSize="10" fill={z.c}>{z.t}</text></g> })}{[...drs, ...(cur ? [cur] : [])].map(shape)}</svg></div>
     {tfRow}
     {wantI && !noDaily && intra === null && <p className="note">{ar ? 'لا توجد بيانات 15 دقيقة لهذا السهم، يعرض اليومي' : 'No 15-minute data for this stock, showing daily'}</p>}
     <div className="chips tog">{togKeys.map(k => <button key={k} className={on[k] ? 'on' : ''} onClick={() => setI(k)}>{x.tog[k]}</button>)}</div>
     {on.fz && (gz
-      ? <p className="note">{ar ? 'المنطقة الذهبية' : 'Golden zone'} · {ar ? 'الموجة' : 'Swing'} <span dir="ltr">{new Date(gz.a.t * 1000).toISOString().slice(0, 10)} {f2(gz.a.p)} → {new Date(gz.b.t * 1000).toISOString().slice(0, 10)} {f2(gz.b.p)}</span> · {gz.dir === 'up' ? (ar ? 'صاعد' : 'up') : (ar ? 'هابط' : 'down')} · <span dir="ltr">0.382 {f2(gz.r382)} · 0.5 {f2(gz.r500)} · 0.618 {f2(gz.r618)} · 0.786 {f2(gz.r786)}</span> · {ar ? 'محسوبة من الشموع المعروضة' : 'from the bars shown'}</p>
+      ? gz.bad
+        ? <p className="note"><b>{ar ? 'مفيش منطقة ذهبية' : 'No golden zone'}</b> · {ar ? 'في سعر شاذ جوه الموجة، فالطرف اللي المفروض نقيس منه مش آخر قمة أو قاع فيها.' : 'the swing carries an anomalous print, so its pivot is not the extreme of its own leg.'}</p>
+        : <p className="note">{ar ? 'المنطقة الذهبية' : 'Golden zone'} · {ar ? 'الموجة' : 'Swing'} <span dir="ltr">{new Date(gz.a.t * 1000).toISOString().slice(0, 10)} {f2(gz.a.p)} → {new Date(gz.b.t * 1000).toISOString().slice(0, 10)} {f2(gz.b.p)}</span> · {gz.dir === 'up' ? (ar ? 'صاعد' : 'up') : (ar ? 'هابط' : 'down')} · <span dir="ltr">0.382 {f2(gz.r382)} · 0.5 {f2(gz.r500)} · 0.618 {f2(gz.r618)} · 0.786 {f2(gz.r786)}</span> · {ar ? 'محسوبة من الشموع المعروضة' : 'from the bars shown'}{gz.unc && <> · <b>{ar ? 'سوينج غير مؤكد' : 'swing unconfirmed'}</b>: {gzWhy}</>}</p>
       : <p className="note">{ar ? 'مفيش موجة مكتملة على الشاشة دي، فمفيش مستويات ذهبية.' : 'No completed swing on this screen, so no golden levels.'}</p>)}
     {on.rsi && isFinite(rsiNow) && <div className={'rstate ' + rzone}><b dir="ltr">RSI {rsiNow.toFixed(1)}</b><span>{rzone === 'hot' ? x.rsiHot : rzone === 'cold' ? x.rsiCold : x.rsiNeu}</span></div>}
     {full && sheet && <><div className="tgback" onClick={() => setSheet(false)} /><div className="tgset" dir={ar ? 'rtl' : 'ltr'}><div className="tgsh"><b>{ar ? 'أدوات' : 'Tools'}</b><button type="button" className="ib" aria-label="close" onClick={() => setSheet(false)}>×</button></div>
