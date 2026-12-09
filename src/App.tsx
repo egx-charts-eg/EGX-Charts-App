@@ -355,7 +355,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
     if (q) return d.rows.filter(hit).sort((a, b) => (sort === 'gainers' || sort === 'losers') && (!isFinite(Number(a.ch)) || !isFinite(Number(b.ch))) ? b.val - a.val : s[sort](a, b))
     return d.rows.filter(x => (sort === 'az' || !unranked(x)) && (sort !== 'gainers' && sort !== 'losers' || tradedRow(x)) && hit(x)).sort(s[sort])
   }, [d, q, sort, sec, favs, onlyFav, lang])
-  const tail = useMemo(() => sort === 'liquid' && !q ? d.rows.filter(x => unranked(x) && hit(x)).sort((a, b) => b.val - a.val) : [], [d, q, sort, sec, favs, onlyFav, lang])
+  const tail = useMemo(() => (sort === 'liquid' || sort === 'gainers' || sort === 'losers') && !q ? d.rows.filter(x => unranked(x) && hit(x)).sort((a, b) => b.val - a.val) : [], [d, q, sort, sec, favs, onlyFav, lang])
   const bySec = useMemo(() => { const m = new Map<string, Row[]>(); for (const r of d.rows) { const k = secKeyEn(r); m.set(k, [...(m.get(k) || []), r]) } return [...m.entries()].map(([k, a]) => { const g = a.filter(avgOk); const w = g.reduce((x, y) => x + y.val, 0); return { k, n: a.length, avg: w > 0 ? g.reduce((x, y) => x + y.ch * y.val, 0) / w : 0, val: w } }).sort((a, b) => b.val - a.val) }, [d])
   useEffect(() => { const s = sessionStorage.getItem('mv'); if (s) { setView(s); sessionStorage.removeItem('mv') } }, [])
   const hasInv = useHas('investors')
