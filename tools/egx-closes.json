@@ -1,0 +1,377 @@
+{
+ "session": "2026-12-09",
+ "previousSession": "2026-12-08",
+ "readWindow": {
+  "from": "2026-12-09T10:26:00Z",
+  "to": "2026-12-09T11:05:00Z"
+ },
+ "source": "The exchange's own CompanyDetails page, requested as CompanyDetails.aspx?isin=<ISIN> in lowercase. Values fill after roughly 12 to 25 seconds and the uppercase ISIN= form returns every field empty, so a page that never fills is a failed read, not a zero. Closing Price and Last Trading Date are read from that page; only entries whose last trading date is 2026-12-08 are written here, because any other date is a close from an older session and cannot be a previous close for this one.",
+ "note": "A read of the exchange, not a hand patch. The build applies these as the previous close for a name that has no exchange board P.C. this session, and lists every name it could not read as unverified instead of leaving an old basis silently. 49 names were read and matched the previous session date; the rest of the 297 were blocked by the endpoint after about 30 requests in a burst and stay on the series basis until the paced read covers them.",
+ "count": 52,
+ "closes": {
+  "AALR": {
+   "close": 222.91,
+   "date": "2026-12-08",
+   "isin": "EGS01081C016",
+   "reuters": "AALR.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS01081C016"
+  },
+  "ACAP": {
+   "close": 6.89,
+   "date": "2026-12-08",
+   "isin": "EGS697S1C015",
+   "reuters": "ACAP.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS697S1C015"
+  },
+  "ACGC": {
+   "close": 13.37,
+   "date": "2026-12-08",
+   "isin": "EGS32221C011",
+   "reuters": "ACGC.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS32221C011"
+  },
+  "ACTF": {
+   "close": 2.03,
+   "date": "2026-12-08",
+   "isin": "EGS7D5P1C019",
+   "reuters": "ACTF.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS7D5P1C019"
+  },
+  "ADCI": {
+   "close": 228.78,
+   "date": "2026-12-08",
+   "isin": "EGS38321C013",
+   "reuters": "ADCI.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS38321C013"
+  },
+  "ADIB": {
+   "close": 47.58,
+   "date": "2026-12-08",
+   "isin": "EGS60111C019",
+   "reuters": "ADIB.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS60111C019"
+  },
+  "ADPC": {
+   "close": 2.93,
+   "date": "2026-12-08",
+   "isin": "EGS30221C013",
+   "reuters": "ADPC.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS30221C013"
+  },
+  "AFDI": {
+   "close": 50.63,
+   "date": "2026-12-08",
+   "isin": "EGS69021C011",
+   "reuters": "AFDI.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS69021C011"
+  },
+  "AFMC": {
+   "close": 129.0,
+   "date": "2026-12-08",
+   "isin": "EGS30471C014",
+   "reuters": "AFMC.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS30471C014"
+  },
+  "AIDC": {
+   "close": 0.52,
+   "date": "2026-12-08",
+   "isin": "EGS65R01C015",
+   "reuters": "AIDC.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS65R01C015"
+  },
+  "AIFI": {
+   "close": 2.61,
+   "date": "2026-12-08",
+   "isin": "EGS071L1C018",
+   "reuters": "AIFI.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS071L1C018"
+  },
+  "AIH": {
+   "close": 0.81,
+   "date": "2026-12-08",
+   "isin": "EGS21351C019",
+   "reuters": "AIHC.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS21351C019"
+  },
+  "ALCN": {
+   "close": 31.5,
+   "date": "2026-12-08",
+   "isin": "EGS42111C012",
+   "reuters": "ALCN.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS42111C012"
+  },
+  "ALUM": {
+   "close": 19.61,
+   "date": "2026-12-08",
+   "isin": "EGS3D031C018",
+   "reuters": "ALUM.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS3D031C018"
+  },
+  "AMER": {
+   "close": 3.77,
+   "date": "2026-12-08",
+   "isin": "EGS675S1C011",
+   "reuters": "AMER.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS675S1C011"
+  },
+  "AMES": {
+   "close": 33.9,
+   "date": "2026-12-08",
+   "isin": "EGS72081C010",
+   "reuters": "AMES.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS72081C010"
+  },
+  "AMIA": {
+   "close": 15.12,
+   "date": "2026-12-08",
+   "isin": "EGS67221C019",
+   "reuters": "AMIA.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS67221C019"
+  },
+  "AMII": {
+   "close": 8.55,
+   "date": "2026-12-08",
+   "isin": "EGS3E1E1C013",
+   "reuters": "AMII.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS3E1E1C013"
+  },
+  "AMOC": {
+   "close": 11.5,
+   "date": "2026-12-08",
+   "isin": "EGS380P1C010",
+   "reuters": "AMOC.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS380P1C010"
+  },
+  "APSW": {
+   "close": 7.34,
+   "date": "2026-12-08",
+   "isin": "EGS32331C018",
+   "reuters": "APSW.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS32331C018"
+  },
+  "ARAB": {
+   "close": 0.26,
+   "date": "2026-12-08",
+   "isin": "EGS694A1C018",
+   "reuters": "ARAB.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS694A1C018"
+  },
+  "AREH": {
+   "close": 1.1,
+   "date": "2026-12-08",
+   "isin": "EGS65211C012",
+   "reuters": "AREH.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS65211C012"
+  },
+  "ASCM": {
+   "close": 53.3,
+   "date": "2026-12-08",
+   "isin": "EGS10001C013",
+   "reuters": "ASCM.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS10001C013"
+  },
+  "COSG": {
+   "close": 1.32,
+   "date": "2026-12-08",
+   "isin": "EGS30581C010",
+   "reuters": "COSG.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS30581C010"
+  },
+  "CPCI": {
+   "close": 539.67,
+   "date": "2026-12-08",
+   "isin": "EGS38391C016",
+   "reuters": "CPCI.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS38391C016"
+  },
+  "CPME": {
+   "close": 35.99,
+   "date": "2026-12-08",
+   "isin": "EGS698X1C017",
+   "reuters": "CPME.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS698X1C017"
+  },
+  "CRST": {
+   "close": 0.98,
+   "date": "2026-12-08",
+   "isin": "EGS23141C012",
+   "reuters": "CRST.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS23141C012"
+  },
+  "CSAG": {
+   "close": 35.0,
+   "date": "2026-12-08",
+   "isin": "EGS44031C010",
+   "reuters": "CSAG.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS44031C010"
+  },
+  "DAPH": {
+   "close": 85.14,
+   "date": "2026-12-08",
+   "isin": "EGS65081C019",
+   "reuters": "DAPH.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS65081C019"
+  },
+  "DEIN": {
+   "close": 10.5,
+   "date": "2026-12-08",
+   "isin": "EGS65091C018",
+   "reuters": "ELSH.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS65091C018"
+  },
+  "DGTZ": {
+   "close": 1.87,
+   "date": "2026-12-08",
+   "isin": "EGS74F71C015",
+   "reuters": "DGTZ.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS74F71C015"
+  },
+  "DOMT": {
+   "close": 24.61,
+   "date": "2026-12-08",
+   "isin": "EGS30031C016",
+   "reuters": "DOMT.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS30031C016"
+  },
+  "DSCW": {
+   "close": 1.39,
+   "date": "2026-12-08",
+   "isin": "EGS33321C018",
+   "reuters": "DSCW.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS33321C018"
+  },
+  "DTPP": {
+   "close": 54.05,
+   "date": "2026-12-08",
+   "isin": "EGS370W1C013",
+   "reuters": "DTPP.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS370W1C013"
+  },
+  "EALR": {
+   "close": 290.71,
+   "date": "2026-12-08",
+   "isin": "EGS65771C015",
+   "reuters": "EALR.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS65771C015"
+  },
+  "EASB": {
+   "close": 5.51,
+   "date": "2026-12-08",
+   "isin": "EGS681D1C010",
+   "reuters": "EASB.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS681D1C010"
+  },
+  "EAST": {
+   "close": 34.37,
+   "date": "2026-12-08",
+   "isin": "EGS37091C013",
+   "reuters": "EAST.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS37091C013"
+  },
+  "EBSC": {
+   "close": 1.65,
+   "date": "2026-12-08",
+   "isin": "EGS68181C014",
+   "reuters": "EBSC.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS68181C014"
+  },
+  "ECAP": {
+   "close": 27.33,
+   "date": "2026-12-08",
+   "isin": "EGS3C071C015",
+   "reuters": "ECAP.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS3C071C015"
+  },
+  "EDFM": {
+   "close": 356.4,
+   "date": "2026-12-08",
+   "isin": "EGS30351C018",
+   "reuters": "EDFM.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS30351C018"
+  },
+  "EEII": {
+   "close": 2.05,
+   "date": "2026-12-08",
+   "isin": "EGS3G111C015",
+   "reuters": "EEII.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS3G111C015"
+  },
+  "EFIC": {
+   "close": 155.08,
+   "date": "2026-12-08",
+   "isin": "EGS38381C017",
+   "reuters": "EFIC.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS38381C017"
+  },
+  "EFID": {
+   "close": 21.41,
+   "date": "2026-12-08",
+   "isin": "EGS305I1C011",
+   "reuters": "EFID.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS305I1C011"
+  },
+  "EFIH": {
+   "close": 23.57,
+   "date": "2026-12-08",
+   "isin": "EGS743O1C013",
+   "reuters": "EFIH.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS743O1C013"
+  },
+  "EGAL": {
+   "close": 289.29,
+   "date": "2026-12-08",
+   "isin": "EGS3E181C010",
+   "reuters": "EGAL.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS3E181C010"
+  },
+  "EGAS": {
+   "close": 48.52,
+   "date": "2026-12-08",
+   "isin": "EGS39011C019",
+   "reuters": "EGAS.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS39011C019"
+  },
+  "EGBE": {
+   "close": 0.5,
+   "date": "2026-12-08",
+   "isin": "EGS60182C010",
+   "reuters": "EGBE.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS60182C010"
+  },
+  "EGCH": {
+   "close": 9.9,
+   "date": "2026-12-08",
+   "isin": "EGS38201C017",
+   "reuters": "EGCH.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS38201C017"
+  },
+  "EGREF": {
+   "close": 21.95,
+   "date": "2026-12-08",
+   "isin": "EGS694B1C017",
+   "reuters": "EGREF.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS694B1C017"
+  },
+  "EOSB": {
+   "close": 1.61,
+   "date": "2026-12-08",
+   "isin": "EGS681I1C015",
+   "reuters": "EOSB.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS681I1C015"
+  },
+  "NEDA": {
+   "close": 2.46,
+   "date": "2026-12-08",
+   "isin": "EGS52041C018",
+   "reuters": "NEDA.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS52041C018"
+  },
+  "PHTV": {
+   "close": 335.0,
+   "date": "2026-12-08",
+   "isin": "EGS70331C011",
+   "reuters": "PHTV.CA",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS70331C011"
+  }
+ }
+}
