@@ -28,12 +28,12 @@ const SUSPENDED = {
 const CA = {
  GTWL: { type: 'rights issue', factor: 0.34519, effective: '2026-12-06', sharesBefore: 14283363, sharesAfter: 50000000, issuePrice: 10, source: 'https://www.decypha.com/en/corporate-actions/232666' }
 }
-// Corporate actions with no factor on record, held out of every ranking and every zone card until the action itself is
-// sourced, and printed in the held list on every run. DEIN is here on main's instruction of 2026-12-09 13:31: the
-// exchange's own close for 2026-12-08 is 10.50 and our series carries 12.42, a 15.46 percent gap that is a scale
-// difference rather than a move, so a percent computed across it is a number we know is wrong.
+// Names held out of every ranking and every zone card until their basis is settled, printed in the held list on every
+// run. DEIN is here on main's instruction of 2026-12-09 13:31. Our series stops at 2026-12-03 at 12.42 while the
+// exchange's CompanyDetails page shows its last trade on 2026-12-08 at 10.50 with the share count unchanged at
+// 226,875,000, so the bar is three sessions stale rather than adjusted and a percent across it is a number we know is wrong.
 const CA_PENDING = {
- DEIN: 'exchange close 10.50 against our series 12.42, 15.46 percent, scale difference, action not sourced',
+ DEIN: 'series three sessions stale, exchange last trade 08/12 at 10.50',
 }
 const M = rd(new URL('market.json', DATA), null)
 if (!M || !M.rows) { console.log('movers: market.json missing'); process.exit(MODE === 'gate' ? 1 : 0) }
