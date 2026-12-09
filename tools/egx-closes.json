@@ -3,11 +3,11 @@
  "previousSession": "2026-12-08",
  "readWindow": {
   "from": "2026-12-09T10:26:00Z",
-  "to": "2026-12-09T11:52:00Z"
+  "to": "2026-12-09T12:08:00Z"
  },
  "source": "The exchange's own CompanyDetails page, requested as CompanyDetails.aspx?isin=<ISIN> in lowercase. Values fill after roughly 12 to 25 seconds and the uppercase ISIN= form returns every field empty, so a page that never fills is a failed read, not a zero. Closing Price and Last Trading Date are read from that page; only entries whose last trading date is 2026-12-08 are written here, because any other date is a close from an older session and cannot be a previous close for this one.",
- "note": "A read of the exchange, not a hand patch. The build applies these as the previous close for a name that has no exchange board P.C. this session, and lists every name it could not read as unverified instead of leaving an old basis silently. The file carries 54 sourced closes, each read from that company's CompanyDetails page with a last trading date of 2026-12-08. The rest of the 298 are blocked by the endpoint after about 30 requests in a burst and stay on the series basis until the paced read covers them.",
- "count": 54,
+ "note": "A read of the exchange, not a hand patch. The build applies these as the previous close for a name that has no exchange board P.C. this session, and lists every name it could not read as unverified instead of leaving an old basis silently. The CompanyDetails page prints a close to two decimals, so an entry is kept only when it differs from our own series by more than half a cent: a page value that is merely a rounding of our series cannot express the finer number and the series is kept. Five entries that were exactly that (AIDC 0.524, AIH 0.808, ARAB 0.261, EGBE 0.503, LUTS 0.578) were removed on 2026-12-09 at 12:08 for that reason. EOSB 1.61 is a confirmed previous close: it matches our series exactly, and the exchange page for EGS681I1C015 shows 29,500,000 shares and a market cap of 47,495,000, which is that share count times 1.61. The file now carries 49 sourced closes.",
+ "count": 49,
  "closes": {
   "AALR": {
    "close": 222.91,
@@ -72,26 +72,12 @@
    "reuters": "AFMC.CA",
    "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS30471C014"
   },
-  "AIDC": {
-   "close": 0.52,
-   "date": "2026-12-08",
-   "isin": "EGS65R01C015",
-   "reuters": "AIDC.CA",
-   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS65R01C015"
-  },
   "AIFI": {
    "close": 2.61,
    "date": "2026-12-08",
    "isin": "EGS071L1C018",
    "reuters": "AIFI.CA",
    "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS071L1C018"
-  },
-  "AIH": {
-   "close": 0.81,
-   "date": "2026-12-08",
-   "isin": "EGS21351C019",
-   "reuters": "AIHC.CA",
-   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS21351C019"
   },
   "ALCN": {
    "close": 31.5,
@@ -148,13 +134,6 @@
    "isin": "EGS32331C018",
    "reuters": "APSW.CA",
    "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS32331C018"
-  },
-  "ARAB": {
-   "close": 0.26,
-   "date": "2026-12-08",
-   "isin": "EGS694A1C018",
-   "reuters": "ARAB.CA",
-   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS694A1C018"
   },
   "AREH": {
    "close": 1.1,
@@ -338,13 +317,6 @@
    "reuters": "EGAS.CA",
    "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS39011C019"
   },
-  "EGBE": {
-   "close": 0.5,
-   "date": "2026-12-08",
-   "isin": "EGS60182C010",
-   "reuters": "EGBE.CA",
-   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS60182C010"
-  },
   "EGCH": {
    "close": 9.9,
    "date": "2026-12-08",
@@ -365,13 +337,6 @@
    "isin": "EGS681I1C015",
    "reuters": "EOSB.CA",
    "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS681I1C015"
-  },
-  "LUTS": {
-   "close": 0.58,
-   "date": "2026-12-08",
-   "isin": "EGS07661C019",
-   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS07661C019",
-   "readAt": "2026-12-09T11:52:00Z"
   },
   "NEDA": {
    "close": 2.46,
