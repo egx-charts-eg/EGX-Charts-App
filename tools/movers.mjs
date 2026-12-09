@@ -28,6 +28,13 @@ const SUSPENDED = {
 const CA = {
  GTWL: { type: 'rights issue', factor: 0.34519, effective: '2026-12-06', sharesBefore: 14283363, sharesAfter: 50000000, issuePrice: 10, source: 'https://www.decypha.com/en/corporate-actions/232666' }
 }
+// Corporate actions with no factor on record, held out of every ranking and every zone card until the action itself is
+// sourced, and printed in the held list on every run. DEIN is here on main's instruction of 2026-12-09 13:31: the
+// exchange's own close for 2026-12-08 is 10.50 and our series carries 12.42, a 15.46 percent gap that is a scale
+// difference rather than a move, so a percent computed across it is a number we know is wrong.
+const CA_PENDING = {
+ DEIN: 'exchange close 10.50 against our series 12.42, 15.46 percent, scale difference, action not sourced',
+}
 const M = rd(new URL('market.json', DATA), null)
 if (!M || !M.rows) { console.log('movers: market.json missing'); process.exit(MODE === 'gate' ? 1 : 0) }
 // The session is the last session the data actually has, not the moment the feed was fetched. Before the open the
@@ -165,13 +172,13 @@ const rows = M.rows.map(r => {
  const ch = basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
  const xx = X && X.rows && X.rows[r.t]
  const held = !!(xx && xx.basisStatus === 'disagree')
- const eligible = !!(traded && basis && ch !== null) && !OTC.has(r.t)
+ const eligible = !!(traded && basis && ch !== null) && !OTC.has(r.t) && !CA_PENDING[r.t]
  return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible }
 })
 const pool = rows.filter(x => x.eligible).sort((a, b) => b.ch - a.ch)
 const gainers = pool.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
 const losers = pool.slice(-10).reverse().map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
-const held = rows.filter(x => x.held).map(x => x.t)
+const held = rows.filter(x => x.held || CA_PENDING[x.t]).map(x => x.t)
 
 if (MODE === 'lists') {
  P.gainers = gainers.map(x => x.t + ' ' + x.ch)
@@ -184,7 +191,8 @@ if (MODE === 'lists') {
  console.log('lists:', M.rows.length, 'rows,', P.tradedCount, 'traded,', M.rows.length - P.tradedCount, 'not traded,', pool.length, 'eligible,', held.length, 'held for review')
  console.log('gainers:', P.gainers.join(' | '))
  console.log('losers:', P.losers.join(' | '))
- if (held.length) console.log('held (sources disagree):', held.join(' '))
+ if (held.length) console.log('held (sources disagree or a corporate action with no factor):', held.join(' '))
+ for (const t of Object.keys(CA_PENDING)) if (byT.has(t)) console.log('held, corporate action with no factor: ' + t + ' ' + CA_PENDING[t])
  process.exit(0)
 }
 
