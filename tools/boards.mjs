@@ -341,6 +341,10 @@ for (const o of flat) {
  // The percent is ours: the live price over the exchange's own previous close. The board's own percent belongs to the
  // board's snapshot price, so carrying it beside a live price would print a number that is not the one it sits next to.
  if (typeof row.p === 'number' && row.p > 0 && o.pc > 0) row.ch = +(((row.p / o.pc) - 1) * 100).toFixed(3);
+ // lastClose is the anchor a row falls back on when it has not traded, so it is the row's own price, not the board's
+ // snapshot close. Leaving the board close there failed the gate on run 48286488453: a live price beside a snapshot close
+ // is exactly the disagreement that check exists to catch.
+ if (typeof row.p === 'number' && row.p > 0) row.lastClose = row.p;
  applied++;
 }
 
