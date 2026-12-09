@@ -477,6 +477,19 @@ prev.egxOfficial = {
 };
 }
 
+// One percent per row, and it is the row's own price over the previous close we publish. conform can replace a price
+// with the platform's close after enrich has already computed the percent from an older price, and the two then
+// disagree on screen: DGTZ carried 1.87 against a basis of 1.87 with -1.058 beside it, the platform's change against
+// the platform's own previous close, which we do not publish. A row with no print today carries no percent at all.
+let chFixed = []
+for (const r of market.rows) {
+ if (r.nt === 1) { if (r.ch !== null) { r.ch = null; chFixed.push(r.t + ' no trade') } continue }
+ const b = prev.basis && prev.basis[r.t]
+ if (!(b > 0) || !(r.p > 0)) { if (r.ch !== null) { r.ch = null; chFixed.push(r.t + ' no basis') } continue }
+ const ch = +(((r.p / b) - 1) * 100).toFixed(3)
+ if (r.ch !== ch) { chFixed.push(r.t + ' ' + r.ch + ' -> ' + ch); r.ch = ch }
+}
+if (chFixed.length) console.log('boards: percent recomputed as the row own price over the published basis: ' + chFixed.slice(0, 20).join(' | '));
 wr('market.json', market);
 // The file is read by the app, by the gate and by the cross-check, and they do not want the same field. A reader who
 // takes prev for a close sees a stale number and calls a correct percent broken, so the file says what it holds.
