@@ -1,6 +1,6 @@
 {
  "session": "2026-12-09",
- "fetchedAt": "2026-12-09T11:42:20Z",
+ "fetchedAt": "2026-12-09T12:07:44Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -21,8 +21,8 @@
     "t": "INFI",
     "name": "Ismailia National Food Industries",
     "pc": 135.5,
-    "close": 142.49,
-    "chg": 5.16
+    "close": 144.6,
+    "chg": 6.72
    },
    {
     "t": "EBSC",
@@ -35,22 +35,22 @@
     "t": "RAKT",
     "name": "Rakta Paper Manufacturing",
     "pc": 21.31,
-    "close": 22.33,
-    "chg": 4.79
-   },
-   {
-    "t": "PHTV",
-    "name": "Pyramisa Hotels",
-    "pc": 335,
-    "close": 345.43,
-    "chg": 3.11
+    "close": 22.34,
+    "chg": 4.83
    },
    {
     "t": "GTWL",
     "name": "Golden Textiles & Clothes Wool",
     "pc": 48.87,
-    "close": 50.35,
-    "chg": 3.03
+    "close": 50.91,
+    "chg": 4.17
+   },
+   {
+    "t": "GIHD",
+    "name": "Gharbia Islamic Housing Development",
+    "pc": 47.32,
+    "close": 48.83,
+    "chg": 3.19
    }
   ],
   "losers": [
@@ -58,35 +58,35 @@
     "t": "CRST",
     "name": "Creast Mark For Contracting And Real Estate Development",
     "pc": 0.98,
-    "close": 0.91,
-    "chg": -7.14
+    "close": 0.92,
+    "chg": -6.12
    },
    {
     "t": "BIOC",
     "name": "Glaxo Smith Kline",
     "pc": 355.36,
-    "close": 335.88,
-    "chg": -5.48
+    "close": 338.84,
+    "chg": -4.65
    },
    {
     "untracked": true,
     "name": "Misr Oils & Soap",
-    "close": 266.08,
-    "chg": -5.04
+    "close": 268.27,
+    "chg": -4.26
    },
    {
-    "t": "LCSW",
-    "name": "Lecico Egypt",
-    "pc": 39.39,
-    "close": 37.46,
-    "chg": -4.9
+    "t": "GBCO",
+    "name": "GB Corp",
+    "pc": 21.3,
+    "close": 20.4,
+    "chg": -4.23
    },
    {
-    "t": "SIPC",
-    "name": "Sabaa International Company for Pharmaceutical and Chemical",
-    "pc": 4.64,
-    "close": 4.42,
-    "chg": -4.74
+    "t": "LUTS",
+    "name": "Lotus For Agricultural Investments And Development",
+    "pc": 0.578,
+    "close": 0.554,
+    "chg": -4.15
    }
   ]
  },
@@ -95,8 +95,8 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.86,
-   "close": 3.9,
-   "chg": 1.04
+   "close": 3.89,
+   "chg": 0.78
   },
   {
    "t": "IBCT",
@@ -143,22 +143,22 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.344,
-   "close": 0.332,
-   "chg": -3.49
+   "close": 0.331,
+   "chg": -3.78
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.14,
-   "close": 3,
-   "chg": -4.46
+   "close": 3.02,
+   "chg": -3.82
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.6,
-   "close": 10.34,
-   "chg": -2.45
+   "close": 10.32,
+   "chg": -2.64
   },
   {
    "t": "UPMS",
@@ -171,15 +171,15 @@
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.92,
-   "close": 0.875,
-   "chg": -4.89
+   "close": 0.876,
+   "chg": -4.78
   },
   {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.52,
-   "close": 8.58,
-   "chg": 0.7
+   "close": 8.62,
+   "chg": 1.17
   }
  ],
  "pending": [
@@ -187,8 +187,8 @@
    "name": "Misr Oils & Soap",
    "board": "main",
    "pc": 280.2,
-   "close": 266.08,
-   "chg": -5.04,
+   "close": 268.27,
+   "chg": -4.26,
    "reason": "no ticker: its P.C. 280.200 matches no ticker in our previous-close map"
   },
   {
