@@ -338,6 +338,9 @@ for (const o of flat) {
  row.pcOfficial = o.pc;
  row.boardClose = o.close;
  row.boardCh = o.chg;
+ // The percent is ours: the live price over the exchange's own previous close. The board's own percent belongs to the
+ // board's snapshot price, so carrying it beside a live price would print a number that is not the one it sits next to.
+ if (typeof row.p === 'number' && row.p > 0 && o.pc > 0) row.ch = +(((row.p / o.pc) - 1) * 100).toFixed(3);
  applied++;
 }
 
