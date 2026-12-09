@@ -96,7 +96,15 @@ export default function App() {
         // While the feed is on a session the snapshot has not published yet, the previous close is the last published
         // close, which is the P.C. the exchange prints for today. Applying the published session's own P.C. here would
         // show the change of a session that already ended, which is how every percent drifted one session behind.
-        const CL = (pc.close || {}) as Record<string, number>, newerFeed = !!sess && cairoDay(d.updated) > sess, prevOf = (t: string) => newerFeed && CL[t] > 0 ? CL[t] : P[t]
+        // The feed's own updated string is not the test: it can lag the prices it carries, and when it did, every
+        // percent was computed against the snapshot's own P.C., which belongs to a session that has already ended, so
+        // the movers card flipped signs against a live market. The newest price stamp among the live rows says which
+        // session the prices belong to; when that is later than the published snapshot's, the reference close is the
+        // last published close, which is the P.C. the exchange prints for today.
+        const CL = (pc.close || {}) as Record<string, number>
+        const mxAsOf = d.rows.reduce((a: number, r: Row) => Math.max(a, Number(r.asOf) || 0), 0)
+        const feedDay = mxAsOf ? cairoDay(new Date(mxAsOf).toISOString()) : cairoDay(d.updated)
+        const newerFeed = !!sess && feedDay > sess, prevOf = (t: string) => newerFeed && CL[t] > 0 ? CL[t] : P[t]
         d = { ...d, boards: (pc.boards && pc.boards.session === sess) ? pc.boards : null, rows: d.rows.map(r => { const prev = prevOf(r.t); const traded = freshSess ? (r.v > 0 && r.nt !== 1 && (!r.lastDate || r.lastDate === sess)) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : (traded ? r.ch : 0); const mv = traded && prev > 0 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv, hp: prev > 0 ? 1 : 0 } }) }
       } catch { /* keep the feed flags */ }
       // The reader commits the exchange's boards to the repo, so the app reads that file itself on a 25 minute cadence
