@@ -3,11 +3,11 @@
  "previousSession": "2026-12-08",
  "readWindow": {
   "from": "2026-12-09T10:26:00Z",
-  "to": "2026-12-09T12:08:00Z"
+  "to": "2026-12-09T12:18:00Z"
  },
  "source": "The exchange's own CompanyDetails page, requested as CompanyDetails.aspx?isin=<ISIN> in lowercase. Values fill after roughly 12 to 25 seconds and the uppercase ISIN= form returns every field empty, so a page that never fills is a failed read, not a zero. Closing Price and Last Trading Date are read from that page; only entries whose last trading date is 2026-12-08 are written here, because any other date is a close from an older session and cannot be a previous close for this one.",
  "note": "A read of the exchange, not a hand patch. The build applies these as the previous close for a name that has no exchange board P.C. this session, and lists every name it could not read as unverified instead of leaving an old basis silently. The CompanyDetails page prints a close to two decimals, so an entry is kept only when it differs from our own series by more than half a cent: a page value that is merely a rounding of our series cannot express the finer number and the series is kept. Five entries that were exactly that (AIDC 0.524, AIH 0.808, ARAB 0.261, EGBE 0.503, LUTS 0.578) were removed on 2026-12-09 at 12:08 for that reason. EOSB 1.61 is a confirmed previous close: it matches our series exactly, and the exchange page for EGS681I1C015 shows 29,500,000 shares and a market cap of 47,495,000, which is that share count times 1.61. The file now carries 49 sourced closes.",
- "count": 49,
+ "count": 51,
  "closes": {
   "AALR": {
    "close": 222.91,
@@ -351,6 +351,20 @@
    "isin": "EGS70331C011",
    "reuters": "PHTV.CA",
    "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS70331C011"
+  },
+  "BINV": {
+   "close": 51.53,
+   "date": "2026-12-08",
+   "isin": "EGS691T1C010",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS691T1C010",
+   "readAt": "2026-12-09T12:18:00Z"
+  },
+  "MMAT": {
+   "close": 4.94,
+   "date": "2026-12-08",
+   "isin": "EGS70P91C010",
+   "source": "https://www.egx.com.eg/en/CompanyDetails.aspx?isin=EGS70P91C010",
+   "readAt": "2026-12-09T12:18:00Z"
   }
  }
 }
