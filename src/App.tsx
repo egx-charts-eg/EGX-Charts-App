@@ -15,7 +15,7 @@ type Scan = { asOf: number; picks: Pick[]; excluded: { t: string; why: string[] 
 type BoardEntry = string | { t?: string; name?: string; close?: number; chg?: number; untracked?: boolean }
 type BoardList = { gainers: BoardEntry[]; losers: BoardEntry[] }
 type Boards = { session?: string; fetchedAt?: string; main?: BoardList; sme?: BoardList; readAt?: string; partial?: boolean; rowCount?: { main?: number; sme?: number; gainers?: number; losers?: number }; fromOfficial?: boolean }
-type Data = { updated: string; delayed?: boolean; rows: Row[]; indices: Idx[]; boards?: Boards | null }
+type Data = { updated: string; delayed?: boolean; rows: Row[]; indices: Idx[]; boards?: Boards | null; held?: string[] }
 
 const T: Record<string, Record<string, string>> = {
   ar: { home: 'الرئيسية', market: 'السوق', opp: 'الفرص', more: 'المزيد', fav: 'المفضلة', indices: 'المؤشرات', breadth: 'اتساع السوق', up: 'صاعد', flat: 'ثابت', down: 'هابط', turnover: 'قيمة التداول', gainers: 'الأكثر ارتفاعا', losers: 'الأكثر انخفاضا', mainMkt: 'السوق الرئيسي', smeBoard: 'سوق الشركات الصغيرة والمتوسطة', liquid: 'الأكثر سيولة', az: 'أ-ي', search: 'ابحث بالاسم أو الرمز', all: 'الكل', sectors: 'القطاعات', price: 'السعر', vol: 'الحجم', value: 'القيمة', mcap: 'القيمة السوقية', hi: 'أعلى', lo: 'أدنى', open: 'الافتتاح', theme: 'المظهر', lang: 'اللغة', auto: 'تلقائي', dark: 'داكن', light: 'فاتح', delayed: 'الأسعار متأخرة حوالي 15 دقيقة. ليست نصيحة استثمارية. تأكد من السعر في تطبيق شركة الوساطة قبل التداول.', updated: 'آخر تحديث', soon: 'قريبا', nofav: 'ما فيش أسهم في المفضلة. اضغط النجمة جنب أي سهم.', egp: 'ج.م', close: 'إغلاق', tools: 'الأدوات', oppSoon: 'سكانر الفرص قيد البناء. هيظهر هنا مع سعر الدخول ووقف الخسارة والهدف، ومعلّم إنه إشارة سعرية مش ضمان.', chart: 'الشارت', chartNo: 'مفيش بيانات تاريخية لهذا السهم', daily: 'شارت يومي', lastBar: 'آخر شمعة',  scoreNote: 'فلتر سعري قائم على قواعد على الشموع اليومية المؤكدة. الدرجة من 100 مجرد تجميع لشروط فنية، مش توقع ومش ضمان. اختبارات سابقة ما أثبتتش ميزة تنبؤية.', asOf: 'بيانات حتى', entry: 'دخول', stop: 'وقف الخسارة', tgt: 'هدف', risk: 'المخاطرة', excl: 'مستبعد', exclN: 'أسهم مستبعدة', trades: 'الصفقات المفتوحة', addTrade: 'إضافة صفقة', qty: 'الكمية', buy: 'سعر الشراء', pl: 'الربح/الخسارة', del: 'حذف', noTrades: 'ما فيش صفقات. أضف صفقة من تفاصيل السهم.', analysis: 'تحليل فني', aboveSma50: 'فوق متوسط 50', sma50AboveSma200: 'متوسط 50 فوق 200', rsiHealthy: 'RSI صحي', near20dHigh: 'قرب أعلى 20 يوم', volumeUp: 'حجم أعلى من المعتاد', near52wHigh: 'قرب أعلى سنة', illiquid: 'سيولة ضعيفة', lowScore: 'درجة أقل من 60', wideStop: 'وقف الخسارة بعيد', stale: 'بيانات قديمة', short: 'تاريخ قصير', mismatch: 'سعر لا يطابق', noScan: 'السهم غير مدرج في الفرص الحالية', basis: 'المستويات محسوبة من إغلاق', nowP: 'السعر الآن', extended: 'مرتفع بالفعل (بعيد عن نقطة الدخول)', rulesNote: 'هذه المستويات تُحسب كل يوم من آخر إغلاق مؤكد بقاعدة بسيطة (ATR)، وهي مختلفة عن سجل التوصيات في موقع الشارتس. قد يختلف السهم بين الاثنين.', addBtn: 'أضف صفقة' , alerts: 'التنبيهات', alertAbove: 'ينبهني لما السعر يعدّي', alertBelow: 'ينبهني لما السعر ينزل عن', addAlert: 'أضف تنبيه', fired: 'اتفعّل', noAlerts: 'ما فيش تنبيهات.', alertNote: 'التنبيهات بتشتغل والتطبيق مفتوح. الإشعار وهو مقفول محتاج سيرفر (مرحلة الحسابات).', zoneBelow: 'السعر تحت منطقة الدخول', zoneIn: 'السعر جوه منطقة الدخول', zoneAbove: 'السعر فوق منطقة الدخول', livePrice: 'السعر الحالي', history: 'سجل التحليلات', noHist: 'ما فيش تحليلات لسه. افتح أي سهم وهيتسجل هنا.', clearHist: 'مسح السجل', ai: 'تحليل بالذكاء الاصطناعي', aiOff: 'غير مفعّل لسه: محتاج مفتاح Gemini على السيرفر. التحليل بالذكاء الاصطناعي رأي آلي مش نصيحة استثمارية.', aiBtn: 'حلّل السهم', tabAll: 'الكل', tabIn: 'جوه منطقة الدخول', tabWait: 'بره المنطقة (انتظار)', sectorsTab: 'القطاعات', investorsTab: 'المستثمرين', newsTab: 'الأخبار', setupsTab: 'فرص اليوم', tmrwTab: 'أفكار الغد', scanTab: 'الفلتر السعري', indicesTab: 'المؤشرات', stocksTab: 'الأسهم', avgCh: 'متوسط التغير', cnt: 'عدد الأسهم', topOpp: 'أفضل الفرص', seeAll: 'عرض الكل',loading: 'جاري التحميل...', err: 'تعذر تحميل البيانات' },
@@ -110,6 +110,7 @@ export default function App() {
         // snapshot's close map, which for a name on the exchange's board carries that board's P.C. and not its close.
         // NCCW is the case: the board's P.C. is 5.30, its close is 5.61, and against 5.30 a live 5.67 printed +6.98
         // percent instead of +1.07.
+        HELD = new Set(Array.isArray(pc.held) ? pc.held : [])
         const prevOf = (r: Row) => {
           if (!newerFeed) return P[r.t]
           // The row's own close counts only when it belongs to the published session. A name that did not trade in that
@@ -206,13 +207,20 @@ const names = (): Promise<Record<string, Partial<Row>>> => _names ||= fetch('dat
 // tickers reads as a broken row, so a row whose ticker is an ISIN is labelled with the company name and the code stays
 // out of sight. We never invent a ticker: where we hold none, the name is the honest label.
 const isinLike = (t?: string) => /^[A-Z]{2}[A-Z0-9]{9}[0-9](-[A-Z]{3})?$/.test(t || '')
+// The exchange's OTC order market is its own book and is never ranked, in the app exactly as in the pipeline: the lists
+// on this screen are compared with Thndr and Telda, and neither ranks OTC names. The rows stay in the market list with
+// their own prices and an OTC tag. The tickers are the ones in tools/egx-otc.json.
+const OTC = new Set(['SNFI', 'PACH', 'APPC', 'SUCE', 'TORA', 'IRAX', 'ALEX', 'WATP', 'LKGP', 'EITP', 'GTHE', 'EGS30AJ1C016-EGP', 'EGS3E071C013-EGP', 'EGS48271C018-EGP'])
+// Names held for a source disagreement on their previous close (prevclose.json carries the list): shown in the market
+// list with a tag, never ranked, because a percent we cannot stand behind must not decide the top or bottom of a list.
+let HELD: Set<string> = new Set()
 function RowItem({ r, lang, open, fav, toggle, vol }: { r: Row; lang: string; open: (r: Row) => void; fav?: boolean; toggle?: () => void; vol?: boolean }) {
   // A board row whose ticker we do not carry: the exchange's printed name, its price and its percent, no link, no badge.
   if (r.untracked) return <div className="row"><div className="n"><b>{r.en || r.ar}</b></div><div className="p"><b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b><Pill n={r.ch} /></div></div>
   const isin = isinLike(r.t)
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
-    <div className="n"><b>{isin ? nm(r, lang) : r.t}{r.nt === 1 && <em className="catag">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</em>}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}</b>{!isin && <span>{nm(r, lang)}</span>}{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}{vol && (r.v || 0) > 0 && <small className="mut" dir="ltr">{lang === 'ar' ? 'الحجم ' : 'Vol '}{r.v.toLocaleString('en-US')}</small>}</div>
+    <div className="n"><b>{isin ? nm(r, lang) : r.t}{r.nt === 1 && <em className="catag">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</em>}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}{OTC.has(r.t) && <em className="catag">OTC</em>}{HELD.has(r.t) && <em className="catag">{lang === 'ar' ? 'قيد المراجعة' : 'Under review'}</em>}</b>{!isin && <span>{nm(r, lang)}</span>}{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}{vol && (r.v || 0) > 0 && <small className="mut" dir="ltr">{lang === 'ar' ? 'الحجم ' : 'Vol '}{r.v.toLocaleString('en-US')}</small>}</div>
     <div className="p">{r.noData ? <b>—<small> {lang === 'ar' ? 'لا بيانات' : 'no data'}</small></b> : <b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b>}{r.nt !== 1 && !r.noData && <Pill n={r.ch} />}{r.nt === 1 && !r.noData && r.lastDate && <small className="mut">{lang === 'ar' ? 'آخر تداول ' : 'last traded '}{new Date(r.lastDate + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}</small>}{r.src === 'live' && <small className="up">● LIVE</small>}</div></div>
 }
 type RIdx = { symbol: string; nameAr: string; value: number; change: number; changePercent: number }
@@ -301,10 +309,10 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // and a name whose last trade was days ago is not a mover today. Equal percents are ordered by turnover, so a tie goes
   // to the bigger name. The same rule serves both directions.
   const movers = (dir: 1 | -1) => [...d.rows]
-    .filter(r => r.nt !== 1 && !r.noData && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
+    .filter(r => !OTC.has(r.t) && !HELD.has(r.t) && r.nt !== 1 && !r.noData && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
     .sort((a, b) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch) || (b.val || 0) - (a.val || 0))
     .slice(0, 8)
-  const list = mv === 'gain' ? movers(1) : mv === 'lose' ? movers(-1) : [...d.rows].filter(avgOk).sort((a, b) => b.val - a.val).slice(0, 8)
+  const list = mv === 'gain' ? movers(1) : mv === 'lose' ? movers(-1) : [...d.rows].filter(r => avgOk(r) && !OTC.has(r.t) && !HELD.has(r.t)).sort((a, b) => b.val - a.val).slice(0, 8)
   const qa: [string, string, () => void][] = [['search', h.qa[0], () => go('market')], ['target', h.qa[1], () => go('opp')], ['spark', h.qa[2], () => go('opp', 'tmrw')], ['list', h.qa[3], () => go('more', 'trades')]]
   return <>
     <Sec title={t.indices} action={h.all} onAction={() => go('market', 'indices')} />
@@ -333,7 +341,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
     // The same rule as the home card: every row that traded is ranked, zero volume out, ties by turnover. The list is
     // ours, so it is never the exchange's five-name board list.
     const tradedRow = (x: Row) => x.nt !== 1 && !x.noData && (x.v || 0) > 0 && typeof x.ch === 'number' && isFinite(x.ch)
-    const r = d.rows.filter(x => (sort !== 'gainers' && sort !== 'losers' || tradedRow(x)) && (!onlyFav || favs.includes(x.t)) && (!sec || secKeyEn(x) === sec) && smatch(x.t + ' ' + (x.en || '') + ' ' + (x.ar || ''), q))
+    const r = d.rows.filter(x => (sort !== 'gainers' && sort !== 'losers' && sort !== 'liquid' || (!OTC.has(x.t) && !HELD.has(x.t))) && (sort !== 'gainers' && sort !== 'losers' || tradedRow(x)) && (!onlyFav || favs.includes(x.t)) && (!sec || secKeyEn(x) === sec) && smatch(x.t + ' ' + (x.en || '') + ' ' + (x.ar || ''), q))
     const s: Record<string, (a: Row, b: Row) => number> = { liquid: (a, b) => b.val - a.val, gainers: (a, b) => (b.ch - a.ch) || (b.val - a.val), losers: (a, b) => (a.ch - b.ch) || (b.val - a.val), az: (a, b) => a.t.localeCompare(b.t) }
     return r.sort(s[sort])
   }, [d, q, sort, sec, favs, onlyFav, lang])
