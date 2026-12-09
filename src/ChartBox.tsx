@@ -15,10 +15,46 @@ function monthly(b: Bar[]): Bar[] { const o: Bar[] = [], k = (t: number) => new 
 function agg(b: Bar[], m: number): Bar[] { if (m === 15) return b; const o: Bar[] = [], k = (t: number) => Math.floor(t / (m * 60)); for (const x of b) { const l = o[o.length - 1]; if (l && k(l[0]) === k(x[0]) && Math.floor(l[0] / 86400) === Math.floor(x[0] / 86400)) { l[2] = Math.max(l[2], x[2]); l[3] = Math.min(l[3], x[3]); l[4] = x[4]; l[5] += x[5] } else o.push([k(x[0]) * m * 60, x[1], x[2], x[3], x[4], x[5]]) } return o }
 type TF = (typeof TFS)[number]
 const L = {
-  ar: { expand: 'تكبير', shrink: 'تصغير', analyze: 'حلل الشارت', analyzing: 'بحلل...', fail: 'التحليل مش متاح دلوقتي. جرب بعد شوية.', rate: 'وصلت للحد المسموح من التحليلات في الساعة.', noIntra: 'بيانات الدقائق مش متاحة للسهم ده، معروض اليومي.', bars: 'آخر شمعة يومية', tog: { s20: 'متوسط 20', s50: 'متوسط 50', s200: 'متوسط 200', e20: 'أسّي 20', bb: 'بولينجر', vol: 'الحجم', rsi: 'RSI', macd: 'MACD', lv: 'مستويات' }, draw: 'رسم', line: 'خط', h: 'أفقي', rect: 'مستطيل', pen: 'قلم', undo: 'تراجع', clear: 'مسح الكل', pine: 'Pine Script', own: 'مؤشرات موقعنا', ind: 'مؤشرات', run: 'تشغيل', rm: 'إزالة', ex: 'مثال', saved: 'محفوظ على جهازك', ph: '//@version=5\nindicator("My script", overlay=true)\nplot(ta.sma(close, 20))', pineHint: 'بيشتغل على جهازك بس. المدعوم: indicator وinput وta.* وmath.* وplot وhline وplotshape ومتغيرات ودوال سطر واحد. الكتل (if/for) والاستراتيجيات مش مدعومة.', ownHint: 'من بيانات موقعنا. تحليل حركة سعر مبدئي، مش نصيحة ولا ضمان.', zone: 'منطقة الدخول والوقف والهدف', picks: 'اختيارات الإغلاق', none: 'مفيش بيانات من موقعنا للسهم ده.', sig: { E: 'ادخل', W: 'استنى', A: 'ابعد', N: 'غير متاح' }, entry: 'دخول', stop: 'وقف', tgt: 'هدف', days: 'يوم', signal: 'الإشارة', err: 'خطأ', lineN: 'سطر', rsiHot: 'تشبع شرائي', rsiCold: 'تشبع بيعي', rsiNeu: 'محايد' },
-  en: { expand: 'Expand', shrink: 'Shrink', analyze: 'Analyze chart', analyzing: 'Analyzing...', fail: 'Analysis is not available right now. Try again soon.', rate: 'Hourly analysis limit reached.', noIntra: 'Intraday data is not available for this stock, showing daily.', bars: 'Last daily bar', tog: { s20: 'SMA 20', s50: 'SMA 50', s200: 'SMA 200', e20: 'EMA 20', bb: 'Bollinger', vol: 'Volume', rsi: 'RSI', macd: 'MACD', lv: 'Levels' }, draw: 'Draw', line: 'Line', h: 'Level', rect: 'Box', pen: 'Pen', undo: 'Undo', clear: 'Clear', pine: 'Pine Script', own: 'Our indicators', ind: 'Indicators', run: 'Run', rm: 'Remove', ex: 'Example', saved: 'Saved on your device', ph: '//@version=5\nindicator("My script", overlay=true)\nplot(ta.sma(close, 20))', pineHint: 'Runs on your device only. Supported: indicator, input, ta.*, math.*, plot, hline, plotshape, variables and one-line functions. Blocks (if/for) and strategies are not supported.', ownHint: 'From our site data. Provisional price-action analysis, not advice or a guarantee.', zone: 'Entry zone, stop and target', picks: 'Closing picks', none: 'No data from our site for this stock.', sig: { E: 'Enter', W: 'Wait', A: 'Avoid', N: 'No verdict' }, entry: 'Entry', stop: 'Stop', tgt: 'Target', days: 'days', signal: 'Signal', err: 'Error', lineN: 'line', rsiHot: 'Overbought', rsiCold: 'Oversold', rsiNeu: 'Neutral' },
+  ar: { expand: 'تكبير', shrink: 'تصغير', analyze: 'حلل الشارت', analyzing: 'بحلل...', fail: 'التحليل مش متاح دلوقتي. جرب بعد شوية.', rate: 'وصلت للحد المسموح من التحليلات في الساعة.', noIntra: 'بيانات الدقائق مش متاحة للسهم ده، معروض اليومي.', bars: 'آخر شمعة يومية', tog: { s20: 'متوسط 20', s50: 'متوسط 50', s200: 'متوسط 200', e20: 'أسّي 20', bb: 'بولينجر', vol: 'الحجم', rsi: 'RSI', macd: 'MACD', lv: 'مستويات', fz: 'المنطقة الذهبية' }, draw: 'رسم', line: 'خط', h: 'أفقي', rect: 'مستطيل', pen: 'قلم', undo: 'تراجع', clear: 'مسح الكل', pine: 'Pine Script', own: 'مؤشرات موقعنا', ind: 'مؤشرات', run: 'تشغيل', rm: 'إزالة', ex: 'مثال', saved: 'محفوظ على جهازك', ph: '//@version=5\nindicator("My script", overlay=true)\nplot(ta.sma(close, 20))', pineHint: 'بيشتغل على جهازك بس. المدعوم: indicator وinput وta.* وmath.* وplot وhline وplotshape ومتغيرات ودوال سطر واحد. الكتل (if/for) والاستراتيجيات مش مدعومة.', ownHint: 'من بيانات موقعنا. تحليل حركة سعر مبدئي، مش نصيحة ولا ضمان.', zone: 'منطقة الدخول والوقف والهدف', picks: 'اختيارات الإغلاق', none: 'مفيش بيانات من موقعنا للسهم ده.', sig: { E: 'ادخل', W: 'استنى', A: 'ابعد', N: 'غير متاح' }, entry: 'دخول', stop: 'وقف', tgt: 'هدف', days: 'يوم', signal: 'الإشارة', err: 'خطأ', lineN: 'سطر', rsiHot: 'تشبع شرائي', rsiCold: 'تشبع بيعي', rsiNeu: 'محايد' },
+  en: { expand: 'Expand', shrink: 'Shrink', analyze: 'Analyze chart', analyzing: 'Analyzing...', fail: 'Analysis is not available right now. Try again soon.', rate: 'Hourly analysis limit reached.', noIntra: 'Intraday data is not available for this stock, showing daily.', bars: 'Last daily bar', tog: { s20: 'SMA 20', s50: 'SMA 50', s200: 'SMA 200', e20: 'EMA 20', bb: 'Bollinger', vol: 'Volume', rsi: 'RSI', macd: 'MACD', lv: 'Levels', fz: 'Golden zone' }, draw: 'Draw', line: 'Line', h: 'Level', rect: 'Box', pen: 'Pen', undo: 'Undo', clear: 'Clear', pine: 'Pine Script', own: 'Our indicators', ind: 'Indicators', run: 'Run', rm: 'Remove', ex: 'Example', saved: 'Saved on your device', ph: '//@version=5\nindicator("My script", overlay=true)\nplot(ta.sma(close, 20))', pineHint: 'Runs on your device only. Supported: indicator, input, ta.*, math.*, plot, hline, plotshape, variables and one-line functions. Blocks (if/for) and strategies are not supported.', ownHint: 'From our site data. Provisional price-action analysis, not advice or a guarantee.', zone: 'Entry zone, stop and target', picks: 'Closing picks', none: 'No data from our site for this stock.', sig: { E: 'Enter', W: 'Wait', A: 'Avoid', N: 'No verdict' }, entry: 'Entry', stop: 'Stop', tgt: 'Target', days: 'days', signal: 'Signal', err: 'Error', lineN: 'line', rsiHot: 'Overbought', rsiCold: 'Oversold', rsiNeu: 'Neutral' },
 }
 const f2 = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 3 : 2 })
+
+// The Fibonacci golden zone of the last completed swing on the bars in view. Everything comes from the bars we
+// already hold: both pivots are real bars and every level is a retracement of the distance between them. When no
+// swing has completed on the screen we return null rather than guess one.
+type Piv = { i: number; t: number; p: number }
+type Gz = { dir: 'up' | 'down'; a: Piv; b: Piv; hi: number; lo: number; r382: number; r500: number; r618: number; r786: number }
+function pivots(b: Bar[], pct: number): Piv[] {
+  if (!Array.isArray(b) || b.length < 2 || !(pct > 0)) return []
+  const out: Piv[] = []
+  let dir: 1 | -1 | 0 = 0
+  let hi: Piv = { i: 0, t: b[0][0], p: b[0][2] }, lo: Piv = { i: 0, t: b[0][0], p: b[0][3] }
+  for (let i = 1; i < b.length; i++) {
+    const H = b[i][2], Lo = b[i][3]
+    if (dir >= 0 && H >= hi.p) hi = { i, t: b[i][0], p: H }
+    if (dir <= 0 && Lo <= lo.p) lo = { i, t: b[i][0], p: Lo }
+    if (dir >= 0 && hi.p > 0 && Lo <= hi.p * (1 - pct)) { out.push(hi); dir = -1; lo = { i, t: b[i][0], p: Lo } }
+    else if (dir <= 0 && lo.p > 0 && H >= lo.p * (1 + pct)) { out.push(lo); dir = 1; hi = { i, t: b[i][0], p: H } }
+  }
+  if (dir === 1) out.push(hi)
+  else if (dir === -1) out.push(lo)
+  return out
+}
+function goldenZone(b: Bar[] | null, thresholds: number[]): Gz | null {
+  if (!Array.isArray(b) || b.length < 5) return null
+  for (const pct of thresholds) {
+    const p = pivots(b, pct)
+    if (p.length < 2) continue
+    const a = p[p.length - 2], c = p[p.length - 1]
+    if (!(a.p > 0) || !(c.p > 0) || a.p === c.p || a.i === c.i) continue
+    const hi = Math.max(a.p, c.p), lo = Math.min(a.p, c.p), d = hi - lo
+    if (!(d > 0)) continue
+    const up = c.p > a.p, at = (r: number) => up ? hi - d * r : lo + d * r
+    return { dir: up ? 'up' : 'down', a, b: c, hi, lo, r382: at(0.382), r500: at(0.5), r618: at(0.618), r786: at(0.786) }
+  }
+  return null
+}
 
 export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }: { live?: { p: number; h: number; l: number; v: number; o?: number; day?: string } | null; nt?: boolean; onAnalyze: () => void; bars: Bar[] | null | undefined; t: Record<string, string>; sym: string; lang: string; price: number; chgLast?: number | null }) {
   const ar = lang === 'ar', x = L[ar ? 'ar' : 'en']
@@ -68,6 +104,11 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
     return tf === '1W' ? weekly(bars2) : tf === '1M' ? monthly(bars2) : bars2
   }, [bars2, tf, intra, noDaily])
   const vis = intraday ? (tf === '15m' ? 70 : tf === '1h' ? 60 : 50) : tf === '1Y' ? 252 : tf === '1D' ? 120 : 9999
+  // The golden zone is measured on the bars in view, not on the whole file, so the levels belong to the swing the
+  // user can actually see. Off unless switched on, like the other indicators, and nothing is drawn without a
+  // completed swing on screen.
+  const shown = useMemo(() => data ? data.slice(Math.max(0, data.length - Math.min(vis, data.length))) : null, [data, vis])
+  const gz = useMemo(() => on.fz && shown ? goldenZone(shown, intraday ? [0.015, 0.008, 0.004] : [0.03, 0.02, 0.01]) : null, [on.fz, shown, intraday])
   const dkey = `dr:${sym}:${tf === '1W' ? 'w' : tf === '1M' ? 'm' : intraday ? 'i' + tf : 'd'}`
   useEffect(() => { try { setDrs(JSON.parse(localStorage.getItem(dkey) || '[]')) } catch { setDrs([]) } }, [dkey])
   const saveD = (d: Dr[]) => { setDrs(d); try { localStorage.setItem(dkey, JSON.stringify(d)) } catch { /* full */ } }
@@ -105,6 +146,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
     if (on.macd) { const m = macd(closes); const hs = ch.addSeries(HistogramSeries, { priceLineVisible: false, lastValueVisible: true }, pane); hs.setData(data.map((b, i) => ({ time: T(b), value: m.hist[i], color: m.hist[i] >= 0 ? '#16a34a88' : '#dc262688' })).filter(p => !isNaN(p.value))); hs.createPriceLine({ price: 0, color: c0.tx, lineWidth: 1, lineStyle: LineStyle.Solid, axisLabelVisible: false, title: '' }); line(m.line, '#0ea5e9', pane); line(m.sig, '#f59e0b', pane); pane++ }
     const pl = (price: number, color: string, title: string, dash = true) => c.createPriceLine({ price, color, lineWidth: 1, lineStyle: dash ? LineStyle.Dashed : LineStyle.Solid, axisLabelVisible: true, title })
     if (on.lv && !intraday && bars && bars.length > 60) { const rr = read(bars as Bar[]); for (const [v, cl] of [[rr.piv.r1, '#dc2626'], [rr.piv.s1, '#16a34a'], [rr.hi52, '#dc262666'], [rr.lo52, '#16a34a66']] as const) pl(v, cl, '', true) }
+    if (gz) { pl(gz.r382, '#f59e0b88', '0.382'); pl(gz.r500, '#f59e0b', '0.5'); pl(gz.r618, '#f59e0b', '0.618'); pl(gz.r786, '#f59e0b88', '0.786') }
     const marks: SeriesMarker<Time>[] = []
     if (mine) {
       for (const v of mine.levels) pl(v.p, v.c, v.t)
@@ -134,7 +176,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
     ch.timeScale().setVisibleLogicalRange({ from: Math.max(0, data.length - n), to: data.length + 2 })
     const ro = new ResizeObserver(() => ch.applyOptions({ width: ref.clientWidth })); ro.observe(ref)
     return () => { ro.disconnect(); ch.remove() }
-  }, [ref, data, on, ownOn, vis, full, pineRes, row, pks, intraday, mine])
+  }, [ref, data, on, ownOn, vis, full, pineRes, row, pks, intraday, mine, gz])
   useEffect(() => { setSel(null) }, [data])
   if (bars === undefined) return <div className="card"><p className="note">{t.loading}</p></div>
   if (noDaily && intra === undefined) return <div className="card"><p className="note">{t.loading}</p></div>
@@ -163,7 +205,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
     if (d.k === 'rect') return <rect key={i} x={Math.min(a0.x, b0.x)} y={Math.min(a0.y, b0.y)} width={Math.abs(a0.x - b0.x)} height={Math.abs(a0.y - b0.y)} fill={d.c + '22'} stroke={d.c} strokeWidth={1.6} />
     return <polyline key={i} points={P.map(q => q.x + ',' + q.y).join(' ')} fill="none" stroke={d.c} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /> }
   const tools: [Dr['k'], string][] = [['line', x.line], ['h', x.h], ['rect', x.rect], ['pen', x.pen]]
-  const togKeys = ['s20', 's50', 's200', 'e20', 'bb', 'vol', 'rsi', 'macd', 'lv'] as const
+  const togKeys = ['s20', 's50', 's200', 'e20', 'bb', 'vol', 'rsi', 'macd', 'lv', 'fz'] as const
   const rsiNow = data && data.length ? (() => { const rr = rsi(data.map(b => b[4])); return rr[rr.length - 1] })() : NaN
   const rzone = rsiNow >= 70 ? 'hot' : rsiNow <= 30 ? 'cold' : 'neu'
   const tfRow = <div className="chips tfrow" dir="ltr">{TFS.map(k => <button key={k} className={tf === k ? 'on' : ''} onClick={() => setTf(k)}>{k}</button>)}</div>
@@ -176,10 +218,13 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
     {data && data.length < 20 && !(wantI && intra === null) && <p className="note">{ar ? 'تاريخ قصير' : 'Short history'}</p>}
     {infoBar}
     <div className="cwrap" onPointerDown={pick} onPointerMove={e => { bump(n => n + 1); if (e.pointerType === 'touch') pick(e) }} onWheel={() => bump(n => n + 1)}><div ref={setRef} dir="ltr" />
-      <svg className={'ov' + (tool ? ' act' : '')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{mine?.zones.map((z, i) => { const y1 = srR.current?.priceToCoordinate(z.hi), y2 = srR.current?.priceToCoordinate(z.lo); return y1 == null || y2 == null ? null : <g key={'z' + i}><rect x={0} y={y1} width={ref?.clientWidth || 0} height={Math.max(2, y2 - y1)} fill={z.c + '26'} stroke={z.c + '77'} /><text x={6} y={y1 - 3} fontSize="10" fill={z.c}>{z.t}</text></g> })}{[...drs, ...(cur ? [cur] : [])].map(shape)}</svg></div>
+      <svg className={'ov' + (tool ? ' act' : '')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{(() => { if (!on.fz || !gz) return null; const y1 = srR.current?.priceToCoordinate(gz.r500), y2 = srR.current?.priceToCoordinate(gz.r618); if (y1 == null || y2 == null) return null; const top = Math.min(y1, y2), hgt = Math.max(2, Math.abs(y2 - y1)); return <g><rect x={0} y={top} width={ref?.clientWidth || 0} height={hgt} fill="#f59e0b22" stroke="#f59e0b66" /><text x={6} y={top - 3} fontSize="10" fill="#f59e0b">{ar ? 'المنطقة الذهبية' : 'Golden zone'}</text></g> })()}{mine?.zones.map((z, i) => { const y1 = srR.current?.priceToCoordinate(z.hi), y2 = srR.current?.priceToCoordinate(z.lo); return y1 == null || y2 == null ? null : <g key={'z' + i}><rect x={0} y={y1} width={ref?.clientWidth || 0} height={Math.max(2, y2 - y1)} fill={z.c + '26'} stroke={z.c + '77'} /><text x={6} y={y1 - 3} fontSize="10" fill={z.c}>{z.t}</text></g> })}{[...drs, ...(cur ? [cur] : [])].map(shape)}</svg></div>
     {tfRow}
     {wantI && !noDaily && intra === null && <p className="note">{ar ? 'لا توجد بيانات 15 دقيقة لهذا السهم، يعرض اليومي' : 'No 15-minute data for this stock, showing daily'}</p>}
     <div className="chips tog">{togKeys.map(k => <button key={k} className={on[k] ? 'on' : ''} onClick={() => setI(k)}>{x.tog[k]}</button>)}</div>
+    {on.fz && (gz
+      ? <p className="note">{ar ? 'المنطقة الذهبية' : 'Golden zone'} · {ar ? 'الموجة' : 'Swing'} <span dir="ltr">{new Date(gz.a.t * 1000).toISOString().slice(0, 10)} {f2(gz.a.p)} → {new Date(gz.b.t * 1000).toISOString().slice(0, 10)} {f2(gz.b.p)}</span> · {gz.dir === 'up' ? (ar ? 'صاعد' : 'up') : (ar ? 'هابط' : 'down')} · <span dir="ltr">0.382 {f2(gz.r382)} · 0.5 {f2(gz.r500)} · 0.618 {f2(gz.r618)} · 0.786 {f2(gz.r786)}</span> · {ar ? 'محسوبة من الشموع المعروضة' : 'from the bars shown'}</p>
+      : <p className="note">{ar ? 'مفيش موجة مكتملة على الشاشة دي، فمفيش مستويات ذهبية.' : 'No completed swing on this screen, so no golden levels.'}</p>)}
     {on.rsi && isFinite(rsiNow) && <div className={'rstate ' + rzone}><b dir="ltr">RSI {rsiNow.toFixed(1)}</b><span>{rzone === 'hot' ? x.rsiHot : rzone === 'cold' ? x.rsiCold : x.rsiNeu}</span></div>}
     {full && sheet && <><div className="tgback" onClick={() => setSheet(false)} /><div className="tgset" dir={ar ? 'rtl' : 'ltr'}><div className="tgsh"><b>{ar ? 'أدوات' : 'Tools'}</b><button type="button" className="ib" aria-label="close" onClick={() => setSheet(false)}>×</button></div>
       <div className="seg">{([['draw', x.draw], ['pine', x.pine], ['own', x.own]] as const).map(([k, l]) => <button key={k} className={panel === k ? 'on' : ''} onClick={() => setPanel(k)}>{l}</button>)}</div>
