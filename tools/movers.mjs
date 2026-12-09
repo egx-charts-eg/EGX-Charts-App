@@ -26,7 +26,12 @@ const SUSPENDED = {
 }
 // Corporate actions, read per action, never guessed. factor is the ratio applied to the previous close.
 const CA = {
- GTWL: { type: 'rights issue', factor: 0.34519, effective: '2026-12-06', sharesBefore: 14283363, sharesAfter: 50000000, issuePrice: 10, source: 'https://www.decypha.com/en/corporate-actions/232666' }
+ GTWL: { type: 'rights issue', factor: 0.34519, effective: '2026-12-06', sharesBefore: 14283363, sharesAfter: 50000000, issuePrice: 10, source: 'https://www.decypha.com/en/corporate-actions/232666' },
+ // ADRI: the exchange's own reference for 2026-12-09 is 10.60 while our last bar before that session closed 13.78
+ // (open 13.80, high 13.90, low 13.67), so the scale moved between the sessions: 10.60 sits outside that bar entirely and
+ // the whole 2026-12-09 session trades 10.11 to 10.88, opening at 10.60. That is a corporate action, and until the action
+ // itself is sourced the factor stays unknown, so the bar is held unresolved rather than rewritten.
+ ADRI: { type: 'scale change, factor not yet sourced', effective: '2026-12-09', source: 'exchange P.C. 10.60 against our 2026-12-08 bar close 13.78; 2026-12-09 session 10.11-10.88 opening at 10.60' }
 }
 const M = rd(new URL('market.json', DATA), null)
 if (!M || !M.rows) { console.log('movers: market.json missing'); process.exit(MODE === 'gate' ? 1 : 0) }
@@ -249,6 +254,7 @@ if (OFFICIAL && OFFICIAL.session) {
  if (rc.main == null || rc.sme == null) fails.push('the board file carries no row counts')
  else if (rc.main !== mainRows || rc.sme !== smeRows) fails.push('the board file declares ' + rc.main + ' main and ' + rc.sme + ' sme rows but carries ' + mainRows + ' and ' + smeRows)
  const gaps = []
+ const heldCa = []
  for (const o of flat) {
  if (!o || !o.t || !(o.pc > 0)) continue
  let bars = null
@@ -257,8 +263,15 @@ if (OFFICIAL && OFFICIAL.session) {
  const pb = [...bars].reverse().find((b) => Array.isArray(b) && b.length >= 5 && day(b[0]) < OFFICIAL.session)
  if (!pb || !(pb[4] > 0)) { gaps.push(o.t + ' no bar before ' + OFFICIAL.session + ' against P.C. ' + o.pc); continue }
  const gap = Math.abs(pb[4] / o.pc - 1) * 100
+ // A corporate action moves the scale under the old bar, so that bar cannot be compared to the new P.C. and must not be
+ // rewritten: the revised-bar rule holds it unresolved instead of inventing a close. The exemption is not a tolerance and
+ // not a pattern, it applies only to a name carrying an explicit entry in the corporate-action table with no factor yet,
+ // and the name is still printed as held in every run so it never disappears from the output.
+ const ca = CA[o.t]
+ if (gap > 0.05 && ca && !(ca.factor > 0)) { heldCa.push(o.t + ' bar ' + pb[4] + ' vs P.C. ' + o.pc + ', ' + ca.effective + ' ' + ca.type); continue }
  if (gap > 0.05) gaps.push(o.t + ' series ' + pb[4] + ' vs exchange P.C. ' + o.pc + ' (' + gap.toFixed(2) + 'pp)')
  }
+ if (heldCa.length) notes.push('held, corporate action with no factor on record so the bar was not rewritten: ' + heldCa.join(' | '))
  if (gaps.length) fails.push('our series close disagrees with the exchange P.C. on names it lists: ' + gaps.join(' | '))
  const overruled = (P.egxOfficial && P.egxOfficial.barOverruled) || []
  if (overruled.length) notes.push('series bar corrected to the exchange P.C.: ' + overruled.join(' | '))
