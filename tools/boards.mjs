@@ -509,6 +509,7 @@ if (chFixed.length) console.log('boards: percent recomputed as the row own price
 // same rule as a row that did not trade: no verified basis, no number. Ten calendar days separates that from a name
 // whose last trade was one session earlier, which is ordinary. Main's instruction of 2026-12-09 15:33: hold GPPL.
 const basisUnverified = [];
+const noPercent = [];
 for (const r of market.rows) {
  if (r.nt === 1 || typeof r.p !== 'number' || !(r.p > 0) || r.ch === null) continue;
  let bars = null;
@@ -524,6 +525,7 @@ for (const r of market.rows) {
  if (gapDays <= 10) continue;
  basisUnverified.push(`${r.t} previous close ${prev.basis[r.t]} comes from the bar of ${lastDay}, ${gapDays} days before the session, so no percent is published until the exchange confirms it`);
  r.ch = null;
+ noPercent.push(r.t);
 }
 prev.basisUnverified = basisUnverified;
 if (basisUnverified.length) console.log('boards: price only, no percent, until the exchange confirms the previous close: ' + basisUnverified.join(' | '));
@@ -540,8 +542,12 @@ for (const r of market.rows) {
  if (corroborated) continue;
  zeroUnconfirmed.push(`${r.t} price ${r.p} equals its basis ${prev.basis[r.t]}, no exchange P.C., and the second source prints ${r.scanP} with a change of ${r.scanCh}`);
  r.ch = null;
+ noPercent.push(r.t);
 }
 prev.zeroUnconfirmed = zeroUnconfirmed;
+// The app shows a percent by recomputing it from the previous close, so a row we hold has to be named for it as well:
+// this is the list of tickers the app renders with a price and a dash, never a percent.
+prev.noPercent = noPercent;
 if (zeroUnconfirmed.length) console.log('boards: price only, no percent, a zero our own series cannot corroborate: ' + zeroUnconfirmed.join(' | '));
 
 // The close map holds the last close of the session for every name and nothing else. It is the number the app shows as
