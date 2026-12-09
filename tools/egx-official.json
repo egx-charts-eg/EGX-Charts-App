@@ -1,6 +1,6 @@
 {
  "session": "2026-12-09",
- "fetchedAt": "2026-12-09T12:07:44Z",
+ "fetchedAt": "2026-12-09T12:51:43Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,7 +13,7 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 2
+  "untracked": 1
  },
  "main": {
   "gainers": [
@@ -21,8 +21,15 @@
     "t": "INFI",
     "name": "Ismailia National Food Industries",
     "pc": 135.5,
-    "close": 144.6,
-    "chg": 6.72
+    "close": 146.9,
+    "chg": 8.41
+   },
+   {
+    "t": "RAKT",
+    "name": "Rakta Paper Manufacturing",
+    "pc": 21.31,
+    "close": 22.35,
+    "chg": 4.88
    },
    {
     "t": "EBSC",
@@ -32,25 +39,18 @@
     "chg": 4.85
    },
    {
-    "t": "RAKT",
-    "name": "Rakta Paper Manufacturing",
-    "pc": 21.31,
-    "close": 22.34,
-    "chg": 4.83
-   },
-   {
-    "t": "GTWL",
-    "name": "Golden Textiles & Clothes Wool",
-    "pc": 48.87,
-    "close": 50.91,
-    "chg": 4.17
+    "t": "CSAG",
+    "name": "Canal Shipping Agencies",
+    "pc": 35,
+    "close": 36.66,
+    "chg": 4.74
    },
    {
     "t": "GIHD",
     "name": "Gharbia Islamic Housing Development",
     "pc": 47.32,
-    "close": 48.83,
-    "chg": 3.19
+    "close": 49.22,
+    "chg": 4.02
    }
   ],
   "losers": [
@@ -58,35 +58,36 @@
     "t": "CRST",
     "name": "Creast Mark For Contracting And Real Estate Development",
     "pc": 0.98,
-    "close": 0.92,
-    "chg": -6.12
+    "close": 0.91,
+    "chg": -7.14
    },
    {
     "t": "BIOC",
     "name": "Glaxo Smith Kline",
     "pc": 355.36,
-    "close": 338.84,
-    "chg": -4.65
+    "close": 335.01,
+    "chg": -5.73
    },
    {
-    "untracked": true,
-    "name": "Misr Oils & Soap",
-    "close": 268.27,
-    "chg": -4.26
+    "t": "MBEG",
+    "name": "M.B Engineering",
+    "pc": 6.63,
+    "close": 6.29,
+    "chg": -5.13
    },
    {
-    "t": "GBCO",
-    "name": "GB Corp",
-    "pc": 21.3,
-    "close": 20.4,
-    "chg": -4.23
+    "t": "UBEE",
+    "name": "The United Bank",
+    "pc": 15.61,
+    "close": 14.93,
+    "chg": -4.36
    },
    {
     "t": "LUTS",
     "name": "Lotus For Agricultural Investments And Development",
     "pc": 0.578,
-    "close": 0.554,
-    "chg": -4.15
+    "close": 0.553,
+    "chg": -4.33
    }
   ]
  },
@@ -102,15 +103,15 @@
    "t": "IBCT",
    "name": "International Business Corporation For Trading and Agencies",
    "pc": 10.25,
-   "close": 10.25,
-   "chg": 0
+   "close": 10.1,
+   "chg": -1.46
   },
   {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.204,
-   "close": 0.202,
-   "chg": -0.98
+   "close": 0.203,
+   "chg": -0.49
   },
   {
    "t": "UTOP",
@@ -122,8 +123,8 @@
   {
    "untracked": true,
    "name": "Novida for Investment and Technology",
-   "close": 2.3,
-   "chg": 0
+   "close": 2.26,
+   "chg": -1.74
   },
   {
    "t": "FNAR",
@@ -143,22 +144,22 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.344,
-   "close": 0.331,
-   "chg": -3.78
+   "close": 0.34,
+   "chg": -1.16
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.14,
-   "close": 3.02,
-   "chg": -3.82
+   "close": 3.14,
+   "chg": 0
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.6,
-   "close": 10.32,
-   "chg": -2.64
+   "close": 10.48,
+   "chg": -1.13
   },
   {
    "t": "UPMS",
@@ -178,25 +179,17 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.52,
-   "close": 8.62,
-   "chg": 1.17
+   "close": 9.13,
+   "chg": 7.16
   }
  ],
  "pending": [
   {
-   "name": "Misr Oils & Soap",
-   "board": "main",
-   "pc": 280.2,
-   "close": 268.27,
-   "chg": -4.26,
-   "reason": "no ticker: its P.C. 280.200 matches no ticker in our previous-close map"
-  },
-  {
    "name": "Novida for Investment and Technology",
    "board": "sme",
    "pc": 2.3,
-   "close": 2.3,
-   "chg": 0,
+   "close": 2.26,
+   "chg": -1.74,
    "reason": "Novida is on the SME board; its ticker is being confirmed against the exchange, so it carries no ticker and appears in no list"
   }
  ]
