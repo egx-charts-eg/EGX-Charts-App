@@ -26,6 +26,8 @@ const OUT = path.join(HERE, 'egx-official.json');
 // is confirmed on the name itself: International Agricultural Products matches names.json exactly and its last close
 // 15.83 equals the P.C. 15.830 the exchange prints for it.
 const ALIAS = {
+ 'the united bank': 'UBEE',
+ 'misr oils & soap': 'MOSC',
  'international agricultural products': 'IFAP',
  'international co for investment': 'ICID',
  'macro group pharmaceutical': 'MCRO',
