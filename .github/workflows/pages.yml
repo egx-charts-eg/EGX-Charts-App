@@ -100,6 +100,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         run: node tools/audit.mjs
+      - name: Swing record behind the golden zone (bars, margins, second feed)
+        timeout-minutes: 3
+        continue-on-error: true
+        run: node tools/swing.mjs
       - run: npm run build
         env:
           VITE_API_BASE: ${{ vars.VITE_API_BASE }}
