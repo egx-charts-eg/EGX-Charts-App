@@ -78,7 +78,7 @@ export function Detail({ updated, r, t, lang, close, addTrade, addAlert, fav, to
       <ProfileCard p={prof} lang={lang} />
       <NewsList lang={lang} limit={8} match={{ t: r.t, ar: r.ar || '' }} title={lang === 'ar' ? 'أخبار السهم' : 'Stock news'} />
       <div className="seg">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
-      {tab === 'overview' && (bad ? null : rd ? <Indicators rd={rd} x={x} /> : <p className="note">{bars === undefined ? t.loading : (r.t === 'RMTV' ? (lang === 'ar' ? 'إدراج جديد، لا يوجد تاريخ بعد' : 'New listing, no history yet') : x.nobars)}</p>)}
+      {tab === 'overview' && (bad ? null : rd ? <Indicators rd={rd} x={x} lang={lang} jump={r.chartWarn === 'jump' && !ca} /> : <p className="note">{bars === undefined ? t.loading : (r.t === 'RMTV' ? (lang === 'ar' ? 'إدراج جديد، لا يوجد تاريخ بعد' : 'New listing, no history yet') : x.nobars)}</p>)}
       {tab === 'levels' && <Levels rd={rd} pk={pk} r={r} x={x} t={t} />}
       {tab === 'stats' && <StatsBox id={r.t} lang={lang} />}
       {tab === 'fund' && <Fund r={r} met={met} rd={rd} x={x} t={t} />}
@@ -113,7 +113,26 @@ function Gauge({ v, lo, hi, mark }: { v: number; lo: number; hi: number; mark?: 
   return <div className="gauge"><i style={{ insetInlineStart: pct(v) + '%' }} />{mark?.map(m => <u key={m} style={{ insetInlineStart: pct(m) + '%', background: markColor(m), top: -2, height: 12, width: 2 }} />)}</div>
 }
 
-function Indicators({ rd, x }: { rd: ReturnType<typeof read>; x: typeof X.ar }) {
+// Where the price sits inside its own 52-week range, as a named state. The band is a fixed 3% of the
+// extreme price, so "near the yearly high" means within 3% of that high, not a share of the range: on a
+// wide range a share of the range would call a name near the middle "near the high". A series carrying an
+// unadjusted price step gets no state, because the range it would be measured against is the thing in doubt.
+const BAND = 0.03
+function extreme(px: number, lo: number, hi: number, jump: boolean) {
+  if (jump) return { ar: 'المدى السنوي غير معدّل', en: 'Yearly range unadjusted', cls: 'fl', noteAr: 'قفزة سعرية بدون إجراء مؤسسي', noteEn: 'Price step with no corporate action' }
+  if (!(hi > lo) || !(px > 0)) return null
+  const p = (v: number) => (v > 0 && v < 0.1 ? '<0.1' : v.toFixed(1)) + '%'
+  const up = (hi - px) / hi, dn = (px - lo) / lo
+  if (up <= 0) return { ar: 'عند أعلى سعر في السنة', en: 'At the yearly high', cls: 'dn', noteAr: '', noteEn: '' }
+  if (dn <= 0) return { ar: 'عند أدنى سعر في السنة', en: 'At the yearly low', cls: 'up', noteAr: '', noteEn: '' }
+  if (up <= BAND) return { ar: 'قريب من أعلى سعر في السنة', en: 'Near the yearly high', cls: 'dn', noteAr: 'باقي ' + p(up * 100) + ' للقمة', noteEn: p(up * 100) + ' below the high' }
+  if (dn <= BAND) return { ar: 'قريب من أدنى سعر في السنة', en: 'Near the yearly low', cls: 'up', noteAr: 'باقي ' + p(dn * 100) + ' للقاع', noteEn: p(dn * 100) + ' above the low' }
+  return { ar: 'جوه المدى السنوي', en: 'Inside the yearly range', cls: 'fl', noteAr: '', noteEn: '' }
+}
+
+function Indicators({ rd, x, lang, jump }: { rd: ReturnType<typeof read>; x: typeof X.ar; lang: string; jump?: boolean }) {
+  const ar = lang === 'ar'
+  const st = extreme(rd.px, rd.lo52, rd.hi52, !!jump)
   const trendCls = rd.trend === 'up' ? 'up' : rd.trend === 'down' ? 'dn' : 'fl'
   return <><div className="cards2">
     <div className="mini"><small>{x.trend}</small><span className={'pill ' + trendCls}>{x[rd.trend as 'up']}</span><div className="kv" dir="ltr"><span>SMA20 {fmt(rd.s20)}</span><span>SMA50 {fmt(rd.s50)}</span>{!isNaN(rd.s200) && <span>SMA200 {fmt(rd.s200)}</span>}</div></div>
@@ -121,7 +140,7 @@ function Indicators({ rd, x }: { rd: ReturnType<typeof read>; x: typeof X.ar }) 
     <div className="mini"><small>{x.macdL}</small><span className={'pill ' + (rd.hist >= 0 ? 'up' : 'dn')} dir="ltr">{rd.hist >= 0 ? '+' : ''}{fmt(rd.hist)}</span><div className="kv" dir="ltr"><span>{x.line} {fmt(rd.macd)}</span><span>{x.sig} {fmt(rd.sig)}</span></div></div>
     <div className="mini"><small>{x.vol}</small><b>{x[rd.vol as 'high']}</b><div className="kv" dir="ltr"><span>{fmt(rd.rvol)}× {x.vs}</span></div></div>
     <div className="mini"><small>{x.atr}</small><b dir="ltr">{fmt(rd.atr)}</b><div className="kv" dir="ltr"><span>{fmt(rd.atrPct)}%</span></div></div>
-    <div className="mini"><small>{x.r52}</small><b dir="ltr">{fmt(rd.lo52)} - {fmt(rd.hi52)}</b><Gauge v={rd.px} lo={rd.lo52} hi={rd.hi52} /></div></div><p className="note">{x.desc}</p></>
+    <div className="mini"><small>{x.r52}</small><b dir="ltr">{fmt(rd.lo52)} - {fmt(rd.hi52)}</b><Gauge v={rd.px} lo={rd.lo52} hi={rd.hi52} />{st && <span className={'pill ' + st.cls}>{ar ? st.ar : st.en}</span>}{st && (ar ? st.noteAr : st.noteEn) && <div className="kv"><span>{ar ? st.noteAr : st.noteEn}</span></div>}</div></div><p className="note">{x.desc}</p></>
 }
 
 function Levels({ rd, pk, r, x, t }: { rd: ReturnType<typeof read> | null; pk: Pick | null; r: Row; x: typeof X.ar; t: Record<string, string> }) {
