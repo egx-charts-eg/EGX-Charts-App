@@ -353,8 +353,14 @@ for (const o of flat) {
 // so a stale traded flag cannot leave a percent on a row with no print today: our own basis' traded set, and the
 // row's own last trade date against this session.
 const tradedSet = new Set(prev.traded || []);
+// The exchange's own board beats our traded flag: a name the exchange lists this session with a close that differs from
+// the P.C. it prints has printed a trade, so it cannot be carried as a row with no print today. ADRI sat on the SME
+// losers board at 10.32 against a P.C. of 10.60 while our feed had no volume for it, and the gate blocked the publish
+// for a no-trade row that still carried a percent. The board is the arbiter of whether a name traded.
+const tradedOnBoard = new Set(flat.filter(o => o.t && typeof o.close === 'number' && typeof o.pc === 'number' && o.close !== o.pc).map(o => o.t));
 let noTrade = 0, noPrint = 0;
 for (const r of market.rows) {
+ if (tradedOnBoard.has(r.t)) { r.nt = 0; if (r.ch == null) { const o = flat.find(x => x.t === r.t); if (o && o.pc > 0 && r.p > 0) r.ch = +(((r.p / o.pc) - 1) * 100).toFixed(3) } continue }
  const noTradeToday = !tradedSet.has(r.t) || (typeof r.lastDate === 'string' && r.lastDate !== session);
  if (!noTradeToday) continue;
  if (tradedSet.has(r.t)) noPrint++;
