@@ -210,7 +210,7 @@ const isinLike = (t?: string) => /^[A-Z]{2}[A-Z0-9]{9}[0-9](-[A-Z]{3})?$/.test(t
 // The exchange's OTC order market is its own book and is never ranked, in the app exactly as in the pipeline: the lists
 // on this screen are compared with Thndr and Telda, and neither ranks OTC names. The rows stay in the market list with
 // their own prices and an OTC tag. The tickers are the ones in tools/egx-otc.json.
-const OTC = new Set(['SNFI', 'PACH', 'APPC', 'SUCE', 'TORA', 'IRAX', 'ALEX', 'WATP', 'LKGP', 'EITP', 'GTHE', 'EGS30AJ1C016-EGP', 'EGS3E071C013-EGP', 'EGS48271C018-EGP'])
+const OTC = new Set(['SNFI', 'PACH', 'APPC', 'SUCE', 'TORA', 'IRAX', 'ALEX', 'WATP', 'LKGP', 'EITP', 'GTHE', 'DCRC', 'EGS659O1C015', 'EGS30AJ1C016-EGP', 'EGS3E071C013-EGP', 'EGS48271C018-EGP'])
 // Names held for a source disagreement on their previous close (prevclose.json carries the list): shown in the market
 // list with a tag, never ranked, because a percent we cannot stand behind must not decide the top or bottom of a list.
 let HELD: Set<string> = new Set()
