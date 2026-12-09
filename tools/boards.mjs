@@ -328,7 +328,8 @@ for (const o of flat) {
  }
  if (typeof o.pc === 'number' && o.pc > 0) {
  if (typeof prev.close[o.t] === 'number' && prev.close[o.t] > 0) prev.seriesClose[o.t] = prev.close[o.t];
- prev.close[o.t] = o.pc;
+ // The P.C. is not this session's close, so it is not written into the close map: doing that put the previous
+ // session's close in the map for every board name. The map is set from the session's own prints further down.
  }
  const row = byT.get(o.t);
  if (!row) { missing.push(o.t); continue; }
@@ -391,7 +392,8 @@ if (closesFile && closesFile.closes) {
  if (typeof prev.basis[t] === 'number' && Math.abs(prev.basis[t] - c.close) < 1e-9) continue;
  closesSourced.push(`${t} basis ${prev.basis[t]} -> ${c.close} (exchange close ${c.date})`);
  prev.basis[t] = c.close;
- prev.close[t] = c.close;
+ // c.close is the exchange's close for the session before this one, so it belongs in basis only. Writing it into the
+ // close map is how a previous close ended up beside a row that had already printed today.
  }
 }
 
@@ -494,6 +496,38 @@ for (const r of market.rows) {
  if (r.ch !== ch) { chFixed.push(r.t + ' ' + r.ch + ' -> ' + ch); r.ch = ch }
 }
 if (chFixed.length) console.log('boards: percent recomputed as the row own price over the published basis: ' + chFixed.slice(0, 20).join(' | '));
+// The close map holds the last close of the session for every name and nothing else. It is the number the app shows as
+// the last price and the number the next session's basis is seeded from, so an entry one session behind is a wrong
+// percent tomorrow for every name that carries it. On 2026-12-09 the map held the previous close for 32 of 299 rows,
+// all ten board names among them: INFI 135.5 against a 146.90 close, BIOC 355.36 against 335.01, CSAG 35 against 36.66.
+// Both writes that caused it put a previous close where a close belongs, and both are gone. A row that printed today
+// carries its own newest print. A row that did not keeps its last real close: the exchange's own read when
+// tools/egx-closes.json has one, otherwise the newest bar our series holds for it.
+let closeFromPrint = 0, closeFromRead = 0, closeFromBar = 0;
+for (const r of market.rows) {
+ const cf = closesFile && closesFile.closes ? closesFile.closes[r.t] : null;
+ if (r.nt !== 1 && typeof r.p === 'number' && r.p > 0) { prev.close[r.t] = r.p; closeFromPrint++; continue; }
+ if (r.nt !== 1) continue;
+ if (cf && cf.close > 0) { prev.close[r.t] = cf.close; closeFromRead++; continue; }
+ let bars = null;
+ try { bars = JSON.parse(fs.readFileSync(new URL(`h/${r.t}.json`, D), 'utf8')); } catch { continue; }
+ if (!Array.isArray(bars)) continue;
+ for (let k = bars.length - 1; k >= 0; k--) {
+ const b = bars[k];
+ if (Array.isArray(b) && b.length >= 5 && b[4] > 0 && cairoDay(b[0]) <= session) { prev.close[r.t] = +b[4]; closeFromBar++; break; }
+ }
+}
+// The count main asked for, published in the file so the auditor reads it instead of recomputing it: a traded row whose
+// close entry is not its own print is a row that would seed the wrong basis tomorrow.
+const closeOffSession = [];
+for (const [t, c] of Object.entries(prev.close || {})) {
+ const r = byT.get(t);
+ if (!r || r.nt === 1 || !(typeof r.p === 'number' && r.p > 0)) continue;
+ if (Math.abs(c - r.p) > 0.0051) closeOffSession.push(`${t} close ${c} vs its own price ${r.p}`);
+}
+prev.closeOffSession = closeOffSession;
+console.log(`boards: close map set from the session's own print on ${closeFromPrint} traded rows, from the exchange read on ${closeFromRead} and from the newest series bar on ${closeFromBar}; ${closeOffSession.length} traded rows are on another session's close` + (closeOffSession.length ? ': ' + closeOffSession.slice(0, 12).join(' | ') : ''));
+
 wr('market.json', market);
 // The file is read by the app, by the gate and by the cross-check, and they do not want the same field. A reader who
 // takes prev for a close sees a stale number and calls a correct percent broken, so the file says what it holds.
@@ -502,7 +536,8 @@ prev._fields = {
  basis: "adjusted previous close. This is the previous close the app divides by, and for a name on an exchange board it is the exchange's printed P.C. Compare a displayed percent against this field.",
  close: "the close our own series carries for the ticker, the price the app shows as the last one. It is not a previous close and nothing may be compared against it as if it were. The app falls back to it as the previous close only when the live feed has moved to a newer session than this file.",
  seriesClose: 'the series value that close replaced, kept so a disagreement between our series and the exchange stays visible.',
- session: 'the session this file was built for. Every close in it belongs to the session before that one.',
+ session: 'the session this file was built for. prev and basis belong to the session before that one; close belongs to this one.',
+ closeOffSession: 'traded rows whose close entry is not the session own print. Empty on a clean build; a non-empty list names a row whose close came from another session, and that row would seed the wrong basis tomorrow.',
 };
 
 wr('prevclose.json', prev);
