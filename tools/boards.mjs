@@ -471,7 +471,7 @@ prev.boards = {
  sme: { gainers: smeUp.map(fmt), losers: smeDown.map(fmt), gainersDetail: smeUp.map(detail), losersDetail: smeDown.map(detail) },
  excluded: [],
 };
-if (!STALE && !boardOf.EOSB) prev.boards.excluded.push('EOSB: on neither exchange board, so it is not in the exchange lists; its own close comes from CompanyDetails and its percent from the feed price over that close');
+if (!STALE && !boardOf.EOSB) prev.boards.excluded.push('EOSB: on neither exchange board this session, so it is not in the exchange lists. Its previous close 1.61 comes from its own CompanyDetails page (tools/egx-closes.json, ISIN EGS681I1C015, confirmed against 29,500,000 shares and a market cap of 47,495,000), and its percent is its own newest print over that close, the same rule as every other row');
 prev.egxOfficial = {
  session, fetchedAt: off.fetchedAt || null, names: flat.filter((o) => o.t).length,
  mainNames: flat.filter((o) => o.board === 'main' && o.t).length,
