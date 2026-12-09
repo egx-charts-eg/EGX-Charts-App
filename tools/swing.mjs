@@ -11,9 +11,13 @@ const out = new URL('swing.json', root)
 const THS = [0.03, 0.02, 0.01]
 const TIE = 0.5      // percent: a pivot this close to the next extreme can change bar on a small revision
 const SLACK = 10     // percent: a retracement this close to its threshold can pick a different swing
+const GAP = 0.5      // percent: our close against the exchange printed previous close, and against the second feed
+const FEED_CAP = 40  // names checked against the second feed per build
+const FEED_BUDGET = 90000
 const day = (s) => new Date(s * 1000).toISOString().slice(0, 10)
 const r2 = (n) => Math.round(n * 100) / 100
 const r3 = (n) => Math.round(n * 1000) / 1000
+const r1 = (n) => Math.round(n * 10) / 10
 
 function pivots(b, pct) {
   const out = [], trig = []
@@ -63,7 +67,6 @@ function measure(b, z) {
   const slack = t == null ? null : Math.abs(t - z.pct) / z.pct * 100
   return { tieHigh: tieHigh == null ? null : r2(tieHigh), tieLow: tieLow == null ? null : r2(tieLow), slack: slack == null ? null : r1(slack), legBad }
 }
-const r1 = (n) => Math.round(n * 10) / 10
 
 function uncertain(m) {
   if (m.legBad) return true
@@ -73,8 +76,71 @@ function uncertain(m) {
   return false
 }
 
+// One bar from the second feed, by date. Never throws: a name it cannot read says so instead of passing.
+async function secondFeed(t, row) {
+  const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(t + '.CA') + '?range=2y&interval=1d'
+  let j
+  try {
+    const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; swing-check)' }, signal: AbortSignal.timeout(5000) })
+    if (!r.ok) return { ok: false, why: 'http ' + r.status }
+    j = await r.json()
+  } catch (e) {
+    return { ok: false, why: String(e && e.message ? e.message : e).slice(0, 60) }
+  }
+  const res0 = j && j.chart && j.chart.result && j.chart.result[0]
+  if (!res0 || !res0.timestamp || !res0.indicators || !res0.indicators.quote || !res0.indicators.quote[0]) return { ok: false, why: 'no series' }
+  const q = res0.indicators.quote[0]
+  const byDate = {}
+  res0.timestamp.forEach((s, i) => { byDate[day(s)] = { h: q.high[i], l: q.low[i], c: q.close[i] } })
+  const out = { ok: true, gapA: null, gapB: null, why: null }
+  for (const k of ['a', 'b']) {
+    const p = row[k]
+    const bar = byDate[p.d]
+    if (!bar || bar.h == null || bar.l == null) { out.why = 'the second feed has no bar for ' + p.d; continue }
+    // the pivot is the swing's high or its low, so compare like with like
+    const v = Math.abs(p.p - row.hi) < Math.abs(p.p - row.lo) ? bar.h : bar.l
+    if (!(v > 0)) { out.why = 'a zero bar on ' + p.d; continue }
+    out['gap' + k.toUpperCase()] = r2(Math.abs(v - p.p) / p.p * 100)
+  }
+  // A bar the second feed has not published yet is unknown, not a disagreement; only a real gap counts.
+  if ((out.gapA != null && out.gapA > GAP) || (out.gapB != null && out.gapB > GAP)) out.agree = false
+  else if (out.gapA != null || out.gapB != null) out.agree = true
+  else out.agree = null
+  return out
+}
+
+// Our own close for the session before the one in prevclose.json, against the close the exchange prints
+// as P.C. A gap here is the same disagreement the app already reports for the last bar.
+let prevMap = {}, session = null
+try {
+  const prev = JSON.parse(fs.readFileSync(new URL('prevclose.json', root)))
+  prevMap = (prev && prev.prev) || {}
+  session = prev && prev.session ? prev.session : null
+} catch { }
+
+function closeGap(t, b) {
+  const p = prevMap[t]
+  if (!(p > 0) || !session) return null
+  for (let i = b.length - 1; i >= 0; i--) {
+    if (day(b[i][0]) < session) {
+      const c = b[i][4]
+      if (!(c > 0)) return null
+      const g = (c - p) / p * 100
+      return Math.abs(g) > GAP ? r2(g) : null
+    }
+  }
+  return null
+}
+
 const started = Date.now()
-const res = { at: new Date().toISOString(), rule: 'zigzag on daily highs and lows at 3%, then 2%, then 1%, last completed swing; the same rule the chart draws', source: 'bars from the free chart feed (tools/fetch-history.mjs)', thresholds: { tie: TIE, slack: SLACK }, count: 0, uncertain: 0, badLeg: 0, rows: {}, notes: [] }
+const res = {
+  at: new Date().toISOString(),
+  rule: 'zigzag on daily highs and lows at 3%, then 2%, then 1%, last completed swing; the same rule the chart draws',
+  source: 'bars from the free chart feed (tools/fetch-history.mjs); the second feed is Yahoo .CA; the close gap is our series against the exchange printed P.C.',
+  thresholds: { tie: TIE, slack: SLACK, gap: GAP },
+  count: 0, uncertain: 0, badLeg: 0, closeGap: 0, checked: 0, disagreed: 0, unchecked: 0, rows: {}, notes: [],
+}
+const pending = []
 try {
   const files = fs.readdirSync(dH).filter((f) => f.endsWith('.json'))
   for (const f of files) {
@@ -85,20 +151,32 @@ try {
     const z = zone(b)
     if (!z) continue
     const m = measure(b, z)
+    const gap = closeGap(t, b)
     const row = {
       a: { d: day(z.a.t), p: z.a.p }, b: { d: day(z.c.t), p: z.c.p },
       dir: z.c.p > z.a.p ? 'up' : 'down', thr: Math.round(z.pct * 100),
       hi: z.hi, lo: z.lo, tieHigh: m.tieHigh, tieLow: m.tieLow, slack: m.slack,
       legBad: m.legBad, uncertain: uncertain(m),
     }
+    if (gap != null) { row.closeGap = gap; res.closeGap++ }
     res.rows[t] = row
     res.count++
     if (row.uncertain) res.uncertain++
     if (m.legBad) res.badLeg++
+    if (row.uncertain && !m.legBad) pending.push([t, row])
   }
+  // Second feed on the bars that matter, capped and time-boxed so the build never waits on it.
+  for (const [t, row] of pending.slice(0, FEED_CAP)) {
+    if (Date.now() - started > FEED_BUDGET) { res.notes.push('second feed stopped at the ' + Math.round(FEED_BUDGET / 1000) + 's budget, ' + (pending.length - res.checked) + ' uncertain names not checked'); break }
+    row.secondFeed = await secondFeed(t, row)
+    res.checked++
+    if (row.secondFeed.agree === false) { res.disagreed++; row.uncertain = true }
+    else if (row.secondFeed.agree == null) res.unchecked++
+  }
+  if (pending.length > FEED_CAP) res.notes.push('second feed capped at ' + FEED_CAP + ' of ' + pending.length + ' uncertain names this build')
 } catch (e) {
   res.error = String(e && e.message ? e.message : e)
 }
 try { fs.writeFileSync(out, JSON.stringify(res)) } catch (e) { console.error('swing.json not written:', e.message) }
-console.log('swing rows', res.count, 'uncertain', res.uncertain, 'bad leg', res.badLeg, res.error ? 'error ' + res.error : '')
+console.log('swing rows', res.count, 'uncertain', res.uncertain, 'bad leg', res.badLeg, 'close gap', res.closeGap, 'second feed', res.checked, 'disagreed', res.disagreed, 'unchecked', res.unchecked, res.error ? 'error ' + res.error : '')
 process.exit(0)
