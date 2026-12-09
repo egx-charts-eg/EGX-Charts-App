@@ -341,14 +341,21 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
   const [lim, setLim] = useState(60); const idx = useIdx(d)
   useEffect(() => { if (sub === 'gainers' || sub === 'losers' || sub === 'liquid') { setSort(sub); setView('prices'); setSec(''); setQ('') } else if (sub === 'indices' || sub === 'sectors') setView(sub) }, [sub])
   const secs = useMemo(() => [...new Set(d.rows.map(secKeyEn).filter(Boolean))].sort((a, b) => secLabel(a, lang).localeCompare(secLabel(b, lang))), [d, lang])
+  // A held or OTC row is never ranked: the rankings below carry neither, and the default list lists them after the
+  // ranked rows with their own tag. A search is a lookup and reaches every row from every sort.
+  const unranked = (x: Row) => OTC.has(x.t) || HELD.has(x.t)
+  const hit = (x: Row) => (!onlyFav || favs.includes(x.t)) && (!sec || secKeyEn(x) === sec) && smatch(x.t + ' ' + (x.en || '') + ' ' + (x.ar || ''), q)
   const rows = useMemo(() => {
     // The same rule as the home card: every row that traded is ranked, zero volume out, ties by turnover. The list is
     // ours, so it is never the exchange's five-name board list.
     const tradedRow = (x: Row) => x.nt !== 1 && !x.noData && (x.v || 0) > 0 && typeof x.ch === 'number' && isFinite(x.ch)
-    const r = d.rows.filter(x => (sort !== 'gainers' && sort !== 'losers' && sort !== 'liquid' || (!OTC.has(x.t) && !HELD.has(x.t))) && (sort !== 'gainers' && sort !== 'losers' || tradedRow(x)) && (!onlyFav || favs.includes(x.t)) && (!sec || secKeyEn(x) === sec) && smatch(x.t + ' ' + (x.en || '') + ' ' + (x.ar || ''), q))
     const s: Record<string, (a: Row, b: Row) => number> = { liquid: (a, b) => b.val - a.val, gainers: (a, b) => (b.ch - a.ch) || (b.val - a.val), losers: (a, b) => (a.ch - b.ch) || (b.val - a.val), az: (a, b) => a.t.localeCompare(b.t) }
-    return r.sort(s[sort])
+    // A search is a lookup, not a ranking, so it is not narrowed to the rows a ranking would carry: a name with no
+    // previous close of ours, a held name and an OTC name are all findable from every sort.
+    if (q) return d.rows.filter(hit).sort((a, b) => (sort === 'gainers' || sort === 'losers') && (!isFinite(Number(a.ch)) || !isFinite(Number(b.ch))) ? b.val - a.val : s[sort](a, b))
+    return d.rows.filter(x => (sort === 'az' || !unranked(x)) && (sort !== 'gainers' && sort !== 'losers' || tradedRow(x)) && hit(x)).sort(s[sort])
   }, [d, q, sort, sec, favs, onlyFav, lang])
+  const tail = useMemo(() => sort === 'liquid' && !q ? d.rows.filter(x => unranked(x) && hit(x)).sort((a, b) => b.val - a.val) : [], [d, q, sort, sec, favs, onlyFav, lang])
   const bySec = useMemo(() => { const m = new Map<string, Row[]>(); for (const r of d.rows) { const k = secKeyEn(r); m.set(k, [...(m.get(k) || []), r]) } return [...m.entries()].map(([k, a]) => { const g = a.filter(avgOk); const w = g.reduce((x, y) => x + y.val, 0); return { k, n: a.length, avg: w > 0 ? g.reduce((x, y) => x + y.ch * y.val, 0) / w : 0, val: w } }).sort((a, b) => b.val - a.val) }, [d])
   useEffect(() => { const s = sessionStorage.getItem('mv'); if (s) { setView(s); sessionStorage.removeItem('mv') } }, [])
   const hasInv = useHas('investors')
@@ -365,7 +372,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
       <div className="chips">{(['liquid', 'gainers', 'losers', 'az'] as const).map(k => <button key={k} className={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{t[k]}</button>)}</div>
       <div className="chips"><button className={!sec ? 'on' : ''} onClick={() => setSec('')}>{t.all}</button>{secs.map(s => <button key={s} className={sec === s ? 'on' : ''} onClick={() => setSec(s)}>{secLabel(s, lang)}</button>)}</div>
       <FeedNote lang={lang} rows={rows} at={d.updated} delayed={t.delayed} boardAt={d.boards && rows.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} />
-      <div className="card flush">{onlyFav && !rows.length ? <p className="empty">{t.nofav}</p> : rows.slice(0, lim).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</div>
+      <div className="card flush">{onlyFav && !rows.length && !tail.length ? <p className="empty">{t.nofav}</p> : <>{rows.slice(0, lim).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}{!!tail.length && <div className="row"><div className="n"><small className="mut">{lang === 'ar' ? 'قيد المراجعة وغير مصنّفة' : 'Held, not ranked'}</small></div></div>}{tail.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</>}</div>
       {rows.length > lim && <button className="btn wide" onClick={() => setLim(lim + 60)}>{lang === 'ar' ? 'عرض المزيد' : 'Show more'} ({rows.length - lim})</button>}</>}</>
 }
 
