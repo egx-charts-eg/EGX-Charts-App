@@ -315,10 +315,14 @@ prev.seriesClose = prev.seriesClose || {};
 // close one session too early here, so it is written only when the board is for the session this file was built for.
 let applied = 0;
 const missing = [];
+// A board whose session was assumed (the page printed no date) cannot be compared with this build session: the two
+// may be different trading days, and taking its P.C. as this session previous close is exactly the cross-session
+// comparison the gate must refuse. The read still publishes; the basis is left to our own series.
+if (off && off.sessionAssumed) console.log('boards: the board file session ' + off.session + ' is ASSUMED (the page printed no date), so its P.C. was not taken as this session previous close');
 const changed = [];
 for (const o of flat) {
  if (!o.t) continue;
- if (typeof o.pc === 'number' && off.session === buildSession && prev.basis[o.t] !== o.pc) {
+ if (typeof o.pc === 'number' && off.session === buildSession && !off.sessionAssumed && prev.basis[o.t] !== o.pc) {
  changed.push(`${o.t} basis ${prev.basis[o.t]} -> ${o.pc}`);
  prev.basis[o.t] = o.pc;
  }
