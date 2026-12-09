@@ -110,7 +110,15 @@ export default function App() {
         // snapshot's close map, which for a name on the exchange's board carries that board's P.C. and not its close.
         // NCCW is the case: the board's P.C. is 5.30, its close is 5.61, and against 5.30 a live 5.67 printed +6.98
         // percent instead of +1.07.
-        const prevOf = (r: Row) => { if (!newerFeed) return P[r.t]; const lc = Number(r.lastClose); if (lc > 0) return lc; return CL[r.t] > 0 ? CL[r.t] : P[r.t] }
+        const prevOf = (r: Row) => {
+          if (!newerFeed) return P[r.t]
+          // The row's own close counts only when it belongs to the published session. A name that did not trade in that
+          // session carries an older close (SAIB carries 2026-11-18), and using it against a live price would invent a
+          // 19.76 percent move on a stock that has not traded, so that case falls back to the close map.
+          const lc = Number(r.lastClose)
+          if (lc > 0 && (!sess || !r.lastDate || r.lastDate === sess)) return lc
+          return CL[r.t] > 0 ? CL[r.t] : P[r.t]
+        }
         d = { ...d, boards: (pc.boards && pc.boards.session === sess) ? pc.boards : null, rows: d.rows.map(r => { const prev = prevOf(r); const traded = freshSess ? (r.v > 0 && r.nt !== 1 && (!r.lastDate || r.lastDate === sess)) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : (traded ? r.ch : 0); const mv = traded && prev > 0 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv, hp: prev > 0 ? 1 : 0 } }) }
       } catch { /* keep the feed flags */ }
       // The reader commits the exchange's boards to the repo, so the app reads that file itself on a 25 minute cadence
