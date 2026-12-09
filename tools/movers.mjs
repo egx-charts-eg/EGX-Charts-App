@@ -254,8 +254,14 @@ if (OFFICIAL && OFFICIAL.session) {
  if (rc.main == null || rc.sme == null) fails.push('the board file carries no row counts')
  else if (rc.main !== mainRows || rc.sme !== smeRows) fails.push('the board file declares ' + rc.main + ' main and ' + rc.sme + ' sme rows but carries ' + mainRows + ' and ' + smeRows)
  const gaps = []
+ // A corporate action with no factor on record is held, not failed: its series bar is on the old scale and the exchange
+ // P.C. on the new one, so the gap is real and expected. prevclose.caUnadjusted is that record, written from the same
+ // source as the CA table, and the names in it print as held on every run instead of disappearing from the output.
+ const caPending = new Set(Array.isArray(P.caUnadjusted) ? P.caUnadjusted : [])
+ const caHeld = []
  for (const o of flat) {
  if (!o || !o.t || !(o.pc > 0)) continue
+ if (caPending.has(o.t)) { caHeld.push(o.t + ' held, corporate action with no factor on record'); continue }
  let bars = null
  try { bars = JSON.parse(fs.readFileSync(new URL('h/' + o.t + '.json', DATA), 'utf8')) } catch { gaps.push(o.t + ' no series file against P.C. ' + o.pc); continue }
  if (!Array.isArray(bars) || !bars.length) { gaps.push(o.t + ' empty series against P.C. ' + o.pc); continue }
@@ -264,6 +270,7 @@ if (OFFICIAL && OFFICIAL.session) {
  const gap = Math.abs(pb[4] / o.pc - 1) * 100
  if (gap > 0.05) gaps.push(o.t + ' series ' + pb[4] + ' vs exchange P.C. ' + o.pc + ' (' + gap.toFixed(2) + 'pp)')
  }
+ if (caHeld.length) notes.push('held, corporate action with no factor on record: ' + caHeld.join(' | '))
  if (gaps.length) fails.push('our series close disagrees with the exchange P.C. on names it lists: ' + gaps.join(' | '))
  const overruled = (P.egxOfficial && P.egxOfficial.barOverruled) || []
  if (overruled.length) notes.push('series bar corrected to the exchange P.C.: ' + overruled.join(' | '))
