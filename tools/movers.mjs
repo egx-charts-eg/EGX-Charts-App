@@ -68,7 +68,10 @@ if (MODE === 'basis') {
  // close, GPPL 1.40 against 1.33) would otherwise seed the wrong basis for the whole next session, and every percent
  // on that name would be wrong from the first minute. Only a map built for an earlier session is used, and every
  // disagreement with the bar is recorded in basisFromMap rather than silently dropped.
- const mapPrev = P && P.session && P.close && P.session < session ? P.close : null
+ // P is declared further down, for the check and gate modes, so this block reads the file itself: referring to it here
+ // threw a temporal-dead-zone ReferenceError and took the basis step down (runs 48313859800 and 48314771088).
+ const prevFile = rd(new URL('prevclose.json', DATA), null)
+ const mapPrev = prevFile && prevFile.session && prevFile.close && prevFile.session < session ? prevFile.close : null
  const basisFromMap = []
  for (const r of M.rows) {
  let bars = null, intra = null
