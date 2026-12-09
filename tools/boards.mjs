@@ -305,9 +305,12 @@ for (const r of sme) flat.push({ ...r, board: 'sme' });
 const byT = new Map();
 for (const r of market.rows) byT.set(r.t, r);
 prev.basis = prev.basis || {};
-// The previous close the app uses for a same-session percent. The exchange prints the P.C. it computes its own percent
-// from, so for every name it lists that number is the previous close; the series value it replaces is kept beside it,
-// because the two disagreeing is a defect in our series and has to stay visible.
+// prev.close is the last published close: it is what the app divides a live price by when the feed is on a later
+// session than the snapshot, and the only reference a row without a settled close of its own has. It is the exchange's
+// close for the session the board covers, never its P.C. The P.C. is one session behind that, so writing it here put every
+// name the exchange lists two sessions of movement into its percent (NCCW printed +6.98 on a 1.07 move, CCRS +10.46 on
+// 2.97). The P.C. belongs in prev.basis, which is what the lists rank on. The series value the close replaces is kept
+// beside it, because the two disagreeing is a defect in our series and has to stay visible.
 prev.close = prev.close || {};
 prev.seriesClose = prev.seriesClose || {};
 
@@ -322,9 +325,9 @@ for (const o of flat) {
  changed.push(`${o.t} basis ${prev.basis[o.t]} -> ${o.pc}`);
  prev.basis[o.t] = o.pc;
  }
- if (typeof o.pc === 'number' && o.pc > 0) {
+ if (typeof o.close === 'number' && o.close > 0) {
  if (typeof prev.close[o.t] === 'number' && prev.close[o.t] > 0) prev.seriesClose[o.t] = prev.close[o.t];
- prev.close[o.t] = o.pc;
+ prev.close[o.t] = o.close;
  }
  const row = byT.get(o.t);
  if (!row) { missing.push(o.t); continue; }
