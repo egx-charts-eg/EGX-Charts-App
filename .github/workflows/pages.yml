@@ -43,6 +43,9 @@ jobs:
         timeout-minutes: 14
         continue-on-error: true
         run: node tools/settle.mjs
+      - name: Settle the session bar to the exchange close
+        continue-on-error: true
+        run: node tools/settle-official.mjs
       - name: Previous close and corporate-action basis
         run: node tools/movers.mjs basis
       - name: Source agreement (two independent sources on the same basis)
