@@ -530,17 +530,15 @@ for (const r of market.rows) {
 prev.basisUnverified = basisUnverified;
 if (basisUnverified.length) console.log('boards: price only, no percent, until the exchange confirms the previous close: ' + basisUnverified.join(' | '));
 
-// A zero is publishable only when something other than our own series agrees with it. Where the basis is the same number
-// as the price the row says nothing moved, and our series is the only witness: CFGH, ELWA and IFAP carried 0.000 that way
-// while the second source printed a different price, and the auditor read them as real unchanged closes. The exchange's
-// board settles it (FNAR, FIRE and VERT are real zeros, P.C. equal to close), and so does a second source that prints the
-// same price and the same zero. Anything else keeps its price and carries no percent, named in prevclose.zeroUnconfirmed.
+// A zero is published only where the exchange board itself confirms it, meaning the board's P.C. equals the close.
+// Our own series and a scanner read are not enough: on 2026-12-09 CFGH printed 0.000 because its basis was our own
+// series (0.107 on 2026-12-06, 0.105 on 12-07, 12-08 and today), while the reference feed divided by 0.107 and printed
+// -1.87. A row with no exchange P.C. keeps its price and carries no percent, the same treatment as GPPL. Main's
+// instruction of 2026-12-09 17:34.
 const zeroUnconfirmed = [];
 for (const r of market.rows) {
  if (r.ch === null || r.ch !== 0 || r.official) continue;
- const corroborated = typeof r.scanP === 'number' && typeof r.scanCh === 'number' && Math.abs(r.scanP - r.p) < 1e-9 && Math.abs(r.scanCh) < 1e-9;
- if (corroborated) continue;
- zeroUnconfirmed.push(`${r.t} price ${r.p} equals its basis ${prev.basis[r.t]}, no exchange P.C., and the second source prints ${r.scanP} with a change of ${r.scanCh}`);
+ zeroUnconfirmed.push(`${r.t} price ${r.p} equals its basis ${prev.basis[r.t]} and the board carries no P.C. for it`);
  r.ch = null;
  noPercent.push(r.t);
 }
