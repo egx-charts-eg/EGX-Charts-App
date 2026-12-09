@@ -389,6 +389,12 @@ if (closesFile && closesFile.closes) {
  for (const [t, c] of Object.entries(closesFile.closes)) {
  if (!c || !(c.close > 0)) continue;
  if (boardOf[t]) { closesSkipped.push(t + ' board P.C. kept'); continue; }
+ // A read whose close is exactly the price the row carries today is today's print, not the previous session's close:
+ // the page was read during the session and its last-trading-date field had not moved. CPME carried a read of 35.99
+ // against a 2026-12-08 date while its own session bar closed 35.90, and that read turned a real +0.25 percent into a
+ // 0.000. The series bar is kept instead.
+ const rowRead = byT.get(t);
+ if (rowRead && typeof rowRead.p === 'number' && rowRead.p > 0 && Math.abs(rowRead.p - c.close) < 1e-9) { closesSkipped.push(t + ' read equals the row own price, so it is not a previous close'); continue; }
  if (typeof prev.basis[t] === 'number' && Math.abs(prev.basis[t] - c.close) < 1e-9) continue;
  closesSourced.push(`${t} basis ${prev.basis[t]} -> ${c.close} (exchange close ${c.date})`);
  prev.basis[t] = c.close;
@@ -522,6 +528,22 @@ for (const r of market.rows) {
 prev.basisUnverified = basisUnverified;
 if (basisUnverified.length) console.log('boards: price only, no percent, until the exchange confirms the previous close: ' + basisUnverified.join(' | '));
 
+// A zero is publishable only when something other than our own series agrees with it. Where the basis is the same number
+// as the price the row says nothing moved, and our series is the only witness: CFGH, ELWA and IFAP carried 0.000 that way
+// while the second source printed a different price, and the auditor read them as real unchanged closes. The exchange's
+// board settles it (FNAR, FIRE and VERT are real zeros, P.C. equal to close), and so does a second source that prints the
+// same price and the same zero. Anything else keeps its price and carries no percent, named in prevclose.zeroUnconfirmed.
+const zeroUnconfirmed = [];
+for (const r of market.rows) {
+ if (r.ch === null || r.ch !== 0 || r.official) continue;
+ const corroborated = typeof r.scanP === 'number' && typeof r.scanCh === 'number' && Math.abs(r.scanP - r.p) < 1e-9 && Math.abs(r.scanCh) < 1e-9;
+ if (corroborated) continue;
+ zeroUnconfirmed.push(`${r.t} price ${r.p} equals its basis ${prev.basis[r.t]}, no exchange P.C., and the second source prints ${r.scanP} with a change of ${r.scanCh}`);
+ r.ch = null;
+}
+prev.zeroUnconfirmed = zeroUnconfirmed;
+if (zeroUnconfirmed.length) console.log('boards: price only, no percent, a zero our own series cannot corroborate: ' + zeroUnconfirmed.join(' | '));
+
 // The close map holds the last close of the session for every name and nothing else. It is the number the app shows as
 // the last price and the number the next session's basis is seeded from, so an entry one session behind is a wrong
 // percent tomorrow for every name that carries it. On 2026-12-09 the map held the previous close for 32 of 299 rows,
@@ -563,6 +585,7 @@ prev._fields = {
  close: "the close our own series carries for the ticker, the price the app shows as the last one. It is not a previous close and nothing may be compared against it as if it were. The app falls back to it as the previous close only when the live feed has moved to a newer session than this file.",
  seriesClose: 'the series value that close replaced, kept so a disagreement between our series and the exchange stays visible.',
  session: 'the session this file was built for. prev and basis belong to the session before that one; close belongs to this one.',
+ zeroUnconfirmed: 'rows that publish no percent because their zero came from a basis equal to their own price with no exchange P.C. and no second source agreeing. A zero in this list is not evidence of an unchanged close.',
  basisUnverified: 'rows that traded today but whose previous close comes from a bar more than ten days before the session. They keep their price and carry no percent until the exchange confirms the previous close, and they are not ranked.',
  closeOffSession: 'traded rows whose close entry is not the session own print. Empty on a clean build; a non-empty list names a row whose close came from another session, and that row would seed the wrong basis tomorrow.',
 };
