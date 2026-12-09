@@ -19,16 +19,27 @@ const L = {
   en: { expand: 'Expand', shrink: 'Shrink', analyze: 'Analyze chart', analyzing: 'Analyzing...', fail: 'Analysis is not available right now. Try again soon.', rate: 'Hourly analysis limit reached.', noIntra: 'Intraday data is not available for this stock, showing daily.', bars: 'Last daily bar', tog: { s20: 'SMA 20', s50: 'SMA 50', s200: 'SMA 200', e20: 'EMA 20', bb: 'Bollinger', vol: 'Volume', rsi: 'RSI', macd: 'MACD', lv: 'Levels', fz: 'Golden zone' }, draw: 'Draw', line: 'Line', h: 'Level', rect: 'Box', pen: 'Pen', undo: 'Undo', clear: 'Clear', pine: 'Pine Script', own: 'Our indicators', ind: 'Indicators', run: 'Run', rm: 'Remove', ex: 'Example', saved: 'Saved on your device', ph: '//@version=5\nindicator("My script", overlay=true)\nplot(ta.sma(close, 20))', pineHint: 'Runs on your device only. Supported: indicator, input, ta.*, math.*, plot, hline, plotshape, variables and one-line functions. Blocks (if/for) and strategies are not supported.', ownHint: 'From our site data. Provisional price-action analysis, not advice or a guarantee.', zone: 'Entry zone, stop and target', picks: 'Closing picks', none: 'No data from our site for this stock.', sig: { E: 'Enter', W: 'Wait', A: 'Avoid', N: 'No verdict' }, entry: 'Entry', stop: 'Stop', tgt: 'Target', days: 'days', signal: 'Signal', err: 'Error', lineN: 'line', rsiHot: 'Overbought', rsiCold: 'Oversold', rsiNeu: 'Neutral' },
 }
 const f2 = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 3 : 2 })
+// The swing record the build publishes carries two checks this chart cannot make on its own: a second feed on
+// the pivot bars, and our own close against the close the exchange prints. A zone either one puts in doubt is
+// named as unconfirmed even when its own margins look comfortable.
+type Srv = { closeGap?: number; secondFeed?: { ok?: boolean; agree?: boolean | null } }
+let srvP: Promise<Record<string, Srv>> | null = null
+function loadSwing(): Promise<Record<string, Srv>> {
+  if (!srvP) srvP = fetch(`data/swing.json?${Math.floor(Date.now() / 300000)}`).then(r => r.ok ? r.json() : null).then(j => (j && j.rows) || {}).catch(() => { srvP = null; return {} })
+  return srvP
+}
 
 // The Fibonacci golden zone of the last completed swing on the bars in view. Everything comes from the bars we
 // already hold: both pivots are real bars and every level is a retracement of the distance between them. When no
 // swing has completed on the screen we return null rather than guess one.
 type Piv = { i: number; t: number; p: number }
 // A swing whose own leg holds a higher high or a lower low than the pivot is reading a bad print or a bar
-// that swallowed the real extreme, so its zone is not drawn at all. A swing whose pivot sits within 0.5% of
-// the next extreme in its leg, or whose closing retracement sits within 10% of its threshold, can change
-// bars on a small revision of the feed, so it is drawn and named as unconfirmed.
-type Gz = { dir: 'up' | 'down'; a: Piv; b: Piv; hi: number; lo: number; r382: number; r500: number; r618: number; r786: number; thr: number; tie: number | null; tieHi: number | null; tieLo: number | null; slack: number | null; unc: boolean; bad: 'hi' | 'lo' | null }
+// that swallowed the real extreme, so its zone is not drawn at all. A swing can also change bars on a small
+// revision of the feed, and that is worth saying only when the swing is genuinely on the edge: its pivot sits
+// within 0.3% of the next extreme in its leg, or its closing retracement sits within 3% of its threshold, or
+// the published swing record has a second feed disagreeing on a pivot, or our close differs from the close
+// the exchange prints by more than 0.5%. Then the zone is drawn and named as unconfirmed.
+type Gz = { dir: 'up' | 'down'; a: Piv; b: Piv; hi: number; lo: number; r382: number; r500: number; r618: number; r786: number; thr: number; tie: number | null; tieHi: number | null; tieLo: number | null; slack: number | null; unc: boolean; bad: 'hi' | 'lo' | null; why?: 'feed' | 'gap' | null }
 function pivots(b: Bar[], pct: number, trig?: number[]): Piv[] {
   if (!Array.isArray(b) || b.length < 2 || !(pct > 0)) return []
   const out: Piv[] = []
@@ -69,7 +80,7 @@ function goldenZone(b: Bar[] | null, thresholds: number[]): Gz | null {
     const tie = tieHi == null && tieLo == null ? null : Math.max(0, Math.min(tieHi ?? 99, tieLo ?? 99))
     const t0 = trig.length >= 3 && isFinite(trig[trig.length - 3]) ? trig[trig.length - 3] : null
     const slack = t0 == null ? null : Math.abs(t0 - pct) / pct * 100
-    const unc = !!bad || (tie != null && tie < 0.5) || (slack != null && slack < 10)
+    const unc = !!bad || (tie != null && tie < 0.3) || (slack != null && slack < 3)
     return { dir: up ? 'up' : 'down', a, b: c, hi, lo, r382: at(0.382), r500: at(0.5), r618: at(0.618), r786: at(0.786), thr: Math.round(pct * 100), tie, tieHi, tieLo, slack, unc, bad }
   }
   return null
@@ -92,6 +103,8 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
   const [mine, setMineS] = useState<AD | null>(() => getMine(sym))
   useEffect(() => { const f = () => setMineS(getMine(sym)); f(); window.addEventListener('an-change', f); return () => window.removeEventListener('an-change', f) }, [sym])
   const [row, setRow] = useState<SR | null>(null), [pks, setPks] = useState<P[]>([])
+  const [srv, setSrv] = useState<Srv | null>(null)
+  useEffect(() => { let alive = true; setSrv(null); loadSwing().then(m => { if (alive) setSrv(m[sym] || null) }); return () => { alive = false } }, [sym])
   const [code, setCode] = useState(() => localStorage.getItem('pine2') || ''), [applied, setApplied] = useState('')
   const setI = (k: string) => setOn(o => { const n = { ...o, [k]: !o[k] }; localStorage.setItem('ind2', JSON.stringify(n)); return n })
   const setO = (k: string) => setOwnOn(o => { const n = { ...o, [k]: !o[k] }; localStorage.setItem('own2', JSON.stringify(n)); return n })
@@ -127,7 +140,13 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
   // user can actually see. Off unless switched on, like the other indicators, and nothing is drawn without a
   // completed swing on screen.
   const shown = useMemo(() => data ? data.slice(Math.max(0, data.length - Math.min(vis, data.length))) : null, [data, vis])
-  const gz = useMemo(() => on.fz && shown ? goldenZone(shown, intraday ? [0.015, 0.008, 0.004] : [0.03, 0.02, 0.01]) : null, [on.fz, shown, intraday])
+  const gz = useMemo(() => {
+    if (!on.fz || !shown) return null
+    const g = goldenZone(shown, intraday ? [0.015, 0.008, 0.004] : [0.03, 0.02, 0.01])
+    if (!g) return null
+    const why = srv && srv.closeGap != null ? 'gap' as const : srv && srv.secondFeed && srv.secondFeed.agree === false ? 'feed' as const : null
+    return why ? { ...g, unc: true, why } : g
+  }, [on.fz, shown, intraday, srv])
   const dkey = `dr:${sym}:${tf === '1W' ? 'w' : tf === '1M' ? 'm' : intraday ? 'i' + tf : 'd'}`
   useEffect(() => { try { setDrs(JSON.parse(localStorage.getItem(dkey) || '[]')) } catch { setDrs([]) } }, [dkey])
   const saveD = (d: Dr[]) => { setDrs(d); try { localStorage.setItem(dkey, JSON.stringify(d)) } catch { /* full */ } }
@@ -233,11 +252,15 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
   // leg, or the retracement that closed the swing is a hair from its threshold, so a small revision of the
   // feed's bars can pick a different pair.
   const gzWhy = gz && gz.unc && !gz.bad
-    ? (gz.tie != null && gz.tie < 0.5
-      ? (ar ? 'أقرب ' + (gz.tieHi != null && (gz.tieLo == null || gz.tieHi <= gz.tieLo) ? 'قمة' : 'قاع') + ' على بعد ' + gz.tie.toFixed(2) + '% من الطرف'
-        : 'the next extreme is ' + gz.tie.toFixed(2) + '% away')
-      : (ar ? 'الارتكاس على بعد ' + (gz.slack ?? 0).toFixed(0) + '% من حد ' + gz.thr + '%'
-        : 'the closing retracement is ' + (gz.slack ?? 0).toFixed(0) + '% of its ' + gz.thr + '% threshold'))
+    ? (gz.why === 'gap'
+      ? (ar ? 'إغلاق السلسلة عندنا مختلف عن إغلاق البورصة بأكتر من 0.5%' : 'our close differs from the exchange close by more than 0.5%')
+      : gz.why === 'feed'
+        ? (ar ? 'مصدر تاني مش متفق على طرف الموجة' : 'a second feed disagrees on a pivot bar')
+        : gz.tie != null && gz.tie < 0.3
+          ? (ar ? 'أقرب ' + (gz.tieHi != null && (gz.tieLo == null || gz.tieHi <= gz.tieLo) ? 'قمة' : 'قاع') + ' على بعد ' + gz.tie.toFixed(2) + '% من الطرف'
+            : 'the next extreme is ' + gz.tie.toFixed(2) + '% away')
+          : (ar ? 'الارتكاس على بعد ' + (gz.slack ?? 0).toFixed(0) + '% من حد ' + gz.thr + '%'
+            : 'the closing retracement is ' + (gz.slack ?? 0).toFixed(0) + '% of its ' + gz.thr + '% threshold'))
     : ''
 
   return <div className={'card chartbox' + (full ? ' full' : '')}>
