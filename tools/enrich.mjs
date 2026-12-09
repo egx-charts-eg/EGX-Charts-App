@@ -91,6 +91,7 @@ console.log('rows settled against the exchange record (last trade older than the
 if (pc && pc.basis) {
   const TR = new Set(pc.traded || [])
   let fixed = 0
+  const noBasis = []
   for (const r of mk.rows) {
     if (!(r.lastClose > 0)) continue
     if (Math.abs((r.p || 0) - r.lastClose) > Math.max(0.01, r.lastClose * 0.001)) { r.feedP = r.p; fixed++ }
@@ -99,8 +100,13 @@ if (pc && pc.basis) {
     const basis = pc.basis[r.t]
     if (TR.has(r.t) && basis > 0) r.ch = +(((r.p / basis) - 1) * 100).toFixed(3)
     else if (!TR.has(r.t)) r.ch = 0
+    // Traded today with no basis of our own: the row carries no percent at all. The feed's change is the platform's own
+    // reference, not the exchange's previous close, and letting it through printed UBEE at -5.68% and DGTZ at -5.82%
+    // while the exchange put them near -5.32% and -4.81%. A number nobody can trace is worse than a blank one.
+    else { r.feedCh = r.ch; r.ch = null; noBasis.push(r.t) }
   }
   console.log('market rows priced from the daily series:', mk.rows.length, '| feed price replaced on', fixed)
+  if (noBasis.length) console.log('traded with no basis of ours, percent left blank and the feed change recorded in feedCh:', noBasis.length, noBasis.join(' '))
 }
 fs.writeFileSync(new URL('market.json', D), JSON.stringify(mk));
 console.log('lastClose from daily file', withLast, 'from row price', fromRow, 'of', mk.rows.length);
