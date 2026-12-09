@@ -496,6 +496,32 @@ for (const r of market.rows) {
  if (r.ch !== ch) { chFixed.push(r.t + ' ' + r.ch + ' -> ' + ch); r.ch = ch }
 }
 if (chFixed.length) console.log('boards: percent recomputed as the row own price over the published basis: ' + chFixed.slice(0, 20).join(' | '));
+// A previous close that is weeks old is not a previous close for a name that printed today. GPPL traded on 2026-12-09
+// while our series' last bar for it was 2026-11-15, so dividing by that 1.33 produced a 0.000 percent against the
+// exchange's -5.00: our series is missing a session, and nothing in the pipeline can tell which number the exchange
+// divides by. Until the exchange confirms such a name's previous close it keeps its price and carries no percent, the
+// same rule as a row that did not trade: no verified basis, no number. Ten calendar days separates that from a name
+// whose last trade was one session earlier, which is ordinary. Main's instruction of 2026-12-09 15:33: hold GPPL.
+const basisUnverified = [];
+for (const r of market.rows) {
+ if (r.nt === 1 || typeof r.p !== 'number' || !(r.p > 0) || r.ch === null) continue;
+ let bars = null;
+ try { bars = JSON.parse(fs.readFileSync(new URL(`h/${r.t}.json`, D), 'utf8')); } catch { continue; }
+ if (!Array.isArray(bars)) continue;
+ let lastDay = null;
+ for (let k = bars.length - 1; k >= 0; k--) {
+ const b = bars[k];
+ if (Array.isArray(b) && b.length >= 5 && b[4] > 0 && cairoDay(b[0]) < session) { lastDay = cairoDay(b[0]); break; }
+ }
+ if (!lastDay) continue;
+ const gapDays = Math.round((Date.parse(session + 'T00:00:00Z') - Date.parse(lastDay + 'T00:00:00Z')) / 864e5);
+ if (gapDays <= 10) continue;
+ basisUnverified.push(`${r.t} previous close ${prev.basis[r.t]} comes from the bar of ${lastDay}, ${gapDays} days before the session, so no percent is published until the exchange confirms it`);
+ r.ch = null;
+}
+prev.basisUnverified = basisUnverified;
+if (basisUnverified.length) console.log('boards: price only, no percent, until the exchange confirms the previous close: ' + basisUnverified.join(' | '));
+
 // The close map holds the last close of the session for every name and nothing else. It is the number the app shows as
 // the last price and the number the next session's basis is seeded from, so an entry one session behind is a wrong
 // percent tomorrow for every name that carries it. On 2026-12-09 the map held the previous close for 32 of 299 rows,
@@ -537,6 +563,7 @@ prev._fields = {
  close: "the close our own series carries for the ticker, the price the app shows as the last one. It is not a previous close and nothing may be compared against it as if it were. The app falls back to it as the previous close only when the live feed has moved to a newer session than this file.",
  seriesClose: 'the series value that close replaced, kept so a disagreement between our series and the exchange stays visible.',
  session: 'the session this file was built for. prev and basis belong to the session before that one; close belongs to this one.',
+ basisUnverified: 'rows that traded today but whose previous close comes from a bar more than ten days before the session. They keep their price and carry no percent until the exchange confirms the previous close, and they are not ranked.',
  closeOffSession: 'traded rows whose close entry is not the session own print. Empty on a clean build; a non-empty list names a row whose close came from another session, and that row would seed the wrong basis tomorrow.',
 };
 
