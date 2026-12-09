@@ -358,6 +358,9 @@ for (const r of market.rows) {
  if (tradedSet.has(r.t)) noPrint++;
  r.ch = null;
  r.nt = 1;
+ // Volume goes with the percent. A row with no print in this session cannot carry turnover, and the gate blocks a
+ // no-trade row that keeps either one. Whatever the feed left in v belongs to an earlier session.
+ r.v = 0;
  noTrade++;
 }
 
