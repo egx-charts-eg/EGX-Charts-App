@@ -62,7 +62,15 @@ for (const r of mk.rows) {
     else for (let i = bars.length - 1; i >= 0; i--) if (bars[i][5] > 0 && bars[i][4] > 0 && (!session || day(bars[i][0]) !== session)) { tb = bars[i]; break }
     if (!tb) for (let i = bars.length - 1; i >= 0; i--) if (bars[i][5] > 0 && bars[i][4] > 0) { tb = bars[i]; break }
   }
-  if (b) { r.lastClose = +b[4]; r.seriesDate = day(b[0]); r.lastDate = tb ? day(tb[0]) : day(b[0]); withLast++; }
+  if (b) {
+    r.lastClose = +b[4]; r.seriesDate = day(b[0]);
+    // lastDate is the last print we actually saw: a bar that carried volume. A series that never carried volume holds
+    // no trade, only the provider's price restated as a bar, so it gets no date rather than the bar's own date. That
+    // restated date is what put a last-traded date on names we have never seen trade.
+    r.lastDate = tb ? day(tb[0]) : null;
+    if (!tb) r.noTradeDate = 1;
+    withLast++;
+  }
   else if (r.p > 0) { r.lastClose = r.p; r.lastDate = r.asOf && r.nt !== 1 ? new Date(r.asOf + 2 * 3600e3).toISOString().slice(0, 10) : null; fromRow++; }
   // A row with a series but no print dated the session did not trade, whatever the feed's volume column says: it
   // keeps its last close and date, and carries no percent and no volume, because a carried-forward volume reads as a
