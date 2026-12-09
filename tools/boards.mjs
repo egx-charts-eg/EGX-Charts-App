@@ -305,12 +305,9 @@ for (const r of sme) flat.push({ ...r, board: 'sme' });
 const byT = new Map();
 for (const r of market.rows) byT.set(r.t, r);
 prev.basis = prev.basis || {};
-// prev.close is the last published close: it is what the app divides a live price by when the feed is on a later
-// session than the snapshot, and the only reference a row without a settled close of its own has. It is the exchange's
-// close for the session the board covers, never its P.C. The P.C. is one session behind that, so writing it here put every
-// name the exchange lists two sessions of movement into its percent (NCCW printed +6.98 on a 1.07 move, CCRS +10.46 on
-// 2.97). The P.C. belongs in prev.basis, which is what the lists rank on. The series value the close replaces is kept
-// beside it, because the two disagreeing is a defect in our series and has to stay visible.
+// The previous close the app uses for a same-session percent. The exchange prints the P.C. it computes its own percent
+// from, so for every name it lists that number is the previous close; the series value it replaces is kept beside it,
+// because the two disagreeing is a defect in our series and has to stay visible.
 prev.close = prev.close || {};
 prev.seriesClose = prev.seriesClose || {};
 
@@ -325,25 +322,23 @@ for (const o of flat) {
  changed.push(`${o.t} basis ${prev.basis[o.t]} -> ${o.pc}`);
  prev.basis[o.t] = o.pc;
  }
- if (typeof o.close === 'number' && o.close > 0) {
+ if (typeof o.pc === 'number' && o.pc > 0) {
  if (typeof prev.close[o.t] === 'number' && prev.close[o.t] > 0) prev.seriesClose[o.t] = prev.close[o.t];
- prev.close[o.t] = o.close;
+ prev.close[o.t] = o.pc;
  }
  const row = byT.get(o.t);
  if (!row) { missing.push(o.t); continue; }
- const before = `${row.p}/${row.ch}`;
- row.p = o.close;
- row.lastClose = o.close; // the close beside the row is the exchange's own close, so the anchor can never disagree with the price it sits next to
- row.ch = o.chg;
+ // The board contributes one thing to a row: the previous close the exchange itself divides by. The price, the volume
+ // and the value stay the live feed's, because the board is a snapshot of the moment the file was read and the feed is
+ // not. Copying the board's close into the price froze every listed name at that moment: GTWL read 52.13 while the
+ // exchange was at 51.52, and the percent beside it was the board's, not the row's.
  row.board = o.board;
  row.official = true;
  row.officialSrc = o.board === 'main' ? 'egx Top_GL' : 'egx NILEX';
  row.pcOfficial = o.pc;
- if (typeof o.val === 'number') row.val = o.val;
- if (typeof o.vol === 'number') row.v = o.vol;
- row.src = `egx board (${o.board})`;
+ row.boardClose = o.close;
+ row.boardCh = o.chg;
  applied++;
- if (before !== `${row.p}/${row.ch}`) changed.push(`${o.t} ${before} -> ${row.p}/${row.ch}`);
 }
 
 // The no-trade state belongs in the data, not only in the view: a row that did not trade today carries no percent,
@@ -358,9 +353,6 @@ for (const r of market.rows) {
  if (tradedSet.has(r.t)) noPrint++;
  r.ch = null;
  r.nt = 1;
- // Volume goes with the percent. A row with no print in this session cannot carry turnover, and the gate blocks a
- // no-trade row that keeps either one. Whatever the feed left in v belongs to an earlier session.
- r.v = 0;
  noTrade++;
 }
 
@@ -422,7 +414,7 @@ const drift = { listed: listedNames, corrected: barOverruled.length, worstPct: +
 console.log(`boards: series close corrected from the exchange P.C. on ${barOverruled.length} of ${listedNames} listed names, worst gap ${worstGap.toFixed(2)}%${drift.flagged ? ' | DRIFT: more than a third of the listed names needed correcting, our series feed is drifting' : ''}`);
 
 const fmt = (o) => `${o.t} ${o.chg.toFixed(3)}`;
-const detail = (o) => ({ t: o.t, ch: o.chg, p: o.close, pc: o.pc, board: o.board, src: 'egx' });
+const detail = (o) => { const row = byT.get(o.t); return { t: o.t, ch: row && typeof row.ch === 'number' ? row.ch : null, p: row ? row.p : o.close, pc: o.pc, boardClose: o.close, boardCh: o.chg, board: o.board, src: 'egx' }; };
 const byDesc = (a, b) => b.chg - a.chg;
 const byAsc = (a, b) => a.chg - b.chg;
 const pick = (rows, dir) => rows.filter((o) => o.t && !o.rights && (dir > 0 ? o.chg > 0 : o.chg < 0)).sort(dir > 0 ? byDesc : byAsc).slice(0, 5);
@@ -443,7 +435,7 @@ prev.boards = {
  sme: { gainers: smeUp.map(fmt), losers: smeDown.map(fmt), gainersDetail: smeUp.map(detail), losersDetail: smeDown.map(detail) },
  excluded: [],
 };
-if (!STALE && !boardOf.EOSB) prev.boards.excluded.push('EOSB: on neither exchange board, official close unresolved, out of both lists');
+if (!STALE && !boardOf.EOSB) prev.boards.excluded.push('EOSB: on neither exchange board, so it is not in the exchange lists; its own close comes from CompanyDetails and its percent from the feed price over that close');
 prev.egxOfficial = {
  session, fetchedAt: off.fetchedAt || null, names: flat.filter((o) => o.t).length,
  mainNames: flat.filter((o) => o.board === 'main' && o.t).length,
@@ -476,8 +468,11 @@ const check = (list, label, expected) => {
  for (const o of list) {
  const row = byT.get(o.t);
  if (!row) { errs.push(`${label}: ${o.t} has no row`); continue; }
- if (Math.abs(row.p - o.close) > 1e-9) errs.push(`${label}: ${o.t} row price ${row.p} != official close ${o.close}`);
- if (Math.abs(row.ch - o.chg) > 1e-9) errs.push(`${label}: ${o.t} row change ${row.ch} != official ${o.chg}`);
+ if (row.pcOfficial !== o.pc) errs.push(`${label}: ${o.t} official previous close ${row.pcOfficial} != board P.C. ${o.pc}`);
+ if (typeof row.p === 'number' && typeof row.ch === 'number' && o.pc > 0) {
+ const want = +(((row.p / o.pc) - 1) * 100).toFixed(2);
+ if (Math.abs(want - row.ch) > 0.02) errs.push(`${label}: ${o.t} percent ${row.ch} is not its own price ${row.p} over the official P.C. ${o.pc} (${want})`);
+ }
  }
 };
 check(mainUp, 'main gainers', mainUp);
