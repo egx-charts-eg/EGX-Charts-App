@@ -70,6 +70,11 @@ for (const r of mk.rows) {
     r.lastDate = tb ? day(tb[0]) : null;
     if (!tb) r.noTradeDate = 1;
     withLast++;
+    // The price is the newest print of the session, whichever series carries it. The delayed feed leaves the daily bar of
+    // a name it has not finalised sitting at its opening print: DGTZ daily 1.87 with a 1.78 low while the intraday series
+    // already carried 1.78, EOSB daily 1.61 while intraday carried 1.68, GPPL daily 1.40 while intraday carried 1.33. Using
+    // the daily close there published our previous close as the price and a 0.000 percent beside it.
+    if (ip.bar && (!dp.bar || ip.bar[0] > dp.bar[0])) { r.lastClose = +ip.bar[4]; r.lastDate = session; r.sessionPrintSrc = 'intraday' }
   }
   else if (r.p > 0) { r.lastClose = r.p; r.lastDate = r.asOf && r.nt !== 1 ? new Date(r.asOf + 2 * 3600e3).toISOString().slice(0, 10) : null; fromRow++; }
   // A row with a series but no print dated the session did not trade, whatever the feed's volume column says: it
