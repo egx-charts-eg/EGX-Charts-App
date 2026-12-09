@@ -13,6 +13,24 @@ const PAGES = [
   { board: 'sme', url: 'https://www.egx.com.eg/en/NILEX.aspx' },
 ];
 
+// The session a board belongs to is the date the page prints, not the date on our clock. A read at 09:58 that lands on
+// yesterday's page is a read of yesterday, and stamping it today() made the gate compare a percent against the wrong
+// session's previous close. When the page prints no date the session is marked as assumed so the gate can refuse the
+// comparison instead of guessing.
+let pagePrinted = '';
+const parsePrinted = (txt) => {
+  // The exchange prints day first, so a two-part date is read as dd/mm/yyyy. An ISO date is taken as it stands.
+  const iso = /(?:Last Update|Last Updated|Session|Trading Date|As of|Date)[^0-9]{0,30}(\d{4})-(\d{2})-(\d{2})/i.exec(txt || '');
+  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  const m = /(?:Last Update|Last Updated|Session|Trading Date|As of|Date)[^0-9]{0,30}(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/i.exec(txt || '');
+  if (!m) return '';
+  let d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+  if (y < 100) y += 2000;
+  if (mo > 12 && d <= 12) { const t = d; d = mo; mo = t }
+  if (!(y >= 2000 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31)) return '';
+  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+};
+
 // Names the exchange prints against the tickers we publish. Matching is on a normalised name, longest key first.
 const ALIAS = {
   'rekaz financial holding': 'RKAZ',
@@ -124,6 +142,12 @@ async function readBoard(browser, page) {
       const rights = /rights|subscription/i.test(r.name);
       out.push({ t: rights ? null : tickerFor(r.name), rights: rights || undefined, name: r.name, pc: r.pc, close: r.close, chg: r.chg, val: r.val, vol: r.vol, trades: r.trades, mc: r.mc });
     }
+    // The date the page itself prints for this board, if it prints one. That is the only trustworthy session stamp.
+    try {
+      const txt = await tab.evaluate(() => (document.body && document.body.innerText) || '');
+      const got = parsePrinted(txt);
+      if (got && !pagePrinted) pagePrinted = got;
+    } catch { }
     return out;
   } catch (e) {
     console.log(`reader: ${page.board} failed with page state: title "${diag && diag.title || ''}" tables ${diag && diag.tables} tr ${diag && diag.trs} td ${diag && diag.tds} text "${diag && diag.text || ''}"`);
@@ -140,6 +164,7 @@ async function launch() {
 }
 
 async function readBoth() {
+  pagePrinted = '';
   const browser = await launch();
   try {
     const main = await readBoard(browser, PAGES[0]);
@@ -158,7 +183,9 @@ for (let attempt = 1; attempt <= 3; attempt++) {
   try {
     const boards = await readBoth();
     const out = {
-      session: today(),
+      session: pagePrinted || today(),
+      sessionAssumed: !pagePrinted,
+      sessionSource: pagePrinted ? 'the date both boards print: ' + pagePrinted : 'assumed: neither board printed a date, so this is our clock and the gate must not compare a previous close against it',
       fetchedAt: new Date().toISOString(),
       readBy: 'playwright, egx.com.eg',
       sources: { main: PAGES[0].url, sme: PAGES[1].url },
@@ -169,7 +196,7 @@ for (let attempt = 1; attempt <= 3; attempt++) {
     fs.writeFileSync(tmp, JSON.stringify(out, null, 2));
     fs.renameSync(tmp, OUT);
     const unmapped = [...boards.main.gainers, ...boards.main.losers, ...boards.sme].filter((r) => !r.t && !r.rights).map((r) => r.name);
-    console.log(`reader: session ${out.session}, read at ${out.fetchedAt}, main ${boards.main.gainers.length} gainers + ${boards.main.losers.length} losers, sme ${boards.sme.length} rows`);
+    console.log(`reader: session ${out.session}${out.sessionAssumed ? ' (ASSUMED, the page printed no date)' : ' (printed on the page)'}, read at ${out.fetchedAt}, main ${boards.main.gainers.length} gainers + ${boards.main.losers.length} losers, sme ${boards.sme.length} rows`);
     if (unmapped.length) console.log('reader: rows with no ticker mapped (left out of the lists, named here): ' + unmapped.join(' | '));
     process.exit(0);
   } catch (e) {
