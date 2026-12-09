@@ -343,7 +343,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
   const secs = useMemo(() => [...new Set(d.rows.map(secKeyEn).filter(Boolean))].sort((a, b) => secLabel(a, lang).localeCompare(secLabel(b, lang))), [d, lang])
   // A held or OTC row is never ranked: the rankings below carry neither, and the default list lists them after the
   // ranked rows with their own tag. A search is a lookup and reaches every row from every sort.
-  const unranked = (x: Row) => OTC.has(x.t) || HELD.has(x.t)
+  const unranked = (x: Row) => OTC.has(x.t) || HELD.has(x.t) || NO_PCT.has(x.t)
   const hit = (x: Row) => (!onlyFav || favs.includes(x.t)) && (!sec || secKeyEn(x) === sec) && smatch(x.t + ' ' + (x.en || '') + ' ' + (x.ar || ''), q)
   const rows = useMemo(() => {
     // The same rule as the home card: every row that traded is ranked, zero volume out, ties by turnover. The list is
