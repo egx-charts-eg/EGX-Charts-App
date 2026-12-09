@@ -234,9 +234,9 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
   // feed's bars can pick a different pair.
   const gzWhy = gz && gz.unc && !gz.bad
     ? (gz.tie != null && gz.tie < 0.5
-      ? (ar ? 'أقرب ' + (gz.tieHi != null && gz.tieHi <= (gz.tieLo ?? 99) ? 'قمة' : 'قاع') + ' على ' + gz.tie.toFixed(2) + '% من الطرف'
+      ? (ar ? 'أقرب ' + (gz.tieHi != null && (gz.tieLo == null || gz.tieHi <= gz.tieLo) ? 'قمة' : 'قاع') + ' على بعد ' + gz.tie.toFixed(2) + '% من الطرف'
         : 'the next extreme is ' + gz.tie.toFixed(2) + '% away')
-      : (ar ? 'الارتكاس ' + (gz.slack ?? 0).toFixed(0) + '% من حد ' + gz.thr + '%'
+      : (ar ? 'الارتكاس على بعد ' + (gz.slack ?? 0).toFixed(0) + '% من حد ' + gz.thr + '%'
         : 'the closing retracement is ' + (gz.slack ?? 0).toFixed(0) + '% of its ' + gz.thr + '% threshold'))
     : ''
 
