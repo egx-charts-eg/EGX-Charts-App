@@ -1,6 +1,6 @@
 // Swing record behind every golden zone the chart draws: the two bars the zone is measured from, how
-// close each pivot sits to the next extreme in its own leg, how much slack the 3% retracement had, and
-// whether a second feed agrees on those two bars. The chart computes the same zigzag on the client; this
+// close each pivot sits to the next extreme in its own leg, how much slack the 3% retracement had, whether
+// a second feed agrees on those two bars, and whether our close matches the one the exchange prints. The chart computes the same zigzag on the client; this
 // file is the audit trail, so a revision of the feed's bars shows up as a change here instead of silently
 // moving the band. It never blocks the build: every failure is caught and written into the file.
 import fs from 'fs'
@@ -9,8 +9,8 @@ const root = process.env.OUT_DIR ? new URL('file://' + process.env.OUT_DIR) : ne
 const dH = new URL('h/', root)
 const out = new URL('swing.json', root)
 const THS = [0.03, 0.02, 0.01]
-const TIE = 0.5      // percent: a pivot this close to the next extreme can change bar on a small revision
-const SLACK = 10     // percent: a retracement this close to its threshold can pick a different swing
+const TIE = 0.3      // percent: a pivot this close to the next extreme can change bar on a small revision
+const SLACK = 3      // percent: a retracement this close to its threshold can pick a different swing
 const GAP = 0.5      // percent: our close against the exchange printed previous close, and against the second feed
 const FEED_CAP = 40  // names checked against the second feed per build
 const FEED_BUDGET = 90000
@@ -156,7 +156,7 @@ try {
       a: { d: day(z.a.t), p: z.a.p }, b: { d: day(z.c.t), p: z.c.p },
       dir: z.c.p > z.a.p ? 'up' : 'down', thr: Math.round(z.pct * 100),
       hi: z.hi, lo: z.lo, tieHigh: m.tieHigh, tieLow: m.tieLow, slack: m.slack,
-      legBad: m.legBad, uncertain: uncertain(m),
+      legBad: m.legBad, uncertain: uncertain(m) || gap != null,
     }
     if (gap != null) { row.closeGap = gap; res.closeGap++ }
     res.rows[t] = row
@@ -165,15 +165,26 @@ try {
     if (m.legBad) res.badLeg++
     if (row.uncertain && !m.legBad) pending.push([t, row])
   }
-  // Second feed on the bars that matter, capped and time-boxed so the build never waits on it.
-  for (const [t, row] of pending.slice(0, FEED_CAP)) {
-    if (Date.now() - started > FEED_BUDGET) { res.notes.push('second feed stopped at the ' + Math.round(FEED_BUDGET / 1000) + 's budget, ' + (pending.length - res.checked) + ' uncertain names not checked'); break }
+  // Second feed: the names already flagged first, because a label has to show the reason it was given, then a
+  // rotating slice of every swing so a pivot the second feed disagrees with is caught even when that swing's own
+  // margins look comfortable. Capped and time-boxed so the build never waits on it.
+  const names = Object.keys(res.rows)
+  const off = names.length ? Math.floor(Date.parse(res.at) / 86400000) % names.length : 0
+  const rot = names.slice(off).concat(names.slice(0, off))
+  const queue = pending.slice()
+  for (const t of rot) if (!queue.some(([x]) => x === t)) queue.push([t, res.rows[t]])
+  let tried = 0
+  for (const [t, row] of queue) {
+    if (tried >= FEED_CAP || Date.now() - started > FEED_BUDGET) break
+    if (row.legBad) continue
     row.secondFeed = await secondFeed(t, row)
+    tried++
     res.checked++
     if (row.secondFeed.agree === false) { res.disagreed++; row.uncertain = true }
     else if (row.secondFeed.agree == null) res.unchecked++
   }
-  if (pending.length > FEED_CAP) res.notes.push('second feed capped at ' + FEED_CAP + ' of ' + pending.length + ' uncertain names this build')
+  res.uncertain = Object.values(res.rows).filter((r) => r.uncertain).length
+  res.notes.push('second feed checked ' + tried + ' of ' + names.length + ' swings, rotating from ' + (names[off] || '-'))
 } catch (e) {
   res.error = String(e && e.message ? e.message : e)
 }
