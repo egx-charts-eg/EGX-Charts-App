@@ -1,339 +1,203 @@
 {
-  "session": "2026-12-09",
-  "fetchedAt": "2026-12-09T10:20:08Z",
-  "readBy": "cloud browser, egx.com.eg (Top_GL and NILEX, one read each)",
-  "sources": {
-    "main": "https://www.egx.com.eg/en/Top_GL.aspx",
-    "sme": "https://www.egx.com.eg/en/NILEX.aspx"
-  },
-  "note": "Main board: the exchange publishes its top five gainers and top five losers on Top_GL.aspx. SME board: NILEX.aspx carries the whole board. Every value is read from those pages; nothing is computed.",
-  "sessionEvidence": {
-    "basis": "the P.C. column of this read against the close column of the board file held for session 2026-12-08, per ticker present in both",
-    "reference": "tools/egx-official.json as committed for 2026-12-08, close column",
-    "rule": "a majority within 0.5 percent means the page still shows the 2026-12-09 session; a majority matching the 2026-12-09 closes instead would mean it has rolled over",
-    "compared": 15,
-    "matched": 14,
-    "mismatched": [
-      {
-        "t": "ADRI",
-        "pc": 10.6,
-        "heldClose": 13.78
-      }
-    ],
-    "verdict": "same session: the P.C. column is still the 2026-12-08 close, so this is a refresh of 2026-12-09, not a rollover",
-    "assumed": false
-  },
-  "rowCount": {
-    "main": 10,
-    "sme": 13
-  },
-  "main": {
-    "gainers": [
-      {
-        "t": "GTWL",
-        "rights": null,
-        "name": "Golden Textiles & Clothes Wool",
-        "pc": 48.87,
-        "close": 52.24,
-        "chg": 6.9,
-        "val": null,
-        "vol": null,
-        "trades": null,
-        "mc": null
-      },
-      {
-        "t": "INFI",
-        "rights": null,
-        "name": "Ismailia National Food Industries",
-        "pc": 135.5,
-        "close": 142.99,
-        "chg": 5.53,
-        "val": null,
-        "vol": null,
-        "trades": null,
-        "mc": null
-      },
-      {
-        "t": "RAKT",
-        "rights": null,
-        "name": "Rakta Paper Manufacturing",
-        "pc": 21.31,
-        "close": 22.28,
-        "chg": 4.55,
-        "val": null,
-        "vol": null,
-        "trades": null,
-        "mc": null
-      },
-      {
-        "t": "EBSC",
-        "rights": null,
-        "name": "Osool ESB Securities Brokerage",
-        "pc": 1.65,
-        "close": 1.72,
-        "chg": 4.24,
-        "val": null,
-        "vol": null,
-        "trades": null,
-        "mc": null
-      },
-      {
-        "t": "PHTV",
-        "rights": null,
-        "name": "Pyramisa Hotels",
-        "pc": 335,
-        "close": 348.16,
-        "chg": 3.93,
-        "val": null,
-        "vol": null,
-        "trades": null,
-        "mc": null
-      }
-    ],
-    "losers": [
-      {
-        "t": "MBEG",
-        "rights": null,
-        "name": "M.B Engineering",
-        "pc": 6.63,
-        "close": 6.35,
-        "chg": -4.22,
-        "val": null,
-        "vol": null,
-        "trades": null,
-        "mc": null
-      },
-      {
-        "t": "BIOC",
-        "rights": null,
-        "name": "Glaxo Smith Kline",
-        "pc": 355.36,
-        "close": 341.36,
-        "chg": -3.94,
-        "val": null,
-        "vol": null,
-        "trades": null,
-        "mc": null
-      },
-      {
-        "t": "LUTS",
-        "rights": null,
-        "name": "Lotus For Agricultural Investments And Development",
-        "pc": 0.578,
-        "close": 0.56,
-        "chg": -3.11,
-        "val": null,
-        "vol": null,
-        "trades": null,
-        "mc": null
-      },
-      {
-        "t": "GGRN",
-        "rights": null,
-        "name": "Gogreen for Agricultural Investment",
-        "pc": 0.97,
-        "close": 0.94,
-        "chg": -3.09,
-        "val": null,
-        "vol": null,
-        "trades": null,
-        "mc": null
-      },
-      {
-        "t": "CRST",
-        "rights": null,
-        "name": "Creast Mark For Contracting And Real Estate Development",
-        "pc": 0.98,
-        "close": 0.95,
-        "chg": -3.06,
-        "val": null,
-        "vol": null,
-        "trades": null,
-        "mc": null
-      }
-    ]
-  },
-  "sme": [
-    {
-      "t": "RKAZ",
-      "rights": null,
-      "name": "REKAZ Financial Holding",
-      "pc": 3.86,
-      "close": 3.86,
-      "chg": 0,
-      "val": 111201.91,
-      "vol": 28430,
-      "trades": 33,
-      "mc": 77
-    },
-    {
-      "t": "IBCT",
-      "rights": null,
-      "name": "International Business Corporation For Trading and Agencies",
-      "pc": 10.25,
-      "close": 10.25,
-      "chg": 0,
-      "val": 45275.64,
-      "vol": 4455,
-      "trades": 10,
-      "mc": 249
-    },
-    {
-      "t": "BIGP",
-      "rights": null,
-      "name": "Barbary Investment Group ( BIG)",
-      "pc": 0.204,
-      "close": 0.204,
-      "chg": 0,
-      "val": 95755.92,
-      "vol": 472970,
-      "trades": 43,
-      "mc": 67
-    },
-    {
-      "t": "UTOP",
-      "rights": null,
-      "name": "UTOPIA",
-      "pc": 81.18,
-      "close": 81.18,
-      "chg": 0,
-      "val": 14542.75,
-      "vol": 183,
-      "trades": 7,
-      "mc": 244
-    },
-    {
-      "t": "AMPI",
-      "rights": null,
-      "name": "Novida for Investment and Technology",
-      "pc": 2.3,
-      "close": 2.3,
-      "chg": 0,
-      "val": 59407.41,
-      "vol": 25940,
-      "trades": 29,
-      "mc": 69
-    },
-    {
-      "t": "FNAR",
-      "rights": null,
-      "name": "Al Fanar Contracting Construction Trade Import And Export Co",
-      "pc": 9.31,
-      "close": 9.31,
-      "chg": 0,
-      "val": 47989.32,
-      "vol": 5178,
-      "trades": 19,
-      "mc": 149
-    },
-    {
-      "t": "FIRE",
-      "rights": null,
-      "name": "First Investment Company And Real Estate Development",
-      "pc": 4.14,
-      "close": 4.14,
-      "chg": 0,
-      "val": 45317.92,
-      "vol": 11070,
-      "trades": 27,
-      "mc": 57
-    },
-    {
-      "t": "INEG",
-      "rights": null,
-      "name": "Integrated Engineering Group S.A.E",
-      "pc": 0.344,
-      "close": 0.337,
-      "chg": -2.03,
-      "val": 2323504.96,
-      "vol": 6854162,
-      "trades": 319,
-      "mc": 169
-    },
-    {
-      "t": "VERT",
-      "rights": null,
-      "name": "Vertika for Industry & Trade",
-      "pc": 3.14,
-      "close": 3.02,
-      "chg": -3.82,
-      "val": 662895.63,
-      "vol": 220341,
-      "trades": 150,
-      "mc": 78
-    },
-    {
-      "t": "ADRI",
-      "rights": null,
-      "name": "Arab Development & Real Estate Investment",
-      "pc": 10.6,
-      "close": 10.55,
-      "chg": -0.47,
-      "val": 8471644.64,
-      "vol": 808063,
-      "trades": 194,
-      "mc": 741
-    },
-    {
-      "t": "UPMS",
-      "rights": null,
-      "name": "Union Pharmacist Company For Medical Services and Investment",
-      "pc": 9.05,
-      "close": 9.05,
-      "chg": 0,
-      "val": 2317.2,
-      "vol": 258,
-      "trades": 6,
-      "mc": 124
-    },
-    {
-      "t": "FTNS",
-      "rights": null,
-      "name": "Fitness Prime",
-      "pc": 0.92,
-      "close": 0.9,
-      "chg": -2.17,
-      "val": 192836.26,
-      "vol": 213810,
-      "trades": 31,
-      "mc": 148
-    },
-    {
-      "t": "HBCO",
-      "rights": null,
-      "name": "Heibco for commercial investments & real estate development",
-      "pc": 8.52,
-      "close": 8.76,
-      "chg": 2.82,
-      "val": 2639801.73,
-      "vol": 301494,
-      "trades": 195,
-      "mc": 631
-    }
+ "session": "2026-12-09",
+ "fetchedAt": "2026-12-09T11:42:20Z",
+ "readBy": "cloud browser, egx.com.eg",
+ "sources": {
+  "main": "https://www.egx.com.eg/en/Top_GL.aspx",
+  "sme": "https://www.egx.com.eg/en/NILEX.aspx"
+ },
+ "note": "Main board: the exchange publishes its top five gainers and top five losers on Top_GL.aspx. SME board: NILEX.aspx carries the whole board. Every value is read from those pages; nothing is computed. A board row whose ticker we do not carry is published with the printed name from the exchange and is not linked to a stock page; the reason it has no ticker is recorded under pending.",
+ "partial": false,
+ "rowCount": {
+  "main": 10,
+  "gainers": 5,
+  "losers": 5,
+  "sme": 13,
+  "untracked": 2
+ },
+ "main": {
+  "gainers": [
+   {
+    "t": "INFI",
+    "name": "Ismailia National Food Industries",
+    "pc": 135.5,
+    "close": 142.49,
+    "chg": 5.16
+   },
+   {
+    "t": "EBSC",
+    "name": "Osool ESB Securities Brokerage",
+    "pc": 1.65,
+    "close": 1.73,
+    "chg": 4.85
+   },
+   {
+    "t": "RAKT",
+    "name": "Rakta Paper Manufacturing",
+    "pc": 21.31,
+    "close": 22.33,
+    "chg": 4.79
+   },
+   {
+    "t": "PHTV",
+    "name": "Pyramisa Hotels",
+    "pc": 335,
+    "close": 345.43,
+    "chg": 3.11
+   },
+   {
+    "t": "GTWL",
+    "name": "Golden Textiles & Clothes Wool",
+    "pc": 48.87,
+    "close": 50.35,
+    "chg": 3.03
+   }
   ],
-  "mapping": {
-    "Golden Textiles & Clothes Wool": "reader alias",
-    "Ismailia National Food Industries": "our names file exact",
-    "Rakta Paper Manufacturing": "our names file exact",
-    "Osool ESB Securities Brokerage": "our names file exact",
-    "Pyramisa Hotels": "our names file exact",
-    "M.B Engineering": "verified name",
-    "Glaxo Smith Kline": "verified name",
-    "Lotus For Agricultural Investments And Development": "our names file exact",
-    "Gogreen for Agricultural Investment": "our names file, unique token subset",
-    "Creast Mark For Contracting And Real Estate Development": "our names file exact",
-    "REKAZ Financial Holding": "reader alias",
-    "International Business Corporation For Trading and Agencies": "reader alias",
-    "Barbary Investment Group ( BIG)": "reader alias",
-    "UTOPIA": "reader alias",
-    "Novida for Investment and Technology": "verified name",
-    "Al Fanar Contracting Construction Trade Import And Export Co": "reader alias",
-    "First Investment Company And Real Estate Development": "reader alias",
-    "Integrated Engineering Group S.A.E": "reader alias",
-    "Vertika for Industry & Trade": "reader alias",
-    "Arab Development & Real Estate Investment": "reader alias",
-    "Union Pharmacist Company For Medical Services and Investment": "reader alias",
-    "Fitness Prime": "reader alias",
-    "Heibco for commercial investments & real estate development": "reader alias"
+  "losers": [
+   {
+    "t": "CRST",
+    "name": "Creast Mark For Contracting And Real Estate Development",
+    "pc": 0.98,
+    "close": 0.91,
+    "chg": -7.14
+   },
+   {
+    "t": "BIOC",
+    "name": "Glaxo Smith Kline",
+    "pc": 355.36,
+    "close": 335.88,
+    "chg": -5.48
+   },
+   {
+    "untracked": true,
+    "name": "Misr Oils & Soap",
+    "close": 266.08,
+    "chg": -5.04
+   },
+   {
+    "t": "LCSW",
+    "name": "Lecico Egypt",
+    "pc": 39.39,
+    "close": 37.46,
+    "chg": -4.9
+   },
+   {
+    "t": "SIPC",
+    "name": "Sabaa International Company for Pharmaceutical and Chemical",
+    "pc": 4.64,
+    "close": 4.42,
+    "chg": -4.74
+   }
+  ]
+ },
+ "sme": [
+  {
+   "t": "RKAZ",
+   "name": "REKAZ Financial Holding",
+   "pc": 3.86,
+   "close": 3.9,
+   "chg": 1.04
+  },
+  {
+   "t": "IBCT",
+   "name": "International Business Corporation For Trading and Agencies",
+   "pc": 10.25,
+   "close": 10.25,
+   "chg": 0
+  },
+  {
+   "t": "BIGP",
+   "name": "Barbary Investment Group ( BIG)",
+   "pc": 0.204,
+   "close": 0.202,
+   "chg": -0.98
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 81.18,
+   "close": 81.18,
+   "chg": 0
+  },
+  {
+   "untracked": true,
+   "name": "Novida for Investment and Technology",
+   "close": 2.3,
+   "chg": 0
+  },
+  {
+   "t": "FNAR",
+   "name": "Al Fanar Contracting Construction Trade Import And Export Co",
+   "pc": 9.31,
+   "close": 9.31,
+   "chg": 0
+  },
+  {
+   "t": "FIRE",
+   "name": "First Investment Company And Real Estate Development",
+   "pc": 4.14,
+   "close": 4.14,
+   "chg": 0
+  },
+  {
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.344,
+   "close": 0.332,
+   "chg": -3.49
+  },
+  {
+   "t": "VERT",
+   "name": "Vertika for Industry & Trade",
+   "pc": 3.14,
+   "close": 3,
+   "chg": -4.46
+  },
+  {
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.6,
+   "close": 10.34,
+   "chg": -2.45
+  },
+  {
+   "t": "UPMS",
+   "name": "Union Pharmacist Company For Medical Services and Investment",
+   "pc": 9.05,
+   "close": 9.05,
+   "chg": 0
+  },
+  {
+   "t": "FTNS",
+   "name": "Fitness Prime",
+   "pc": 0.92,
+   "close": 0.875,
+   "chg": -4.89
+  },
+  {
+   "t": "HBCO",
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 8.52,
+   "close": 8.58,
+   "chg": 0.7
   }
+ ],
+ "pending": [
+  {
+   "name": "Misr Oils & Soap",
+   "board": "main",
+   "pc": 280.2,
+   "close": 266.08,
+   "chg": -5.04,
+   "reason": "no ticker: its P.C. 280.200 matches no ticker in our previous-close map"
+  },
+  {
+   "name": "Novida for Investment and Technology",
+   "board": "sme",
+   "pc": 2.3,
+   "close": 2.3,
+   "chg": 0,
+   "reason": "Novida is on the SME board; its ticker is being confirmed against the exchange, so it carries no ticker and appears in no list"
+  }
+ ]
 }
