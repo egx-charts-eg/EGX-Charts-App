@@ -63,6 +63,13 @@ function universeLive() {
 
 if (MODE === 'basis') {
  const out = { at: new Date().toISOString(), session, prev: {}, basis: {}, ca: [], caUnadjusted: [], traded: [], noPrev: [], rows: 0 }
+ // The close map the last build published is that session's own closes, so it is this session's previous close, and it
+ // beats the series bar. A session bar whose close field is still the opening print (DGTZ carried 1.87 against a 1.78
+ // close, GPPL 1.40 against 1.33) would otherwise seed the wrong basis for the whole next session, and every percent
+ // on that name would be wrong from the first minute. Only a map built for an earlier session is used, and every
+ // disagreement with the bar is recorded in basisFromMap rather than silently dropped.
+ const mapPrev = P && P.session && P.close && P.session < session ? P.close : null
+ const basisFromMap = []
  for (const r of M.rows) {
  let bars = null, intra = null
  try { bars = JSON.parse(fs.readFileSync(new URL('h/' + r.t + '.json', DATA), 'utf8')) } catch {}
@@ -75,6 +82,11 @@ if (MODE === 'basis') {
  // so the override manufactured a 4.99 percent loss for a name that did not trade. GMCI closed 2026-12-07 at 1.46, not
  // 1.53. A name the exchange lists still gets its P.C. from the board read, which boards.mjs writes into basis.
  let prev = prevBar && prevBar[4] > 0 ? prevBar[4] : null
+ if (mapPrev && typeof mapPrev[r.t] === 'number' && mapPrev[r.t] > 0) {
+ const mv = mapPrev[r.t]
+ if (prev == null) { prev = mv; basisFromMap.push(r.t + ' no session bar, close map ' + mv) }
+ else if (Math.abs(prev - mv) > 0.0051) { basisFromMap.push(`${r.t} bar ${prev} -> close map ${mv}`); prev = mv }
+ }
  const intradayToday = Array.isArray(intra) && intra.some(b => day(b[0]) === session && b[5] > 0)
  // A name is traded today only with a print dated today. The market row's volume alone cannot say so: a row for a name
  // that did not trade carries the previous session's volume forward, and the builder marks exactly those rows
@@ -96,7 +108,9 @@ if (MODE === 'basis') {
  if (traded) out.traded.push(r.t)
  }
  out.rows = M.rows.length
+ out.basisFromMap = basisFromMap
  wr(new URL('prevclose.json', DATA), out)
+ if (basisFromMap.length) console.log('movers: previous close taken from the last published close map instead of the series bar: ' + basisFromMap.slice(0, 20).join(' | '))
  universeLive()
  console.log('basis:', out.rows, 'rows,', out.traded.length, 'traded,', out.rows - out.traded.length, 'not traded,', out.ca.length, 'corporate actions,', out.caUnadjusted.length, 'action without a factor,', out.noPrev.length, 'without a previous close')
  if (out.caUnadjusted.length) console.log('held out of the movers, no factor on record:', out.caUnadjusted.join(' '))
