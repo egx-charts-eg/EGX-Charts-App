@@ -366,6 +366,25 @@ for (const r of market.rows) {
 const boardOf = {};
 for (const o of flat) if (o.t) boardOf[o.t] = o.board;
 
+// The exchange's own closing price for the session before this one, read name by name from CompanyDetails, is a better
+// previous close than our series for any name the exchange does not list on a board. The file is a read, with the ISIN,
+// the page and the read window on every entry, and only closes whose last trading date is the previous session are in it.
+// A name that already carries a board P.C. this session keeps the board's number: the board is the exchange's own list,
+// and two exchange numbers for one close would be worse than one.
+const closesFile = (() => { try { return JSON.parse(fs.readFileSync(new URL('./egx-closes.json', import.meta.url), 'utf8')); } catch { return null; } })();
+const closesSourced = [];
+const closesSkipped = [];
+if (closesFile && closesFile.closes) {
+ for (const [t, c] of Object.entries(closesFile.closes)) {
+ if (!c || !(c.close > 0)) continue;
+ if (boardOf[t]) { closesSkipped.push(t + ' board P.C. kept'); continue; }
+ if (typeof prev.basis[t] === 'number' && Math.abs(prev.basis[t] - c.close) < 1e-9) continue;
+ closesSourced.push(`${t} basis ${prev.basis[t]} -> ${c.close} (exchange close ${c.date})`);
+ prev.basis[t] = c.close;
+ prev.close[t] = c.close;
+ }
+}
+
 // The exchange's P.C. is the arbiter for the bar behind today's percent. When our series' last bar is the previous
 // session and differs from it by rounding only (under 1%), the exchange's number is written into that bar, so the
 // chart strip and the header percent are the same number. A wider gap is a corporate-action scale difference: never
@@ -448,6 +467,7 @@ prev.egxOfficial = {
  mainNames: flat.filter((o) => o.board === 'main' && o.t).length,
  smeNames: flat.filter((o) => o.board === 'sme' && o.t).length,
  applied, missing, changed, barFix, barOverruled, barSkip, drift,
+ closesSourced, closesSkipped, closesFileAt: (closesFile && closesFile.readWindow) || null,
 };
 }
 
@@ -501,6 +521,7 @@ if (!STALE) console.log(`boards: main losers ${prev.boards.main.losers.join(' | 
 if (!STALE) console.log(`boards: sme gainers ${prev.boards.sme.gainers.join(' | ')}`);
 if (!STALE) console.log(`boards: sme losers ${prev.boards.sme.losers.join(' | ')}`);
 if (missing.length) console.log('boards: on the board but not in our universe: ' + missing.join(','));
+if (closesSourced.length) console.log('boards: previous close taken from the exchange CompanyDetails read: ' + closesSourced.join('; '));
 if (changed.length) console.log('boards: changed from our own series: ' + changed.slice(0, 40).join('; '));
 if (errs.length) { for (const e of errs) console.error('boards: FAIL ' + e); process.exit(1); }
 console.log('boards: MATCH the two exchange boards');
