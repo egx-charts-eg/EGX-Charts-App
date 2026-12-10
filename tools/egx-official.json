@@ -1,6 +1,6 @@
 {
  "session": "2026-12-10",
- "fetchedAt": "2026-12-10T11:01:36Z",
+ "fetchedAt": "2026-12-10T11:26:14Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -18,65 +18,58 @@
  "main": {
   "gainers": [
    {
-    "t": "CRST",
-    "name": "Creast Mark For Contracting And Real Estate Development",
-    "pc": 0.91,
-    "close": 0.97,
-    "chg": 6.59
-   },
-   {
-    "t": "AMIA",
-    "name": "Arab Moltaka Investments Co",
-    "pc": 14.86,
-    "close": 15.71,
-    "chg": 5.72
+    "untracked": true,
+    "name": "Egypt for Poultry",
+    "close": 8.74,
+    "chg": 6.2
    },
    {
     "untracked": true,
-    "name": "Egypt for Poultry",
-    "close": 8.67,
-    "chg": 5.35
+    "name": "Mansourah Poultry",
+    "close": 2.23,
+    "chg": 6.19
+   },
+   {
+    "t": "SPMD",
+    "name": "Speed Medical",
+    "pc": 0.312,
+    "close": 0.331,
+    "chg": 6.09
+   },
+   {
+    "t": "GIHD",
+    "name": "Gharbia Islamic Housing Development",
+    "pc": 49.22,
+    "close": 52,
+    "chg": 5.65
    },
    {
     "t": "MTIE",
     "name": "MM Group For Industry And International Trade",
     "pc": 6.48,
-    "close": 6.82,
-    "chg": 5.25
-   },
-   {
-    "untracked": true,
-    "name": "Mansourah Poultry",
-    "close": 2.2,
-    "chg": 4.76
+    "close": 6.83,
+    "chg": 5.4
    }
   ],
   "losers": [
    {
     "untracked": true,
-    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 26.26,
-    "chg": -3.21
+    "name": "El Wadi For International and Investement Development",
+    "close": 1.02,
+    "chg": -4.67
    },
    {
     "untracked": true,
-    "name": "El Wadi For International and Investement Development",
-    "close": 1.04,
-    "chg": -2.8
-   },
-   {
-    "t": "INFI",
-    "name": "Ismailia National Food Industries",
-    "pc": 146.9,
-    "close": 143.07,
-    "chg": -2.61
+    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+    "close": 26.46,
+    "chg": -2.47
    },
    {
     "t": "ISPH",
     "name": "Ibnsina Pharma",
     "pc": 10.26,
-    "close": 10,
-    "chg": -2.53
+    "close": 10.02,
+    "chg": -2.34
    },
    {
     "t": "MMAT",
@@ -84,6 +77,13 @@
     "pc": 4.92,
     "close": 4.81,
     "chg": -2.24
+   },
+   {
+    "t": "ARCC",
+    "name": "Arabian Cement Company",
+    "pc": 64.5,
+    "close": 63.17,
+    "chg": -2.06
    }
   ]
  },
@@ -140,8 +140,8 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.34,
-   "close": 0.336,
-   "chg": -1.18
+   "close": 0.337,
+   "chg": -0.88
   },
   {
    "t": "VERT",
@@ -154,8 +154,8 @@
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.48,
-   "close": 10.33,
-   "chg": -1.43
+   "close": 10.38,
+   "chg": -0.95
   },
   {
    "t": "UPMS",
@@ -168,15 +168,15 @@
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.876,
-   "close": 0.876,
-   "chg": 0
+   "close": 0.846,
+   "chg": -3.42
   },
   {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 9.13,
-   "close": 8.93,
-   "chg": -2.19
+   "close": 9.18,
+   "chg": 0.55
   }
  ],
  "pending": [
@@ -184,33 +184,33 @@
    "name": "Egypt for Poultry",
    "board": "main",
    "pc": 8.23,
-   "close": 8.67,
-   "chg": 5.35,
+   "close": 8.74,
+   "chg": 6.2,
    "reason": "no ticker: its P.C. 8.230 matches no ticker in our previous-close map"
   },
   {
    "name": "Mansourah Poultry",
    "board": "main",
    "pc": 2.1,
-   "close": 2.2,
-   "chg": 4.76,
+   "close": 2.23,
+   "chg": 6.19,
    "reason": "no ticker: its P.C. 2.100 matches MPCO, ODIN, more than one ticker, so it is not mapped"
-  },
-  {
-   "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-   "board": "main",
-   "pc": 27.13,
-   "close": 26.26,
-   "chg": -3.21,
-   "reason": "a rights or subscription line, not the share itself"
   },
   {
    "name": "El Wadi For International and Investement Development",
    "board": "main",
    "pc": 1.07,
-   "close": 1.04,
-   "chg": -2.8,
+   "close": 1.02,
+   "chg": -4.67,
    "reason": "no ticker: its P.C. 1.070 matches no ticker in our previous-close map"
+  },
+  {
+   "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+   "board": "main",
+   "pc": 27.13,
+   "close": 26.46,
+   "chg": -2.47,
+   "reason": "a rights or subscription line, not the share itself"
   },
   {
    "name": "Novida for Investment and Technology",
