@@ -572,6 +572,10 @@ if (basisUnverified.length) console.log('boards: price only, no percent, until t
 const zeroUnconfirmed = [];
 for (const r of market.rows) {
  if (r.ch === null || r.ch !== 0 || r.official) continue;
+ // A settled basis from an independent source is the corroboration this rule was missing: the close is printed, it carries
+ // the session it belongs to, and it is not our own series. Main, 2026-12-10 15:36: a 0.00 percent on a name that traded
+ // and closed unchanged is the truth and must not be suppressed, and EGAS, MHOT, PHTV and WCDF are exactly that case.
+ if (prev.basisSource && prev.basisSource[r.t]) continue;
  zeroUnconfirmed.push(`${r.t} price ${r.p} equals its basis ${prev.basis[r.t]} and the board carries no P.C. for it`);
  r.ch = null;
  noPercent.push(r.t);
