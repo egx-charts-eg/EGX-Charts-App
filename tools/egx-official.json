@@ -1,6 +1,6 @@
 {
  "session": "2026-12-10",
- "fetchedAt": "2026-12-10T10:54:58Z",
+ "fetchedAt": "2026-12-10T11:01:36Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,64 +13,70 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 4
+  "untracked": 5
  },
  "main": {
   "gainers": [
    {
-    "t": "MTIE",
-    "name": "MM Group For Industry And International Trade",
-    "pc": 6.48,
-    "close": 7,
-    "chg": 8.02
+    "t": "CRST",
+    "name": "Creast Mark For Contracting And Real Estate Development",
+    "pc": 0.91,
+    "close": 0.97,
+    "chg": 6.59
    },
    {
     "t": "AMIA",
     "name": "Arab Moltaka Investments Co",
     "pc": 14.86,
-    "close": 15.81,
-    "chg": 6.39
-   },
-   {
-    "t": "CRST",
-    "name": "Creast Mark For Contracting And Real Estate Development",
-    "pc": 0.91,
-    "close": 0.96,
-    "chg": 5.49
+    "close": 15.71,
+    "chg": 5.72
    },
    {
     "untracked": true,
     "name": "Egypt for Poultry",
-    "close": 8.68,
-    "chg": 5.47
+    "close": 8.67,
+    "chg": 5.35
+   },
+   {
+    "t": "MTIE",
+    "name": "MM Group For Industry And International Trade",
+    "pc": 6.48,
+    "close": 6.82,
+    "chg": 5.25
    },
    {
     "untracked": true,
     "name": "Mansourah Poultry",
-    "close": 2.21,
-    "chg": 5.24
+    "close": 2.2,
+    "chg": 4.76
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 26.24,
-    "chg": -3.28
+    "close": 26.26,
+    "chg": -3.21
+   },
+   {
+    "untracked": true,
+    "name": "El Wadi For International and Investement Development",
+    "close": 1.04,
+    "chg": -2.8
    },
    {
     "t": "INFI",
     "name": "Ismailia National Food Industries",
     "pc": 146.9,
-    "close": 143.27,
-    "chg": -2.47
+    "close": 143.07,
+    "chg": -2.61
    },
    {
-    "t": "ARCC",
-    "name": "Arabian Cement Company",
-    "pc": 64.5,
-    "close": 62.92,
-    "chg": -2.45
+    "t": "ISPH",
+    "name": "Ibnsina Pharma",
+    "pc": 10.26,
+    "close": 10,
+    "chg": -2.53
    },
    {
     "t": "MMAT",
@@ -78,13 +84,6 @@
     "pc": 4.92,
     "close": 4.81,
     "chg": -2.24
-   },
-   {
-    "t": "ISPH",
-    "name": "Ibnsina Pharma",
-    "pc": 10.26,
-    "close": 10.06,
-    "chg": -1.95
    }
   ]
  },
@@ -120,8 +119,8 @@
   {
    "untracked": true,
    "name": "Novida for Investment and Technology",
-   "close": 2.25,
-   "chg": -0.44
+   "close": 2.29,
+   "chg": 1.33
   },
   {
    "t": "FNAR",
@@ -141,8 +140,8 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.34,
-   "close": 0.337,
-   "chg": -0.88
+   "close": 0.336,
+   "chg": -1.18
   },
   {
    "t": "VERT",
@@ -176,8 +175,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 9.13,
-   "close": 8.94,
-   "chg": -2.08
+   "close": 8.93,
+   "chg": -2.19
   }
  ],
  "pending": [
@@ -185,32 +184,40 @@
    "name": "Egypt for Poultry",
    "board": "main",
    "pc": 8.23,
-   "close": 8.68,
-   "chg": 5.47,
+   "close": 8.67,
+   "chg": 5.35,
    "reason": "no ticker: its P.C. 8.230 matches no ticker in our previous-close map"
   },
   {
    "name": "Mansourah Poultry",
    "board": "main",
    "pc": 2.1,
-   "close": 2.21,
-   "chg": 5.24,
+   "close": 2.2,
+   "chg": 4.76,
    "reason": "no ticker: its P.C. 2.100 matches MPCO, ODIN, more than one ticker, so it is not mapped"
   },
   {
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 27.13,
-   "close": 26.24,
-   "chg": -3.28,
+   "close": 26.26,
+   "chg": -3.21,
    "reason": "a rights or subscription line, not the share itself"
+  },
+  {
+   "name": "El Wadi For International and Investement Development",
+   "board": "main",
+   "pc": 1.07,
+   "close": 1.04,
+   "chg": -2.8,
+   "reason": "no ticker: its P.C. 1.070 matches no ticker in our previous-close map"
   },
   {
    "name": "Novida for Investment and Technology",
    "board": "sme",
    "pc": 2.26,
-   "close": 2.25,
-   "chg": -0.44,
+   "close": 2.29,
+   "chg": 1.33,
    "reason": "Novida is on the SME board; its ticker is being confirmed against the exchange, so it carries no ticker and appears in no list"
   }
  ]
