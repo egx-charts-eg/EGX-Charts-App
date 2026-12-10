@@ -88,7 +88,10 @@ if (MODE === 'basis') {
  // be a session before this one and no more than five calendar days back, so a weekend or a holiday is covered and a
  // stale file can never seed a basis. Main, 2026-12-10 15:21: the basis is our own settled close, never fetched per name.
  const settledFile = rd(new URL('./settled-basis.json', import.meta.url), null)
- const settledOk = !!(settledFile && settledFile.session && settledFile.closes && settledFile.session < session)
+ // A basis file is usable only when it is the previous session's, not merely older than the current one: a file a
+// few sessions back divides today's price by a number from another week and looks perfectly valid doing it. Four
+// calendar days covers the weekend and a holiday between two trading sessions.
+const settledOk = !!(settledFile && settledFile.session && settledFile.closes && settledFile.session < session && Math.round((Date.parse(session + 'T00:00:00Z') - Date.parse(settledFile.session + 'T00:00:00Z')) / 864e5) <= 4)
  const settledGap = settledOk ? Math.round((Date.parse(session + 'T00:00:00Z') - Date.parse(settledFile.session + 'T00:00:00Z')) / 864e5) : null
  const settledUsable = !!(settledOk && settledGap >= 1 && settledGap <= 5)
  const settledApplied = []
