@@ -1,55 +1,192 @@
 {
-  "generatedAt": "2026-12-10T14:05Z",
+  "generatedAt": "2026-12-10T14:10Z",
   "purpose": "Names that print a price and no percent because their previous close is disputed between two sources, or that have no verifiable record at all. Main's rule of 2026-12-10 15:21: no price or close is published on one source's word; disagreement holds the name with every value and source recorded. A name on this list is never ranked.",
   "holds": {
     "EGAS": {
       "kind": "noPercent",
       "reason": "the previous close is disputed: our settled basis says 48.50 and the feed's own implied previous close is 48.880, so a 0.00 would publish one source's word as the answer",
-      "values": { "price": 48.5, "ourBasis": 48.5, "feedImpliedPrev": 48.88, "feedCh": -0.777, "exchangeIntradayVolume": 7841 },
-      "sources": ["stockanalysis quote JSON (S&P Global), session 2026-12-09, fetched 2026-12-10T13:26:21Z", "worker feed implied previous close"],
+      "values": {
+        "price": 48.5,
+        "ourBasis": 48.5,
+        "feedImpliedPrev": 48.88,
+        "feedCh": -0.777,
+        "exchangeIntradayVolume": 7841
+      },
+      "sources": [
+        "stockanalysis quote JSON (S&P Global), session 2026-12-09, fetched 2026-12-10T13:26:21Z",
+        "worker feed implied previous close"
+      ],
       "release": "a previous close corroborated by two independent sources or printed by the exchange for this name"
     },
     "MHOT": {
       "kind": "noPercent",
       "reason": "the previous close is disputed: our settled basis says 15.59 and the feed's own implied previous close is 15.360",
-      "values": { "price": 15.59, "ourBasis": 15.59, "feedImpliedPrev": 15.36, "feedCh": 1.497, "exchangeIntradayVolume": 2392 },
-      "sources": ["stockanalysis quote JSON (S&P Global), session 2026-12-09", "worker feed implied previous close"],
+      "values": {
+        "price": 15.59,
+        "ourBasis": 15.59,
+        "feedImpliedPrev": 15.36,
+        "feedCh": 1.497,
+        "exchangeIntradayVolume": 2392
+      },
+      "sources": [
+        "stockanalysis quote JSON (S&P Global), session 2026-12-09",
+        "worker feed implied previous close"
+      ],
       "release": "a previous close corroborated by two independent sources or printed by the exchange for this name"
     },
     "PHTV": {
       "kind": "noPercent",
       "reason": "the previous close is disputed: our settled basis says 343.70 and the feed's own implied previous close is 343.350",
-      "values": { "price": 343.7, "ourBasis": 343.7, "feedImpliedPrev": 343.35, "feedCh": 0.102, "exchangeIntradayVolume": 68 },
-      "sources": ["stockanalysis quote JSON (S&P Global), session 2026-12-09", "worker feed implied previous close"],
+      "values": {
+        "price": 343.7,
+        "ourBasis": 343.7,
+        "feedImpliedPrev": 343.35,
+        "feedCh": 0.102,
+        "exchangeIntradayVolume": 68
+      },
+      "sources": [
+        "stockanalysis quote JSON (S&P Global), session 2026-12-09",
+        "worker feed implied previous close"
+      ],
       "release": "a previous close corroborated by two independent sources or printed by the exchange for this name"
     },
     "WCDF": {
       "kind": "noPercent",
       "reason": "the previous close is disputed: our settled basis says 494.87 and the feed's own implied previous close is 497.972",
-      "values": { "price": 494.87, "ourBasis": 494.87, "feedImpliedPrev": 497.972, "feedCh": -0.623, "exchangeIntradayVolume": 144 },
-      "sources": ["stockanalysis quote JSON (S&P Global), session 2026-12-09", "worker feed implied previous close"],
+      "values": {
+        "price": 494.87,
+        "ourBasis": 494.87,
+        "feedImpliedPrev": 497.972,
+        "feedCh": -0.623,
+        "exchangeIntradayVolume": 144
+      },
+      "sources": [
+        "stockanalysis quote JSON (S&P Global), session 2026-12-09",
+        "worker feed implied previous close"
+      ],
       "release": "a previous close corroborated by two independent sources or printed by the exchange for this name"
     },
     "MENA": {
       "kind": "noPercent",
       "reason": "the previous close is disputed: our settled basis says 6.32 and the feed's own implied previous close is 6.280",
-      "values": { "price": 6.32, "ourBasis": 6.32, "feedImpliedPrev": 6.28, "feedCh": 0.637, "exchangeIntradayVolume": 15113 },
-      "sources": ["stockanalysis quote JSON (S&P Global), session 2026-12-09", "worker feed implied previous close"],
+      "values": {
+        "price": 6.32,
+        "ourBasis": 6.32,
+        "feedImpliedPrev": 6.28,
+        "feedCh": 0.637,
+        "exchangeIntradayVolume": 15113
+      },
+      "sources": [
+        "stockanalysis quote JSON (S&P Global), session 2026-12-09",
+        "worker feed implied previous close"
+      ],
       "release": "a previous close corroborated by two independent sources or printed by the exchange for this name"
     },
     "EGSA": {
       "kind": "noPercent",
       "reason": "the price itself is disputed: our row carries 8.92 and the feed carries 9.00, so 8.92 may be a previous close shown as a current price; the percent is withheld now and the price comes off once the exchange prints one",
-      "values": { "ourPrice": 8.92, "feedPrice": 9.0, "ourBasis": 8.92, "feedCh": 0.897, "exchangeIntradayVolume": 350 },
-      "sources": ["worker feed", "stockanalysis quote JSON (S&P Global), session 2026-12-09"],
+      "values": {
+        "ourPrice": 8.92,
+        "feedPrice": 9,
+        "ourBasis": 8.92,
+        "feedCh": 0.897,
+        "exchangeIntradayVolume": 350
+      },
+      "sources": [
+        "worker feed",
+        "stockanalysis quote JSON (S&P Global), session 2026-12-09"
+      ],
       "release": "the exchange's own print for this name, which settles both the price and the previous close"
     },
     "TOUR": {
       "kind": "noPercent",
-      "reason": "no verifiable record: the exchange returns a blank page for EGS65021C015 and has no Tourism Urbanization entry on its listed-securities page, and the price on the row is the placeholder 10.00",
-      "values": { "ourPrice": 10.0, "feedPrice": 6.25, "lastTradeDate": "2017-04-02", "exchangeIntradayVolume": null },
-      "sources": ["comparator read of egx.com.eg CompanyDetails EGS65021C015 (blank)", "egx.com.eg listed securities page (no entry)"],
-      "release": "any verifiable exchange record for the name; until then it carries no price and no percent"
+      "reason": "the ISIN is confirmed on the exchange closing-price page and the exchange discloses nothing for 2026, so the blank company page is an exchange-side gap rather than a wrong key. There is no verifiable price, and the 10.00 on the row is a placeholder",
+      "values": {
+        "ourPrice": 10,
+        "feedPrice": 6.25,
+        "lastTradeDate": "2017-04-02",
+        "isin": "EGS65021C015",
+        "disclosures2026": 0
+      },
+      "sources": [
+        "comparator read of egx.com.eg CompanyDetails EGS65021C015 (blank)",
+        "egx.com.eg closing-price page (ISIN confirmed)",
+        "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
+      ],
+      "release": "any verifiable exchange print for the name; until then it carries no price and no percent"
+    },
+    "ICLE": {
+      "kind": "noPercent",
+      "reason": "no print today and no corporate action in 2026: the exchange IntraDay page shows 0.00 volume and the exchange discloses nothing for 2026, so the row is the last print with no percent, and its last trade date must be visible (27/10/2026)",
+      "values": {
+        "exchangeIntradayVolume": 0,
+        "lastTradeDate": "2026-10-27"
+      },
+      "sources": [
+        "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03",
+        "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
+      ],
+      "release": "a session in which the exchange prints a trade for the name, with a previous close from the same series"
+    },
+    "NDRL": {
+      "kind": "noPercent",
+      "reason": "no print today and no corporate action in 2026: the exchange IntraDay page shows 0.00 volume and the exchange discloses nothing for 2026, so the row is the last print with no percent, and its last trade date must be visible (07/10/2026)",
+      "values": {
+        "exchangeIntradayVolume": 0,
+        "lastTradeDate": "2026-10-07"
+      },
+      "sources": [
+        "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03",
+        "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
+      ],
+      "release": "a session in which the exchange prints a trade for the name, with a previous close from the same series"
+    },
+    "SAIB": {
+      "kind": "noPercent",
+      "reason": "no print today and no corporate action in 2026: the exchange IntraDay page shows 0.00 volume for Societe Arabe Internationale De Banque and the exchange discloses nothing for 2026",
+      "values": {
+        "exchangeIntradayVolume": 0
+      },
+      "sources": [
+        "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03",
+        "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
+      ],
+      "release": "a session in which the exchange prints a trade for the name, with a previous close from the same series"
+    },
+    "DEIN": {
+      "kind": "noPercent",
+      "reason": "inside a live corporate-action window: rights issue disclosed 02/12/2026 at a subscription price of EGP 4, entitlement 13/12, subscription 16/12 to 31/12, shares 137,500,000 to 187,500,000, plus a cash dividend of 2.4549865454 per share with ex-date 25/11. The exchange publishes terms and dates, never a factor, and no factor may be derived, so its series cannot be made comparable until the window closes",
+      "values": {
+        "exchangeIntradayVolume": 0,
+        "rightsSubscriptionPrice": 4,
+        "entitlementDate": "2026-12-13",
+        "subscriptionWindow": "2026-12-16 to 2026-12-31",
+        "sharesBefore": 137500000,
+        "sharesAfter": 187500000,
+        "dividendPerShare": 2.4549865454,
+        "exDate": "2026-11-25"
+      },
+      "sources": [
+        "egx.com.eg corporate-action disclosures by ISIN, read 2026-12-10 16:07",
+        "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03"
+      ],
+      "release": "the corporate-action window closes (after 2026-12-31) and two sources agree on the same series. Do not re-admit it to the basis while the window is open even if a source starts agreeing"
+    },
+    "GPPL": {
+      "kind": "noPercent",
+      "reason": "no print today and no corporate action in 2026: the exchange IntraDay page shows 0.00 volume and the exchange discloses nothing for 2026, so the disagreement between our 1.33 and the exchange 1.40 for 09/12 is a series question, not an adjustment",
+      "values": {
+        "ourPrice": 1.33,
+        "exchangeClose": "1.40 for 2026-12-09",
+        "exchangeIntradayVolume": 0
+      },
+      "sources": [
+        "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03",
+        "egx.com.eg CompanyDetails EGS70342C018",
+        "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
+      ],
+      "release": "the exchange prints a trade for the name and both sides quote the same series for 09/12"
     }
-  }
+  },
+  "rule": "The exchange publishes corporate actions as terms and dates, never as a factor, and no factor may be derived anywhere in the pipeline. Where two sides disagree about a basis the name is held, and a name with a corporate action inside the window is held around the event. Main, 2026-12-10 16:07."
 }
