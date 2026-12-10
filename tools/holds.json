@@ -1,25 +1,30 @@
 {
-  "generatedAt": "2026-12-10T14:27Z",
+  "generatedAt": "2026-12-10T14:38Z",
   "purpose": "Names that print a price and no percent because their previous close is disputed between two sources, or that have no verifiable record at all. Main's rule of 2026-12-10 15:21: no price or close is published on one source's word; disagreement holds the name with every value and source recorded. A name on this list is never ranked.",
   "holds": {
     "EGSA": {
-      "kind": "noPercent",
-      "reason": "the previous close is settled at 8.92 by the exchange, but the price is not: our row carries 8.92, which is the 09/12 close, while the feed carries 9.00, so the row is showing a previous close as a current price until a source prints today's price",
+      "kind": "noPrice",
+      "reason": "no price tonight, because two of the exchange own fields contradict each other and neither proves which one failed: market cap 17,984,524,723 over 37,324,984 listed shares gives 481.8, while the same market cap over the printed closing price 8.92 gives 2,016,202,323 shares. Either the price is wrong by a factor of 54 or the share count is. The row also divides its own value 172,390.95 by 350 shares to 492.5, which is the same family of fields and so not independent evidence. Settling it needs one source that states shares outstanding without also stating a price: the company filing or the exchange listed-securities page",
       "values": {
-        "ourPrice": 8.92,
-        "feedPrice": 9,
-        "exchangeClose": "8.92 as of 09/12/2026",
+        "ourRowPrice": 9,
+        "ourValOverVolume": 492.5,
+        "exchangeValueOverVolume": 487.1,
+        "marketCapOverShares": 481.8,
+        "closingPriceField": 8.92,
+        "shares": 37324984,
+        "marketCap": 17984524723,
         "exchangeIntradayVolume": 350
       },
       "sources": [
-        "egx.com.eg CompanyDetails EGS48022C015, read 2026-12-10T14:24Z",
-        "worker feed"
+        "served market.json row EGSA, val 172390.945664 over v 350",
+        "egx.com.eg IntraDay Trading Statistics, read 2026-12-10T14:34Z",
+        "egx.com.eg CompanyDetails EGS48022C015, read 2026-12-10T14:24Z"
       ],
-      "release": "a corroborated print for today, which settles whether the close was 8.92 or 9.00"
+      "release": "a share count from a source that does not also state a price. About 37 million shares means the price is in the hundreds, about 2 billion means 8.92 is right and the share field is the broken one"
     },
     "TOUR": {
-      "kind": "noPercent",
-      "reason": "the ISIN is confirmed on the exchange closing-price page and the exchange discloses nothing for 2026, so the blank company page is an exchange-side gap rather than a wrong key. There is no verifiable price, and the 10.00 on the row is a placeholder",
+      "kind": "noPrice",
+      "reason": "no verifiable record and no price: the ISIN EGS65021C015 is confirmed on the closing-price page and the exchange discloses nothing for 2026, the row last traded 02/04/2017, and the 10.00 it carried is a placeholder. It publishes no price at all",
       "values": {
         "ourPrice": 10,
         "feedPrice": 6.25,

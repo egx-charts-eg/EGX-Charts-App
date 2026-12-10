@@ -587,6 +587,7 @@ prev.zeroUnconfirmed = zeroUnconfirmed;
 // dead end and nothing about it is decided here.
 const HOLDS = (() => { try { return JSON.parse(fs.readFileSync(new URL('./holds.json', import.meta.url), 'utf8')) } catch (e) { console.log('boards: holds.json not read, no hold applied: ' + String(e).slice(0, 90)); return null } })()
 const heldRows = []
+const priceHeld = []
 if (HOLDS && HOLDS.holds) {
  for (const r of market.rows) {
   const h = HOLDS.holds[r.t]
@@ -594,10 +595,19 @@ if (HOLDS && HOLDS.holds) {
   if (r.ch !== null) r.ch = null
   if (!noPercent.includes(r.t)) noPercent.push(r.t)
   r.held = { kind: h.kind || 'noPercent', reason: h.reason || '', values: h.values || null, release: h.release || '' }
+  if (r.held.kind === 'noPrice') {
+   // No price at all, in the three places the app can read one from: the row, the close map and the row's own lastClose.
+   // A row that keeps any of them shows a number nobody can stand behind. Main, 2026-12-10 16:33 and 16:35.
+   r.p = null; r.lastClose = null; r.val = null
+   if (prev.close) delete prev.close[r.t]
+   priceHeld.push(r.t)
+  }
   heldRows.push(r.t)
  }
 }
 prev.heldReasons = heldRows.length ? Object.fromEntries(heldRows.map((t) => [t, HOLDS.holds[t]])) : {}
+prev.priceHeld = priceHeld
+if (priceHeld.length) console.log('boards: held with no price at all: ' + priceHeld.join(' '));
 if (heldRows.length) console.log('boards: held, price only and no percent, until the previous close is settled: ' + heldRows.join(' '));
 // The app shows a percent by recomputing it from the previous close, so a row we hold has to be named for it as well:
 // this is the list of tickers the app renders with a price and a dash, never a percent.
