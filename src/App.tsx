@@ -282,7 +282,12 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt }: { lang: string; rows: Ro
   // cannot describe both, so when the list holds a board name the note names the board read and its own time as well.
   // The board read carries a time with no date, and a time alone reads as today even when the read is yesterday's.
   const bt = boardAt && isFinite(Date.parse(boardAt)) ? new Date(boardAt).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''
-  return <p className="note px">{lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed'}{tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : ''}{bt ? (lang === 'ar' ? ` · وقوائم البورصة حتى ${bt}` : ` · exchange board read at ${bt}`) : ''} · {delayed}</p>
+  // After the close the delay sentence is false: the numbers on screen are the session's own closes, so the note says
+  // that instead of claiming a fifteen-minute delay. Before the open the same sentence holds, since the file then holds
+  // the previous session's closes. Main, 2026-12-10 15:03.
+  const closedNote = lang === 'ar' ? 'الجلسة مقفولة · الأسعار هي إغلاق آخر جلسة. ليست نصيحة استثمارية. تأكد من السعر في تطبيق شركة الوساطة قبل التداول.' : 'Session closed: these are the last session closes. Not investment advice. Check the price on your broker before trading.'
+  const tail = marketOpen() ? delayed : closedNote
+  return <p className="note px">{lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed'}{tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : ''}{bt ? (lang === 'ar' ? ` · وقوائم البورصة حتى ${bt}` : ` · exchange board read at ${bt}`) : ''} · {tail}</p>
 }
 // One session, one board price. The stock page used to take its price from the published market snapshot and its read
 // time from the board block inside prevclose.json, while the lists on Home took both from the board file the app fetches
