@@ -138,6 +138,7 @@ export default function App() {
           return { v: 0, ok: false }
         }
         d = { ...d, boards: (pc.boards && pc.boards.session === sess) ? pc.boards : null, rows: d.rows.map(r => { const pf = prevOf(r); const prev = pf.v; const traded = freshSess ? (r.v > 0 && r.nt !== 1 && (!r.lastDate || r.lastDate === sess)) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = pf.ok && prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : 0; const mv = traded && pf.ok && prev > 0 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv, hp: !NO_PCT.has(r.t) && !HELD.has(r.t) && pf.ok && prev > 0 ? 1 : 0 } }) }
+        PCT_READY = true
       } catch { /* keep the feed flags */ }
       // The reader commits the exchange's boards to the repo, so the app reads that file itself on a 25 minute cadence
       // and re-ranks in the browser: a same-session read shows up without a new bundle. A file whose session is older
@@ -232,14 +233,18 @@ const OTC = new Set(['SNFI', 'PACH', 'APPC', 'SUCE', 'TORA', 'IRAX', 'ALEX', 'WA
 // list with a tag, never ranked, because a percent we cannot stand behind must not decide the top or bottom of a list.
 let HELD: Set<string> = new Set()
 let NO_PCT: Set<string> = new Set()
+// No percent is drawn until the previous-close file has been read. The bundle ships a baseline market.json, so the first
+// paint carries the feed's own change column and a held row would flash a percent and then lose it, which is the failure
+// class this page exists to avoid. Main, 2026-12-10 17:43.
+let PCT_READY = false
 function RowItem({ r, lang, open, fav, toggle, vol }: { r: Row; lang: string; open: (r: Row) => void; fav?: boolean; toggle?: () => void; vol?: boolean }) {
   // A board row whose ticker we do not carry: the exchange's printed name, its price and its percent, no link, no badge.
-  if (r.untracked) return <div className="row"><div className="n"><b>{r.en || r.ar}</b></div><div className="p"><b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b><Pill n={r.ch} /></div></div>
+  if (r.untracked) return <div className="row"><div className="n"><b>{r.en || r.ar}</b></div><div className="p"><b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b><Pill n={PCT_READY ? r.ch : null} /></div></div>
   const isin = isinLike(r.t)
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
     <div className="n"><b>{isin ? nm(r, lang) : r.t}{r.nt === 1 && <em className="catag">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</em>}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}{OTC.has(r.t) && <em className="catag">OTC</em>}{(HELD.has(r.t) || NO_PCT.has(r.t)) && <em className="catag">{lang === 'ar' ? 'قيد المراجعة' : 'Under review'}</em>}</b>{!isin && <span>{nm(r, lang)}</span>}{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}{vol && (r.v || 0) > 0 && <small className="mut" dir="ltr">{lang === 'ar' ? 'الحجم ' : 'Vol '}{r.v.toLocaleString('en-US')}</small>}</div>
-    <div className="p">{r.noData ? <b>—<small> {lang === 'ar' ? 'لا بيانات' : 'no data'}</small></b> : <b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b>}{r.nt !== 1 && !r.noData && r.hp !== 0 && <Pill n={r.ch} />}{r.nt === 1 && !r.noData && r.lastDate && <small className="mut">{lang === 'ar' ? 'آخر تداول ' : 'last traded '}{new Date(r.lastDate + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}</small>}{r.src === 'live' && <small className="up">● LIVE</small>}</div></div>
+    <div className="p">{r.noData ? <b>—<small> {lang === 'ar' ? 'لا بيانات' : 'no data'}</small></b> : <b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b>}{PCT_READY && r.nt !== 1 && !r.noData && r.hp !== 0 && <Pill n={r.ch} />}{r.nt === 1 && !r.noData && r.lastDate && <small className="mut">{lang === 'ar' ? 'آخر تداول ' : 'last traded '}{new Date(r.lastDate + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}</small>}{r.src === 'live' && <small className="up">● LIVE</small>}</div></div>
 }
 type RIdx = { symbol: string; nameAr: string; value: number; change: number; changePercent: number }
 const useIdx = (d: Data): RIdx[] => { const [x, setX] = useState<RIdx[] | null>(null); useEffect(() => { if (d.indices && d.indices.length) return; fetch('data/relay/overview.json').then(r => r.ok ? r.json() : null).then(o => setX(o?.data?.indices || null)).catch(() => {}) }, []); return d.indices && d.indices.length ? d.indices.map(i => ({ symbol: i.t, nameAr: i.name, value: i.p, change: 0, changePercent: i.ch })) : x && x.length ? x : d.indices.map(i => ({ symbol: i.t, nameAr: i.name, value: i.p, change: 0, changePercent: i.ch })) }
@@ -346,7 +351,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
     <Sec title={h.pulse} action={t.sectors} onAction={() => go('market', 'sectors')} />
     <div className="card"><div className="lbl nb"><span className="mut">{t.breadth}</span><b dir="ltr">{big(turn)} {t.egp}</b></div>
       <div className="bar"><i style={{ flex: up, background: 'var(--up)' }} /><i style={{ flex: fl, background: '#94a3b8' }} /><i style={{ flex: dn, background: 'var(--dn)' }} /></div>
-      <div className="trio"><span className="up">{t.up} {up}</span><span className="mut">{t.flat} {fl}</span><span className="dn">{t.down} {dn}</span></div>
+      <div className="trio"><span className="up">{t.up} {PCT_READY ? up : '—'}</span><span className="mut">{t.flat} {PCT_READY ? fl : '—'}</span><span className="dn">{t.down} {PCT_READY ? dn : '—'}</span></div>
       <p className="note" style={{ margin: '6px 0 0' }}>{lang === 'ar' ? `من إجمالي ${uni.length} سهم` : `of ${uni.length} stocks`}</p></div>
     {su && su.length > 0 && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{su.filter(b => by0[b.symbol]).slice(0, 5).map(b => { const r = by0[b.symbol]; return <div className="row" key={b.symbol} onClick={() => open(r)}><div className="n"><b>{b.symbol}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{b.grade || ''}</b>{b.entryLow != null && <small className="mut" dir="ltr">{fmt(b.entryLow)} - {fmt(b.entryHigh || 0)}</small>}</div></div> })}</div></>}
     {su === null && scan && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{scan.picks.filter(p => by0[p.t]).slice(0, 5).map(p => { const r = by0[p.t]; return <div className="row" key={p.t} onClick={() => open(r)}><div className="n"><b>{p.t}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{p.score}<small>/100</small></b><small className="mut" dir="ltr">{fmt(p.entryLo)} - {fmt(p.entryHi)}</small></div></div> })}</div><p className="note px">{t.scoreNote}</p></>}
