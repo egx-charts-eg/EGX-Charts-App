@@ -679,6 +679,47 @@ for (const [t, c] of Object.entries(prev.close || {})) {
 prev.closeOffSession = closeOffSession;
 console.log(`boards: close map set from the session's own print on ${closeFromPrint} traded rows, from the exchange read on ${closeFromRead} and from the newest series bar on ${closeFromBar}; ${closeOffSession.length} traded rows are on another session's close` + (closeOffSession.length ? ': ' + closeOffSession.slice(0, 12).join(' | ') : ''));
 
+// ---- Instrument class, on every row, from the data.
+// Main's rule (2026-12-10): our universe is every tradable instrument, so a row says what it is instead of the app
+// carrying a hard-coded list. A class is only ever set from evidence, and a row nothing establishes is 'other'. A
+// missing class never falls back to 'share': that silent default is exactly how a subscription certificate would end
+// up counted as a share. This step changes no rendered number; the app reads the field in a later change.
+const OTCNAMES = (() => {
+ try {
+  const o = JSON.parse(fs.readFileSync(new URL('./egx-otc.json', import.meta.url), 'utf8'));
+  // names is a list of rows, and a row without a ticker (the exchange prints a name we have not mapped) cannot mark one.
+  return new Set((Array.isArray(o && o.names) ? o.names : []).map((x) => x && x.t).filter(Boolean));
+ } catch { return new Set() }
+})();
+const UNIVROW = (() => {
+ try {
+  const u = JSON.parse(fs.readFileSync(new URL('./universe.json', import.meta.url), 'utf8'));
+  return new Map((Array.isArray(u) ? u : []).map((x) => [x.id, x]));
+ } catch { return new Map() }
+})();
+const isIndexRow = (u) => !!u && (/مؤشر/.test(u.secAr || '') || /indices/i.test(u.secEn || ''));
+const isFundRow = (u) => !!u && (/صندوق|صناديق/.test(u.secAr || '') || /fund|etf/i.test(String(u.en || '') + ' ' + String(u.secEn || '')));
+const isRightsRow = (u) => !!u && (/rights|subscription|اكتتاب/i.test(String(u.en || '') + ' ' + String(u.ar || '')));
+const rowName = (r) => String(r.en || '') + ' ' + String(r.ar || '');
+const classOf = (r) => {
+ if (OTCNAMES.has(r.t)) return 'otc';
+ // A subscription-rights line the exchange prints is a certificate whatever our universe holds, because the line is the
+ // instrument: it is priced by the exchange print alone and it leaves the page when the exchange stops printing it.
+ if (/rights issue|subscription rights|اكتتاب/i.test(rowName(r))) return 'cert';
+ if (r.board === 'sme') return 'nilex';
+ if (r.board === 'main') return 'share';
+ const u = UNIVROW.get(r.t);
+ if (!u) return 'other';
+ if (isRightsRow(u)) return 'cert';
+ if (isFundRow(u)) return 'etf';
+ if (isIndexRow(u)) return 'other';
+ return 'share';
+};
+const classCount = {};
+for (const r of market.rows) { r.cls = classOf(r); classCount[r.cls] = (classCount[r.cls] || 0) + 1 }
+console.log('boards: instrument class on ' + market.rows.length + ' rows: ' + Object.entries(classCount).map(([k, v]) => k + ' ' + v).join(', '));
+market.cls = { field: 'cls', values: { share: 'an ordinary share on the main market', nilex: 'an SME share on NILEX', etf: 'an exchange-traded fund', cert: 'a subscription-rights certificate', otc: 'an OTC line', other: 'anything unclassified: shown, no percent, never counted as a share' }, rule: 'From the data, never defaulted: the OTC book, then the exchange board the row was read on, then our own universe row (a rights line, a fund, an index, or a listed security). A row nothing establishes is other, never share.' };
+
 wr('market.json', market);
 // The file is read by the app, by the gate and by the cross-check, and they do not want the same field. A reader who
 // takes prev for a close sees a stale number and calls a correct percent broken, so the file says what it holds.
