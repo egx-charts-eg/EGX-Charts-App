@@ -48,6 +48,10 @@ const ALIAS = {
   'union pharmacist': 'UPMS',
   'fitness prime': 'FTNS',
   'heibco for commercial': 'HBCO',
+  // Confirmed on the ISIN in tools/isins.json, not on the name: the exchange prints a different spelling for each.
+  'el wadi for international': 'ELWA',      // El Wadi For International and Investement Development = EGS70R91C016
+  'egypt for poultry': 'EPCO',              // Egypt for Poultry = EGS02211C018
+  'mansourah poultry': 'MPCO',              // Mansourah Poultry = EGS02091C014
   'golden textiles & clothes wool': 'GTWL',
   'delta sugar': 'SUGR',
   'tanmiya for real estate investment': 'TANM',
