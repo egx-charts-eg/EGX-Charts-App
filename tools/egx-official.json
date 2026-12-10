@@ -1,6 +1,6 @@
 {
  "session": "2026-12-10",
- "fetchedAt": "2026-12-10T11:26:14Z",
+ "fetchedAt": "2026-12-10T11:51:17Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -18,23 +18,23 @@
  "main": {
   "gainers": [
    {
+    "t": "AMII",
+    "name": "Arabian Metal Industries And Industrial Investments",
+    "pc": 8.79,
+    "close": 9.48,
+    "chg": 7.85
+   },
+   {
     "untracked": true,
     "name": "Egypt for Poultry",
-    "close": 8.74,
-    "chg": 6.2
+    "close": 8.83,
+    "chg": 7.29
    },
    {
     "untracked": true,
     "name": "Mansourah Poultry",
     "close": 2.23,
     "chg": 6.19
-   },
-   {
-    "t": "SPMD",
-    "name": "Speed Medical",
-    "pc": 0.312,
-    "close": 0.331,
-    "chg": 6.09
    },
    {
     "t": "GIHD",
@@ -44,11 +44,11 @@
     "chg": 5.65
    },
    {
-    "t": "MTIE",
-    "name": "MM Group For Industry And International Trade",
-    "pc": 6.48,
-    "close": 6.83,
-    "chg": 5.4
+    "t": "IDRE",
+    "name": "Ismailia Development and Real Estate Co",
+    "pc": 39.23,
+    "close": 41.34,
+    "chg": 5.38
    }
   ],
   "losers": [
@@ -59,17 +59,24 @@
     "chg": -4.67
    },
    {
-    "untracked": true,
-    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 26.46,
-    "chg": -2.47
-   },
-   {
     "t": "ISPH",
     "name": "Ibnsina Pharma",
     "pc": 10.26,
-    "close": 10.02,
-    "chg": -2.34
+    "close": 9.9,
+    "chg": -3.51
+   },
+   {
+    "untracked": true,
+    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+    "close": 26.45,
+    "chg": -2.51
+   },
+   {
+    "t": "INFI",
+    "name": "Ismailia National Food Industries",
+    "pc": 146.9,
+    "close": 143.43,
+    "chg": -2.36
    },
    {
     "t": "MMAT",
@@ -77,13 +84,6 @@
     "pc": 4.92,
     "close": 4.81,
     "chg": -2.24
-   },
-   {
-    "t": "ARCC",
-    "name": "Arabian Cement Company",
-    "pc": 64.5,
-    "close": 63.17,
-    "chg": -2.06
    }
   ]
  },
@@ -103,17 +103,17 @@
    "chg": 0
   },
   {
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.34,
+   "close": 0.336,
+   "chg": -1.18
+  },
+  {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.203,
    "close": 0.203,
-   "chg": 0
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 81.18,
-   "close": 81.18,
    "chg": 0
   },
   {
@@ -137,25 +137,18 @@
    "chg": 0
   },
   {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.34,
-   "close": 0.337,
-   "chg": -0.88
-  },
-  {
-   "t": "VERT",
-   "name": "Vertika for Industry & Trade",
-   "pc": 3.14,
-   "close": 2.95,
-   "chg": -6.05
-  },
-  {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.48,
    "close": 10.38,
    "chg": -0.95
+  },
+  {
+   "t": "VERT",
+   "name": "Vertika for Industry & Trade",
+   "pc": 3.14,
+   "close": 2.97,
+   "chg": -5.41
   },
   {
    "t": "UPMS",
@@ -165,18 +158,25 @@
    "chg": 0
   },
   {
-   "t": "FTNS",
-   "name": "Fitness Prime",
-   "pc": 0.876,
-   "close": 0.846,
-   "chg": -3.42
-  },
-  {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 9.13,
-   "close": 9.18,
-   "chg": 0.55
+   "close": 9.2,
+   "chg": 0.77
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 81.18,
+   "close": 81.18,
+   "chg": 0
+  },
+  {
+   "t": "FTNS",
+   "name": "Fitness Prime",
+   "pc": 0.876,
+   "close": 0.847,
+   "chg": -3.31
   }
  ],
  "pending": [
@@ -184,8 +184,8 @@
    "name": "Egypt for Poultry",
    "board": "main",
    "pc": 8.23,
-   "close": 8.74,
-   "chg": 6.2,
+   "close": 8.83,
+   "chg": 7.29,
    "reason": "no ticker: its P.C. 8.230 matches no ticker in our previous-close map"
   },
   {
@@ -208,8 +208,8 @@
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 27.13,
-   "close": 26.46,
-   "chg": -2.47,
+   "close": 26.45,
+   "chg": -2.51,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
