@@ -108,6 +108,8 @@ jobs:
         timeout-minutes: 3
         continue-on-error: true
         run: node tools/swing.mjs
+      - name: Names from universe.json
+        run: node tools/names.mjs
       - run: npm run build
         env:
           VITE_API_BASE: ${{ vars.VITE_API_BASE }}
