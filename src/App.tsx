@@ -239,7 +239,7 @@ let NO_PCT: Set<string> = new Set()
 let PCT_READY = false
 function RowItem({ r, lang, open, fav, toggle, vol }: { r: Row; lang: string; open: (r: Row) => void; fav?: boolean; toggle?: () => void; vol?: boolean }) {
   // A board row whose ticker we do not carry: the exchange's printed name, its price and its percent, no link, no badge.
-  if (r.untracked) return <div className="row"><div className="n"><b>{r.en || r.ar}</b>{r.cert && <em className="catag">{r.lab === 'rights' ? (lang === 'ar' ? 'حق اكتتاب' : 'Rights') : r.lab === 'cert' ? (lang === 'ar' ? 'شهادة' : 'Certificate') : (lang === 'ar' ? 'غير مصنّف' : 'Unclassified')}</em>}</div><div className="p"><b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b><Pill n={PCT_READY ? r.ch : null} /></div></div>
+  if (r.untracked) return <div className="row"><div className="n"><b>{r.en || r.ar}</b>{(r as any).cert && <em className="catag">{(r as any).lab === 'rights' ? (lang === 'ar' ? 'حق اكتتاب' : 'Rights') : (r as any).lab === 'cert' ? (lang === 'ar' ? 'شهادة' : 'Certificate') : (lang === 'ar' ? 'غير مصنّف' : 'Unclassified')}</em>}</div><div className="p"><b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b><Pill n={PCT_READY ? r.ch : null} /></div></div>
   const isin = isinLike(r.t)
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
