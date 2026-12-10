@@ -216,8 +216,8 @@
   "secAr": "سياحة وترفيه",
   "secEn": "Travel & Leisure",
   "daily": true,
-  "isin": "EGS65071C010.CA",
-  "isinSrc": "price"
+  "isin": "EGS70342C018",
+  "isinSrc": "exchange CompanyDetails, 2026-12-10"
  },
  {
   "id": "CANA",
@@ -528,8 +528,8 @@
   "secAr": "اتصالات و اعلام و تكنولوجيا المعلومات",
   "secEn": "Telecom, Media & IT",
   "daily": true,
-  "isin": "EGSA.CA",
-  "isinSrc": "self"
+  "isin": "EGS48022C015",
+  "isinSrc": "exchange CompanyDetails, 2026-12-10"
  },
  {
   "id": "MOIL",
@@ -932,8 +932,8 @@
   "secAr": "سياحة وترفيه",
   "secEn": "Travel & Leisure",
   "daily": true,
-  "isin": "EGS33321C018.CA",
-  "isinSrc": "price"
+  "isin": "EGS70H02C014",
+  "isinSrc": "exchange CompanyDetails, 2026-12-10"
  },
  {
   "id": "DOMT",
@@ -1602,8 +1602,8 @@
   "secAr": "خدمات مالية غير مصرفية",
   "secEn": "Non-bank Financial Services",
   "daily": true,
-  "isin": "EGS65091C018.CA",
-  "isinSrc": "price"
+  "isin": "EGS63031C016",
+  "isinSrc": "exchange CompanyDetails, 2026-12-10"
  },
  {
   "id": "AALR",
@@ -1804,8 +1804,8 @@
   "secAr": "عقارات",
   "secEn": "Real Estate",
   "daily": true,
-  "isin": "EGS65071C010.CA",
-  "isinSrc": "price"
+  "isin": "EGS21531C016",
+  "isinSrc": "exchange CompanyDetails, 2026-12-10"
  },
  {
   "id": "MEGM",
@@ -2207,8 +2207,8 @@
   "secAr": "خدمات و منتجات صناعية وسيارات",
   "secEn": "Industrial Goods, Services & Autos",
   "daily": true,
-  "isin": "EGS512O1C012.CA",
-  "isinSrc": "price"
+  "isin": "EGS550K1C019",
+  "isinSrc": "exchange CompanyDetails, 2026-12-10"
  },
  {
   "id": "MMAT",
@@ -2302,8 +2302,8 @@
  },
  {
   "id": "AMPI",
-  "ar": "المؤشر",
-  "en": "AL Moasher Pay for Electronic Payment and Collection (S.A.E)",
+  "ar": "Novida for Investment and Technology",
+  "en": "Novida for Investment and Technology",
   "secAr": "اتصالات و اعلام و تكنولوجيا المعلومات",
   "secEn": "Telecom, Media & IT",
   "daily": true,
@@ -2337,8 +2337,8 @@
   "secAr": "مواد البناء",
   "secEn": "Building Materials",
   "daily": true,
-  "isin": "EGS73541C012.CA",
-  "isinSrc": "price"
+  "isin": "EGS3C4P1C011",
+  "isinSrc": "exchange CompanyDetails, 2026-12-10"
  },
  {
   "id": "DGTZ",
