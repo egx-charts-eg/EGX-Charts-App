@@ -1,6 +1,6 @@
 {
  "session": "2026-12-10",
- "fetchedAt": "2026-12-10T12:56:20Z",
+ "fetchedAt": "2026-12-10T13:54:29Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -12,31 +12,24 @@
   "main": 10,
   "gainers": 5,
   "losers": 5,
-  "sme": 13,
+  "sme": 12,
   "untracked": 2
  },
  "main": {
   "gainers": [
    {
-    "t": "AMII",
-    "name": "Arabian Metal Industries And Industrial Investments",
-    "pc": 8.79,
-    "close": 9.4,
-    "chg": 6.94
-   },
-   {
     "t": "GIHD",
     "name": "Gharbia Islamic Housing Development",
     "pc": 49.22,
-    "close": 52.5,
-    "chg": 6.66
+    "close": 54.45,
+    "chg": 10.63
    },
    {
-    "t": "MTIE",
-    "name": "MM Group For Industry And International Trade",
-    "pc": 6.48,
-    "close": 6.88,
-    "chg": 6.17
+    "t": "AMII",
+    "name": "Arabian Metal Industries And Industrial Investments",
+    "pc": 8.79,
+    "close": 9.34,
+    "chg": 6.26
    },
    {
     "t": "EPCO",
@@ -46,11 +39,18 @@
     "chg": 6.08
    },
    {
-    "t": "MPCO",
-    "name": "Mansourah Poultry",
-    "pc": 2.1,
-    "close": 2.22,
-    "chg": 5.71
+    "t": "MTIE",
+    "name": "MM Group For Industry And International Trade",
+    "pc": 6.48,
+    "close": 6.84,
+    "chg": 5.56
+   },
+   {
+    "t": "GOUR",
+    "name": "Gourmet Egypt.Com Foods",
+    "pc": 13.23,
+    "close": 13.96,
+    "chg": 5.52
    }
   ],
   "losers": [
@@ -85,8 +85,8 @@
     "t": "INFI",
     "name": "Ismailia National Food Industries",
     "pc": 146.9,
-    "close": 142.09,
-    "chg": -3.27
+    "close": 141.82,
+    "chg": -3.46
    }
   ]
  },
@@ -106,18 +106,18 @@
    "chg": 0.79
   },
   {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.34,
-   "close": 0.333,
-   "chg": -2.06
-  },
-  {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.203,
    "close": 0.205,
    "chg": 0.99
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 81.18,
+   "close": 79.39,
+   "chg": -2.2
   },
   {
    "untracked": true,
@@ -140,11 +140,11 @@
    "chg": 0
   },
   {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.48,
-   "close": 10.59,
-   "chg": 1.05
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.34,
+   "close": 0.333,
+   "chg": -2.06
   },
   {
    "t": "VERT",
@@ -154,25 +154,18 @@
    "chg": -3.82
   },
   {
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.48,
+   "close": 10.59,
+   "chg": 1.05
+  },
+  {
    "t": "UPMS",
    "name": "Union Pharmacist Company For Medical Services and Investment",
    "pc": 9.05,
    "close": 9.05,
    "chg": 0
-  },
-  {
-   "t": "HBCO",
-   "name": "Heibco for commercial investments & real estate development",
-   "pc": 9.13,
-   "close": 9.26,
-   "chg": 1.42
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 81.18,
-   "close": 79.39,
-   "chg": -2.2
   },
   {
    "t": "FTNS",
