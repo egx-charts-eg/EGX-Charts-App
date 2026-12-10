@@ -497,6 +497,7 @@ const fmt = (o) => `${o.t} ${o.chg.toFixed(3)}`;
 // board list matches the exchange's board instead of dropping a row the exchange prints. Main, 2026-12-10 17:56.
 const cert = (o) => ({ untracked: true, name: String(o.name), close: Number(o.close) || 0, chg: Number(o.chg) || 0 });
 const fmtAny = (o) => (o.t ? fmt(o) : cert(o));
+const fmtLog = (e) => (typeof e === 'string' ? e : `${e.name} ${e.chg}`);
 const detail = (o) => { const row = byT.get(o.t); return { t: o.t, ch: row && typeof row.ch === 'number' ? row.ch : null, p: row ? row.p : o.close, pc: o.pc, boardClose: o.close, boardCh: o.chg, board: o.board, src: 'egx' }; };
 const byDesc = (a, b) => b.chg - a.chg;
 const byAsc = (a, b) => a.chg - b.chg;
@@ -712,12 +713,21 @@ const check = (list, label, expected) => {
  }
  }
 };
-check(mainUp, 'main gainers', mainUp);
-check(mainDown, 'main losers', mainDown);
-check(smeUp, 'sme gainers', smeUp);
-check(smeDown, 'sme losers', smeDown);
+// A certificate is printed on the board but is not a share and has no row of ours, so the share gate would fail it on a
+// missing ticker. It is checked on its own terms instead: a printed name, a numeric close and a numeric percent, and it is
+// kept out of the share order and duplicate checks. Main, 2026-12-10 18:00.
+const isCert = (o) => !o.t && !!o.name;
+const sharesOnly = (list) => list.filter((o) => !isCert(o));
+check(sharesOnly(mainUp), 'main gainers', sharesOnly(mainUp));
+check(sharesOnly(mainDown), 'main losers', sharesOnly(mainDown));
+check(sharesOnly(smeUp), 'sme gainers', sharesOnly(smeUp));
+check(sharesOnly(smeDown), 'sme losers', sharesOnly(smeDown));
+for (const o of [...mainUp, ...mainDown, ...smeUp, ...smeDown].filter(isCert)) {
+ if (!Number.isFinite(o.close) || !Number.isFinite(o.chg) || !String(o.name).trim()) errs.push(`certificate without a printed name, close and percent: ${o.name || '(no name)'}`);
+ if (o.close <= 0) errs.push(`certificate ${o.name} has no price`);
+}
 
-const allListed = [...mainUp, ...mainDown, ...smeUp, ...smeDown].map((o) => o.t);
+const allListed = [...mainUp, ...mainDown, ...smeUp, ...smeDown].filter((o) => !isCert(o)).map((o) => o.t);
 if (new Set(allListed).size !== allListed.length) errs.push('a name appears in two lists');
 
 console.log(`boards: ${noTrade} rows did not trade today and carry no percent` + (noPrint ? ` (${noPrint} of them were in the traded set but have no print dated ${session})` : ''));
@@ -725,11 +735,11 @@ if (barFix.length) console.log('boards: previous-session bar set to the exchange
 if (barSkip.length) console.log('boards: bar left alone, gap too wide to be rounding: ' + barSkip.join('; '));
 if (!STALE) {
 console.log(`boards: session ${session}, file fetched ${off.fetchedAt}, ${applied} names applied (main ${prev.egxOfficial.mainNames}, sme ${prev.egxOfficial.smeNames})`);
-console.log(`boards: main gainers ${prev.boards.main.gainers.join(' | ')}`);
+console.log(`boards: main gainers ${prev.boards.main.gainers.map(fmtLog).join(' | ')}`);
 }
-if (!STALE) console.log(`boards: main losers ${prev.boards.main.losers.join(' | ')}`);
-if (!STALE) console.log(`boards: sme gainers ${prev.boards.sme.gainers.join(' | ')}`);
-if (!STALE) console.log(`boards: sme losers ${prev.boards.sme.losers.join(' | ')}`);
+if (!STALE) console.log(`boards: main losers ${prev.boards.main.losers.map(fmtLog).join(' | ')}`);
+if (!STALE) console.log(`boards: sme gainers ${prev.boards.sme.gainers.map(fmtLog).join(' | ')}`);
+if (!STALE) console.log(`boards: sme losers ${prev.boards.sme.losers.map(fmtLog).join(' | ')}`);
 if (missing.length) console.log('boards: on the board but not in our universe: ' + missing.join(','));
 if (closesSourced.length) console.log('boards: previous close taken from the exchange CompanyDetails read: ' + closesSourced.join('; '));
 if (changed.length) console.log('boards: changed from our own series: ' + changed.slice(0, 40).join('; '));
