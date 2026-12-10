@@ -1,0 +1,345 @@
+{
+ "generatedAt": "2026-12-10T13:25Z",
+ "source": "egx.news",
+ "method": "sitemap slug + printed ISIN must equal tools/isins.json ISIN",
+ "counts": {
+  "verified": 38,
+  "denylist": 3,
+  "unresolved": 20
+ },
+ "verified": {
+  "AIFI": {
+   "slug": "atlas-for-investment-food-industries",
+   "pageIsin": "EGS071L1C018",
+   "ourIsin": "EGS071L1C018",
+   "name": "Atlas for Investment & Food Industries SAE"
+  },
+  "INEG": {
+   "slug": "integrated-engineering",
+   "pageIsin": "EGS3E3B1C014",
+   "ourIsin": "EGS3E3B1C014",
+   "name": "Integrated Engineering Group S.A.E"
+  },
+  "VERT": {
+   "slug": "vertika-for-industry-trade",
+   "pageIsin": "EGS74801C019",
+   "ourIsin": "EGS74801C019",
+   "name": "Vertika for Industry & Trade"
+  },
+  "RKAZ": {
+   "slug": "rekaz-financial",
+   "pageIsin": "EGS521T1C016",
+   "ourIsin": "EGS521T1C016",
+   "name": "REKAZ Financial Holding"
+  },
+  "SUCE": {
+   "slug": "suez-cement",
+   "pageIsin": "EGS3C181C012",
+   "ourIsin": "EGS3C181C012",
+   "name": "Suez Cement Co."
+  },
+  "FTNS": {
+   "slug": "fitness-prime",
+   "pageIsin": "EGS774M1C017",
+   "ourIsin": "EGS774M1C017",
+   "name": "Fitness Prime"
+  },
+  "TORA": {
+   "slug": "tourah-cement",
+   "pageIsin": "EGS3C311C015",
+   "ourIsin": "EGS3C311C015",
+   "name": "Tourah Cement Co"
+  },
+  "BIGP": {
+   "slug": "elbarbary-investment",
+   "pageIsin": "EGS551D1C017",
+   "ourIsin": "EGS551D1C017",
+   "name": "ElBarbary Investment Group"
+  },
+  "GTHE": {
+   "slug": "global-telecom",
+   "pageIsin": "EGS74081C018",
+   "ourIsin": "EGS74081C018",
+   "name": "Global Telecom Holding S.A.E."
+  },
+  "UTOP": {
+   "slug": "utopia-real-estate-investment-tourism",
+   "pageIsin": "EGS655Y1C017",
+   "ourIsin": "EGS655Y1C017",
+   "name": "Utopia Real Estate Investment & Tourism SAE"
+  },
+  "IRAX": {
+   "slug": "el-ezz-aldekhela-steel-alexandria",
+   "pageIsin": "EGS3D041C017",
+   "ourIsin": "EGS3D041C017",
+   "name": "El Ezz Aldekhela Steel-Alexandria"
+  },
+  "WATP": {
+   "slug": "modern-co-for-water-proofing",
+   "pageIsin": "EGS3J041C011",
+   "ourIsin": "EGS3J041C011",
+   "name": "Modern Co. for Water Proofing"
+  },
+  "SNFI": {
+   "slug": "souhag-national-food-industries",
+   "pageIsin": "EGS30301C013",
+   "ourIsin": "EGS30301C013",
+   "name": "Souhag National Food Industries"
+  },
+  "ALEX": {
+   "slug": "alexandria-cement",
+   "pageIsin": "EGS3H051C012",
+   "ourIsin": "EGS3H051C012",
+   "name": "Alexandria Cement Co."
+  },
+  "DCRC": {
+   "slug": "delta-construction-rebuilding",
+   "pageIsin": "EGS21451C017",
+   "ourIsin": "EGS21451C017",
+   "name": "Delta Construction & Rebuilding Co."
+  },
+  "APPC": {
+   "slug": "advanced-pharmaceutical-packaging",
+   "pageIsin": "EGS38461C017",
+   "ourIsin": "EGS38461C017",
+   "name": "Advanced Pharmaceutical Packaging Co."
+  },
+  "PACH": {
+   "slug": "paints-chemical-industries",
+   "pageIsin": "EGS38311C014",
+   "ourIsin": "EGS38311C014",
+   "name": "Paints & Chemical Industries Co."
+  },
+  "EITP": {
+   "slug": "egyptian-international-tourism-projects",
+   "pageIsin": "EGS70011C019",
+   "ourIsin": "EGS70011C019",
+   "name": "Egyptian International Tourism Projects"
+  },
+  "BIDI": {
+   "slug": "el-badr-investment-and-development-bid",
+   "pageIsin": "EGS3A2Z1C015",
+   "ourIsin": "EGS3A2Z1C015",
+   "name": "El Badr Investment and Development - BID"
+  },
+  "NMIN": {
+   "slug": "el-nasr-mining-co-egp10",
+   "pageIsin": "EGS14041C015",
+   "ourIsin": "EGS14041C015",
+   "name": "El Nasr Mining Co Egp10"
+  },
+  "OCAP": {
+   "slug": "og-capital-for-investments-spac",
+   "pageIsin": "EGS699Z1C014",
+   "ourIsin": "EGS699Z1C014",
+   "name": "OG Capital For Investments SPAC"
+  },
+  "ANCC": {
+   "slug": "alnahda-industrial",
+   "pageIsin": "EGS3C6P1C019",
+   "ourIsin": "EGS3C6P1C019",
+   "name": "ALNAHDA Industrial Co."
+  },
+  "EFAC": {
+   "slug": "egyptian-ferro-all-egp10",
+   "pageIsin": "EGS3D0A1C010",
+   "ourIsin": "EGS3D0A1C010",
+   "name": "Egyptian Ferro All Egp10"
+  },
+  "EEP": {
+   "slug": "egypt-education-platform-eep",
+   "pageIsin": "EGS72FL1C016",
+   "ourIsin": "EGS72FL1C016",
+   "name": "Egypt Education Platform - EEP"
+  },
+  "MISR": {
+   "slug": "misr-intercontinental-for-granite-marble",
+   "pageIsin": "EGS3C4P1C011",
+   "ourIsin": "EGS3C4P1C011",
+   "name": "MISR Intercontinental for Granite & Marble"
+  },
+  "ELAB": {
+   "slug": "the-egyptian-linear-alkyl-benzene-co-elab",
+   "pageIsin": "EGS3E1Z2C016",
+   "ourIsin": "EGS3E1Z2C016",
+   "name": "Egyptian Linear Alkyl Benzene Company"
+  },
+  "SMPP": {
+   "slug": "modern-shorouk-printing-packaging",
+   "pageIsin": "EGS3A0A1C016",
+   "ourIsin": "EGS3A0A1C016",
+   "name": "Modern Shorouk Printing & Packaging"
+  },
+  "SINA": {
+   "slug": "sinai-manganese",
+   "pageIsin": "EGS103V1C018",
+   "ourIsin": "EGS103V1C018",
+   "name": "Sinai Manganese Company"
+  },
+  "ACFR": {
+   "slug": "alexandria-company-for-refractories",
+   "pageIsin": "EGS3E2F1C011",
+   "ourIsin": "EGS3E2F1C011",
+   "name": "Alexandria Company For Refractories"
+  },
+  "KNGC": {
+   "slug": "el-nasr-glass-and-crystal",
+   "pageIsin": "EGS3C6Q1C018",
+   "ourIsin": "EGS3C6Q1C018",
+   "name": "EL- Nasr Glass And Crystal"
+  },
+  "EGWA": {
+   "slug": "general-warehouses-of",
+   "pageIsin": "EGS42091C016",
+   "ourIsin": "EGS42091C016",
+   "name": "General Warehouses of Egypt"
+  },
+  "PMSC": {
+   "slug": "petroleum-marine-services-co-pms",
+   "pageIsin": "EGS3J7D2C015",
+   "ourIsin": "EGS3J7D2C015",
+   "name": "Petroleum Marine Services Company"
+  },
+  "NBKE": {
+   "slug": "national-bank-of-kuwait",
+   "pageIsin": "EGS60171C013",
+   "ourIsin": "EGS60171C013",
+   "name": "National Bank of Kuwait - Egypt"
+  },
+  "GEOS": {
+   "slug": "geos-for-trading-and-contracting",
+   "pageIsin": "EGS51LQ1C018",
+   "ourIsin": "EGS51LQ1C018",
+   "name": "Geos for trading and contracting"
+  },
+  "YAYT": {
+   "slug": "spring-transportation-needs-manufacturing",
+   "pageIsin": "EGS3E7F1C016",
+   "ourIsin": "EGS3E7F1C016",
+   "name": "Spring & Transportation Needs Manufacturing Co."
+  },
+  "EGOTH": {
+   "slug": "el-masreyah-touris-egp100",
+   "pageIsin": "EGS70311C013",
+   "ourIsin": "EGS70311C013",
+   "name": "El Masreyah Touris Egp100"
+  },
+  "HDST": {
+   "slug": "hedgestone-investment",
+   "pageIsin": "EGS751G1C012",
+   "ourIsin": "EGS751G1C012",
+   "name": "HEDGESTONE INVESTMENT"
+  },
+  "NCGC": {
+   "slug": "nile-cotton-ginning",
+   "pageIsin": "EGS32131C012",
+   "ourIsin": "EGS32131C012",
+   "name": "Nile Cotton Ginning"
+  }
+ },
+ "denylist": {
+  "AIH": {
+   "slug": "taqa-arabia",
+   "pageIsin": "EGS490S1C014",
+   "ourIsin": "EGS21351C019",
+   "pageTitle": "TAQA Arabia (TAQA) Stock Price — Egyptian Exchange | EGX.news",
+   "reason": "name-token match resolved to a different company; printed ISIN does not equal ours"
+  },
+  "NAMI": {
+   "slug": "arab-co-for-asset-management-development",
+   "pageIsin": "EGS72AQ1C016",
+   "ourIsin": "EGS73M81C012",
+   "pageTitle": "Arab Co. for Asset Management &amp; Development (ACAMD) Stock Price — ",
+   "reason": "name-token match resolved to a different company; printed ISIN does not equal ours"
+  },
+  "RMTV": {
+   "slug": "rowad-tourism-al-rowad",
+   "pageIsin": "EGS70281C018",
+   "ourIsin": "EGS70131C015",
+   "pageTitle": "Rowad Tourism (Al Rowad) Co (ROTO) Stock Price — Egyptian Exchange | E",
+   "reason": "name-token match resolved to a different company; printed ISIN does not equal ours"
+  }
+ },
+ "unresolved": {
+  "ADRI": {
+   "name": "Arab Development & Real Estate Investment",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "HBCO": {
+   "name": "Heibco for Commercial Investments & Real Estate Development",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "LKGP": {
+   "name": "The Holding Company for Financial Investment - The Lakah Group",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "AMPI": {
+   "name": "AL Moasher Pay for Electronic Payment and Collection (S.A.E)",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "IBCT": {
+   "name": "International Business Corp. for Trading & Agencies",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "FNAR": {
+   "name": "Al Fanar Contracting Construction Trade Import & Export Co.",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "FIRE": {
+   "name": "First Investment & Real Estate Development",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "UPMS": {
+   "name": "Union Pharmacist Company For Medical Services And Investment",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "ALXD": {
+   "name": "Alexandria For Investment and Urban Development",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "TOUR": {
+   "name": "Tourism Urbanization",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "NBCC": {
+   "name": "ALNASR For Building And Construction Company",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "MMHC": {
+   "name": "El Mamoura Company For Construction & Tourism Development",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "CID": {
+   "name": "Chemical Development Industries (CID)",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "SPRK": {
+   "name": "Spark For Acquisition - SPAC",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "GROV": {
+   "name": "Grova Special Purpose Acquisition Company",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "APPF": {
+   "name": "Alamal Alsharif for Plastics",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "ENPI": {
+   "name": "Engineering for the Petroleum and Process Industries",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "SIEG": {
+   "name": "Egyptian Company for Pipes and Cement Products -Siegwart",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "MITR": {
+   "name": "Misr Travel&Touris Egp6",
+   "reason": "no egx.news stock page found in sitemap"
+  },
+  "NFCI": {
+   "name": "ELNASR Co For Fertilizers And Chemical Industries",
+   "reason": "no egx.news stock page found in sitemap"
+  }
+ }
+}
