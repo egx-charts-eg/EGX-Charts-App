@@ -1,0 +1,137 @@
+name: Refresh data and deploy
+on:
+  schedule:
+    - cron: '17,47 7-12 * * 0-4'   # in-session refresh (Sun-Thu, UTC window covers the Cairo session in winter and summer time)
+    - cron: '25 13 * * 0-4'        # after the close
+    - cron: '40 16 * * 0-4'   # evening re-run so Opportunities picks up the day's verified close
+  workflow_dispatch:
+  push:
+    branches: [main]
+    # A data commit is not a code change. The app reads the committed data files at runtime, so a commit that only
+    # touches the data must not rebuild the bundle: it would queue a full pipeline behind a read for no reason.
+    paths-ignore:
+      - 'public/data/**'
+      - 'tools/egx-official.json'
+      - 'tools/settled-basis.json'
+      - 'tools/settled-basis.*.json'
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment2.outputs.page_url || steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Fetch prices and relay snapshot
+        run: |
+          node tools/fetch-market.mjs
+          node tools/fetch-worker-market.mjs
+          node tools/fetch-relay.mjs
+      - name: Daily and 15m history (free chart feed)
+        timeout-minutes: 8
+        run: node tools/fetch-history.mjs
+      - name: Finalise the session bar (two identical reads of the delayed feed)
+        if: github.event.schedule != '17,47 7-12 * * 0-4'
+        timeout-minutes: 14
+        continue-on-error: true
+        run: node tools/settle.mjs
+      - name: Settle the session bar to the exchange close
+        continue-on-error: true
+        run: node tools/settle-official.mjs
+      - name: Previous close and corporate-action basis
+        run: node tools/movers.mjs basis
+      - name: Source agreement (two independent sources on the same basis)
+        continue-on-error: true
+        run: node tools/movers.mjs check
+      - name: Second source for single-source rows (evening build only)
+        if: github.event.schedule == '40 16 * * 0-4'
+        continue-on-error: true
+        run: node tools/movers.mjs sa
+      - name: No-history instruments (registry check)
+        timeout-minutes: 2
+        continue-on-error: true
+        run: node tools/nohist.mjs
+      - name: Last close per stock and company profiles
+        timeout-minutes: 3
+        continue-on-error: true
+        run: node tools/enrich.mjs
+      - name: One sector per stock from the profile taxonomy
+        continue-on-error: true
+        run: node tools/sectors.mjs
+      - name: Conform to the trusted platforms (their close and change, their lists)
+        timeout-minutes: 4
+        run: node tools/conform.mjs
+      - name: Platform equality (publishes only when our rankings and universe equal TradingView and Thndr)
+        timeout-minutes: 4
+        run: node tools/platform-equal.mjs
+      - name: EGX official boards (P.C., close, percent and board per symbol, two lists)
+        timeout-minutes: 3
+        run: node tools/boards.mjs
+      - name: Movers lists (our own ranking of the whole market, on the post-board closes)
+        run: node tools/movers.mjs lists
+      - name: Movers gate (blocks the publish when the lists do not hold up)
+        run: node tools/movers.mjs gate
+      - name: Settled basis for the next session (the file the pre-open run reads)
+        run: node tools/settle-basis.mjs
+      - name: Own performance (week, month, year) and sanity-filtered ratios
+        timeout-minutes: 2
+        continue-on-error: true
+        run: node tools/metrics.mjs
+      - name: EGX disclosures (official, own scan of public EGX pages)
+        timeout-minutes: 4
+        continue-on-error: true
+        run: node tools/fetch-egx-disclosures.mjs
+      - name: News (EGX disclosure text and publisher summaries)
+        timeout-minutes: 4
+        continue-on-error: true
+        run: node tools/fetch-news.mjs
+      - name: Picks scan
+        run: node tools/scan.mjs
+      - name: Own setups and tomorrow ideas
+        continue-on-error: true
+        run: node tools/build-setups.mjs
+      - name: Self-check (charts, prices, movers)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node tools/audit.mjs
+      - name: Swing record behind the golden zone (bars, margins, second feed)
+        timeout-minutes: 3
+        continue-on-error: true
+        run: node tools/swing.mjs
+      - name: Names from universe.json (the file the app reads for a row's name)
+        run: node tools/names.mjs
+      - run: npm run build
+        env:
+          VITE_API_BASE: ${{ vars.VITE_API_BASE }}
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before deploy retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - id: deployment2
+        name: Retry deploy once (Pages artifact glitch)
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - name: Commit the settled basis and the session data this run produced
+        continue-on-error: true
+        run: |
+          git config user.name egx-charts-eg
+          git config user.email g9mqqm@mail.instinct.com
+          git add tools/settled-basis.json public/data
+          for f in tools/settled-basis.*.json; do [ -e "$f" ] && git add "$f"; done
+          if git diff --cached --quiet; then echo "no data change to commit"; exit 0; fi
+          git commit -m "data: settled basis and session data from the $(date -u +%Y-%m-%d) run"
+          for i in 1 2 3; do git pull --rebase --autostash && git push && break || sleep 10; done
