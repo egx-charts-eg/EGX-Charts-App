@@ -346,12 +346,19 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // name and its own printed price and percent, tagged as a rights certificate, and it is placed where the exchange puts
   // it. It is not in the universe, the breadth counts, the turnover total, the basis or the settled file, and it leaves
   // the list when the exchange stops printing it. Main, 2026-12-10 17:56.
+  // A rights line can be on the board and in our own universe at the same time (we carry two Golden Textiles rights
+  // already), so a certificate row is skipped when the company under it is already one of our rows: the row we carry is
+  // the better one, it has a chart and a series. Main, 2026-12-10 18:00.
+  const flat = (s: string) => s.toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '')
+  const ourNames = [...new Set(d.rows.flatMap(r => [r.en, r.ar].filter(Boolean).map(x => flat(String(x)))))].filter(x => x.length >= 12)
   const certs = (b?: Boards | null) => {
     const out: any[] = []
     for (const side of [b?.main, b?.sme]) for (const bl of [side?.gainers, side?.losers]) for (const e of bl || []) {
       if (typeof e === 'string' || !e || !e.untracked || !e.name) continue
       const printed = String(e.name)
       if (out.some(x => x.printed === printed)) continue
+      const under = flat(printed.replace(/^Subscription Rights (Of|of)\s+/i, ''))
+      if (ourNames.some(n => under.includes(n))) continue
       out.push({ t: 'CERT ' + printed, untracked: true, cert: true, printed, en: printed.replace(/^Subscription Rights (Of|of)\s+/i, ''), ar: printed.replace(/^Subscription Rights (Of|of)\s+/i, ''), p: e.close, ch: e.chg, v: 1, val: 0 })
     }
     return out
