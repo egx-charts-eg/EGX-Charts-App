@@ -1,6 +1,6 @@
 {
  "session": "2026-12-10",
- "fetchedAt": "2026-12-10T12:32:29Z",
+ "fetchedAt": "2026-12-10T12:56:20Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,7 +13,7 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 5
+  "untracked": 2
  },
  "main": {
   "gainers": [
@@ -39,14 +39,16 @@
     "chg": 6.17
    },
    {
-    "untracked": true,
+    "t": "EPCO",
     "name": "Egypt for Poultry",
+    "pc": 8.23,
     "close": 8.73,
     "chg": 6.08
    },
    {
-    "untracked": true,
+    "t": "MPCO",
     "name": "Mansourah Poultry",
+    "pc": 2.1,
     "close": 2.22,
     "chg": 5.71
    }
@@ -60,8 +62,9 @@
     "chg": -4.81
    },
    {
-    "untracked": true,
+    "t": "ELWA",
     "name": "El Wadi For International and Investement Development",
+    "pc": 1.07,
     "close": 1.02,
     "chg": -4.67
    },
@@ -180,30 +183,6 @@
   }
  ],
  "pending": [
-  {
-   "name": "Egypt for Poultry",
-   "board": "main",
-   "pc": 8.23,
-   "close": 8.73,
-   "chg": 6.08,
-   "reason": "no ticker: its P.C. 8.230 matches no ticker in our previous-close map"
-  },
-  {
-   "name": "Mansourah Poultry",
-   "board": "main",
-   "pc": 2.1,
-   "close": 2.22,
-   "chg": 5.71,
-   "reason": "no ticker: its P.C. 2.100 matches MPCO, ODIN, more than one ticker, so it is not mapped"
-  },
-  {
-   "name": "El Wadi For International and Investement Development",
-   "board": "main",
-   "pc": 1.07,
-   "close": 1.02,
-   "chg": -4.67,
-   "reason": "no ticker: its P.C. 1.070 matches no ticker in our previous-close map"
-  },
   {
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
