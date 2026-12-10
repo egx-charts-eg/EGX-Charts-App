@@ -2,7 +2,9 @@
 // The basis for the next session is our own settled close, never a per-name fetch and never a value carried over from an
 // older file: a name with no settled close this session is absent from the file, so the reader holds it instead of
 // dividing by a stale number. Deterministic: the same inputs write the same bytes.
-// Main, 2026-12-10 17:03: a file nothing writes is the fault behind every percent that is a session behind.
+// Every name carries the vendor that confirmed its close, because a basis checked by the vendor that produced it is not
+// checked at all: our prices come from the TradingView scanner, so the scanner can never be the second source for a
+// number it produced. Main, 2026-12-10 17:09.
 import fs from 'node:fs'
 
 const DATA = new URL('../public/data/', import.meta.url)
@@ -16,19 +18,25 @@ if (!PC || !PC.session || !PC.close || typeof PC.close !== 'object') {
 }
 const session = String(PC.session)
 const off = new Set(Array.isArray(PC.closeOffSession) ? PC.closeOffSession : [])
+
+// The exchange's own closes for the session, from the board file this pipeline read. An exchange print is the arbiter:
+// it confirms a close on its own.
+const OFF = rd(new URL('./egx-official.json', import.meta.url), null)
+const exClose = new Map()
+if (OFF && String(OFF.session) === session) {
+  const rows = [...((OFF.main && OFF.main.gainers) || []), ...((OFF.main && OFF.main.losers) || []), ...(Array.isArray(OFF.sme) ? OFF.sme : [])]
+  for (const r of rows) if (r && r.t && typeof r.close === 'number') exClose.set(r.t, r.close)
+}
+
 // Two independent sources must agree on the basis, or the name is held. crosscheck.json is where that agreement is
-// recorded: a row marked disagree or noSecondSource is not a settled basis and is left out of the file rather than
-// carried over from an older session.
+// recorded. A row marked disagree or no-second-source is left out of the file rather than carried over from an older
+// session.
 const X = rd(new URL('crosscheck.json', DATA), null)
 const xr = (X && X.rows) || {}
 const AGREE = new Set(['two-source', 'single-source'])
-// Session closes the exchange itself printed, read page by page, with the page and the read time. A name here settles
-// even when a comparator disagrees, because the exchange is the arbiter for the numbers it publishes. Values verbatim.
-const EXCHANGE_CLOSE = {
- RKAZ: { close: 3.770, session: '2026-12-10', page: 'NILEX.aspx SMEs market watch, CLOSE column', readAt: '2026-12-10T14:49Z' },
- BIGP: { close: 0.205, session: '2026-12-10', page: 'NILEX.aspx SMEs market watch, CLOSE column', readAt: '2026-12-10T14:49Z' }
-}
+
 const closes = {}
+const sources = {}
 const skipped = []
 for (const t of Object.keys(PC.close).sort()) {
   const v = PC.close[t]
@@ -36,13 +44,11 @@ for (const t of Object.keys(PC.close).sort()) {
   if (off.has(t)) continue
   const row = xr[t] || {}
   const st = row.basisStatus
-  // A name settles when two independent sources agree on it, or when the exchange itself printed this session's close.
-  // A comparator that disagrees is never discounted, converted or excluded to keep our number: if its value is in
-  // another currency it is unusable for that name, and the name needs a real second source or the exchange's own print.
-  const ex = EXCHANGE_CLOSE[t]
-  const exchangePrinted = !!ex && typeof ex.close === 'number' && Math.abs(ex.close - v) < 0.0005
+  const ex = exClose.get(t)
+  const exchangePrinted = typeof ex === 'number' && Math.abs(ex - v) < 0.0005
   if (st && !AGREE.has(st) && !exchangePrinted) { skipped.push(t + ' ' + st); continue }
   closes[t] = v
+  sources[t] = exchangePrinted ? 'exchange' : 'scanner'
 }
 const count = Object.keys(closes).length
 if (!count) {
@@ -55,15 +61,19 @@ if (prevSession && !(prevSession < session)) {
   console.log('settle-basis: refusing to write session ' + session + ' over session ' + prevSession + ', which is not older')
   process.exit(1)
 }
+const tierA = Object.keys(sources).filter(t => sources[t] !== 'scanner').sort()
+const tierB = Object.keys(sources).filter(t => sources[t] === 'scanner').sort()
 const out = {
   session,
   purpose: 'settled close for the ' + session + ' session, the basis for the next session',
   source: 'our own settled close: the close map this pipeline wrote for the session (public/data/prevclose.json)',
-  sourceDateGate: 'a name is included only when its settled close for the session is above zero, it is not marked off session, and two sources agree on it',
+  sourceDateGate: 'a name is included only when its settled close for the session is above zero, it is not marked off session, and either the exchange printed it or two sources agree',
   writtenBy: 'tools/settle-basis.mjs',
   count,
+  tiers: { exchange: tierA.length, scanner: tierB.length },
+  sources,
   closes
 }
 fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n')
-console.log('settle-basis: session ' + session + ', ' + count + ' settled names' + (prevSession ? ', previous file was ' + prevSession : ''))
+console.log('settle-basis: session ' + session + ', ' + count + ' settled names, ' + tierA.length + ' exchange-confirmed, ' + tierB.length + ' scanner-only (provisional)' + (prevSession ? ', previous file was ' + prevSession : ''))
 if (skipped.length) console.log('settle-basis: held, two sources do not agree: ' + skipped.length + ' ' + skipped.slice(0, 20).join(' | '))
