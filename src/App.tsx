@@ -114,16 +114,25 @@ export default function App() {
         // Rows the pipeline holds with a price and no percent (no verified previous close, or a zero our own series
         // cannot corroborate). The app recomputes every percent from the previous close, so it has to be told.
         NO_PCT = new Set(Array.isArray(pc.noPercent) ? pc.noPercent : [])
-        const prevOf = (r: Row) => {
-          if (!newerFeed) return P[r.t]
+        // A percent is shown only when the divisor is the file's own session close, or the exchange's printed P.C.
+        // for a name on one of its boards. A close the file marks as coming from another session, or a name with no
+        // close in the map at all, keeps its price and shows no percent: a percent a day out looks exactly like a
+        // correct one, which is the worst of the three outcomes. Main, 2026-12-10 10:44.
+        const OFF = new Set<string>(Array.isArray(pc.closeOffSession) ? pc.closeOffSession : [])
+        const onBoard = (t: string) => { const b = boardFor(pc.boards, t); return !!(b && b.close > 0) }
+        const prevOf = (r: Row): { v: number; ok: boolean } => {
+          if (onBoard(r.t)) return { v: P[r.t], ok: true }
+          if (!newerFeed) return { v: P[r.t], ok: P[r.t] > 0 && !OFF.has(r.t) }
           // The row's own close counts only when it belongs to the published session. A name that did not trade in that
           // session carries an older close (SAIB carries 2026-11-18), and using it against a live price would invent a
           // 19.76 percent move on a stock that has not traded, so that case falls back to the close map.
           const lc = Number(r.lastClose)
-          if (lc > 0 && (!sess || !r.lastDate || r.lastDate === sess)) return lc
-          return CL[r.t] > 0 ? CL[r.t] : P[r.t]
+          if (lc > 0 && (!sess || !r.lastDate || r.lastDate === sess)) return { v: lc, ok: true }
+          const c = CL[r.t]
+          if (c > 0 && !OFF.has(r.t)) return { v: c, ok: true }
+          return { v: 0, ok: false }
         }
-        d = { ...d, boards: (pc.boards && pc.boards.session === sess) ? pc.boards : null, rows: d.rows.map(r => { const prev = prevOf(r); const traded = freshSess ? (r.v > 0 && r.nt !== 1 && (!r.lastDate || r.lastDate === sess)) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : (traded ? r.ch : 0); const mv = traded && prev > 0 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv, hp: !NO_PCT.has(r.t) && prev > 0 ? 1 : 0 } }) }
+        d = { ...d, boards: (pc.boards && pc.boards.session === sess) ? pc.boards : null, rows: d.rows.map(r => { const pf = prevOf(r); const prev = pf.v; const traded = freshSess ? (r.v > 0 && r.nt !== 1 && (!r.lastDate || r.lastDate === sess)) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = pf.ok && prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : 0; const mv = traded && pf.ok && prev > 0 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv, hp: !NO_PCT.has(r.t) && pf.ok && prev > 0 ? 1 : 0 } }) }
       } catch { /* keep the feed flags */ }
       // The reader commits the exchange's boards to the repo, so the app reads that file itself on a 25 minute cadence
       // and re-ranks in the browser: a same-session read shows up without a new bundle. A file whose session is older
@@ -270,7 +279,8 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt }: { lang: string; rows: Ro
   const tm = d0 ? d0.toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : ''
   // A list can hold two reads at once: the delayed feed for most names, the exchange board for the names on it. One time
   // cannot describe both, so when the list holds a board name the note names the board read and its own time as well.
-  const bt = boardAt && isFinite(Date.parse(boardAt)) ? new Date(boardAt).toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : ''
+  // The board read carries a time with no date, and a time alone reads as today even when the read is yesterday's.
+  const bt = boardAt && isFinite(Date.parse(boardAt)) ? new Date(boardAt).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''
   return <p className="note px">{lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed'}{tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : ''}{bt ? (lang === 'ar' ? ` · وقوائم البورصة حتى ${bt}` : ` · exchange board read at ${bt}`) : ''} · {delayed}</p>
 }
 // One session, one board price. The stock page used to take its price from the published market snapshot and its read
