@@ -2302,13 +2302,14 @@
  },
  {
   "id": "AMPI",
-  "ar": "Novida for Investment and Technology",
+  "ar": "نوفيدا للإستثمار والتكنولوجيا",
   "en": "Novida for Investment and Technology",
   "secAr": "اتصالات و اعلام و تكنولوجيا المعلومات",
   "secEn": "Telecom, Media & IT",
   "daily": true,
   "isin": "EGS745W1C011.CA",
-  "isinSrc": "web+price"
+  "isinSrc": "web+price",
+  "nameSrc": "exchange NILEX board (Arabic), 2026-12-10, row with close 2.300, change 1.77, quantity 207,768"
  },
  {
   "id": "BIGP",
