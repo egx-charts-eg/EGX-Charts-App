@@ -72,7 +72,7 @@ export default function App() {
   }, [theme])
   useEffect(() => { localStorage.setItem('favs', JSON.stringify(favs)) }, [favs])
   useEffect(() => {
-    const norm = (d: Data, nm0: Record<string, Partial<Row>>): Data => ({ ...d, indices: Array.isArray(d.indices) ? d.indices : [], rows: d.rows.map(r => ({ ...r, ...(nm0[r.t] || {}), p: r.p ?? 0, ch: r.ch ?? 0, v: r.v ?? 0, val: r.val ?? 0, mc: r.mc ?? 0, h: r.h ?? r.p, l: r.l ?? r.p, o: r.o ?? r.p, en: nm0[r.t]?.en || r.en || r.t, ar: /[\u0600-\u06FF]/.test(r.ar || '') ? r.ar : nm0[r.t]?.ar || r.ar || r.t, sec: r.sec || nm0[r.t]?.sec || '', secAr: nm0[r.t]?.secAr || r.secAr || '' })) })
+    const norm = (d: Data, nm0: Record<string, Partial<Row>>): Data => ({ ...d, indices: Array.isArray(d.indices) ? d.indices : [], rows: d.rows.map(r => ({ ...r, ...(nm0[r.t] || {}), p: r.p ?? 0, ch: r.ch ?? 0, v: r.v ?? 0, val: r.val ?? 0, mc: r.mc ?? 0, h: r.h ?? r.p, l: r.l ?? r.p, o: r.o ?? r.p, en: nm0[r.t]?.en || r.en || r.t, ar: /[\u0600-\u06FF]/.test(r.ar || '') ? r.ar : nm0[r.t]?.ar || r.ar || r.t, sec: r.sec || nm0[r.t]?.sec || '', secAr: nm0[r.t]?.secAr || r.secAr || '', cls: r.cls || CLS.get(r.t) || '' })) })
     // One load cycle asks for every file at once and each step below reads its own answer from here, so the cycle costs
     // the slowest single request instead of the sum of them. The same file asked for twice in a cycle is one request.
     let cyc = new Map<string, Promise<any>>()
@@ -176,6 +176,12 @@ export default function App() {
         for (const e of (ul.entries || [])) if (e && e.suspended) sp[e.id] = e.note || ''
         setSusp(sp)
       } catch { /* no suspended registry */ }
+      try {
+        const mj: { rows?: { t?: string; cls?: string }[] } = await J('data/market.json')
+        const cm = new Map<string, string>()
+        for (const r of (mj && mj.rows) || []) if (r && r.t && r.cls) cm.set(r.t, r.cls)
+        if (cm.size) CLS = cm
+      } catch { /* keep the last class map */ }
       setFallback(fb); setData(norm(d, nm0)) } catch { setErr(true) } }
     let last = 0; const run = () => { if (marketOpen() || Date.now() - last > 55000) { last = Date.now(); load() } }
     run(); const i = setInterval(run, 30000); return () => clearInterval(i)
@@ -227,8 +233,12 @@ const names = (): Promise<Record<string, Partial<Row>>> => _names ||= fetch('dat
 const isinLike = (t?: string) => /^[A-Z]{2}[A-Z0-9]{9}[0-9](-[A-Z]{3})?$/.test(t || '')
 // The exchange's OTC order market is its own book and is never ranked, in the app exactly as in the pipeline: the lists
 // on this screen are compared with Thndr and Telda, and neither ranks OTC names. The rows stay in the market list with
-// their own prices and an OTC tag. The tickers are the ones in tools/egx-otc.json.
-const OTC = new Set(['SNFI', 'PACH', 'APPC', 'SUCE', 'TORA', 'IRAX', 'ALEX', 'WATP', 'LKGP', 'EITP', 'GTHE', 'DCRC', 'EGS659O1C015', 'EGS30AJ1C016-EGP', 'EGS3E071C013-EGP', 'EGS48271C018-EGP'])
+// their own prices and an OTC tag. The class is the pipeline's own field: tools/boards.mjs writes cls on every row of
+// data/market.json (share, otc, nilex, cert, other), so the app carries no list of tickers of its own. The rows on
+// screen can come from the worker, which carries no class, so the class map is read from the published market file
+// and joined by ticker. Main, 2026-12-10.
+let CLS: Map<string, string> = new Map()
+const isOtc = (t: string) => CLS.get(t) === 'otc'
 // Names held for a source disagreement on their previous close (prevclose.json carries the list): shown in the market
 // list with a tag, never ranked, because a percent we cannot stand behind must not decide the top or bottom of a list.
 let HELD: Set<string> = new Set()
@@ -243,7 +253,7 @@ function RowItem({ r, lang, open, fav, toggle, vol }: { r: Row; lang: string; op
   const isin = isinLike(r.t)
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
-    <div className="n"><b>{isin ? nm(r, lang) : r.t}{r.nt === 1 && <em className="catag">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</em>}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}{OTC.has(r.t) && <em className="catag">OTC</em>}{(HELD.has(r.t) || NO_PCT.has(r.t)) && <em className="catag">{lang === 'ar' ? 'قيد المراجعة' : 'Under review'}</em>}</b>{!isin && <span>{nm(r, lang)}</span>}{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}{vol && (r.v || 0) > 0 && <small className="mut" dir="ltr">{lang === 'ar' ? 'الحجم ' : 'Vol '}{r.v.toLocaleString('en-US')}</small>}</div>
+    <div className="n"><b>{isin ? nm(r, lang) : r.t}{r.nt === 1 && <em className="catag">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</em>}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}{isOtc(r.t) && <em className="catag">OTC</em>}{(HELD.has(r.t) || NO_PCT.has(r.t)) && <em className="catag">{lang === 'ar' ? 'قيد المراجعة' : 'Under review'}</em>}</b>{!isin && <span>{nm(r, lang)}</span>}{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}{vol && (r.v || 0) > 0 && <small className="mut" dir="ltr">{lang === 'ar' ? 'الحجم ' : 'Vol '}{r.v.toLocaleString('en-US')}</small>}</div>
     <div className="p">{r.noData ? <b>—<small> {lang === 'ar' ? 'لا بيانات' : 'no data'}</small></b> : <b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b>}{PCT_READY && r.nt !== 1 && !r.noData && r.hp !== 0 && <Pill n={r.ch} />}{r.nt === 1 && !r.noData && r.lastDate && <small className="mut">{lang === 'ar' ? 'آخر تداول ' : 'last traded '}{new Date(r.lastDate + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}</small>}{r.src === 'live' && <small className="up">● LIVE</small>}</div></div>
 }
 type RIdx = { symbol: string; nameAr: string; value: number; change: number; changePercent: number }
@@ -338,7 +348,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // and a name whose last trade was days ago is not a mover today. Equal percents are ordered by turnover, so a tie goes
   // to the bigger name. The same rule serves both directions.
   const movers = (dir: 1 | -1) => [...d.rows]
-    .filter(r => !OTC.has(r.t) && !HELD.has(r.t) && r.nt !== 1 && !r.noData && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
+    .filter(r => !isOtc(r.t) && !HELD.has(r.t) && r.nt !== 1 && !r.noData && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
     .sort((a, b) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch) || (b.val || 0) - (a.val || 0))
     .slice(0, 8)
   // A subscription-rights certificate is its own instrument, not a share. The exchange prints it on the same board as the
@@ -379,7 +389,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
     }
     return out
   }
-  const list = mv === 'gain' ? ranked(1) : mv === 'lose' ? ranked(-1) : [...d.rows].filter(r => avgOk(r) && !OTC.has(r.t) && !HELD.has(r.t)).sort((a, b) => b.val - a.val).slice(0, 8)
+  const list = mv === 'gain' ? ranked(1) : mv === 'lose' ? ranked(-1) : [...d.rows].filter(r => avgOk(r) && !isOtc(r.t) && !HELD.has(r.t)).sort((a, b) => b.val - a.val).slice(0, 8)
   const qa: [string, string, () => void][] = [['search', h.qa[0], () => go('market')], ['target', h.qa[1], () => go('opp')], ['spark', h.qa[2], () => go('opp', 'tmrw')], ['list', h.qa[3], () => go('more', 'trades')]]
   return <>
     <Sec title={t.indices} action={h.all} onAction={() => go('market', 'indices')} />
@@ -406,7 +416,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
   const secs = useMemo(() => [...new Set(d.rows.map(secKeyEn).filter(Boolean))].sort((a, b) => secLabel(a, lang).localeCompare(secLabel(b, lang))), [d, lang])
   // A held or OTC row is never ranked: the rankings below carry neither, and the default list lists them after the
   // ranked rows with their own tag. A search is a lookup and reaches every row from every sort.
-  const unranked = (x: Row) => OTC.has(x.t) || HELD.has(x.t) || NO_PCT.has(x.t)
+  const unranked = (x: Row) => isOtc(x.t) || HELD.has(x.t) || NO_PCT.has(x.t)
   const hit = (x: Row) => (!onlyFav || favs.includes(x.t)) && (!sec || secKeyEn(x) === sec) && smatch(x.t + ' ' + (x.en || '') + ' ' + (x.ar || ''), q)
   const rows = useMemo(() => {
     // The same rule as the home card: every row that traded is ranked, zero volume out, ties by turnover. The list is
@@ -480,4 +490,4 @@ function Trades({ d, t, lang, trades, setTrades, open }: { d: Data; t: Record<st
       <button className="btn" onClick={e => { e.stopPropagation(); setTrades(a => a.filter((_, j) => j !== i)) }}>✕</button></div> })}
     {!!trades.length && <div className="lbl"><b>{t.pl}</b><b className={tot >= 0 ? 'up' : 'dn'} dir="ltr">{fmt(tot)} {t.egp}</b></div>}
     <p className="note">{lang === 'ar' ? 'محفوظ على جهازك فقط.' : 'Saved on this device only.'}</p></div>
-    }
+  }
