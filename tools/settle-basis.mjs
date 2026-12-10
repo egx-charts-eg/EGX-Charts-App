@@ -59,8 +59,13 @@ if (!count) {
 }
 const prev = rd(OUT, null)
 const prevSession = prev && prev.session ? String(prev.session) : ''
-if (prevSession && !(prevSession < session)) {
-  console.log('settle-basis: refusing to write session ' + session + ' over session ' + prevSession + ', which is not older')
+// A newer file is never overwritten: that would replace a settled session with an older one, which is the wrong session
+// date this step exists to refuse. The same session is rewritten, because the step runs in every build of the day and the
+// last build of the session is the one whose closes the next session divides by. Refusing the equal case took the whole
+// publish down on the second run of the session (run 48580354094 at 15:26Z, step 20), which is the opposite of the
+// idempotent step main asked for on 2026-12-10 17:03.
+if (prevSession && prevSession > session) {
+  console.log('settle-basis: refusing to write session ' + session + ' over session ' + prevSession + ', which is newer')
   process.exit(1)
 }
 const tierA = Object.keys(sources).filter(t => sources[t] !== 'scanner').sort()
@@ -76,6 +81,8 @@ const out = {
   sources,
   closes
 }
-fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n')
-console.log('settle-basis: session ' + session + ', ' + count + ' settled names, ' + tierA.length + ' exchange-confirmed, ' + tierB.length + ' scanner-only (provisional)' + (prevSession ? ', previous file was ' + prevSession : ''))
+const body = JSON.stringify(out, null, 1) + '\n'
+const unchanged = !!prev && prevSession === session && JSON.stringify(prev.closes || {}) === JSON.stringify(closes) && JSON.stringify(prev.sources || {}) === JSON.stringify(sources)
+fs.writeFileSync(OUT, body)
+console.log('settle-basis: session ' + session + ', ' + count + ' settled names, ' + tierA.length + ' exchange-confirmed, ' + tierB.length + ' scanner-only (provisional)' + (prevSession ? ', previous file was ' + prevSession : '') + (unchanged ? ', identical to the file already there' : ''))
 if (skipped.length) console.log('settle-basis: held, two sources do not agree: ' + skipped.length + ' ' + skipped.slice(0, 20).join(' | '))
