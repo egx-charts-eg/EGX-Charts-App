@@ -12,8 +12,9 @@ on:
     paths-ignore:
       - 'public/data/**'
       - 'tools/egx-official.json'
+      - 'tools/settled-basis.json'
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -121,3 +122,12 @@ jobs:
         name: Retry deploy once (Pages artifact glitch)
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
+      - name: Commit the settled basis and the session data this run produced
+        continue-on-error: true
+        run: |
+          git config user.name egx-charts-eg
+          git config user.email g9mqqm@mail.instinct.com
+          git add tools/settled-basis.json public/data
+          if git diff --cached --quiet; then echo "no data change to commit"; exit 0; fi
+          git commit -m "data: settled basis and session data from the $(date -u +%Y-%m-%d) run"
+          for i in 1 2 3; do git pull --rebase --autostash && git push && break || sleep 10; done
