@@ -114,6 +114,10 @@ export default function App() {
         // Rows the pipeline holds with a price and no percent (no verified previous close, or a zero our own series
         // cannot corroborate). The app recomputes every percent from the previous close, so it has to be told.
         NO_PCT = new Set(Array.isArray(pc.noPercent) ? pc.noPercent : [])
+        // The basis stage publishes a basis only together with the kind of source and the session it came from, and this
+        // map is that record. One definition of a usable basis, held in the file: the page accepts a divisor only when the
+        // record is there, so a number with no source cannot produce a percent. Main, 2026-12-10 17:26.
+        const BS = (pc.basisSource || {}) as Record<string, { kind?: string; source?: string; session?: string; tier?: string }>
         // A percent is shown only when the divisor is the file's own session close, or the exchange's printed P.C.
         // for a name on one of its boards. A close the file marks as coming from another session, or a name with no
         // close in the map at all, keeps its price and shows no percent: a percent a day out looks exactly like a
@@ -123,7 +127,7 @@ export default function App() {
         // special cased here. A close the file marks off session, and a name with no close in the map, publish no percent.
         const OFF = new Set<string>(Array.isArray(pc.closeOffSession) ? pc.closeOffSession : [])
         const prevOf = (r: Row): { v: number; ok: boolean } => {
-          if (!newerFeed) return { v: P[r.t], ok: P[r.t] > 0 && !OFF.has(r.t) }
+          if (!newerFeed) { const bs = BS[r.t]; return { v: P[r.t], ok: P[r.t] > 0 && !OFF.has(r.t) && !!bs && !!bs.session } }
           // The row's own close counts only when it belongs to the published session. A name that did not trade in that
           // session carries an older close (SAIB carries 2026-11-18), and using it against a live price would invent a
           // 19.76 percent move on a stock that has not traded, so that case falls back to the close map.
@@ -133,7 +137,7 @@ export default function App() {
           if (c > 0 && !OFF.has(r.t)) return { v: c, ok: true }
           return { v: 0, ok: false }
         }
-        d = { ...d, boards: (pc.boards && pc.boards.session === sess) ? pc.boards : null, rows: d.rows.map(r => { const pf = prevOf(r); const prev = pf.v; const traded = freshSess ? (r.v > 0 && r.nt !== 1 && (!r.lastDate || r.lastDate === sess)) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = pf.ok && prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : 0; const mv = traded && pf.ok && prev > 0 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv, hp: !NO_PCT.has(r.t) && pf.ok && prev > 0 ? 1 : 0 } }) }
+        d = { ...d, boards: (pc.boards && pc.boards.session === sess) ? pc.boards : null, rows: d.rows.map(r => { const pf = prevOf(r); const prev = pf.v; const traded = freshSess ? (r.v > 0 && r.nt !== 1 && (!r.lastDate || r.lastDate === sess)) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = pf.ok && prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : 0; const mv = traded && pf.ok && prev > 0 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv, hp: !NO_PCT.has(r.t) && !HELD.has(r.t) && pf.ok && prev > 0 ? 1 : 0 } }) }
       } catch { /* keep the feed flags */ }
       // The reader commits the exchange's boards to the repo, so the app reads that file itself on a 25 minute cadence
       // and re-ranks in the browser: a same-session read shows up without a new bundle. A file whose session is older
