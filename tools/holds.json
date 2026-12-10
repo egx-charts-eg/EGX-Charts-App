@@ -1,102 +1,21 @@
 {
-  "generatedAt": "2026-12-10T14:10Z",
+  "generatedAt": "2026-12-10T14:27Z",
   "purpose": "Names that print a price and no percent because their previous close is disputed between two sources, or that have no verifiable record at all. Main's rule of 2026-12-10 15:21: no price or close is published on one source's word; disagreement holds the name with every value and source recorded. A name on this list is never ranked.",
   "holds": {
-    "EGAS": {
-      "kind": "noPercent",
-      "reason": "the previous close is disputed: our settled basis says 48.50 and the feed's own implied previous close is 48.880, so a 0.00 would publish one source's word as the answer",
-      "values": {
-        "price": 48.5,
-        "ourBasis": 48.5,
-        "feedImpliedPrev": 48.88,
-        "feedCh": -0.777,
-        "exchangeIntradayVolume": 7841
-      },
-      "sources": [
-        "stockanalysis quote JSON (S&P Global), session 2026-12-09, fetched 2026-12-10T13:26:21Z",
-        "worker feed implied previous close"
-      ],
-      "release": "a previous close corroborated by two independent sources or printed by the exchange for this name"
-    },
-    "MHOT": {
-      "kind": "noPercent",
-      "reason": "the previous close is disputed: our settled basis says 15.59 and the feed's own implied previous close is 15.360",
-      "values": {
-        "price": 15.59,
-        "ourBasis": 15.59,
-        "feedImpliedPrev": 15.36,
-        "feedCh": 1.497,
-        "exchangeIntradayVolume": 2392
-      },
-      "sources": [
-        "stockanalysis quote JSON (S&P Global), session 2026-12-09",
-        "worker feed implied previous close"
-      ],
-      "release": "a previous close corroborated by two independent sources or printed by the exchange for this name"
-    },
-    "PHTV": {
-      "kind": "noPercent",
-      "reason": "the previous close is disputed: our settled basis says 343.70 and the feed's own implied previous close is 343.350",
-      "values": {
-        "price": 343.7,
-        "ourBasis": 343.7,
-        "feedImpliedPrev": 343.35,
-        "feedCh": 0.102,
-        "exchangeIntradayVolume": 68
-      },
-      "sources": [
-        "stockanalysis quote JSON (S&P Global), session 2026-12-09",
-        "worker feed implied previous close"
-      ],
-      "release": "a previous close corroborated by two independent sources or printed by the exchange for this name"
-    },
-    "WCDF": {
-      "kind": "noPercent",
-      "reason": "the previous close is disputed: our settled basis says 494.87 and the feed's own implied previous close is 497.972",
-      "values": {
-        "price": 494.87,
-        "ourBasis": 494.87,
-        "feedImpliedPrev": 497.972,
-        "feedCh": -0.623,
-        "exchangeIntradayVolume": 144
-      },
-      "sources": [
-        "stockanalysis quote JSON (S&P Global), session 2026-12-09",
-        "worker feed implied previous close"
-      ],
-      "release": "a previous close corroborated by two independent sources or printed by the exchange for this name"
-    },
-    "MENA": {
-      "kind": "noPercent",
-      "reason": "the previous close is disputed: our settled basis says 6.32 and the feed's own implied previous close is 6.280",
-      "values": {
-        "price": 6.32,
-        "ourBasis": 6.32,
-        "feedImpliedPrev": 6.28,
-        "feedCh": 0.637,
-        "exchangeIntradayVolume": 15113
-      },
-      "sources": [
-        "stockanalysis quote JSON (S&P Global), session 2026-12-09",
-        "worker feed implied previous close"
-      ],
-      "release": "a previous close corroborated by two independent sources or printed by the exchange for this name"
-    },
     "EGSA": {
       "kind": "noPercent",
-      "reason": "the price itself is disputed: our row carries 8.92 and the feed carries 9.00, so 8.92 may be a previous close shown as a current price; the percent is withheld now and the price comes off once the exchange prints one",
+      "reason": "the previous close is settled at 8.92 by the exchange, but the price is not: our row carries 8.92, which is the 09/12 close, while the feed carries 9.00, so the row is showing a previous close as a current price until a source prints today's price",
       "values": {
         "ourPrice": 8.92,
         "feedPrice": 9,
-        "ourBasis": 8.92,
-        "feedCh": 0.897,
+        "exchangeClose": "8.92 as of 09/12/2026",
         "exchangeIntradayVolume": 350
       },
       "sources": [
-        "worker feed",
-        "stockanalysis quote JSON (S&P Global), session 2026-12-09"
+        "egx.com.eg CompanyDetails EGS48022C015, read 2026-12-10T14:24Z",
+        "worker feed"
       ],
-      "release": "the exchange's own print for this name, which settles both the price and the previous close"
+      "release": "a corroborated print for today, which settles whether the close was 8.92 or 9.00"
     },
     "TOUR": {
       "kind": "noPercent",
@@ -188,5 +107,54 @@
       "release": "the exchange prints a trade for the name and both sides quote the same series for 09/12"
     }
   },
-  "rule": "The exchange publishes corporate actions as terms and dates, never as a factor, and no factor may be derived anywhere in the pipeline. Where two sides disagree about a basis the name is held, and a name with a corporate action inside the window is held around the event. Main, 2026-12-10 16:07."
+  "rule": "The exchange publishes corporate actions as terms and dates, never as a factor, and no factor may be derived anywhere in the pipeline. Where two sides disagree about a basis the name is held, and a name with a corporate action inside the window is held around the event. Main, 2026-12-10 16:07.",
+  "released": {
+    "2026-12-10": {
+      "EGAS": {
+        "isin": "EGS39011C019",
+        "exchangeClose": "48.50",
+        "asOf": "09/12/2026",
+        "note": "the exchange prints 48.50 as the closing price of the last trading date, which is our basis, so the feed implied previous close of 48.880 was wrong and the 0.00 is the truth",
+        "readAt": "2026-12-10T14:25Z",
+        "releasedFrom": "hold on a disputed previous close",
+        "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS39011C019"
+      },
+      "MHOT": {
+        "isin": "EGS70081C012",
+        "exchangeClose": "15.59",
+        "asOf": "09/12/2026",
+        "note": "the exchange prints 15.59, equal to our basis, so the feed implied 15.360 was wrong and the 0.00 is the truth",
+        "readAt": "2026-12-10T14:25Z",
+        "releasedFrom": "hold on a disputed previous close",
+        "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS70081C012"
+      },
+      "PHTV": {
+        "isin": "EGS70331C011",
+        "exchangeClose": "343.70",
+        "asOf": "09/12/2026",
+        "note": "the exchange prints 343.70, equal to our basis, so the feed implied 343.350 was wrong and the 0.00 is the truth",
+        "readAt": "2026-12-10T14:25Z",
+        "releasedFrom": "hold on a disputed previous close",
+        "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS70331C011"
+      },
+      "WCDF": {
+        "isin": "EGS30421C019",
+        "exchangeClose": "494.87",
+        "asOf": "09/12/2026",
+        "note": "the exchange prints 494.87, equal to our basis, so the feed implied 497.972 was wrong and the 0.00 is the truth",
+        "readAt": "2026-12-10T14:25Z",
+        "releasedFrom": "hold on a disputed previous close",
+        "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS30421C019"
+      },
+      "MENA": {
+        "isin": "EGS65441C015",
+        "exchangeClose": "6.32",
+        "asOf": "09/12/2026",
+        "note": "the exchange prints 6.32, equal to our basis, so the feed implied 6.280 was wrong and the 0.00 is the truth",
+        "readAt": "2026-12-10T14:25Z",
+        "releasedFrom": "hold on a disputed previous close",
+        "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS65441C015"
+      }
+    }
+  }
 }
