@@ -385,9 +385,18 @@ for (const o of flat) if (o.t) boardOf[o.t] = o.board;
 const closesFile = (() => { try { return JSON.parse(fs.readFileSync(new URL('./egx-closes.json', import.meta.url), 'utf8')); } catch { return null; } })();
 const closesSourced = [];
 const closesSkipped = [];
+// The read is only a previous close for the session it was taken during. A file read on 2026-12-09 holds the 2026-12-08
+// closes; applying it while building 2026-12-10 divides every one of those names by a close two sessions back, and the
+// percent looks exactly like a correct one. DGTZ carried a 1.87 basis against its 1.78 close and printed -4.81 when it
+// was flat; CRST, EGREF and DOMT were the same. Main, 2026-12-10 10:59: accept a basis only when it is the immediately
+// previous session's close, otherwise keep the series close and record the name. So a read whose own session is not the
+// session being built is skipped name by name and every skipped name is published in closesStale for the auditor.
+const closesSessionOk = !!(closesFile && closesFile.session && closesFile.session === session);
+const closesStale = [];
 if (closesFile && closesFile.closes) {
  for (const [t, c] of Object.entries(closesFile.closes)) {
  if (!c || !(c.close > 0)) continue;
+ if (!closesSessionOk) { closesStale.push(`${t} basis kept at our series close: the CompanyDetails read is for ${closesFile.previousSession} (read ${closesFile.session}), not the session before ${session}`); continue; }
  if (boardOf[t]) { closesSkipped.push(t + ' board P.C. kept'); continue; }
  // A read whose close is exactly the price the row carries today is today's print, not the previous session's close:
  // the page was read during the session and its last-trading-date field had not moved. CPME carried a read of 35.99
@@ -485,7 +494,7 @@ prev.egxOfficial = {
  mainNames: flat.filter((o) => o.board === 'main' && o.t).length,
  smeNames: flat.filter((o) => o.board === 'sme' && o.t).length,
  applied, missing, changed, barFix, barOverruled, barSkip, drift,
- closesSourced, closesSkipped, closesFileAt: (closesFile && closesFile.readWindow) || null,
+ closesSourced, closesSkipped, closesStale, closesStaleCount: closesStale.length, closesSessionOk, closesFileAt: (closesFile && closesFile.readWindow) || null,
 };
 }
 
