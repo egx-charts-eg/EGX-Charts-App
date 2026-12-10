@@ -581,6 +581,24 @@ for (const r of market.rows) {
  noPercent.push(r.t);
 }
 prev.zeroUnconfirmed = zeroUnconfirmed;
+// A hold list that main can see and edit. A name whose previous close two sources dispute, or that has no verifiable
+// record at all, prints a price and no percent rather than a percent built on one source's word. Main, 2026-12-10 15:21
+// and 16:03. The reason, both values and what would release each name live in tools/holds.json, so a held row is not a
+// dead end and nothing about it is decided here.
+const HOLDS = (() => { try { return JSON.parse(fs.readFileSync(new URL('holds.json', TOOLS), 'utf8')) } catch { return null } })()
+const heldRows = []
+if (HOLDS && HOLDS.holds) {
+ for (const r of market.rows) {
+  const h = HOLDS.holds[r.t]
+  if (!h) continue
+  if (r.ch !== null) r.ch = null
+  if (!noPercent.includes(r.t)) noPercent.push(r.t)
+  r.held = { kind: h.kind || 'noPercent', reason: h.reason || '', values: h.values || null, release: h.release || '' }
+  heldRows.push(r.t)
+ }
+}
+prev.heldReasons = heldRows.length ? Object.fromEntries(heldRows.map((t) => [t, HOLDS.holds[t]])) : {}
+if (heldRows.length) console.log('boards: held, price only and no percent, until the previous close is settled: ' + heldRows.join(' '));
 // The app shows a percent by recomputing it from the previous close, so a row we hold has to be named for it as well:
 // this is the list of tickers the app renders with a price and a dash, never a percent.
 prev.noPercent = noPercent;
