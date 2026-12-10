@@ -62,7 +62,7 @@ function universeLive() {
 }
 
 if (MODE === 'basis') {
- const out = { at: new Date().toISOString(), session, prev: {}, basis: {}, ca: [], caUnadjusted: [], traded: [], noPrev: [], rows: 0 }
+ const out = { at: new Date().toISOString(), session, basis: {}, basisSource: {}, ca: [], caUnadjusted: [], caBase: {}, traded: [], noPrev: [], rows: 0 }
  // The close map the last build published is that session's own closes, so it is this session's previous close, and it
  // beats the series bar. A session bar whose close field is still the opening print (DGTZ carried 1.87 against a 1.78
  // close, GPPL 1.40 against 1.33) would otherwise seed the wrong basis for the whole next session, and every percent
@@ -73,6 +73,16 @@ if (MODE === 'basis') {
  const prevFile = rd(new URL('prevclose.json', DATA), null)
  const mapPrev = prevFile && prevFile.session && prevFile.close && prevFile.session < session ? prevFile.close : null
  const basisFromMap = []
+ // The settled close of the previous session, produced by the settlement stage from two agreeing sources, is the basis.
+ // It outranks the series bar and the last published close map, because neither of those is a printed close: the bar is
+ // the delayed feed's last print and the map is our own earlier build. Date-gated on the file's own session, which must
+ // be a session before this one and no more than five calendar days back, so a weekend or a holiday is covered and a
+ // stale file can never seed a basis. Main, 2026-12-10 15:21: the basis is our own settled close, never fetched per name.
+ const settledFile = rd(new URL('./settled-basis.json', import.meta.url), null)
+ const settledOk = !!(settledFile && settledFile.session && settledFile.closes && settledFile.session < session)
+ const settledGap = settledOk ? Math.round((Date.parse(session + 'T00:00:00Z') - Date.parse(settledFile.session + 'T00:00:00Z')) / 864e5) : null
+ const settledUsable = !!(settledOk && settledGap >= 1 && settledGap <= 5)
+ const settledApplied = []
  for (const r of M.rows) {
  let bars = null, intra = null
  try { bars = JSON.parse(fs.readFileSync(new URL('h/' + r.t + '.json', DATA), 'utf8')) } catch {}
@@ -101,18 +111,29 @@ if (MODE === 'basis') {
  let basis = prev
  if (rebase) {
  const ca = CA[r.t]
- if (ca && ca.factor > 0 && ca.factor < 1) basis = +(prev * ca.factor).toFixed(4)
+ if (ca && ca.factor > 0 && ca.factor < 1) { basis = +(prev * ca.factor).toFixed(4); out.caBase[r.t] = +prev.toFixed(4) }
  else { out.caUnadjusted.push(r.t); basis = null }
  out.ca.push(r.t)
  }
- if (prev) out.prev[r.t] = +prev.toFixed(4)
+ if (settledUsable && typeof settledFile.closes[r.t] === 'number' && settledFile.closes[r.t] > 0) {
+ const sv = settledFile.closes[r.t]
+ // No equality skip here. The file states the close date of its own values, so a settled close that equals the row's
+ // today price is a genuine zero-change day (EGAS, MHOT, PHTV and WCDF on 2026-12-10), not today's print mistaken for a
+ // previous close. The egx-closes block in boards.mjs needs that guard because its read date is the session date, not the
+ // close date; this file is gated on the close date itself.
+ if (basis == null || Math.abs(basis - sv) > 1e-9) settledApplied.push(`${r.t} basis ${basis} -> settled ${sv} (${settledFile.session})`)
+ basis = sv
+ out.basisSource[r.t] = { source: settledFile.source || 'settled-basis.json', session: settledFile.session, gapDays: settledGap }
+ }
  if (basis) out.basis[r.t] = basis
  if (!prev) out.noPrev.push(r.t)
  if (traded) out.traded.push(r.t)
  }
  out.rows = M.rows.length
  out.basisFromMap = basisFromMap
+ out.settledFrom = settledUsable ? { session: settledFile.session, gapDays: settledGap, applied: settledApplied.length } : { skipped: settledFile ? 'settled-basis.json session ' + settledFile.session + ' is not the previous session of ' + session : 'no settled-basis.json' }
  wr(new URL('prevclose.json', DATA), out)
+ if (settledApplied.length) console.log('movers: basis set to the settled close of ' + settledFile.session + ': ' + settledApplied.slice(0, 30).join(' | '))
  if (basisFromMap.length) console.log('movers: previous close taken from the last published close map instead of the series bar: ' + basisFromMap.slice(0, 20).join(' | '))
  universeLive()
  console.log('basis:', out.rows, 'rows,', out.traded.length, 'traded,', out.rows - out.traded.length, 'not traded,', out.ca.length, 'corporate actions,', out.caUnadjusted.length, 'action without a factor,', out.noPrev.length, 'without a previous close')
@@ -153,8 +174,9 @@ if (MODE === 'check') {
  out.sources.yahoo = { ok: [...y.values()].filter(v => v.prev > 0).length > 100, rows: [...y.values()].filter(v => v.prev > 0).length }
  for (const r of M.rows) {
  const yy = y.get(r.t) || {}, tvr = tv.get(r.t), ca = !!CA[r.t]
- const row = { basis: P.basis[r.t] || null, raw: P.prev[r.t] || null, ca, yahoo: yy.prev == null ? null : +(+yy.prev).toFixed(4), yahooDate: yy.date || '', yahooErr: yy.err || '', tv: tvr ? tvr.p : null }
- const ours = ca ? row.raw : row.basis
+ // One map, one meaning: prevclose.json no longer carries a second prev map, so the basis is the only close here.
+ const row = { basis: P.basis[r.t] || null, ca, yahoo: yy.prev == null ? null : +(+yy.prev).toFixed(4), yahooDate: yy.date || '', yahooErr: yy.err || '', tv: tvr ? tvr.p : null }
+ const ours = row.basis
  if (yy.prev > 0 && ours > 0) {
  const diff = Math.abs(yy.prev / ours - 1)
  row.prevDiffPct = +(diff * 100).toFixed(2)
@@ -300,7 +322,7 @@ if (OFFICIAL && OFFICIAL.session) {
  const overruled = (P.egxOfficial && P.egxOfficial.barOverruled) || []
  if (overruled.length) notes.push('series bar corrected to the exchange P.C.: ' + overruled.join(' | '))
 }
-for (const x of listed) if (x.ca) { const ca = CA[x.t]; if (!ca || !(ca.factor > 0 && ca.factor < 1)) soft('corporate action without a factor: ' + x.t); else if (Math.abs(x.basis - (P.prev[x.t] || 0) * ca.factor) > 0.01) soft('corporate action not ranked on the adjusted basis: ' + x.t) }
+for (const x of listed) if (x.ca) { const ca = CA[x.t]; if (!ca || !(ca.factor > 0 && ca.factor < 1)) soft('corporate action without a factor: ' + x.t); else if (Math.abs(x.basis - ((P.caBase && P.caBase[x.t]) || 0) * ca.factor) > 0.01) soft('corporate action not ranked on the adjusted basis: ' + x.t) }
 if (gainers.length < 5 || losers.length < 5) fails.push('a movers list is shorter than 5: gainers ' + gainers.length + ', losers ' + losers.length)
 if (pool.length < 100) fails.push('eligible pool too small: ' + pool.length)
 const missingRow = [...univ].filter(t => !byT.has(t))

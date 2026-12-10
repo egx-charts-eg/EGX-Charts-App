@@ -266,6 +266,16 @@ const offCache = (() => { try { return JSON.parse(fs.readFileSync(new URL('./egx
 const off = offCache || OFFICIAL;
 const market = rd('market.json', { rows: [] });
 const prev = rd('prevclose.json', {});
+// One map, one meaning. This file used to carry both prev and basis, and the app merged them with basis winning, so the
+// prev map could hold a name, never be read, and still be picked up by the next person or the next script. If two maps
+// in the same file can both hold a name the build fails here instead of choosing one silently (main, 2026-12-10 15:26).
+if (prev && prev.prev && prev.basis) {
+ const both = Object.keys(prev.basis).filter(t => Object.prototype.hasOwnProperty.call(prev.prev, t));
+ if (both.length) {
+  console.error('boards: prevclose.json carries two maps that both hold ' + both.length + ' names, refusing to pick one: ' + both.slice(0, 20).join(' '));
+  process.exit(1);
+ }
+}
 
 function fail(msg) { console.error('boards: FAIL ' + msg); process.exit(1); }
 
