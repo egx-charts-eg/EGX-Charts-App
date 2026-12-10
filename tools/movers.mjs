@@ -71,7 +71,7 @@ function universeLive() {
 }
 
 if (MODE === 'basis') {
- const out = { at: new Date().toISOString(), session, basis: {}, basisSource: {}, ca: [], caUnadjusted: [], caBase: {}, traded: [], noPrev: [], rows: 0 }
+ const out = { at: new Date().toISOString(), session, basis: {}, basisSource: {}, basisMissing: {}, ca: [], caUnadjusted: [], caBase: {}, traded: [], noPrev: [], rows: 0 }
  // The close map the last build published is that session's own closes, so it is this session's previous close, and it
  // beats the series bar. A session bar whose close field is still the opening print (DGTZ carried 1.87 against a 1.78
  // close, GPPL 1.40 against 1.33) would otherwise seed the wrong basis for the whole next session, and every percent
@@ -107,10 +107,14 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  // so the override manufactured a 4.99 percent loss for a name that did not trade. GMCI closed 2026-12-07 at 1.46, not
  // 1.53. A name the exchange lists still gets its P.C. from the board read, which boards.mjs writes into basis.
  let prev = prevBar && prevBar[4] > 0 ? prevBar[4] : null
+ // Where that previous close came from. Every basis this step publishes carries one of these records or it is not
+ // published at all: a basis with no provenance is a number the page divides by and nobody can trace. Main, 2026-12-10
+ // 17:26: every entry in the served basis map carries source kind and source session, or the entry does not exist.
+ let prevSrc = prev == null ? null : { kind: 'series-bar', source: 'our own daily series bar', session: day(prevBar[0]) }
  if (mapPrev && typeof mapPrev[r.t] === 'number' && mapPrev[r.t] > 0) {
  const mv = mapPrev[r.t]
- if (prev == null) { prev = mv; basisFromMap.push(r.t + ' no session bar, close map ' + mv) }
- else if (Math.abs(prev - mv) > 0.0051) { basisFromMap.push(`${r.t} bar ${prev} -> close map ${mv}`); prev = mv }
+ if (prev == null) { prev = mv; basisFromMap.push(r.t + ' no session bar, close map ' + mv); prevSrc = { kind: 'close-map', source: 'our own published close map', session: prevFile.session } }
+ else if (Math.abs(prev - mv) > 0.0051) { basisFromMap.push(`${r.t} bar ${prev} -> close map ${mv}`); prev = mv; prevSrc = { kind: 'close-map', source: 'our own published close map', session: prevFile.session } }
  }
  const intradayToday = Array.isArray(intra) && intra.some(b => day(b[0]) === session && b[5] > 0)
  // A name is traded today only with a print dated today. The market row's volume alone cannot say so: a row for a name
@@ -121,32 +125,75 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  const traded = (todayBar && todayBar[5] > 0) || intradayToday || (r.v > 0 && r.lastDate === session && !carriedOver)
  const rebase = prev && r.o > 0 && Math.abs(r.o / prev - 1) > 0.2 && Math.abs(r.p / r.o - 1) < 0.2
  let basis = prev
+ let basisSrc = prevSrc
  if (rebase) {
  const ca = CA[r.t]
- if (ca && ca.factor > 0 && ca.factor < 1) { basis = +(prev * ca.factor).toFixed(4); out.caBase[r.t] = +prev.toFixed(4) }
- else { out.caUnadjusted.push(r.t); basis = null }
+ if (ca && ca.factor > 0 && ca.factor < 1) { basis = +(prev * ca.factor).toFixed(4); out.caBase[r.t] = +prev.toFixed(4); if (basisSrc) basisSrc = { ...basisSrc, ca: ca.type } }
+ else { out.caUnadjusted.push(r.t); basis = null; basisSrc = null }
  out.ca.push(r.t)
  }
- if (settledUsable && typeof settledFile.closes[r.t] === 'number' && settledFile.closes[r.t] > 0) {
+ // A usable settled close file is the only basis. A name the settlement stage could not settle carries no basis at all,
+ // rather than falling back to the feed's own last print: that fallback is what put MISR on 5.78 while its settled close
+ // was 5.51 and two sources agreed on 5.51. Main, 2026-12-10 17:26: a name with no basis gets no percent, not a percent
+ // on a carried number. The series bar stays the basis only when no settled file is usable, because then it is the only
+ // previous close there is, and it is published with its own kind and session so the page and the report can tell.
+ if (settledUsable && out.caBase[r.t] == null) {
  const sv = settledFile.closes[r.t]
+ if (typeof sv === 'number' && sv > 0) {
  // No equality skip here. The file states the close date of its own values, so a settled close that equals the row's
  // today price is a genuine zero-change day (EGAS, MHOT, PHTV and WCDF on 2026-12-10), not today's print mistaken for a
  // previous close. The egx-closes block in boards.mjs needs that guard because its read date is the session date, not the
  // close date; this file is gated on the close date itself.
  if (basis == null || Math.abs(basis - sv) > 1e-9) settledApplied.push(`${r.t} basis ${basis} -> settled ${sv} (${settledFile.session})`)
  basis = sv
- out.basisSource[r.t] = { source: settledFile.source || 'settled-basis.json', session: settledFile.session, gapDays: settledGap }
+ basisSrc = { kind: 'settled', source: settledFile.source || 'settled-basis.json', session: settledFile.session, tier: (settledFile.sources && settledFile.sources[r.t]) || 'unknown' }
+ } else {
+ basis = null
+ basisSrc = null
+ out.basisMissing[r.t] = 'no basis: the settlement stage published no corroborated close for it in ' + settledFile.session + ', so there is no previous close to divide by and no percent is published'
  }
- if (basis) out.basis[r.t] = basis
+ }
+ // The exchange's own print outranks the settlement stage: a P.C. the exchange published for the name is the arbiter for
+ // its own number, and it carries the page and the date it was read from. Without this, a name the settlement stage could
+ // not cover but the exchange confirmed would lose its percent for no reason.
+ if (basis == null && BASIS_CONFIRMED[r.t] && BASIS_CONFIRMED[r.t].pc > 0) {
+ basis = BASIS_CONFIRMED[r.t].pc
+ const [dd, mm, yy] = String(BASIS_CONFIRMED[r.t].asOf || '').split('/')
+ basisSrc = { kind: 'exchange-print', source: 'egx.com.eg ' + (BASIS_CONFIRMED[r.t].page || ''), session: dd && mm && yy ? yy + '-' + mm + '-' + dd : null, readAt: BASIS_CONFIRMED[r.t].readAt }
+ delete out.basisMissing[r.t]
+ }
+ // Every published basis carries its kind and the session it belongs to. A number with no record is not published: the
+ // page divides by whatever is in this map, so an unsourced entry is a percent nobody can trace.
+ if (basis && basisSrc && basisSrc.session) {
+ out.basis[r.t] = basis
+ out.basisSource[r.t] = { ...basisSrc, gapDays: Math.round((Date.parse(session + 'T00:00:00Z') - Date.parse(basisSrc.session + 'T00:00:00Z')) / 864e5) }
+ } else if (basis) {
+ out.basisMissing[r.t] = 'no basis: the previous close ' + basis + ' carries no source record, so it is not published'
+ }
  if (!prev) out.noPrev.push(r.t)
  if (traded) out.traded.push(r.t)
  }
  out.rows = M.rows.length
  out.basisFromMap = basisFromMap
+ const byKind = {}
+ for (const v of Object.values(out.basisSource)) byKind[v.kind] = (byKind[v.kind] || 0) + 1
+ const lead = Object.entries(byKind).sort((a, b) => b[1] - a[1])[0]
+ // The file states where its own basis came from, so a run cannot report a skipped settlement and leave the reader to
+ // guess which session the percents are computed against. Main, 2026-12-10 17:26.
+ out.basisFrom = {
+ session: settledUsable ? settledFile.session : (lead ? out.basisSource[Object.keys(out.basisSource).find(k => out.basisSource[k].kind === lead[0])].session : null),
+ source: lead ? lead[0] : 'none',
+ names: Object.keys(out.basis).length,
+ byKind,
+ settled: settledUsable ? { session: settledFile.session, gapDays: settledGap, names: byKind.settled || 0, applied: settledApplied.length } : { skipped: settledFile ? 'settled-basis.json session ' + settledFile.session + ' is not the session before ' + session : 'no settled-basis.json' },
+ missing: Object.keys(out.basisMissing).length
+ }
  out.settledFrom = settledUsable ? { session: settledFile.session, gapDays: settledGap, applied: settledApplied.length } : { skipped: settledFile ? 'settled-basis.json session ' + settledFile.session + ' is not the previous session of ' + session : 'no settled-basis.json' }
  wr(new URL('prevclose.json', DATA), out)
  if (settledApplied.length) console.log('movers: basis set to the settled close of ' + settledFile.session + ': ' + settledApplied.slice(0, 30).join(' | '))
  if (basisFromMap.length) console.log('movers: previous close taken from the last published close map instead of the series bar: ' + basisFromMap.slice(0, 20).join(' | '))
+ console.log('basis source:', out.basisFrom.session, out.basisFrom.source, out.basisFrom.names, 'names,', JSON.stringify(out.basisFrom.byKind), ', no basis:', out.basisFrom.missing)
+ if (out.basisFrom.missing) console.log('no basis, no percent:', Object.keys(out.basisMissing).slice(0, 25).join(' ') + (out.basisFrom.missing > 25 ? ' ...' : ''))
  universeLive()
  console.log('basis:', out.rows, 'rows,', out.traded.length, 'traded,', out.rows - out.traded.length, 'not traded,', out.ca.length, 'corporate actions,', out.caUnadjusted.length, 'action without a factor,', out.noPrev.length, 'without a previous close')
  if (out.caUnadjusted.length) console.log('held out of the movers, no factor on record:', out.caUnadjusted.join(' '))

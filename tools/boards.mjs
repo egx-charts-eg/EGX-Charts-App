@@ -575,7 +575,7 @@ for (const r of market.rows) {
  // A settled basis from an independent source is the corroboration this rule was missing: the close is printed, it carries
  // the session it belongs to, and it is not our own series. Main, 2026-12-10 15:36: a 0.00 percent on a name that traded
  // and closed unchanged is the truth and must not be suppressed, and EGAS, MHOT, PHTV and WCDF are exactly that case.
- if (prev.basisSource && prev.basisSource[r.t]) continue;
+ if (prev.basisSource && prev.basisSource[r.t] && prev.basisSource[r.t].kind === 'settled') continue;
  zeroUnconfirmed.push(`${r.t} price ${r.p} equals its basis ${prev.basis[r.t]} and the board carries no P.C. for it`);
  r.ch = null;
  noPercent.push(r.t);
@@ -605,7 +605,22 @@ if (HOLDS && HOLDS.holds) {
   heldRows.push(r.t)
  }
 }
-prev.heldReasons = heldRows.length ? Object.fromEntries(heldRows.map((t) => [t, HOLDS.holds[t]])) : {}
+// A name the basis stage could not source carries no percent, and it says so where every other hold says so. The basis
+// file names each such ticker and why, so the page and the report read one list instead of each deciding for itself.
+// Main, 2026-12-10 17:26: a name with no basis gets no percent, and the reason lives in the held reasons.
+const basisMissing = (prev && prev.basisMissing) || {}
+const missingHeld = {}
+for (const t of Object.keys(basisMissing)) {
+ const r = market.rows.find(x => x.t === t)
+ if (!r) continue
+ if (r.ch !== null) r.ch = null
+ if (!noPercent.includes(t)) noPercent.push(t)
+ if (HOLDS && HOLDS.holds && HOLDS.holds[t]) continue
+ r.held = { kind: 'noBasis', reason: basisMissing[t], values: null, release: 'a settled close for the previous session from two agreeing sources' }
+ if (!heldRows.includes(t)) heldRows.push(t)
+ missingHeld[t] = r.held
+}
+prev.heldReasons = heldRows.length ? Object.fromEntries(heldRows.map((t) => [t, (HOLDS && HOLDS.holds && HOLDS.holds[t]) || missingHeld[t]])) : {}
 prev.priceHeld = priceHeld
 if (priceHeld.length) console.log('boards: held with no price at all: ' + priceHeld.join(' '));
 if (heldRows.length) console.log('boards: held, price only and no percent, until the previous close is settled: ' + heldRows.join(' '));
