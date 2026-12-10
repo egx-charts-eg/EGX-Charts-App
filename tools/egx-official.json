@@ -1,6 +1,6 @@
 {
  "session": "2026-12-10",
- "fetchedAt": "2026-12-10T09:51:05Z",
+ "fetchedAt": "2026-12-10T10:01:32Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -18,10 +18,11 @@
  "main": {
   "gainers": [
    {
-    "untracked": true,
-    "name": "Egypt for Poultry",
-    "close": 8.92,
-    "chg": 8.38
+    "t": "IDRE",
+    "name": "Ismailia Development and Real Estate Co",
+    "pc": 39.23,
+    "close": 42.48,
+    "chg": 8.28
    },
    {
     "t": "MTIE",
@@ -34,30 +35,36 @@
     "t": "ISMA",
     "name": "Ismailia Misr Poultry",
     "pc": 19.69,
-    "close": 21.18,
-    "chg": 7.57
+    "close": 21.25,
+    "chg": 7.92
+   },
+   {
+    "untracked": true,
+    "name": "Egypt for Poultry",
+    "close": 8.83,
+    "chg": 7.29
    },
    {
     "t": "TYCN",
     "name": "Tycoon Holding Company For Financial Investments",
     "pc": 11.45,
-    "close": 12.19,
-    "chg": 6.46
-   },
-   {
-    "t": "GIHD",
-    "name": "Gharbia Islamic Housing Development",
-    "pc": 49.22,
-    "close": 51.98,
-    "chg": 5.61
+    "close": 12.11,
+    "chg": 5.76
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 26.51,
-    "chg": -2.29
+    "close": 26.27,
+    "chg": -3.17
+   },
+   {
+    "t": "ARCC",
+    "name": "Arabian Cement Company",
+    "pc": 64.5,
+    "close": 63,
+    "chg": -2.33
    },
    {
     "t": "MMAT",
@@ -70,22 +77,15 @@
     "t": "MBEG",
     "name": "M.B Engineering",
     "pc": 6.29,
-    "close": 6.15,
-    "chg": -2.23
+    "close": 6.17,
+    "chg": -1.91
    },
    {
-    "t": "ARCC",
-    "name": "Arabian Cement Company",
-    "pc": 64.5,
-    "close": 63.2,
-    "chg": -2.02
-   },
-   {
-    "t": "FWRY",
-    "name": "Fawry For Banking Technology And Electronic Payment",
-    "pc": 18.49,
-    "close": 18.27,
-    "chg": -1.19
+    "t": "ISPH",
+    "name": "Ibnsina Pharma",
+    "pc": 10.26,
+    "close": 10.12,
+    "chg": -1.36
    }
   ]
  },
@@ -142,8 +142,8 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.34,
-   "close": 0.338,
-   "chg": -0.59
+   "close": 0.337,
+   "chg": -0.88
   },
   {
    "t": "VERT",
@@ -186,16 +186,16 @@
    "name": "Egypt for Poultry",
    "board": "main",
    "pc": 8.23,
-   "close": 8.92,
-   "chg": 8.38,
+   "close": 8.83,
+   "chg": 7.29,
    "reason": "no ticker: its P.C. 8.230 matches no ticker in our previous-close map"
   },
   {
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 27.13,
-   "close": 26.51,
-   "chg": -2.29,
+   "close": 26.27,
+   "chg": -3.17,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
