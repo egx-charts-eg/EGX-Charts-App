@@ -356,9 +356,18 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
     }
     return out
   }
-  const ranked = (dir: 1 | -1) => [...movers(dir), ...certs(d.boards).filter((c: any) => typeof c.ch === 'number' && (dir > 0 ? c.ch > 0 : c.ch < 0))]
-    .sort((a: any, b: any) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch) || (b.val || 0) - (a.val || 0))
-    .slice(0, 8)
+  // The certificate takes the place the exchange gives it and no share loses one: the share ranking is computed exactly
+  // as before, eight rows, and the certificate is inserted between them. A share never moves because a certificate exists,
+  // which is the one thing this change must not do. Main, 2026-12-10 18:00.
+  const ranked = (dir: 1 | -1) => {
+    const out: any[] = [...movers(dir)]
+    for (const c of certs(d.boards).filter((x: any) => typeof x.ch === 'number' && (dir > 0 ? x.ch > 0 : x.ch < 0))) {
+      let i = 0
+      while (i < out.length && (dir > 0 ? out[i].ch >= c.ch : out[i].ch <= c.ch)) i++
+      out.splice(i, 0, c)
+    }
+    return out
+  }
   const list = mv === 'gain' ? ranked(1) : mv === 'lose' ? ranked(-1) : [...d.rows].filter(r => avgOk(r) && !OTC.has(r.t) && !HELD.has(r.t)).sort((a, b) => b.val - a.val).slice(0, 8)
   const qa: [string, string, () => void][] = [['search', h.qa[0], () => go('market')], ['target', h.qa[1], () => go('opp')], ['spark', h.qa[2], () => go('opp', 'tmrw')], ['list', h.qa[3], () => go('more', 'trades')]]
   return <>
