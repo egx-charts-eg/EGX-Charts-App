@@ -585,7 +585,7 @@ prev.zeroUnconfirmed = zeroUnconfirmed;
 // record at all, prints a price and no percent rather than a percent built on one source's word. Main, 2026-12-10 15:21
 // and 16:03. The reason, both values and what would release each name live in tools/holds.json, so a held row is not a
 // dead end and nothing about it is decided here.
-const HOLDS = (() => { try { return JSON.parse(fs.readFileSync(new URL('holds.json', TOOLS), 'utf8')) } catch { return null } })()
+const HOLDS = (() => { try { return JSON.parse(fs.readFileSync(new URL('./holds.json', import.meta.url), 'utf8')) } catch (e) { console.log('boards: holds.json not read, no hold applied: ' + String(e).slice(0, 90)); return null } })()
 const heldRows = []
 if (HOLDS && HOLDS.holds) {
  for (const r of market.rows) {
