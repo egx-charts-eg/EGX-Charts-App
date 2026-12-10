@@ -35,6 +35,15 @@ const CA = {
 const CA_PENDING = {
  DEIN: 'series three sessions stale, exchange last trade 08/12 at 10.50',
 }
+// A basis the exchange itself printed. crosscheck.json marks a name 'disagree' when an outside source differs from our
+// basis, but the exchange is the arbiter for the numbers it publishes: where its own previous-close column equals our
+// basis to its last digit, there is no dispute left to hold. Values read verbatim on 2026-12-10 after the close (Cairo);
+// ORAS from CompanyDetails (Closing Price as of 09/12/2026), RKAZ and BIGP from the SMEs market watch P.C. column.
+const BASIS_CONFIRMED = {
+ ORAS: { pc: 730.00, asOf: '09/12/2026', readAt: '2026-12-10T14:46Z', page: 'CompanyDetails.aspx?ISIN=EGS95001C011', was: 'an outside source at 71.05, a different currency' },
+ RKAZ: { pc: 3.890, asOf: '10/12/2026', readAt: '2026-12-10T14:49Z', page: 'NILEX.aspx SMEs market watch, P.C. column', was: 'yahoo 3.89 against our 3.85 in the audit row' },
+ BIGP: { pc: 0.203, asOf: '10/12/2026', readAt: '2026-12-10T14:49Z', page: 'NILEX.aspx SMEs market watch, P.C. column', was: 'yahoo and tv 0.203 against our 0.206 in the audit row' }
+}
 const M = rd(new URL('market.json', DATA), null)
 if (!M || !M.rows) { console.log('movers: market.json missing'); process.exit(MODE === 'gate' ? 1 : 0) }
 // The session is the last session the data actually has, not the moment the feed was fetched. Before the open the
@@ -210,7 +219,8 @@ const rows = M.rows.map(r => {
  const basis = P.basis[r.t] || null, traded = tradedSet.has(r.t), ca = !!CA[r.t]
  const ch = basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
  const xx = X && X.rows && X.rows[r.t]
- const held = !!(xx && xx.basisStatus === 'disagree')
+ const conf = BASIS_CONFIRMED[r.t]
+ const held = !!(xx && xx.basisStatus === 'disagree') && !(conf && basis !== null && Math.abs(basis - conf.pc) < 0.0005)
  const eligible = !!(traded && basis && ch !== null) && !OTC.has(r.t) && !CA_PENDING[r.t]
  return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible }
 })
@@ -218,6 +228,7 @@ const pool = rows.filter(x => x.eligible).sort((a, b) => b.ch - a.ch)
 const gainers = pool.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
 const losers = pool.slice(-10).reverse().map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
 const held = rows.filter(x => x.held || CA_PENDING[x.t]).map(x => x.t)
+for (const t of Object.keys(BASIS_CONFIRMED)) { const rr = rows.find(x => x.t === t); if (byT.has(t) && rr && !rr.held) console.log('basis confirmed by the exchange print, off the held list: ' + t + ' ' + BASIS_CONFIRMED[t].pc + ' (exchange ' + BASIS_CONFIRMED[t].asOf + ', read ' + BASIS_CONFIRMED[t].readAt + ')') }
 
 if (MODE === 'lists') {
  P.gainers = gainers.map(x => x.t + ' ' + x.ch)

@@ -1,165 +1,182 @@
 {
-  "generatedAt": "2026-12-10T14:38Z",
-  "purpose": "Names that print a price and no percent because their previous close is disputed between two sources, or that have no verifiable record at all. Main's rule of 2026-12-10 15:21: no price or close is published on one source's word; disagreement holds the name with every value and source recorded. A name on this list is never ranked.",
-  "holds": {
-    "EGSA": {
-      "kind": "noPrice",
-      "reason": "no price tonight, because two of the exchange own fields contradict each other and neither proves which one failed: market cap 17,984,524,723 over 37,324,984 listed shares gives 481.8, while the same market cap over the printed closing price 8.92 gives 2,016,202,323 shares. Either the price is wrong by a factor of 54 or the share count is. The row also divides its own value 172,390.95 by 350 shares to 492.5, which is the same family of fields and so not independent evidence. Settling it needs one source that states shares outstanding without also stating a price: the company filing or the exchange listed-securities page",
-      "values": {
-        "ourRowPrice": 9,
-        "ourValOverVolume": 492.5,
-        "exchangeValueOverVolume": 487.1,
-        "marketCapOverShares": 481.8,
-        "closingPriceField": 8.92,
-        "shares": 37324984,
-        "marketCap": 17984524723,
-        "exchangeIntradayVolume": 350
-      },
-      "sources": [
-        "served market.json row EGSA, val 172390.945664 over v 350",
-        "egx.com.eg IntraDay Trading Statistics, read 2026-12-10T14:34Z",
-        "egx.com.eg CompanyDetails EGS48022C015, read 2026-12-10T14:24Z"
-      ],
-      "release": "a share count from a source that does not also state a price. About 37 million shares means the price is in the hundreds, about 2 billion means 8.92 is right and the share field is the broken one"
-    },
-    "TOUR": {
-      "kind": "noPrice",
-      "reason": "no verifiable record and no price: the ISIN EGS65021C015 is confirmed on the closing-price page and the exchange discloses nothing for 2026, the row last traded 02/04/2017, and the 10.00 it carried is a placeholder. It publishes no price at all",
-      "values": {
-        "ourPrice": 10,
-        "feedPrice": 6.25,
-        "lastTradeDate": "2017-04-02",
-        "isin": "EGS65021C015",
-        "disclosures2026": 0
-      },
-      "sources": [
-        "comparator read of egx.com.eg CompanyDetails EGS65021C015 (blank)",
-        "egx.com.eg closing-price page (ISIN confirmed)",
-        "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
-      ],
-      "release": "any verifiable exchange print for the name; until then it carries no price and no percent"
-    },
-    "ICLE": {
-      "kind": "noPercent",
-      "reason": "no print today and no corporate action in 2026: the exchange IntraDay page shows 0.00 volume and the exchange discloses nothing for 2026, so the row is the last print with no percent, and its last trade date must be visible (27/10/2026)",
-      "values": {
-        "exchangeIntradayVolume": 0,
-        "lastTradeDate": "2026-10-27"
-      },
-      "sources": [
-        "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03",
-        "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
-      ],
-      "release": "a session in which the exchange prints a trade for the name, with a previous close from the same series"
-    },
-    "NDRL": {
-      "kind": "noPercent",
-      "reason": "no print today and no corporate action in 2026: the exchange IntraDay page shows 0.00 volume and the exchange discloses nothing for 2026, so the row is the last print with no percent, and its last trade date must be visible (07/10/2026)",
-      "values": {
-        "exchangeIntradayVolume": 0,
-        "lastTradeDate": "2026-10-07"
-      },
-      "sources": [
-        "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03",
-        "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
-      ],
-      "release": "a session in which the exchange prints a trade for the name, with a previous close from the same series"
-    },
-    "SAIB": {
-      "kind": "noPercent",
-      "reason": "no print today and no corporate action in 2026: the exchange IntraDay page shows 0.00 volume for Societe Arabe Internationale De Banque and the exchange discloses nothing for 2026",
-      "values": {
-        "exchangeIntradayVolume": 0
-      },
-      "sources": [
-        "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03",
-        "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
-      ],
-      "release": "a session in which the exchange prints a trade for the name, with a previous close from the same series"
-    },
-    "DEIN": {
-      "kind": "noPercent",
-      "reason": "inside a live corporate-action window: rights issue disclosed 02/12/2026 at a subscription price of EGP 4, entitlement 13/12, subscription 16/12 to 31/12, shares 137,500,000 to 187,500,000, plus a cash dividend of 2.4549865454 per share with ex-date 25/11. The exchange publishes terms and dates, never a factor, and no factor may be derived, so its series cannot be made comparable until the window closes",
-      "values": {
-        "exchangeIntradayVolume": 0,
-        "rightsSubscriptionPrice": 4,
-        "entitlementDate": "2026-12-13",
-        "subscriptionWindow": "2026-12-16 to 2026-12-31",
-        "sharesBefore": 137500000,
-        "sharesAfter": 187500000,
-        "dividendPerShare": 2.4549865454,
-        "exDate": "2026-11-25"
-      },
-      "sources": [
-        "egx.com.eg corporate-action disclosures by ISIN, read 2026-12-10 16:07",
-        "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03"
-      ],
-      "release": "the corporate-action window closes (after 2026-12-31) and two sources agree on the same series. Do not re-admit it to the basis while the window is open even if a source starts agreeing"
-    },
-    "GPPL": {
-      "kind": "noPercent",
-      "reason": "no print today and no corporate action in 2026: the exchange IntraDay page shows 0.00 volume and the exchange discloses nothing for 2026, so the disagreement between our 1.33 and the exchange 1.40 for 09/12 is a series question, not an adjustment",
-      "values": {
-        "ourPrice": 1.33,
-        "exchangeClose": "1.40 for 2026-12-09",
-        "exchangeIntradayVolume": 0
-      },
-      "sources": [
-        "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03",
-        "egx.com.eg CompanyDetails EGS70342C018",
-        "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
-      ],
-      "release": "the exchange prints a trade for the name and both sides quote the same series for 09/12"
-    }
+ "generatedAt": "2026-12-10T14:38Z",
+ "purpose": "Names that print a price and no percent because their previous close is disputed between two sources, or that have no verifiable record at all. Main's rule of 2026-12-10 15:21: no price or close is published on one source's word; disagreement holds the name with every value and source recorded. A name on this list is never ranked.",
+ "holds": {
+  "EGSA": {
+   "kind": "noPrice",
+   "reason": "no price tonight, because two of the exchange own fields contradict each other and neither proves which one failed: market cap 17,984,524,723 over 37,324,984 listed shares gives 481.8, while the same market cap over the printed closing price 8.92 gives 2,016,202,323 shares. Either the price is wrong by a factor of 54 or the share count is. The row also divides its own value 172,390.95 by 350 shares to 492.5, which is the same family of fields and so not independent evidence. Settling it needs one source that states shares outstanding without also stating a price: the company filing or the exchange listed-securities page",
+   "values": {
+    "ourRowPrice": 9,
+    "ourValOverVolume": 492.5,
+    "exchangeValueOverVolume": 487.1,
+    "marketCapOverShares": 481.8,
+    "closingPriceField": 8.92,
+    "shares": 37324984,
+    "marketCap": 17984524723,
+    "exchangeIntradayVolume": 350
+   },
+   "sources": [
+    "served market.json row EGSA, val 172390.945664 over v 350",
+    "egx.com.eg IntraDay Trading Statistics, read 2026-12-10T14:34Z",
+    "egx.com.eg CompanyDetails EGS48022C015, read 2026-12-10T14:24Z"
+   ],
+   "release": "a share count from a source that does not also state a price. About 37 million shares means the price is in the hundreds, about 2 billion means 8.92 is right and the share field is the broken one"
   },
-  "rule": "The exchange publishes corporate actions as terms and dates, never as a factor, and no factor may be derived anywhere in the pipeline. Where two sides disagree about a basis the name is held, and a name with a corporate action inside the window is held around the event. Main, 2026-12-10 16:07.",
-  "released": {
-    "2026-12-10": {
-      "EGAS": {
-        "isin": "EGS39011C019",
-        "exchangeClose": "48.50",
-        "asOf": "09/12/2026",
-        "note": "the exchange prints 48.50 as the closing price of the last trading date, which is our basis, so the feed implied previous close of 48.880 was wrong and the 0.00 is the truth",
-        "readAt": "2026-12-10T14:25Z",
-        "releasedFrom": "hold on a disputed previous close",
-        "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS39011C019"
-      },
-      "MHOT": {
-        "isin": "EGS70081C012",
-        "exchangeClose": "15.59",
-        "asOf": "09/12/2026",
-        "note": "the exchange prints 15.59, equal to our basis, so the feed implied 15.360 was wrong and the 0.00 is the truth",
-        "readAt": "2026-12-10T14:25Z",
-        "releasedFrom": "hold on a disputed previous close",
-        "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS70081C012"
-      },
-      "PHTV": {
-        "isin": "EGS70331C011",
-        "exchangeClose": "343.70",
-        "asOf": "09/12/2026",
-        "note": "the exchange prints 343.70, equal to our basis, so the feed implied 343.350 was wrong and the 0.00 is the truth",
-        "readAt": "2026-12-10T14:25Z",
-        "releasedFrom": "hold on a disputed previous close",
-        "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS70331C011"
-      },
-      "WCDF": {
-        "isin": "EGS30421C019",
-        "exchangeClose": "494.87",
-        "asOf": "09/12/2026",
-        "note": "the exchange prints 494.87, equal to our basis, so the feed implied 497.972 was wrong and the 0.00 is the truth",
-        "readAt": "2026-12-10T14:25Z",
-        "releasedFrom": "hold on a disputed previous close",
-        "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS30421C019"
-      },
-      "MENA": {
-        "isin": "EGS65441C015",
-        "exchangeClose": "6.32",
-        "asOf": "09/12/2026",
-        "note": "the exchange prints 6.32, equal to our basis, so the feed implied 6.280 was wrong and the 0.00 is the truth",
-        "readAt": "2026-12-10T14:25Z",
-        "releasedFrom": "hold on a disputed previous close",
-        "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS65441C015"
-      }
-    }
+  "TOUR": {
+   "kind": "noPrice",
+   "reason": "no verifiable record and no price: the ISIN EGS65021C015 is confirmed on the closing-price page and the exchange discloses nothing for 2026, the row last traded 02/04/2017, and the 10.00 it carried is a placeholder. It publishes no price at all",
+   "values": {
+    "ourPrice": 10,
+    "feedPrice": 6.25,
+    "lastTradeDate": "2017-04-02",
+    "isin": "EGS65021C015",
+    "disclosures2026": 0
+   },
+   "sources": [
+    "comparator read of egx.com.eg CompanyDetails EGS65021C015 (blank)",
+    "egx.com.eg closing-price page (ISIN confirmed)",
+    "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
+   ],
+   "release": "any verifiable exchange print for the name; until then it carries no price and no percent"
+  },
+  "ICLE": {
+   "kind": "noPercent",
+   "reason": "no print today and no corporate action in 2026: the exchange IntraDay page shows 0.00 volume and the exchange discloses nothing for 2026, so the row is the last print with no percent, and its last trade date must be visible (27/10/2026)",
+   "values": {
+    "exchangeIntradayVolume": 0,
+    "lastTradeDate": "2026-10-27"
+   },
+   "sources": [
+    "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03",
+    "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
+   ],
+   "release": "a session in which the exchange prints a trade for the name, with a previous close from the same series"
+  },
+  "NDRL": {
+   "kind": "noPercent",
+   "reason": "no print today and no corporate action in 2026: the exchange IntraDay page shows 0.00 volume and the exchange discloses nothing for 2026, so the row is the last print with no percent, and its last trade date must be visible (07/10/2026)",
+   "values": {
+    "exchangeIntradayVolume": 0,
+    "lastTradeDate": "2026-10-07"
+   },
+   "sources": [
+    "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03",
+    "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
+   ],
+   "release": "a session in which the exchange prints a trade for the name, with a previous close from the same series"
+  },
+  "SAIB": {
+   "kind": "noPercent",
+   "reason": "no print today and no corporate action in 2026: the exchange IntraDay page shows 0.00 volume for Societe Arabe Internationale De Banque and the exchange discloses nothing for 2026",
+   "values": {
+    "exchangeIntradayVolume": 0
+   },
+   "sources": [
+    "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03",
+    "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
+   ],
+   "release": "a session in which the exchange prints a trade for the name, with a previous close from the same series"
+  },
+  "DEIN": {
+   "kind": "noPercent",
+   "reason": "inside a live corporate-action window: rights issue disclosed 02/12/2026 at a subscription price of EGP 4, entitlement 13/12, subscription 16/12 to 31/12, shares 137,500,000 to 187,500,000, plus a cash dividend of 2.4549865454 per share with ex-date 25/11. The exchange publishes terms and dates, never a factor, and no factor may be derived, so its series cannot be made comparable until the window closes",
+   "values": {
+    "exchangeIntradayVolume": 0,
+    "rightsSubscriptionPrice": 4,
+    "entitlementDate": "2026-12-13",
+    "subscriptionWindow": "2026-12-16 to 2026-12-31",
+    "sharesBefore": 137500000,
+    "sharesAfter": 187500000,
+    "dividendPerShare": 2.4549865454,
+    "exDate": "2026-11-25"
+   },
+   "sources": [
+    "egx.com.eg corporate-action disclosures by ISIN, read 2026-12-10 16:07",
+    "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03"
+   ],
+   "release": "the corporate-action window closes (after 2026-12-31) and two sources agree on the same series. Do not re-admit it to the basis while the window is open even if a source starts agreeing"
+  },
+  "GPPL": {
+   "kind": "noPercent",
+   "reason": "no print today and no corporate action in 2026: the exchange IntraDay page shows 0.00 volume and the exchange discloses nothing for 2026, so the disagreement between our 1.33 and the exchange 1.40 for 09/12 is a series question, not an adjustment",
+   "values": {
+    "ourPrice": 1.33,
+    "exchangeClose": "1.40 for 2026-12-09",
+    "exchangeIntradayVolume": 0
+   },
+   "sources": [
+    "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03",
+    "egx.com.eg CompanyDetails EGS70342C018",
+    "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
+   ],
+   "release": "the exchange prints a trade for the name and both sides quote the same series for 09/12"
+  },
+  "MISR": {
+   "kind": "noPercent",
+   "reason": "basis in dispute and the exchange print has not settled it: our basis is 5.78 while two independent sources both give 5.51 for 2026-12-09, and no corporate action for 2026 is on record to explain the gap. The price may publish; the percent does not until a side is confirmed",
+   "values": {
+    "basis": 5.78,
+    "sourceA": 5.51,
+    "sourceB": 5.51,
+    "gapPct": 4.67,
+    "ca": false,
+    "isin": "EGS3C4P1C011"
+   },
+   "sources": [
+    "crosscheck.json 2026-12-10 (yahoo 5.51, tv 5.51, our basis 5.78, ca false)",
+    "egx.com.eg corporate-action disclosures 2026 (none on record for this name)"
+   ],
+   "release": "the exchange's own previous-close print for 2026-12-09 equal to 5.78 or to 5.51; whichever it prints is the basis and the percent resumes"
   }
+ },
+ "rule": "The exchange publishes corporate actions as terms and dates, never as a factor, and no factor may be derived anywhere in the pipeline. Where two sides disagree about a basis the name is held, and a name with a corporate action inside the window is held around the event. Main, 2026-12-10 16:07.",
+ "released": {
+  "2026-12-10": {
+   "EGAS": {
+    "isin": "EGS39011C019",
+    "exchangeClose": "48.50",
+    "asOf": "09/12/2026",
+    "note": "the exchange prints 48.50 as the closing price of the last trading date, which is our basis, so the feed implied previous close of 48.880 was wrong and the 0.00 is the truth",
+    "readAt": "2026-12-10T14:25Z",
+    "releasedFrom": "hold on a disputed previous close",
+    "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS39011C019"
+   },
+   "MHOT": {
+    "isin": "EGS70081C012",
+    "exchangeClose": "15.59",
+    "asOf": "09/12/2026",
+    "note": "the exchange prints 15.59, equal to our basis, so the feed implied 15.360 was wrong and the 0.00 is the truth",
+    "readAt": "2026-12-10T14:25Z",
+    "releasedFrom": "hold on a disputed previous close",
+    "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS70081C012"
+   },
+   "PHTV": {
+    "isin": "EGS70331C011",
+    "exchangeClose": "343.70",
+    "asOf": "09/12/2026",
+    "note": "the exchange prints 343.70, equal to our basis, so the feed implied 343.350 was wrong and the 0.00 is the truth",
+    "readAt": "2026-12-10T14:25Z",
+    "releasedFrom": "hold on a disputed previous close",
+    "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS70331C011"
+   },
+   "WCDF": {
+    "isin": "EGS30421C019",
+    "exchangeClose": "494.87",
+    "asOf": "09/12/2026",
+    "note": "the exchange prints 494.87, equal to our basis, so the feed implied 497.972 was wrong and the 0.00 is the truth",
+    "readAt": "2026-12-10T14:25Z",
+    "releasedFrom": "hold on a disputed previous close",
+    "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS30421C019"
+   },
+   "MENA": {
+    "isin": "EGS65441C015",
+    "exchangeClose": "6.32",
+    "asOf": "09/12/2026",
+    "note": "the exchange prints 6.32, equal to our basis, so the feed implied 6.280 was wrong and the 0.00 is the truth",
+    "readAt": "2026-12-10T14:25Z",
+    "releasedFrom": "hold on a disputed previous close",
+    "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS65441C015"
+   }
+  }
+ }
 }
