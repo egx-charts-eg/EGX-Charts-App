@@ -184,6 +184,11 @@ if (MODE === 'check') {
  }
  }))
  out.sources.yahoo = { ok: [...y.values()].filter(v => v.prev > 0).length > 100, rows: [...y.values()].filter(v => v.prev > 0).length }
+// A basis the scanner produced cannot be confirmed by the scanner. Our prices come from the TradingView scanner and so
+// does the tv column below, so agreement there is one vendor talking to itself. settled-basis.json records which vendor
+// confirmed each name; where it says scanner, tv agreement is recorded as provisional rather than as a second source.
+const SB = rd(new URL('./settled-basis.json', import.meta.url), null)
+const sbSrc = (SB && SB.sources) || {}
  for (const r of M.rows) {
  const yy = y.get(r.t) || {}, tvr = tv.get(r.t), ca = !!CA[r.t]
  // One map, one meaning: prevclose.json no longer carries a second prev map, so the basis is the only close here.
@@ -194,11 +199,12 @@ if (MODE === 'check') {
  row.prevDiffPct = +(diff * 100).toFixed(2)
  if (diff <= TOL_PREV) row.basisStatus = 'two-source'
  else { row.basisStatus = 'disagree'; out.disagree.push({ t: r.t, ours: +ours.toFixed(4), yahoo: row.yahoo, diffPct: row.prevDiffPct, basis: ca ? 'pre-action close' : 'previous close' }) }
- } else row.basisStatus = tvOk && tvr ? 'single-source' : 'no-second-source'
+ } else if (tvOk && tvr) row.basisStatus = (sbSrc[r.t] && sbSrc[r.t] !== 'scanner') ? 'single-source' : 'provisional-scanner'
+ else row.basisStatus = 'no-second-source'
  out.rows[r.t] = row
  }
  const v = Object.values(out.rows)
- out.summary = { total: M.rows.length, twoSource: v.filter(x => x.basisStatus === 'two-source').length, singleSource: v.filter(x => x.basisStatus === 'single-source').length, noSecondSource: v.filter(x => x.basisStatus === 'no-second-source').length, disagree: out.disagree.length, tradingviewFresh: tvOk, yahooReachable: out.sources.yahoo.rows }
+ out.summary = { total: M.rows.length, twoSource: v.filter(x => x.basisStatus === 'two-source').length, singleSource: v.filter(x => x.basisStatus === 'single-source').length, provisionalScanner: v.filter(x => x.basisStatus === 'provisional-scanner').length, noSecondSource: v.filter(x => x.basisStatus === 'no-second-source').length, disagree: out.disagree.length, tradingviewFresh: tvOk, yahooReachable: out.sources.yahoo.rows }
  wr(new URL('crosscheck.json', DATA), out)
  console.log('check:', out.summary.twoSource, 'two sources,', out.summary.singleSource, 'single source,', out.summary.noSecondSource, 'no second source,', out.summary.disagree, 'disagree')
  if (out.disagree.length) console.log('disagree:', out.disagree.slice(0, 14).map(d => d.t + ' ' + d.ours + ' vs ' + d.yahoo).join(' | '))

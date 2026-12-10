@@ -33,7 +33,9 @@ if (OFF && String(OFF.session) === session) {
 // session.
 const X = rd(new URL('crosscheck.json', DATA), null)
 const xr = (X && X.rows) || {}
-const AGREE = new Set(['two-source', 'single-source'])
+// provisional-scanner is included on purpose: it means the close is in the file and marked scanner, not excluded. A new
+// status that dropped names out of the basis would hold the whole market the first time the audit emitted it.
+const AGREE = new Set(['two-source', 'single-source', 'provisional-scanner'])
 
 const closes = {}
 const sources = {}
