@@ -6,8 +6,8 @@
  "writtenBy": "tools/settle-basis.mjs",
  "count": 295,
  "tiers": {
-  "exchange": 20,
-  "scanner": 275
+  "exchange": 22,
+  "scanner": 273
  },
  "sources": {
   "AALR": "scanner",
@@ -36,7 +36,7 @@
   "AMIA": "scanner",
   "AMII": "exchange",
   "AMOC": "scanner",
-  "AMPI": "scanner",
+  "AMPI": "exchange",
   "ANCC": "scanner",
   "APPC": "scanner",
   "APPF": "scanner",
@@ -154,7 +154,7 @@
   "GTEX": "scanner",
   "GTHE": "scanner",
   "GTWL": "scanner",
-  "HBCO": "scanner",
+  "HBCO": "exchange",
   "HDBK": "scanner",
   "HDST": "scanner",
   "HELI": "scanner",
@@ -333,7 +333,7 @@
   "AMIA": 15.27,
   "AMII": 9.34,
   "AMOC": 11.29,
-  "AMPI": 2.31,
+  "AMPI": 2.3,
   "ANCC": 10,
   "APPC": 1.34,
   "APPF": 100,
