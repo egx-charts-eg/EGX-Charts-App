@@ -13,6 +13,7 @@ on:
       - 'public/data/**'
       - 'tools/egx-official.json'
       - 'tools/settled-basis.json'
+      - 'tools/settled-basis.*.json'
 permissions:
   contents: write
   pages: write
@@ -128,6 +129,7 @@ jobs:
           git config user.name egx-charts-eg
           git config user.email g9mqqm@mail.instinct.com
           git add tools/settled-basis.json public/data
+          for f in tools/settled-basis.*.json; do [ -e "$f" ] && git add "$f"; done
           if git diff --cached --quiet; then echo "no data change to commit"; exit 0; fi
           git commit -m "data: settled basis and session data from the $(date -u +%Y-%m-%d) run"
           for i in 1 2 3; do git pull --rebase --autostash && git push && break || sleep 10; done
