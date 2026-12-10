@@ -239,7 +239,7 @@ let NO_PCT: Set<string> = new Set()
 let PCT_READY = false
 function RowItem({ r, lang, open, fav, toggle, vol }: { r: Row; lang: string; open: (r: Row) => void; fav?: boolean; toggle?: () => void; vol?: boolean }) {
   // A board row whose ticker we do not carry: the exchange's printed name, its price and its percent, no link, no badge.
-  if (r.untracked) return <div className="row"><div className="n"><b>{r.en || r.ar}</b>{r.cert && <em className="catag">{lang === 'ar' ? 'حق اكتتاب' : 'Rights'}</em>}</div><div className="p"><b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b><Pill n={PCT_READY ? r.ch : null} /></div></div>
+  if (r.untracked) return <div className="row"><div className="n"><b>{r.en || r.ar}</b>{r.cert && <em className="catag">{r.lab === 'rights' ? (lang === 'ar' ? 'حق اكتتاب' : 'Rights') : r.lab === 'cert' ? (lang === 'ar' ? 'شهادة' : 'Certificate') : (lang === 'ar' ? 'غير مصنّف' : 'Unclassified')}</em>}</div><div className="p"><b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b><Pill n={PCT_READY ? r.ch : null} /></div></div>
   const isin = isinLike(r.t)
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
@@ -359,7 +359,11 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
       if (out.some(x => x.printed === printed)) continue
       const under = flat(printed.replace(/^Subscription Rights (Of|of)\s+/i, ''))
       if (ourNames.some(n => under.includes(n))) continue
-      out.push({ t: 'CERT ' + printed, untracked: true, cert: true, printed, en: printed.replace(/^Subscription Rights (Of|of)\s+/i, ''), ar: printed.replace(/^Subscription Rights (Of|of)\s+/i, ''), p: e.close, ch: e.chg, v: 1, val: 0 })
+      // The tag follows the printed name, never an assumption: a row the board reader could not tie to a ticker is not
+      // necessarily a certificate. Novida for Investment and Technology is a share on the NILEX board whose name our map
+      // does not match, and it must not be labeled a rights certificate. Main, 2026-12-10 18:12.
+      const lab = /^Subscription Rights/i.test(printed) ? 'rights' : /Certificate/i.test(printed) ? 'cert' : 'unlisted'
+      out.push({ t: 'CERT ' + printed, untracked: true, cert: true, lab, printed, en: printed.replace(/^Subscription Rights (Of|of)\s+/i, ''), ar: printed.replace(/^Subscription Rights (Of|of)\s+/i, ''), p: e.close, ch: e.chg, v: 1, val: 0 })
     }
     return out
   }
