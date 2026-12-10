@@ -611,12 +611,15 @@ if (HOLDS && HOLDS.holds) {
 const basisMissing = (prev && prev.basisMissing) || {}
 const missingHeld = {}
 for (const t of Object.keys(basisMissing)) {
+ const m = basisMissing[t]
+ const reason = typeof m === 'string' ? m : (m && m.reason) || 'no basis for the previous session, so no percent is published'
+ const kind = typeof m === 'string' ? 'noBasis' : ((m && m.kind) || 'noBasis')
  const r = market.rows.find(x => x.t === t)
  if (!r) continue
  if (r.ch !== null) r.ch = null
  if (!noPercent.includes(t)) noPercent.push(t)
  if (HOLDS && HOLDS.holds && HOLDS.holds[t]) continue
- r.held = { kind: 'noBasis', reason: basisMissing[t], values: null, release: 'a settled close for the previous session from two agreeing sources' }
+ r.held = { kind, reason, values: null, release: 'a settled close for the previous session from two agreeing sources' }
  if (!heldRows.includes(t)) heldRows.push(t)
  missingHeld[t] = r.held
 }

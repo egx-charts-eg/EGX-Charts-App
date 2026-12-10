@@ -84,5 +84,9 @@ const out = {
 const body = JSON.stringify(out, null, 1) + '\n'
 const unchanged = !!prev && prevSession === session && JSON.stringify(prev.closes || {}) === JSON.stringify(closes) && JSON.stringify(prev.sources || {}) === JSON.stringify(sources)
 fs.writeFileSync(OUT, body)
+// The per-session copy. The latest file is overwritten with this session's closes by the first build of the day, so a later
+// run of the same day has no previous session left to read from it; the archive is what keeps today's closes available
+// tomorrow. Main, 2026-12-10 17:41.
+fs.writeFileSync(new URL('./settled-basis.' + session + '.json', import.meta.url), body)
 console.log('settle-basis: session ' + session + ', ' + count + ' settled names, ' + tierA.length + ' exchange-confirmed, ' + tierB.length + ' scanner-only (provisional)' + (prevSession ? ', previous file was ' + prevSession : '') + (unchanged ? ', identical to the file already there' : ''))
 if (skipped.length) console.log('settle-basis: held, two sources do not agree: ' + skipped.length + ' ' + skipped.slice(0, 20).join(' | '))

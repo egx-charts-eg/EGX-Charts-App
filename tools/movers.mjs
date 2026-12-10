@@ -87,7 +87,24 @@ if (MODE === 'basis') {
  // the delayed feed's last print and the map is our own earlier build. Date-gated on the file's own session, which must
  // be a session before this one and no more than five calendar days back, so a weekend or a holiday is covered and a
  // stale file can never seed a basis. Main, 2026-12-10 15:21: the basis is our own settled close, never fetched per name.
- const settledFile = rd(new URL('./settled-basis.json', import.meta.url), null)
+ const settledFile = (() => {
+  // The settled closes for the session before this one. The latest file is replaced with the current session's closes by the
+  // first build of the day, so a later run of the same day finds a same-session file and nothing to divide by; the
+  // per-session archive written by settle-basis.mjs is what it reads instead. Without the archive every run after the first
+  // of the day falls back to our own bars, which is how MISR came to be divided by a bar dated 2026-09-03.
+  // Main, 2026-12-10 17:41.
+  const seen = []
+  const latest = rd(new URL('./settled-basis.json', import.meta.url), null)
+  if (latest && latest.session) seen.push(latest)
+  for (let i = 1; i <= 5; i++) {
+   const d = new Date(Date.parse(session + 'T00:00:00Z') - i * 864e5).toISOString().slice(0, 10)
+   const f = rd(new URL('./settled-basis.' + d + '.json', import.meta.url), null)
+   if (f && f.session === d && f.closes) seen.push(f)
+  }
+  const usable = seen.filter(f => f.closes && f.session < session && Math.round((Date.parse(session + 'T00:00:00Z') - Date.parse(f.session + 'T00:00:00Z')) / 864e5) <= 4)
+  usable.sort((a, b) => (a.session < b.session ? 1 : -1))
+  return usable[0] || latest
+ })()
  // A basis file is usable only when it is the previous session's, not merely older than the current one: a file a
 // few sessions back divides today's price by a number from another week and looks perfectly valid doing it. Four
 // calendar days covers the weekend and a holiday between two trading sessions.
@@ -126,6 +143,7 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  const rebase = prev && r.o > 0 && Math.abs(r.o / prev - 1) > 0.2 && Math.abs(r.p / r.o - 1) < 0.2
  let basis = prev
  let basisSrc = prevSrc
+ let basisSrcSession = prevSrc ? prevSrc.session : null
  if (rebase) {
  const ca = CA[r.t]
  if (ca && ca.factor > 0 && ca.factor < 1) { basis = +(prev * ca.factor).toFixed(4); out.caBase[r.t] = +prev.toFixed(4); if (basisSrc) basisSrc = { ...basisSrc, ca: ca.type } }
@@ -147,10 +165,11 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  if (basis == null || Math.abs(basis - sv) > 1e-9) settledApplied.push(`${r.t} basis ${basis} -> settled ${sv} (${settledFile.session})`)
  basis = sv
  basisSrc = { kind: 'settled', source: settledFile.source || 'settled-basis.json', session: settledFile.session, tier: (settledFile.sources && settledFile.sources[r.t]) || 'unknown' }
+ basisSrcSession = settledFile.session
  } else {
  basis = null
  basisSrc = null
- out.basisMissing[r.t] = 'no basis: the settlement stage published no corroborated close for it in ' + settledFile.session + ', so there is no previous close to divide by and no percent is published'
+ out.basisMissing[r.t] = { kind: 'notSettled', reason: 'no basis: the settlement stage published no corroborated close for it in ' + settledFile.session + ', so there is no previous close to divide by and no percent is published' }
  }
  }
  // The exchange's own print outranks the settlement stage: a P.C. the exchange published for the name is the arbiter for
@@ -160,7 +179,20 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  basis = BASIS_CONFIRMED[r.t].pc
  const [dd, mm, yy] = String(BASIS_CONFIRMED[r.t].asOf || '').split('/')
  basisSrc = { kind: 'exchange-print', source: 'egx.com.eg ' + (BASIS_CONFIRMED[r.t].page || ''), session: dd && mm && yy ? yy + '-' + mm + '-' + dd : null, readAt: BASIS_CONFIRMED[r.t].readAt }
+ basisSrcSession = basisSrc.session
  delete out.basisMissing[r.t]
+ }
+ // A bar may serve as a basis only when it is the session before this one. A bar from another week divides today's price by
+ // a number from another week and looks perfectly valid doing it: MISR carried 5.78 from a bar dated 2026-09-03 through
+ // every check we had, because nothing compared the bar's date to the session it was dividing. Three calendar days covers
+ // the weekend between two sessions. Main, 2026-12-10 17:41.
+ if (basis != null && basisSrc && basisSrc.kind === 'series-bar') {
+ const gap = Math.round((Date.parse(session + 'T00:00:00Z') - Date.parse(basisSrc.session + 'T00:00:00Z')) / 864e5)
+ if (!(gap >= 0 && gap <= 3)) {
+ basis = null
+ basisSrc = null
+ out.basisMissing[r.t] = { kind: 'staleBar', reason: 'no basis: its last bar is dated ' + basisSrcSession + ', ' + gap + ' days before ' + session + ', so it is not the previous session and no percent is published' }
+ }
  }
  // Every published basis carries its kind and the session it belongs to. A number with no record is not published: the
  // page divides by whatever is in this map, so an unsourced entry is a percent nobody can trace.
@@ -168,7 +200,7 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  out.basis[r.t] = basis
  out.basisSource[r.t] = { ...basisSrc, gapDays: Math.round((Date.parse(session + 'T00:00:00Z') - Date.parse(basisSrc.session + 'T00:00:00Z')) / 864e5) }
  } else if (basis) {
- out.basisMissing[r.t] = 'no basis: the previous close ' + basis + ' carries no source record, so it is not published'
+ out.basisMissing[r.t] = { kind: 'noSource', reason: 'no basis: the previous close ' + basis + ' carries no source record, so it is not published' }
  }
  if (!prev) out.noPrev.push(r.t)
  if (traded) out.traded.push(r.t)
