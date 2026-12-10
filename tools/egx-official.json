@@ -1,6 +1,6 @@
 {
  "session": "2026-12-10",
- "fetchedAt": "2026-12-10T08:40:46Z",
+ "fetchedAt": "2026-12-10T09:13:27Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,79 +13,80 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 3
+  "untracked": 2
  },
  "main": {
   "gainers": [
    {
+    "t": "MTIE",
+    "name": "MM Group For Industry And International Trade",
+    "pc": 6.48,
+    "close": 7,
+    "chg": 8.02
+   },
+   {
     "t": "TYCN",
     "name": "Tycoon Holding Company For Financial Investments",
     "pc": 11.45,
-    "close": 12.2,
-    "chg": 6.55
+    "close": 12.3,
+    "chg": 7.42
    },
    {
-    "t": "EBSC",
-    "name": "Osool ESB Securities Brokerage",
-    "pc": 1.73,
-    "close": 1.82,
-    "chg": 5.2
-   },
-   {
-    "t": "GIHD",
-    "name": "Gharbia Islamic Housing Development",
-    "pc": 49.22,
-    "close": 51.42,
-    "chg": 4.47
+    "t": "UBEE",
+    "name": "The United Bank",
+    "pc": 14.93,
+    "close": 15.97,
+    "chg": 6.97
    },
    {
     "t": "KWIN",
     "name": "El Kahera El Watania Investment",
     "pc": 65.52,
-    "close": 68.35,
-    "chg": 4.32
+    "close": 68.8,
+    "chg": 5.01
    },
    {
-    "t": "AMII",
-    "name": "Arabian Metal Industries And Industrial Investments",
-    "pc": 8.79,
-    "close": 9.09,
-    "chg": 3.41
+    "t": "SAUD",
+    "name": "Al Baraka Bank Egypt",
+    "pc": 23.5,
+    "close": 24.39,
+    "chg": 3.79
    }
   ],
   "losers": [
    {
-    "t": "ACAP",
-    "name": "A Capital Holding",
-    "pc": 6.85,
-    "close": 6.65,
-    "chg": -2.92
+    "t": "MMAT",
+    "name": "Marsa Marsa Alam For Tourism Development",
+    "pc": 4.92,
+    "close": 4.8,
+    "chg": -2.44
+   },
+   {
+    "untracked": true,
+    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+    "close": 26.56,
+    "chg": -2.1
    },
    {
     "t": "ARCC",
     "name": "Arabian Cement Company",
     "pc": 64.5,
-    "close": 63,
-    "chg": -2.33
+    "close": 63.25,
+    "chg": -1.94
    },
    {
-    "t": "OCDI",
-    "name": "Six of October Development & Investment (SODIC)",
-    "pc": 24.98,
-    "close": 24.4,
-    "chg": -2.32
+    "t": "FWRY",
+    "name": "Fawry For Banking Technology And Electronic Payment",
+    "pc": 18.49,
+    "close": 18.27,
+    "chg": -1.19
    },
    {
-    "untracked": true,
-    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 26.61,
-    "chg": -1.92
-   },
-   {
-    "untracked": true,
-    "name": "Mansourah Poultry",
-    "close": 2.07,
-    "chg": -1.43
+    "t": "AJWA",
+    "name": "AJWA for Food Industries company Egypt",
+    "pc": 305.82,
+    "close": 302.25,
+    "chg": -1.17
    }
   ]
  },
@@ -142,8 +143,8 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.34,
-   "close": 0.34,
-   "chg": 0
+   "close": 0.337,
+   "chg": -0.88
   },
   {
    "t": "VERT",
@@ -156,8 +157,8 @@
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.48,
-   "close": 10.48,
-   "chg": 0
+   "close": 10.33,
+   "chg": -1.43
   },
   {
    "t": "UPMS",
@@ -177,8 +178,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 9.13,
-   "close": 8.98,
-   "chg": -1.64
+   "close": 9.05,
+   "chg": -0.88
   }
  ],
  "pending": [
@@ -186,17 +187,9 @@
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 27.13,
-   "close": 26.61,
-   "chg": -1.92,
+   "close": 26.56,
+   "chg": -2.1,
    "reason": "a rights or subscription line, not the share itself"
-  },
-  {
-   "name": "Mansourah Poultry",
-   "board": "main",
-   "pc": 2.1,
-   "close": 2.07,
-   "chg": -1.43,
-   "reason": "no ticker: no previous-close map was available to match its P.C. against"
   },
   {
    "name": "Novida for Investment and Technology",
