@@ -167,9 +167,18 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  basisSrc = { kind: 'settled', source: settledFile.source || 'settled-basis.json', session: settledFile.session, tier: (settledFile.sources && settledFile.sources[r.t]) || 'unknown' }
  basisSrcSession = settledFile.session
  } else {
+ // Per name, not per run: a bar dated the session before this one is that session's close from our own series, so the
+ // name keeps a basis marked single-source. Only a bar older than that is refused. Main, 2026-12-10 17:53.
+ const bg = prevBar && prevBar[4] > 0 ? Math.round((Date.parse(session + 'T00:00:00Z') - Date.parse(day(prevBar[0]) + 'T00:00:00Z')) / 864e5) : null
+ if (bg != null && bg >= 0 && bg <= 3) {
+ basis = prevBar[4]
+ basisSrc = { kind: 'series-bar-session', source: 'our own daily series bar, dated the session before this one', session: day(prevBar[0]) }
+ basisSrcSession = day(prevBar[0])
+ } else {
  basis = null
  basisSrc = null
- out.basisMissing[r.t] = { kind: 'notSettled', reason: 'no basis: the settlement stage published no corroborated close for it in ' + settledFile.session + ', so there is no previous close to divide by and no percent is published' }
+ out.basisMissing[r.t] = { kind: 'staleBar', reason: 'no basis: it is not in the settled file for ' + settledFile.session + ' and its last bar is dated ' + (prevBar ? day(prevBar[0]) : 'none') + (bg != null ? ', ' + bg + ' days before ' + session : '') + ', so there is no previous-session close to divide by and no percent is published' }
+ }
  }
  }
  // The exchange's own print outranks the settlement stage: a P.C. the exchange published for the name is the arbiter for
@@ -188,7 +197,8 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  // the weekend between two sessions. Main, 2026-12-10 17:41.
  if (basis != null && basisSrc && basisSrc.kind === 'series-bar') {
  const gap = Math.round((Date.parse(session + 'T00:00:00Z') - Date.parse(basisSrc.session + 'T00:00:00Z')) / 864e5)
- if (!(gap >= 0 && gap <= 3)) {
+ if (gap >= 0 && gap <= 3) { basisSrc = { ...basisSrc, kind: 'series-bar-session' } }
+ else {
  basis = null
  basisSrc = null
  out.basisMissing[r.t] = { kind: 'staleBar', reason: 'no basis: its last bar is dated ' + basisSrcSession + ', ' + gap + ' days before ' + session + ', so it is not the previous session and no percent is published' }
