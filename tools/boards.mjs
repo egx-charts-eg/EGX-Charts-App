@@ -492,10 +492,15 @@ const drift = { listed: listedNames, corrected: barOverruled.length, worstPct: +
 console.log(`boards: series close corrected from the exchange P.C. on ${barOverruled.length} of ${listedNames} listed names, worst gap ${worstGap.toFixed(2)}%${drift.flagged ? ' | DRIFT: more than a third of the listed names needed correcting, our series feed is drifting' : ''}`);
 
 const fmt = (o) => `${o.t} ${o.chg.toFixed(3)}`;
+// A subscription-rights certificate is printed on the same board as the shares but is not a share: no ticker in our
+// universe, no series of ours, never in the basis, the settled file or any count. It is carried as its own entry so the
+// board list matches the exchange's board instead of dropping a row the exchange prints. Main, 2026-12-10 17:56.
+const cert = (o) => ({ untracked: true, name: String(o.name), close: Number(o.close) || 0, chg: Number(o.chg) || 0 });
+const fmtAny = (o) => (o.t ? fmt(o) : cert(o));
 const detail = (o) => { const row = byT.get(o.t); return { t: o.t, ch: row && typeof row.ch === 'number' ? row.ch : null, p: row ? row.p : o.close, pc: o.pc, boardClose: o.close, boardCh: o.chg, board: o.board, src: 'egx' }; };
 const byDesc = (a, b) => b.chg - a.chg;
 const byAsc = (a, b) => a.chg - b.chg;
-const pick = (rows, dir) => rows.filter((o) => o.t && !o.rights && (dir > 0 ? o.chg > 0 : o.chg < 0)).sort(dir > 0 ? byDesc : byAsc).slice(0, 5);
+const pick = (rows, dir) => rows.filter((o) => (o.t || (o.name && !o.t)) && !o.rights && (dir > 0 ? o.chg > 0 : o.chg < 0)).sort(dir > 0 ? byDesc : byAsc).slice(0, 5);
 
 const mainUp = pick(mainGain, 1);
 const mainDown = pick(mainLose, -1);
@@ -509,8 +514,8 @@ prev.boards = {
  fetchedAt: off.fetchedAt || null,
  source: off.sources || {},
  readBy: off.readBy || null,
- main: { gainers: mainUp.map(fmt), losers: mainDown.map(fmt), gainersDetail: mainUp.map(detail), losersDetail: mainDown.map(detail) },
- sme: { gainers: smeUp.map(fmt), losers: smeDown.map(fmt), gainersDetail: smeUp.map(detail), losersDetail: smeDown.map(detail) },
+ main: { gainers: mainUp.map(fmtAny), losers: mainDown.map(fmtAny), gainersDetail: mainUp.map((o) => (o.t ? detail(o) : cert(o))), losersDetail: mainDown.map((o) => (o.t ? detail(o) : cert(o))) },
+ sme: { gainers: smeUp.map(fmtAny), losers: smeDown.map(fmtAny), gainersDetail: smeUp.map((o) => (o.t ? detail(o) : cert(o))), losersDetail: smeDown.map((o) => (o.t ? detail(o) : cert(o))) },
  excluded: [],
 };
 if (!STALE && !boardOf.EOSB) prev.boards.excluded.push('EOSB: on neither exchange board this session, so it is not in the exchange lists. Its previous close 1.61 comes from its own CompanyDetails page (tools/egx-closes.json, ISIN EGS681I1C015, confirmed against 29,500,000 shares and a market cap of 47,495,000), and its percent is its own newest print over that close, the same rule as every other row');
