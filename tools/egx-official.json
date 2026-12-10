@@ -1,6 +1,6 @@
 {
  "session": "2026-12-10",
- "fetchedAt": "2026-12-10T13:54:29Z",
+ "fetchedAt": "2026-12-10T17:19:22Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -12,8 +12,8 @@
   "main": 10,
   "gainers": 5,
   "losers": 5,
-  "sme": 12,
-  "untracked": 2
+  "sme": 13,
+  "untracked": 1
  },
  "main": {
   "gainers": [
@@ -120,8 +120,9 @@
    "chg": -2.2
   },
   {
-   "untracked": true,
+   "t": "AMPI",
    "name": "Novida for Investment and Technology",
+   "pc": 2.26,
    "close": 2.3,
    "chg": 1.77
   },
@@ -173,6 +174,13 @@
    "pc": 0.876,
    "close": 0.86,
    "chg": -1.83
+  },
+  {
+   "t": "HBCO",
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 9.13,
+   "close": 9.26,
+   "chg": 1.42
   }
  ],
  "pending": [
@@ -183,14 +191,6 @@
    "close": 26.01,
    "chg": -4.13,
    "reason": "a rights or subscription line, not the share itself"
-  },
-  {
-   "name": "Novida for Investment and Technology",
-   "board": "sme",
-   "pc": 2.26,
-   "close": 2.3,
-   "chg": 1.77,
-   "reason": "Novida is on the SME board; its ticker is being confirmed against the exchange, so it carries no ticker and appears in no list"
   }
  ]
 }

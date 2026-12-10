@@ -72,14 +72,20 @@ const ALIAS = {
   'international company for fertilizers': 'ICFC',
   'sues canal company for technology settling': 'SCTS',
   'lecico egypt': 'LCSW',
+  // Confirmed on the ISIN, not on the name. The exchange's closing-price list prints EGS745W1C011 against Novida for
+  // Investment and Technology, and the exchange's own ticker list (tools/isins.json) holds AMPI on that same ISIN, so
+  // the two are one instrument. Our feed still calls AMPI Al Moasher Pay for Electronic Payment and Collection, which is
+  // why the name never matched. Read 2026-12-10 19:15 Cairo; the same session's board prints 207,768 shares for Novida,
+  // which is exactly AMPI's volume on our feed.
+  'novida for investment and technology': 'AMPI',
 };
 
 // A board name we know is a real listed company but whose ticker is not confirmed against the exchange yet. It is
 // carried with no ticker and appears in no list, which is honest; it is never attached to the nearest-looking ticker.
 // Novida was attached to NEDA once, and NEDA is a different company (Northern Upper Egypt), so a live site showed one
-// company's price on another's row. That is the class of error this table must not be able to make again.
+// company's price on another's row. That is the class of error this table must not be able to make again: Novida moved
+// to ALIAS only once the exchange's own ISIN printed against its name matched a ticker we hold (AMPI).
 const PENDING = {
-  'novida for investment and technology': 'Novida is on the SME board; its ticker is being confirmed against the exchange, so it carries no ticker and appears in no list',
   'egyptians real estate fund certificates': 'This is a fund certificate the exchange prints on the main board. It has no row in our universe, so it carries no ticker and appears in no list until the instrument itself is confirmed',
 };
 
