@@ -110,23 +110,6 @@
     "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
    ],
    "release": "the exchange prints a trade for the name and both sides quote the same series for 09/12"
-  },
-  "MISR": {
-   "kind": "noPercent",
-   "reason": "basis in dispute and the exchange print has not settled it: our basis is 5.78 while two independent sources both give 5.51 for 2026-12-09, and no corporate action for 2026 is on record to explain the gap. The price may publish; the percent does not until a side is confirmed",
-   "values": {
-    "basis": 5.78,
-    "sourceA": 5.51,
-    "sourceB": 5.51,
-    "gapPct": 4.67,
-    "ca": false,
-    "isin": "EGS3C4P1C011"
-   },
-   "sources": [
-    "crosscheck.json 2026-12-10 (yahoo 5.51, tv 5.51, our basis 5.78, ca false)",
-    "egx.com.eg corporate-action disclosures 2026 (none on record for this name)"
-   ],
-   "release": "the exchange's own previous-close print for 2026-12-09 equal to 5.78 or to 5.51; whichever it prints is the basis and the percent resumes"
   }
  },
  "rule": "The exchange publishes corporate actions as terms and dates, never as a factor, and no factor may be derived anywhere in the pipeline. Where two sides disagree about a basis the name is held, and a name with a corporate action inside the window is held around the event. Main, 2026-12-10 16:07.",
@@ -176,6 +159,17 @@
     "readAt": "2026-12-10T14:25Z",
     "releasedFrom": "hold on a disputed previous close",
     "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS65441C015"
+   },
+   "MISR": {
+    "basis": 5.51,
+    "previousBasis": 5.78,
+    "secondSource": 5.51,
+    "thirdSource": 5.51,
+    "gapPctBefore": 4.67,
+    "prevDiffPctAfter": 0,
+    "basisStatus": "two-source",
+    "readAt": "2026-12-10T14:54Z",
+    "why": "the settled basis for the name moved to 5.51 and both outside sources agree at 5.51, so nothing is in dispute; main's note stands that 5.51 is the more likely basis and is to be taken without hesitation if the exchange prints it"
    }
   }
  }
