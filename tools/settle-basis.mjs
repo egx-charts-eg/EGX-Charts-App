@@ -22,6 +22,12 @@ const off = new Set(Array.isArray(PC.closeOffSession) ? PC.closeOffSession : [])
 const X = rd(new URL('crosscheck.json', DATA), null)
 const xr = (X && X.rows) || {}
 const AGREE = new Set(['two-source', 'single-source'])
+// Session closes the exchange itself printed, read page by page, with the page and the read time. A name here settles
+// even when a comparator disagrees, because the exchange is the arbiter for the numbers it publishes. Values verbatim.
+const EXCHANGE_CLOSE = {
+ RKAZ: { close: 3.770, session: '2026-12-10', page: 'NILEX.aspx SMEs market watch, CLOSE column', readAt: '2026-12-10T14:49Z' },
+ BIGP: { close: 0.205, session: '2026-12-10', page: 'NILEX.aspx SMEs market watch, CLOSE column', readAt: '2026-12-10T14:49Z' }
+}
 const closes = {}
 const skipped = []
 for (const t of Object.keys(PC.close).sort()) {
@@ -30,12 +36,12 @@ for (const t of Object.keys(PC.close).sort()) {
   if (off.has(t)) continue
   const row = xr[t] || {}
   const st = row.basisStatus
-  // A row the audit marks disagree still counts when the platform the app is compared with prints our number in the
-  // same currency: ORAS is the case, where the only disagreement is an outside value in another currency (71.05 against
-  // 730) while TradingView prints 728, the same close we hold. A real gap, like RKAZ 3.77 against 3.84, is held.
-  const tv = typeof row.tv === 'number' && row.tv > 0 ? row.tv : null
-  const agreeOnTv = st === 'disagree' && tv !== null && Math.abs(v - tv) / v < 0.005
-  if (st && !AGREE.has(st) && !agreeOnTv) { skipped.push(t + ' ' + st); continue }
+  // A name settles when two independent sources agree on it, or when the exchange itself printed this session's close.
+  // A comparator that disagrees is never discounted, converted or excluded to keep our number: if its value is in
+  // another currency it is unusable for that name, and the name needs a real second source or the exchange's own print.
+  const ex = EXCHANGE_CLOSE[t]
+  const exchangePrinted = !!ex && typeof ex.close === 'number' && Math.abs(ex.close - v) < 0.0005
+  if (st && !AGREE.has(st) && !exchangePrinted) { skipped.push(t + ' ' + st); continue }
   closes[t] = v
 }
 const count = Object.keys(closes).length
