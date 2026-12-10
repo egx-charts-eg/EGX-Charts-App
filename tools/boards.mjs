@@ -637,6 +637,15 @@ for (const r of market.rows) {
 }
 // The count main asked for, published in the file so the auditor reads it instead of recomputing it: a traded row whose
 // close entry is not its own print is a row that would seed the wrong basis tomorrow.
+// A held name with no price must not get one back from the close map: the loop above writes every traded row's own price
+// into prev.close, and the app reads its displayed price from that map, so deleting it in the hold block alone left TOUR
+// at 10 in prevclose.close. Clear it after the map is built, which is the last place a number could reappear.
+for (const t of priceHeld) {
+ if (prev.close) delete prev.close[t]
+ const r = byT.get(t)
+ if (r) r.lastClose = null
+}
+
 const closeOffSession = [];
 for (const [t, c] of Object.entries(prev.close || {})) {
  const r = byT.get(t);
