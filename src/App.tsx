@@ -118,10 +118,11 @@ export default function App() {
         // for a name on one of its boards. A close the file marks as coming from another session, or a name with no
         // close in the map at all, keeps its price and shows no percent: a percent a day out looks exactly like a
         // correct one, which is the worst of the three outcomes. Main, 2026-12-10 10:44.
+        // The exchange P.C. for a board name arrives through the basis map once this file is rebuilt for the session;
+        // using the basis of an older file would divide by the previous session's P.C., a day out, so it is not
+        // special cased here. A close the file marks off session, and a name with no close in the map, publish no percent.
         const OFF = new Set<string>(Array.isArray(pc.closeOffSession) ? pc.closeOffSession : [])
-        const onBoard = (t: string) => { const b = boardFor(pc.boards, t); return !!(b && b.close > 0) }
         const prevOf = (r: Row): { v: number; ok: boolean } => {
-          if (onBoard(r.t)) return { v: P[r.t], ok: true }
           if (!newerFeed) return { v: P[r.t], ok: P[r.t] > 0 && !OFF.has(r.t) }
           // The row's own close counts only when it belongs to the published session. A name that did not trade in that
           // session carries an older close (SAIB carries 2026-11-18), and using it against a live price would invent a
