@@ -291,6 +291,13 @@ const lastSessionFile = clock < '10:30' && off.session < today && daysOld >= 1 &
 const STALE = off.session !== buildSession && off.session !== today;
 if (STALE) console.log(`boards: the board file is from session ${off.session}, the build is for ${buildSession} (today ${today}, ${clock} Cairo); overlay skipped, boards left null, nothing from that file is applied or published`);
 const session = off.session;
+// A board read taken after the session close is the settled record of that session: the exchange has printed its closing
+// prices, so its printed close is the row's price and the delayed feed's last print is not. During the session the board is
+// only a snapshot of the moment it was read, so the feed's price stays; that is why this depends on the read time and not
+// on the board alone. Main, 2026-12-10 14:10: when our price differs from the board close, the board wins or the name drops out.
+const boardClock = (() => { const t = Date.parse(off.fetchedAt || ''); return Number.isFinite(t) ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(t)) : '' })();
+const postClose = !STALE && off.session === buildSession && boardClock >= '14:30';
+if (postClose) console.log('boards: the board read was taken at ' + boardClock + ' Cairo, after the close, so its printed closes are the prices for this session');
 
 const mainGain = STALE ? [] : (off.main && off.main.gainers) || [];
 const mainLose = STALE ? [] : (off.main && off.main.losers) || [];
@@ -320,6 +327,7 @@ const missing = [];
 // comparison the gate must refuse. The read still publishes; the basis is left to our own series.
 if (off && off.sessionAssumed) console.log('boards: the board file session ' + off.session + ' is ASSUMED (the page printed no date), so its P.C. was not taken as this session previous close');
 const changed = [];
+const settledPrice = [];
 for (const o of flat) {
  if (!o.t) continue;
  if (typeof o.pc === 'number' && off.session === buildSession && !off.sessionAssumed && prev.basis[o.t] !== o.pc) {
@@ -341,6 +349,11 @@ for (const o of flat) {
  row.official = true;
  row.officialSrc = o.board === 'main' ? 'egx Top_GL' : 'egx NILEX';
  row.pcOfficial = o.pc;
+ // The settled price. After the close the exchange's printed close is the session's last print, so it replaces whatever
+ // the delayed feed last carried: GIHD read 54.45 on the feed while the exchange printed 52.50, which put a wrong name at
+ // the top of the gainers. Volume and value stay the feed's, since the board carries neither.
+ if (postClose && o.close > 0 && row.p !== o.close) { settledPrice.push(`${row.t} price ${row.p} -> ${o.close} (exchange close)`); row.p = o.close; }
+ if (postClose && o.close > 0) row.closeOfficial = o.close;
  row.boardClose = o.close;
  row.boardCh = o.chg;
  // The percent is ours: the live price over the exchange's own previous close. The board's own percent belongs to the
@@ -352,6 +365,8 @@ for (const o of flat) {
  if (typeof row.p === 'number' && row.p > 0) row.lastClose = row.p;
  applied++;
 }
+if (settledPrice.length) console.log('boards: price set to the exchange close: ' + settledPrice.slice(0, 30).join(' | '));
+prev.settledFromBoard = settledPrice;
 
 // The no-trade state belongs in the data, not only in the view: a row that did not trade today carries no percent,
 // because 0.00 in the file reads as a real unchanged close to anything that consumes it. Two independent tests,
