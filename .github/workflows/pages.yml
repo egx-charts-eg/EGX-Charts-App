@@ -79,6 +79,8 @@ jobs:
         run: node tools/movers.mjs lists
       - name: Movers gate (blocks the publish when the lists do not hold up)
         run: node tools/movers.mjs gate
+      - name: Settled basis for the next session (the file the pre-open run reads)
+        run: node tools/settle-basis.mjs
       - name: Own performance (week, month, year) and sanity-filtered ratios
         timeout-minutes: 2
         continue-on-error: true
