@@ -239,7 +239,7 @@ let NO_PCT: Set<string> = new Set()
 let PCT_READY = false
 function RowItem({ r, lang, open, fav, toggle, vol }: { r: Row; lang: string; open: (r: Row) => void; fav?: boolean; toggle?: () => void; vol?: boolean }) {
   // A board row whose ticker we do not carry: the exchange's printed name, its price and its percent, no link, no badge.
-  if (r.untracked) return <div className="row"><div className="n"><b>{r.en || r.ar}</b></div><div className="p"><b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b><Pill n={PCT_READY ? r.ch : null} /></div></div>
+  if (r.untracked) return <div className="row"><div className="n"><b>{r.en || r.ar}</b>{r.cert && <em className="catag">{lang === 'ar' ? 'حق اكتتاب' : 'Rights'}</em>}</div><div className="p"><b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b><Pill n={PCT_READY ? r.ch : null} /></div></div>
   const isin = isinLike(r.t)
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
@@ -341,7 +341,25 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
     .filter(r => !OTC.has(r.t) && !HELD.has(r.t) && r.nt !== 1 && !r.noData && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
     .sort((a, b) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch) || (b.val || 0) - (a.val || 0))
     .slice(0, 8)
-  const list = mv === 'gain' ? movers(1) : mv === 'lose' ? movers(-1) : [...d.rows].filter(r => avgOk(r) && !OTC.has(r.t) && !HELD.has(r.t)).sort((a, b) => b.val - a.val).slice(0, 8)
+  // A subscription-rights certificate is its own instrument, not a share. The exchange prints it on the same board as the
+  // shares, and it has no ticker in our universe and no series of ours, so its row carries the exchange's own printed
+  // name and its own printed price and percent, tagged as a rights certificate, and it is placed where the exchange puts
+  // it. It is not in the universe, the breadth counts, the turnover total, the basis or the settled file, and it leaves
+  // the list when the exchange stops printing it. Main, 2026-12-10 17:56.
+  const certs = (b?: Boards | null) => {
+    const out: any[] = []
+    for (const side of [b?.main, b?.sme]) for (const bl of [side?.gainers, side?.losers]) for (const e of bl || []) {
+      if (typeof e === 'string' || !e || !e.untracked || !e.name) continue
+      const printed = String(e.name)
+      if (out.some(x => x.printed === printed)) continue
+      out.push({ t: 'CERT ' + printed, untracked: true, cert: true, printed, en: printed.replace(/^Subscription Rights (Of|of)\s+/i, ''), ar: printed.replace(/^Subscription Rights (Of|of)\s+/i, ''), p: e.close, ch: e.chg, v: 1, val: 0 })
+    }
+    return out
+  }
+  const ranked = (dir: 1 | -1) => [...movers(dir), ...certs(d.boards).filter((c: any) => typeof c.ch === 'number' && (dir > 0 ? c.ch > 0 : c.ch < 0))]
+    .sort((a: any, b: any) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch) || (b.val || 0) - (a.val || 0))
+    .slice(0, 8)
+  const list = mv === 'gain' ? ranked(1) : mv === 'lose' ? ranked(-1) : [...d.rows].filter(r => avgOk(r) && !OTC.has(r.t) && !HELD.has(r.t)).sort((a, b) => b.val - a.val).slice(0, 8)
   const qa: [string, string, () => void][] = [['search', h.qa[0], () => go('market')], ['target', h.qa[1], () => go('opp')], ['spark', h.qa[2], () => go('opp', 'tmrw')], ['list', h.qa[3], () => go('more', 'trades')]]
   return <>
     <Sec title={t.indices} action={h.all} onAction={() => go('market', 'indices')} />
