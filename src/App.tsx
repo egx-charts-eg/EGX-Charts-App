@@ -296,7 +296,28 @@ const cairoDay = (s?: string) => { const t = Date.parse(s || ''); return isFinit
 const FeedNote = ({ lang, rows, at, delayed, boardAt }: { lang: string; rows: Row[]; at?: string; delayed: string; boardAt?: string }) => {
   const ms = rows.reduce((m, r) => Math.max(m, Number(r.asOf) || 0), 0)
   const d0 = ms ? new Date(ms) : (at && isFinite(Date.parse(at)) ? new Date(at) : null)
-  const tm = d0 ? d0.toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) : ''
+  // The list has to say which day its prices belong to, not only what time they were read. A read from an earlier
+  // session printed as "prices as of 20:51" reads as today, and while a session is running the delay sentence then
+  // claims a fifteen-minute lag on prices that are days old. Main, 2026-12-13 00:54: the date goes beside the time
+  // whenever the read is not today's, and a read from an earlier session during market hours says so in place of the
+  // delay wording instead of borrowing it.
+  const readDay = d0 ? cairoDay(d0.toISOString()) : ''
+  const todayDay = cairoDay(new Date().toISOString())
+  const offDay = !!readDay && readDay !== todayDay
+  const openNow = marketOpen()
+  // The newest trade date in the list is the only evidence of which session the prices belong to. The relay feed stamps
+  // its own rows with the current time even while it is still carrying the previous session's closes, so a timestamp is
+  // not proof of a session: while the market is open and no name in the list has traded today, the list is not this
+  // session's. Main, 2026-12-13 00:54.
+  const snapLast = rows.reduce((a, r) => (typeof r.lastDate === 'string' && r.lastDate > a ? r.lastDate : a), '')
+  const notCurrent = openNow && !!snapLast && snapLast !== todayDay
+  const staleNow = openNow && (offDay || notCurrent)
+  // Whether or not the session is running, an older session's prices are named by their session date rather than by the
+  // clock: the clock time on screen is the feed's own stamp, and it reads as today even when the closes are days old.
+  const showSession = !!snapLast && (snapLast !== todayDay || offDay)
+  const dayLabel = snapLast ? new Date(snapLast + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }) : ''
+  const when = (d: Date, withDate: boolean) => d.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', ...(withDate ? { day: 'numeric', month: 'short' } : {}), hour: '2-digit', minute: '2-digit' })
+  const tm = d0 ? when(d0, offDay) : ''
   // A list can hold two reads at once: the delayed feed for most names, the exchange board for the names on it. One time
   // cannot describe both, so when the list holds a board name the note names the board read and its own time as well.
   // The board read carries a time with no date, and a time alone reads as today even when the read is yesterday's.
@@ -305,8 +326,12 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt }: { lang: string; rows: Ro
   // that instead of claiming a fifteen-minute delay. Before the open the same sentence holds, since the file then holds
   // the previous session's closes. Main, 2026-12-10 15:03.
   const closedNote = lang === 'ar' ? 'الجلسة مقفولة · الأسعار هي إغلاق آخر جلسة. ليست نصيحة استثمارية. تأكد من السعر في تطبيق شركة الوساطة قبل التداول.' : 'Session closed: these are the last session closes. Not investment advice. Check the price on your broker before trading.'
-  const tail = marketOpen() ? delayed : closedNote
-  return <p className="note px">{lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed'}{tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : ''}{bt ? (lang === 'ar' ? ` · وقوائم البورصة حتى ${bt}` : ` · exchange board read at ${bt}`) : ''} · {tail}</p>
+  // A session running on a file that still holds the previous session is the one case the delay sentence must never
+  // describe, so it is replaced rather than amended: the note names the old read and says the current session is not
+  // verified. Outside market hours the closed sentence already tells the truth about older closes.
+  const staleNote = lang === 'ar' ? 'بيانات آخر جلسة متداولة، والجلسة الحالية لم تتأكد بعد. مش أسعار لحظية.' : 'Last session data: the current session is not verified yet. These are not live prices.'
+  const tail = staleNow ? staleNote : (openNow ? delayed : closedNote)
+  return <p className="note px">{staleNow ? (lang === 'ar' ? 'من آخر قراءة مؤكدة' : 'From the last verified read') : (lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed')}{showSession ? (dayLabel ? (lang === 'ar' ? ` · بيانات حتى ${dayLabel}` : ` · data as of ${dayLabel}`) : '') : (tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : '')}{bt ? (lang === 'ar' ? ` · وقوائم البورصة حتى ${bt}` : ` · exchange board read at ${bt}`) : ''} · {tail}</p>
 }
 // One session, one board price. The stock page used to take its price from the published market snapshot and its read
 // time from the board block inside prevclose.json, while the lists on Home took both from the board file the app fetches
