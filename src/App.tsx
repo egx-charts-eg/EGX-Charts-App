@@ -316,6 +316,10 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt }: { lang: string; rows: Ro
   // clock: the clock time on screen is the feed's own stamp, and it reads as today even when the closes are days old.
   const showSession = !!snapLast && (snapLast !== todayDay || offDay)
   const dayLabel = snapLast ? new Date(snapLast + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }) : ''
+  // A list can hold two sessions at once: names that traded today beside names still on an earlier close. One fresh
+  // trade is not proof the list is current, so while the session runs the note counts the names that are not on
+  // today's close and says so, instead of letting the newest trade date speak for the whole list. Main, 2026-12-13 01:04.
+  const olderN = rows.filter(r => typeof r.lastDate === 'string' && r.lastDate < todayDay).length
   const when = (d: Date, withDate: boolean) => d.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', ...(withDate ? { day: 'numeric', month: 'short' } : {}), hour: '2-digit', minute: '2-digit' })
   const tm = d0 ? when(d0, offDay) : ''
   // A list can hold two reads at once: the delayed feed for most names, the exchange board for the names on it. One time
@@ -331,7 +335,7 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt }: { lang: string; rows: Ro
   // verified. Outside market hours the closed sentence already tells the truth about older closes.
   const staleNote = lang === 'ar' ? 'بيانات آخر جلسة متداولة، والجلسة الحالية لم تتأكد بعد. مش أسعار لحظية.' : 'Last session data: the current session is not verified yet. These are not live prices.'
   const tail = staleNow ? staleNote : (openNow ? delayed : closedNote)
-  return <p className="note px">{staleNow ? (lang === 'ar' ? 'من آخر قراءة مؤكدة' : 'From the last verified read') : (lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed')}{showSession ? (dayLabel ? (lang === 'ar' ? ` · بيانات حتى ${dayLabel}` : ` · data as of ${dayLabel}`) : '') : (tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : '')}{bt ? (lang === 'ar' ? ` · وقوائم البورصة حتى ${bt}` : ` · exchange board read at ${bt}`) : ''} · {tail}</p>
+  return <p className="note px">{staleNow ? (lang === 'ar' ? 'من آخر قراءة مؤكدة' : 'From the last verified read') : (lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed')}{showSession ? (dayLabel ? (lang === 'ar' ? ` · بيانات حتى ${dayLabel}` : ` · data as of ${dayLabel}`) : '') : (tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : '')}{!staleNow && openNow && olderN > 0 ? (lang === 'ar' ? ` · ${olderN} سهم على جلسة أقدم` : ` · ${olderN} names on an earlier session`) : ''}{bt ? (lang === 'ar' ? ` · وقوائم البورصة حتى ${bt}` : ` · exchange board read at ${bt}`) : ''} · {tail}</p>
 }
 // One session, one board price. The stock page used to take its price from the published market snapshot and its read
 // time from the board block inside prevclose.json, while the lists on Home took both from the board file the app fetches
