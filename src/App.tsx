@@ -409,16 +409,18 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // The certificate takes the place the exchange gives it and no share loses one: the share ranking is computed exactly
   // as before, eight rows, and the certificate is inserted between them. A share never moves because a certificate exists,
   // which is the one thing this change must not do. Main, 2026-12-10 18:00.
-  const ranked = (dir: 1 | -1) => {
-    const out: any[] = [...movers(dir)]
-    for (const c of certs(d.boards).filter((x: any) => typeof x.ch === 'number' && (dir > 0 ? x.ch > 0 : x.ch < 0))) {
-      let i = 0
-      while (i < out.length && (dir > 0 ? out[i].ch >= c.ch : out[i].ch <= c.ch)) i++
-      out.splice(i, 0, c)
-    }
-    return out
-  }
+  // The ranked block is the eight verified rows and nothing else. An exchange board line we could not tie to a ticker
+  // used to be spliced into these eight by its printed percent, so a row with no verified instrument of ours sat between
+  // ranked shares and read as a rank. It now renders in its own labeled block below, unranked, with the board read time
+  // it came from. A share never moves because of it, and no instrument identity is merged. Main, 2026-12-13 11:09.
+  const ranked = (dir: 1 | -1) => movers(dir)
+  const unclassified = (dir: 1 | -1) => certs(d.boards)
+    .filter((x: any) => typeof x.ch === 'number' && (dir > 0 ? x.ch > 0 : x.ch < 0))
+    .sort((a: any, b: any) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch))
   const list = mv === 'gain' ? ranked(1) : mv === 'lose' ? ranked(-1) : [...d.rows].filter(r => avgOk(r) && !isOtc(r.t) && !HELD.has(r.t)).sort((a, b) => b.val - a.val).slice(0, 8)
+  const extra = mv === 'liq' ? [] : unclassified(mv === 'gain' ? 1 : -1)
+  const boardStampRaw = d.boards ? (d.boards.readAt || d.boards.fetchedAt) : undefined
+  const boardStamp = boardStampRaw && isFinite(Date.parse(boardStampRaw)) ? new Date(boardStampRaw).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''
   const qa: [string, string, () => void][] = [['search', h.qa[0], () => go('market')], ['target', h.qa[1], () => go('opp')], ['spark', h.qa[2], () => go('opp', 'tmrw')], ['list', h.qa[3], () => go('more', 'trades')]]
   return <>
     <Sec title={t.indices} action={h.all} onAction={() => go('market', 'indices')} />
@@ -434,7 +436,14 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
     {su === null && scan && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{scan.picks.filter(p => by0[p.t]).slice(0, 5).map(p => { const r = by0[p.t]; return <div className="row" key={p.t} onClick={() => open(r)}><div className="n"><b>{p.t}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{p.score}<small>/100</small></b><small className="mut" dir="ltr">{fmt(p.entryLo)} - {fmt(p.entryHi)}</small></div></div> })}</div><p className="note px">{t.scoreNote}</p></>}
     <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
     <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
-    <FeedNote lang={lang} rows={list} at={d.updated} delayed={t.delayed} boardAt={d.boards && list.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
+    <FeedNote lang={lang} rows={list} at={d.updated} delayed={t.delayed} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
+    {extra.length > 0 && <>
+      <div className="sec"><h2>{lang === 'ar' ? 'قوائم البورصة غير المصنّفة' : 'Unclassified exchange board rows'}</h2></div>
+      <p className="note px">{lang === 'ar'
+        ? `السطور دي مطبوعة على قوائم البورصة، وآخر قراءة مسجلة للقوائم عندنا${boardStamp ? ` ${boardStamp}` : ''}. مش مربوطة برمز مؤكد عندنا، فمش متصنّفة ومش داخلة الترتيب ولا اتساع السوق ولا قيمة التداول. الاسم زي ما البورصة طبعته، والهوية غير مؤكدة، ووقت الطبع عند البورصة نفسه مش منشور.`
+        : `These lines are printed on the exchange board. Our recorded read of the board is ${boardStamp || 'not recorded'}. They are not tied to a verified ticker here, so they are not ranked and are not counted in breadth or turnover. The name is the exchange's own print, the identity is unverified, and the exchange does not publish its own print time.`}</p>
+      <div className="card flush">{extra.map((r: any) => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
+    </>}
   </>
 }
 
