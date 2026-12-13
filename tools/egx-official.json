@@ -1,6 +1,6 @@
 {
  "session": "2026-12-13",
- "fetchedAt": "2026-12-13T10:27:10Z",
+ "fetchedAt": "2026-12-13T10:51:58Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -20,44 +20,51 @@
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.68,
-    "chg": 46.24
-   },
-   {
-    "t": "MBEG",
-    "name": "M.B Engineering",
-    "pc": 6.25,
-    "close": 6.6,
-    "chg": 5.6
+    "close": 0.757,
+    "chg": 62.8
    },
    {
     "t": "CCRS",
     "name": "Gulf Canadian Real Estate Investment Co.",
     "pc": 2.4,
-    "close": 2.52,
-    "chg": 5
+    "close": 2.54,
+    "chg": 5.83
    },
    {
     "t": "CCAP",
     "name": "QALAA For Financial Investments",
     "pc": 5.31,
-    "close": 5.54,
-    "chg": 4.33
+    "close": 5.6,
+    "chg": 5.46
+   },
+   {
+    "t": "MBEG",
+    "name": "M.B Engineering",
+    "pc": 6.25,
+    "close": 6.5,
+    "chg": 4
    },
    {
     "t": "IFAP",
     "name": "International Agricultural Products",
     "pc": 16.05,
-    "close": 16.72,
-    "chg": 4.17
+    "close": 16.61,
+    "chg": 3.49
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 24.73,
-    "chg": -4.92
+    "close": 24.57,
+    "chg": -5.54
+   },
+   {
+    "t": "GTWL",
+    "name": "Golden Textiles & Clothes Wool",
+    "pc": 49.01,
+    "close": 46.46,
+    "chg": -5.2
    },
    {
     "untracked": true,
@@ -66,24 +73,17 @@
     "chg": -4.84
    },
    {
+    "untracked": true,
+    "name": "Cairo Pharmaceuticals",
+    "close": 506.34,
+    "chg": -4.64
+   },
+   {
     "t": "LCSW",
     "name": "Lecico Egypt",
     "pc": 37.6,
-    "close": 35.8,
-    "chg": -4.79
-   },
-   {
-    "untracked": true,
-    "name": "Cairo Pharmaceuticals",
-    "close": 505.72,
-    "chg": -4.75
-   },
-   {
-    "t": "GTWL",
-    "name": "Golden Textiles & Clothes Wool",
-    "pc": 49.01,
-    "close": 46.76,
-    "chg": -4.59
+    "close": 35.87,
+    "chg": -4.6
    }
   ]
  },
@@ -103,18 +103,18 @@
    "chg": 0
   },
   {
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.333,
+   "close": 0.329,
+   "chg": -1.2
+  },
+  {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.205,
    "close": 0.206,
    "chg": 0.49
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 79.39,
-   "close": 79.39,
-   "chg": 0
   },
   {
    "t": "AMPI",
@@ -138,11 +138,11 @@
    "chg": 0
   },
   {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.333,
-   "close": 0.328,
-   "chg": -1.5
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.59,
+   "close": 10.52,
+   "chg": -0.66
   },
   {
    "t": "VERT",
@@ -152,13 +152,6 @@
    "chg": 1.32
   },
   {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.59,
-   "close": 10.52,
-   "chg": -0.66
-  },
-  {
    "t": "UPMS",
    "name": "Union Pharmacist Company For Medical Services and Investment",
    "pc": 9.05,
@@ -166,18 +159,25 @@
    "chg": 0
   },
   {
-   "t": "FTNS",
-   "name": "Fitness Prime",
-   "pc": 0.86,
-   "close": 0.85,
-   "chg": -1.16
-  },
-  {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 9.26,
-   "close": 8.83,
-   "chg": -4.64
+   "close": 8.89,
+   "chg": -4
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 79.39,
+   "close": 79.39,
+   "chg": 0
+  },
+  {
+   "t": "FTNS",
+   "name": "Fitness Prime",
+   "pc": 0.86,
+   "close": 0.818,
+   "chg": -4.88
   }
  ],
  "pending": [
@@ -185,16 +185,16 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.465,
-   "close": 0.68,
-   "chg": 46.24,
+   "close": 0.757,
+   "chg": 62.8,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 26.01,
-   "close": 24.73,
-   "chg": -4.92,
+   "close": 24.57,
+   "chg": -5.54,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
@@ -209,8 +209,8 @@
    "name": "Cairo Pharmaceuticals",
    "board": "main",
    "pc": 530.96,
-   "close": 505.72,
-   "chg": -4.75,
+   "close": 506.34,
+   "chg": -4.64,
    "reason": "no ticker: its P.C. 530.960 matches no ticker in our previous-close map"
   }
  ]
