@@ -1,6 +1,6 @@
 {
  "session": "2026-12-13",
- "fetchedAt": "2026-12-13T08:40:59Z",
+ "fetchedAt": "2026-12-13T08:54:03Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,16 +13,36 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 2
+  "untracked": 3
  },
  "main": {
   "gainers": [
    {
+    "untracked": true,
+    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+    "close": 0.532,
+    "chg": 14.41
+   },
+   {
     "t": "MBEG",
     "name": "M.B Engineering",
     "pc": 6.25,
-    "close": 6.69,
-    "chg": 7.04
+    "close": 6.72,
+    "chg": 7.52
+   },
+   {
+    "t": "ARAB",
+    "name": "Arab Developers Holding",
+    "pc": 0.263,
+    "close": 0.275,
+    "chg": 4.56
+   },
+   {
+    "t": "MTIE",
+    "name": "MM Group For Industry And International Trade",
+    "pc": 6.84,
+    "close": 7.13,
+    "chg": 4.24
    },
    {
     "t": "CCRS",
@@ -30,48 +50,27 @@
     "pc": 2.4,
     "close": 2.5,
     "chg": 4.17
-   },
-   {
-    "t": "RREI",
-    "name": "Arab Real Estate Investment CO.-ALICO",
-    "pc": 2.7,
-    "close": 2.79,
-    "chg": 3.33
-   },
-   {
-    "t": "COPR",
-    "name": "Copper For Commercial Investment & Real Estate Development",
-    "pc": 0.446,
-    "close": 0.459,
-    "chg": 2.91
-   },
-   {
-    "t": "MTIE",
-    "name": "MM Group For Industry And International Trade",
-    "pc": 6.84,
-    "close": 7.02,
-    "chg": 2.63
    }
   ],
   "losers": [
    {
-    "untracked": true,
-    "name": "Cairo Pharmaceuticals",
-    "close": 510.15,
-    "chg": -3.92
+    "t": "EGTS",
+    "name": "Egyptian for Tourism Resorts",
+    "pc": 12.43,
+    "close": 11.76,
+    "chg": -5.39
    },
    {
-    "t": "GTWL",
-    "name": "Golden Textiles & Clothes Wool",
-    "pc": 49.01,
-    "close": 47.16,
-    "chg": -3.77
+    "untracked": true,
+    "name": "Cairo Pharmaceuticals",
+    "close": 511.84,
+    "chg": -3.6
    },
    {
     "untracked": true,
     "name": "Naeem Real Estate Holding Group",
-    "close": 12.99,
-    "chg": -3.35
+    "close": 12.98,
+    "chg": -3.42
    },
    {
     "t": "ELWA",
@@ -81,11 +80,11 @@
     "chg": -2.94
    },
    {
-    "t": "GOUR",
-    "name": "Gourmet Egypt.Com Foods",
-    "pc": 13.96,
-    "close": 13.68,
-    "chg": -2.01
+    "t": "CNFN",
+    "name": "Contact Financial Holding",
+    "pc": 3.84,
+    "close": 3.73,
+    "chg": -2.86
    }
   ]
  },
@@ -105,25 +104,25 @@
    "chg": 0
   },
   {
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.333,
+   "close": 0.332,
+   "chg": -0.3
+  },
+  {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.205,
-   "close": 0.205,
-   "chg": 0
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 79.39,
-   "close": 79.39,
-   "chg": 0
+   "close": 0.207,
+   "chg": 0.98
   },
   {
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.3,
-   "close": 2.4,
-   "chg": 4.35
+   "close": 2.41,
+   "chg": 4.78
   },
   {
    "t": "FNAR",
@@ -140,11 +139,11 @@
    "chg": 0
   },
   {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.333,
-   "close": 0.332,
-   "chg": -0.3
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.59,
+   "close": 10.51,
+   "chg": -0.76
   },
   {
    "t": "VERT",
@@ -154,24 +153,10 @@
    "chg": 2.32
   },
   {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.59,
-   "close": 10.59,
-   "chg": 0
-  },
-  {
    "t": "UPMS",
    "name": "Union Pharmacist Company For Medical Services and Investment",
    "pc": 9.05,
    "close": 9.05,
-   "chg": 0
-  },
-  {
-   "t": "FTNS",
-   "name": "Fitness Prime",
-   "pc": 0.86,
-   "close": 0.86,
    "chg": 0
   },
   {
@@ -180,23 +165,45 @@
    "pc": 9.26,
    "close": 8.95,
    "chg": -3.35
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 79.39,
+   "close": 79.39,
+   "chg": 0
+  },
+  {
+   "t": "FTNS",
+   "name": "Fitness Prime",
+   "pc": 0.86,
+   "close": 0.86,
+   "chg": 0
   }
  ],
  "pending": [
   {
+   "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+   "board": "main",
+   "pc": 0.465,
+   "close": 0.532,
+   "chg": 14.41,
+   "reason": "a rights or subscription line, not the share itself"
+  },
+  {
    "name": "Cairo Pharmaceuticals",
    "board": "main",
    "pc": 530.96,
-   "close": 510.15,
-   "chg": -3.92,
+   "close": 511.84,
+   "chg": -3.6,
    "reason": "no ticker: its P.C. 530.960 matches no ticker in our previous-close map"
   },
   {
    "name": "Naeem Real Estate Holding Group",
    "board": "main",
    "pc": 13.44,
-   "close": 12.99,
-   "chg": -3.35,
+   "close": 12.98,
+   "chg": -3.42,
    "reason": "no ticker: its P.C. 13.440 matches NARE, but the printed name shares no word with our name for NARE (reacap financial investments), so the match could be a coincidence of two prices"
   }
  ]
