@@ -1,6 +1,6 @@
 {
- "session": "2026-12-10",
- "fetchedAt": "2026-12-10T17:19:22Z",
+ "session": "2026-12-13",
+ "fetchedAt": "2026-12-13T08:22:17Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -12,81 +12,78 @@
   "main": 10,
   "gainers": 5,
   "losers": 5,
-  "sme": 13,
-  "untracked": 1
+  "sme": 11,
+  "untracked": 4
  },
  "main": {
   "gainers": [
    {
-    "t": "GIHD",
-    "name": "Gharbia Islamic Housing Development",
-    "pc": 49.22,
-    "close": 54.45,
-    "chg": 10.63
-   },
-   {
     "t": "AMII",
     "name": "Arabian Metal Industries And Industrial Investments",
-    "pc": 8.79,
-    "close": 9.34,
-    "chg": 6.26
+    "pc": 9.34,
+    "close": 9.7,
+    "chg": 3.85
    },
    {
-    "t": "EPCO",
-    "name": "Egypt for Poultry",
-    "pc": 8.23,
-    "close": 8.73,
-    "chg": 6.08
+    "t": "COPR",
+    "name": "Copper For Commercial Investment & Real Estate Development",
+    "pc": 0.446,
+    "close": 0.46,
+    "chg": 3.14
    },
    {
-    "t": "MTIE",
-    "name": "MM Group For Industry And International Trade",
-    "pc": 6.48,
-    "close": 6.84,
-    "chg": 5.56
+    "t": "MBEG",
+    "name": "M.B Engineering",
+    "pc": 6.25,
+    "close": 6.39,
+    "chg": 2.24
    },
    {
-    "t": "GOUR",
-    "name": "Gourmet Egypt.Com Foods",
-    "pc": 13.23,
-    "close": 13.96,
-    "chg": 5.52
+    "t": "ATLC",
+    "name": "Al Tawfeek Leasing Company-A.T.LEASE",
+    "pc": 5.21,
+    "close": 5.3,
+    "chg": 1.73
+   },
+   {
+    "untracked": true,
+    "name": "Nasr Company for Civil Works",
+    "close": 5.64,
+    "chg": 1.62
    }
   ],
   "losers": [
    {
-    "t": "DGTZ",
-    "name": "Digitize for Investment And Technology",
-    "pc": 1.87,
-    "close": 1.78,
-    "chg": -4.81
+    "untracked": true,
+    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+    "close": 0.4,
+    "chg": -13.98
+   },
+   {
+    "untracked": true,
+    "name": "Naeem Real Estate Holding Group",
+    "close": 12.03,
+    "chg": -10.49
    },
    {
     "t": "ELWA",
     "name": "El Wadi For International and Investement Development",
-    "pc": 1.07,
-    "close": 1.02,
-    "chg": -4.67
+    "pc": 1.02,
+    "close": 0.97,
+    "chg": -4.9
    },
    {
     "untracked": true,
-    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 26.01,
-    "chg": -4.13
+    "name": "Misr Chemical Industries",
+    "close": 42.69,
+    "chg": -2.98
    },
    {
-    "t": "ISPH",
-    "name": "Ibnsina Pharma",
-    "pc": 10.26,
-    "close": 9.88,
-    "chg": -3.7
-   },
-   {
-    "t": "INFI",
-    "name": "Ismailia National Food Industries",
-    "pc": 146.9,
-    "close": 141.82,
-    "chg": -3.46
+    "t": "GOUR",
+    "name": "Gourmet Egypt.Com Foods",
+    "pc": 13.96,
+    "close": 13.61,
+    "chg": -2.51
    }
   ]
  },
@@ -94,37 +91,30 @@
   {
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
-   "pc": 3.89,
+   "pc": 3.77,
    "close": 3.77,
-   "chg": -3.08
+   "chg": 0
   },
   {
    "t": "IBCT",
    "name": "International Business Corporation For Trading and Agencies",
-   "pc": 10.1,
+   "pc": 10.18,
    "close": 10.18,
-   "chg": 0.79
+   "chg": 0
   },
   {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
-   "pc": 0.203,
+   "pc": 0.205,
    "close": 0.205,
-   "chg": 0.99
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 81.18,
-   "close": 79.39,
-   "chg": -2.2
+   "chg": 0
   },
   {
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
-   "pc": 2.26,
+   "pc": 2.3,
    "close": 2.3,
-   "chg": 1.77
+   "chg": 0
   },
   {
    "t": "FNAR",
@@ -143,54 +133,71 @@
   {
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.34,
+   "pc": 0.333,
    "close": 0.333,
-   "chg": -2.06
+   "chg": 0
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
-   "pc": 3.14,
-   "close": 3.02,
-   "chg": -3.82
+   "pc": 3.02,
+   "close": 3.08,
+   "chg": 1.99
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
-   "pc": 10.48,
+   "pc": 10.59,
    "close": 10.59,
-   "chg": 1.05
-  },
-  {
-   "t": "UPMS",
-   "name": "Union Pharmacist Company For Medical Services and Investment",
-   "pc": 9.05,
-   "close": 9.05,
    "chg": 0
   },
   {
    "t": "FTNS",
    "name": "Fitness Prime",
-   "pc": 0.876,
+   "pc": 0.86,
    "close": 0.86,
-   "chg": -1.83
+   "chg": 0
   },
   {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
-   "pc": 9.13,
+   "pc": 9.26,
    "close": 9.26,
-   "chg": 1.42
+   "chg": 0
   }
  ],
  "pending": [
   {
-   "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+   "name": "Nasr Company for Civil Works",
    "board": "main",
-   "pc": 27.13,
-   "close": 26.01,
-   "chg": -4.13,
+   "pc": 5.55,
+   "close": 5.64,
+   "chg": 1.62,
+   "reason": "no ticker: its P.C. 5.550 matches no ticker in our previous-close map"
+  },
+  {
+   "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+   "board": "main",
+   "pc": 0.465,
+   "close": 0.4,
+   "chg": -13.98,
    "reason": "a rights or subscription line, not the share itself"
+  },
+  {
+   "name": "Naeem Real Estate Holding Group",
+   "board": "main",
+   "pc": 13.44,
+   "close": 12.03,
+   "chg": -10.49,
+   "reason": "no ticker: its P.C. 13.440 matches EXPA, but the printed name shares no word with our name for EXPA (export development bank of egypt), so the match could be a coincidence of two prices"
+  },
+  {
+   "name": "Misr Chemical Industries",
+   "board": "main",
+   "pc": 44,
+   "close": 42.69,
+   "chg": -2.98,
+   "reason": "no ticker: its P.C. 44.000 matches no ticker in our previous-close map"
   }
  ]
 }
