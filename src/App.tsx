@@ -104,7 +104,12 @@ export default function App() {
         const CL = (pc.close || {}) as Record<string, number>
         const mxAsOf = d.rows.reduce((a: number, r: Row) => Math.max(a, Number(r.asOf) || 0), 0)
         const feedDay = mxAsOf ? cairoDay(new Date(mxAsOf).toISOString()) : cairoDay(d.updated)
-        const newerFeed = !!sess && feedDay > sess
+        // A later day on the feed's own stamp does not make a new session. The worker stamps every row with its fetch
+        // time, so at Cairo midnight the stamp rolls to the next day while the prices are still the session that just
+        // closed. Dividing by the row's settled close then turned every percent into 0.00 and collapsed breadth to
+        // 4 up / 269 flat / 4 down at 01:34 on 2026-12-14. A session can only be newer than the published one once that
+        // day's market is open. Main, 2026-12-14 01:36.
+        const newerFeed = !!sess && feedDay > sess && marketOpen()
         // The reference close while the feed is on a later session than the snapshot: the row's own settled close is the
         // number the row already prints as its close and the number its chart draws, so it is preferred over the
         // snapshot's close map, which for a name on the exchange's board carries that board's P.C. and not its close.
