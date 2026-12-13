@@ -1,6 +1,6 @@
 {
  "session": "2026-12-13",
- "fetchedAt": "2026-12-13T12:06:22Z",
+ "fetchedAt": "2026-12-13T12:50:55Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -20,64 +20,64 @@
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.729,
-    "chg": 56.77
-   },
-   {
-    "t": "CCRS",
-    "name": "Gulf Canadian Real Estate Investment Co.",
-    "pc": 2.4,
-    "close": 2.55,
-    "chg": 6.25
+    "close": 0.9,
+    "chg": 93.55
    },
    {
     "t": "CCAP",
     "name": "QALAA For Financial Investments",
     "pc": 5.31,
-    "close": 5.64,
-    "chg": 6.21
+    "close": 5.76,
+    "chg": 8.47
    },
    {
-    "t": "IFAP",
-    "name": "International Agricultural Products",
-    "pc": 16.05,
-    "close": 16.75,
-    "chg": 4.36
+    "t": "CCRS",
+    "name": "Gulf Canadian Real Estate Investment Co.",
+    "pc": 2.4,
+    "close": 2.56,
+    "chg": 6.67
    },
    {
-    "t": "AMII",
-    "name": "Arabian Metal Industries And Industrial Investments",
-    "pc": 9.34,
-    "close": 9.57,
-    "chg": 2.46
+    "t": "ICID",
+    "name": "International Co For Investment & Development",
+    "pc": 17.67,
+    "close": 18.31,
+    "chg": 3.62
+   },
+   {
+    "untracked": true,
+    "name": "AJWA for Food Industries company Egypt",
+    "close": 315.54,
+    "chg": 3.44
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 23.98,
-    "chg": -7.8
+    "close": 23.82,
+    "chg": -8.42
    },
    {
     "t": "LCSW",
     "name": "Lecico Egypt",
     "pc": 37.6,
-    "close": 34.91,
-    "chg": -7.15
+    "close": 34.75,
+    "chg": -7.58
    },
    {
     "t": "GTWL",
     "name": "Golden Textiles & Clothes Wool",
     "pc": 49.01,
-    "close": 46.23,
-    "chg": -5.67
+    "close": 46.53,
+    "chg": -5.06
    },
    {
-    "untracked": true,
-    "name": "Naeem Real Estate Holding Group",
-    "close": 12.76,
-    "chg": -5.06
+    "t": "INFI",
+    "name": "Ismailia National Food Industries",
+    "pc": 141.82,
+    "close": 134.7,
+    "chg": -5.02
    },
    {
     "t": "ELWA",
@@ -93,15 +93,15 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.77,
-   "close": 3.68,
-   "chg": -2.39
+   "close": 3.69,
+   "chg": -2.12
   },
   {
    "t": "IBCT",
    "name": "International Business Corporation For Trading and Agencies",
    "pc": 10.18,
-   "close": 10.18,
-   "chg": 0
+   "close": 10.21,
+   "chg": 0.29
   },
   {
    "t": "INEG",
@@ -114,8 +114,8 @@
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.205,
-   "close": 0.206,
-   "chg": 0.49
+   "close": 0.205,
+   "chg": 0
   },
   {
    "t": "AMPI",
@@ -128,8 +128,8 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 9.31,
-   "close": 9.13,
-   "chg": -1.93
+   "close": 9.15,
+   "chg": -1.72
   },
   {
    "t": "FIRE",
@@ -142,15 +142,15 @@
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.59,
-   "close": 10.5,
-   "chg": -0.85
+   "close": 10.66,
+   "chg": 0.66
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.02,
-   "close": 3.18,
-   "chg": 5.3
+   "close": 3.32,
+   "chg": 9.93
   },
   {
    "t": "UPMS",
@@ -163,8 +163,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 9.26,
-   "close": 8.93,
-   "chg": -3.56
+   "close": 8.9,
+   "chg": -3.89
   },
   {
    "t": "UTOP",
@@ -186,25 +186,25 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.465,
-   "close": 0.729,
-   "chg": 56.77,
+   "close": 0.9,
+   "chg": 93.55,
    "reason": "a rights or subscription line, not the share itself"
+  },
+  {
+   "name": "AJWA for Food Industries company Egypt",
+   "board": "main",
+   "pc": 305.05,
+   "close": 315.54,
+   "chg": 3.44,
+   "reason": "no ticker: its P.C. 305.050 matches no ticker in our previous-close map"
   },
   {
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 26.01,
-   "close": 23.98,
-   "chg": -7.8,
+   "close": 23.82,
+   "chg": -8.42,
    "reason": "a rights or subscription line, not the share itself"
-  },
-  {
-   "name": "Naeem Real Estate Holding Group",
-   "board": "main",
-   "pc": 13.44,
-   "close": 12.76,
-   "chg": -5.06,
-   "reason": "no ticker: its P.C. 13.440 matches NARE, but the printed name shares no word with our name for NARE (reacap financial investments), so the match could be a coincidence of two prices"
   }
  ]
 }
