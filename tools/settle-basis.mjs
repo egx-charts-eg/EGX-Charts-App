@@ -52,6 +52,27 @@ for (const t of Object.keys(PC.close).sort()) {
   closes[t] = v
   sources[t] = exchangePrinted ? 'exchange' : 'scanner'
 }
+// The exchange's own close for the session, from its market-watch API snapshot in prevclose.json. Where it answers it is
+// the settled close: the exchange printed it, and its own chgPer is built on the prevClose beside it. Our own number is
+// kept beside it, so the feed's error can be counted per session instead of being overwritten and forgotten. Main,
+// 2026-12-09 10:12 and 2026-12-14 15:26.
+const apiClose = (PC.egxApi && PC.egxApi.close) ? PC.egxApi.close : {}
+const apiAt = (PC.egxApi && PC.egxApi.at) || null
+const bothNumbers = {}
+let fromApi = 0
+let apiGap = []
+for (const t of Object.keys(apiClose).sort()) {
+ const v = apiClose[t]
+ if (typeof v !== 'number' || !(v > 0)) continue
+ if (off.has(t)) continue
+ const ours = Object.prototype.hasOwnProperty.call(closes, t) ? closes[t] : null
+ if (ours != null && Math.abs(ours - v) > 0.0005) apiGap.push(t + ' ours ' + ours + ' exchange ' + v + ' (' + (((v - ours) / ours) * 100).toFixed(3) + '%)')
+ bothNumbers[t] = { ours, exchange: v, session, readAt: apiAt }
+ closes[t] = v
+ sources[t] = 'exchange'
+ fromApi++
+}
+if (fromApi) console.log('settle-basis: ' + fromApi + ' closes taken from the exchange market-watch snapshot, ' + apiGap.length + ' of them differ from our own close' + (apiGap.length ? ': ' + apiGap.slice(0, 15).join(' | ') : ''))
 const count = Object.keys(closes).length
 if (!count) {
   console.log('settle-basis: the session ' + session + ' close map is empty, nothing written')
@@ -79,7 +100,10 @@ const out = {
   count,
   tiers: { exchange: tierA.length, scanner: tierB.length },
   sources,
-  closes
+  closes,
+  // Both numbers on every settled name where the exchange answered: ours from the close map, the exchange's from its own
+  // snapshot, with the session and the read time. Nothing is replaced silently.
+  bothNumbers
 }
 const body = JSON.stringify(out, null, 1) + '\n'
 const unchanged = !!prev && prevSession === session && JSON.stringify(prev.closes || {}) === JSON.stringify(closes) && JSON.stringify(prev.sources || {}) === JSON.stringify(sources)
