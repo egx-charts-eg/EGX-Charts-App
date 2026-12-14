@@ -226,7 +226,7 @@ export default function App() {
       <button className="btn sm" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'EN' : 'عربي'}</button></header>
     <div className="main">
       {!data ? <div className="card">{err ? t.err : t.loading}</div> : <>
-        {fallback ? <div className="warn">{lang === 'ar' ? `السيرفر مش متاح دلوقتي. البيانات من ${Math.round(ageMin)} دقيقة فاتت.` : `Server unavailable. Showing data from ${Math.round(ageMin)} min ago.`}</div> : ageMin > 90 && isOpen && <div className="warn">{h.stale} {Math.round(ageMin)} {lang === 'ar' ? 'دقيقة' : 'min'}</div>}
+        {fallback ? <div className="warn">{lang === 'ar' ? `السيرفر مش متاح دلوقتي. البيانات من ${Math.round(ageMin)} دقيقة فاتت.` : `Server unavailable. Showing data from ${Math.round(ageMin)} min ago.`}</div> : (listStale || (isOpen && ageMin > 15)) && <div className="warn">{listStale ? (lang === 'ar' ? `الصفحة بتعرض بيانات جلسة ${newestD}، مش جلسة النهاردة. البناء ما اشتغلش من ساعتها، والأسعار دي مش أسعار السوق الحالي.` : `This page is showing the ${newestD} session, not today. The build has not run since, so these are not the current market prices.`) : (lang === 'ar' ? `${h.stale} البيانات عمرها ${Math.round(ageMin)} دقيقة والسوق مفتوح.` : `${h.stale} The data is ${Math.round(ageMin)} minutes old with the market open.`)}</div>}
         {tab === 'home' && <Home d={data} t={t} h={h} lang={lang} open={openStock} go={go} />}
         {tab === 'market' && <Market sub={sub} d={data} t={t} h={h} lang={lang} favs={favs} toggle={toggle} open={openStock} />}
         {tab === 'chat' && <Chat d={data} lang={lang} sym={csym} setSym={setCsym} auto={auto} onOpen={(s) => { const r = data.rows.find(y => y.t === s); if (r) openStock(r) }} />}
