@@ -83,6 +83,11 @@ const ALIAS = {
   // carries the same company as NAPR (the feed's open 43.01 is the P.C. the board prints for it). Before this entry the
   // board's row resolved to the ISIN, which has no market row, and the boards step failed the whole publish on run 527.
   'national printing': 'NAPR',
+  // Confirmed on the ISIN, not on the printed name: the exchange's listed-securities list pairs EGS38391C016 with
+  // Cairo Pharmaceuticals, our universe holds CPCI on that same ISIN (EGS38391C016.CA), and its Arabic name
+  // القاهرة للادوية is the same company. The board's P.C. 505.84 then becomes CPCI's basis, 1.84 above the 504.00 our
+  // series carried, which is the correction main asked for on 2026-12-14.
+  'cairo pharmaceuticals': 'CPCI',
 };
 
 // A board name we know is a real listed company but whose ticker is not confirmed against the exchange yet. It is
