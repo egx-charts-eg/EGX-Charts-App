@@ -85,6 +85,39 @@ function universeLive() {
 
 if (MODE === 'basis') {
  const out = { at: new Date().toISOString(), session, basis: {}, basisSource: {}, basisMissing: {}, ca: [], caUnadjusted: [], caBase: {}, traded: [], noPrev: [], rows: 0 }
+ // The exchange's own market-watch API carries prevClose per instrument, and the exchange's own chgPer is built on exactly
+ // that field, so where it answers it is the basis and it outranks everything else, the board print included. It serves
+ // only the current session, so the response is snapshotted into prevclose.json and committed with it: a missed evening
+ // cannot be asked for again. A short or empty read is never a zero. Main, 2026-12-14 15:26.
+ const API = await (async () => {
+  try {
+   const r = await fetch('https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=1000&SortBy=value&SortDescending=true', { headers: { accept: 'application/json', 'x-egx-bff-request': '1' }, signal: AbortSignal.timeout(25000) })
+   if (!r.ok) return { error: 'http ' + r.status }
+   const j = await r.json()
+   const list = j && j.data && Array.isArray(j.data.data) ? j.data.data : null
+   if (!list) return { error: 'no data array' }
+   const rowsApi = list.filter((x) => x && typeof x.prevClose === 'number' && x.prevClose > 0)
+   if (rowsApi.length < 100) return { error: 'short read ' + rowsApi.length + ' rows, not used' }
+   const isinOf = new Map()
+   for (const u of (() => { try { return JSON.parse(fs.readFileSync(new URL('./universe.json', import.meta.url), 'utf8')) } catch { return [] } })()) {
+    const raw = String(u.isin || '').toUpperCase().replace(/\.CA$/, '')
+    if (raw) isinOf.set(raw, u.id)
+    if (u.id) isinOf.set(String(u.id).toUpperCase(), u.id)
+   }
+   const byT = {}
+   for (const x of rowsApi) {
+    const key = String(x.isin || '').toUpperCase().replace(/\.CA$/, '')
+    const rt = String(x.reuters || '').toUpperCase().replace(/\.CA$/, '')
+    const t = isinOf.get(key) || isinOf.get(rt) || (rt && !/[^A-Z0-9]/.test(rt) ? rt : null)
+    if (!t) continue
+    byT[t] = { prevClose: x.prevClose, closePrice: typeof x.closePrice === 'number' ? x.closePrice : null, chgPer: typeof x.chgPer === 'number' ? x.chgPer : null, lastTradeDate: x.lastTradeDate || null }
+   }
+   return { at: new Date().toISOString(), count: rowsApi.length, mapped: Object.keys(byT).length, byT, writeTime: rowsApi[0] && rowsApi[0].writeTime }
+  } catch (e) { return { error: e.message } }
+ })()
+ if (API.error) console.log('movers: the exchange market-watch API was not used this run (' + API.error + '): the board print and the vendor cross-check carry the basis')
+ else console.log('movers: exchange market-watch API read ' + API.count + ' instruments, ' + API.mapped + ' matched to our tickers, writeTime ' + API.writeTime)
+ const apiApplied = []
  // The close map the last build published is that session's own closes, so it is this session's previous close, and it
  // beats the series bar. A session bar whose close field is still the opening print (DGTZ carried 1.87 against a 1.78
  // close, GPPL 1.40 against 1.33) would otherwise seed the wrong basis for the whole next session, and every percent
@@ -234,6 +267,15 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
    delete out.basisMissing[r.t]
   }
  }
+ // The exchange API's prevClose is the last word where it answers: the exchange computes its own percent on it.
+ if (!API.error && API.byT && API.byT[r.t] && API.byT[r.t].prevClose > 0) {
+  const ap = API.byT[r.t].prevClose
+  if (basis !== ap) apiApplied.push(r.t + ' ' + basis + ' -> exchange ' + ap)
+  basis = ap
+  basisSrc = { kind: 'exchange-print', source: 'beta.egx.com.eg market-watch prevClose, writeTime ' + (API.writeTime || ''), session: (settledFile && settledFile.session) || null, readAt: API.at, gapDays: 0 }
+  basisSrcSession = basisSrc.session
+  delete out.basisMissing[r.t]
+ }
  // Every published basis carries its kind and the session it belongs to. A number with no record is not published: the
  // page divides by whatever is in this map, so an unsourced entry is a percent nobody can trace.
  if (basis && basisSrc && basisSrc.session) {
@@ -246,6 +288,10 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  if (traded) out.traded.push(r.t)
  }
  out.rows = M.rows.length
+ // The snapshot is kept so a later session can be audited against what the exchange printed, since the endpoint cannot be
+ // asked for a past session.
+ out.egxApi = API.error ? { error: API.error } : { at: API.at, count: API.count, mapped: API.mapped, writeTime: API.writeTime || null, prevClose: Object.fromEntries(Object.entries(API.byT || {}).map(([t, v]) => [t, v.prevClose])), close: Object.fromEntries(Object.entries(API.byT || {}).map(([t, v]) => [t, v.closePrice])) }
+ if (apiApplied.length) console.log('movers: basis taken from the exchange market-watch API on ' + apiApplied.length + ' names: ' + apiApplied.slice(0, 20).join(' | '))
  out.basisFromMap = basisFromMap
  const byKind = {}
  for (const v of Object.values(out.basisSource)) byKind[v.kind] = (byKind[v.kind] || 0) + 1
