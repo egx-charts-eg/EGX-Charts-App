@@ -362,7 +362,13 @@ const rows = M.rows.map(r => {
 // it produces large: a name that simply closed unchanged prints 0.00 and is not touched. Main, 2026-12-14 14:33.
 const TICK = (p) => (p < 5 ? 0.001 : p < 50 ? 0.01 : 0.1)
 const pendingPc = rows.filter(x => x.eligible && x.basis > 0 && x.p > 0 && Math.abs(x.p - x.basis) < TICK(x.basis) + 1e-9 && Math.abs(x.ch || 0) >= 1 && !(P.basisSource && P.basisSource[x.t] && P.basisSource[x.t].kind === 'exchange-print'))
-for (const x of pendingPc) { x.ch = null; x.eligible = false }
+for (const x of pendingPc) {
+ x.ch = null; x.eligible = false
+ // The row the app renders is market.json's own row, not this list entry: clearing the percent here only is how GTEX
+ // still printed +2.564 after it had been held with a reason on 2026-12-14 (main, 14:33).
+ const mr = byT.get(x.t)
+ if (mr) { mr.ch = null; mr.hp = 0 }
+}
 const pool = rows.filter(x => x.eligible).sort((a, b) => b.ch - a.ch)
 const gainers = pool.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
 const losers = pool.slice(-10).reverse().map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
