@@ -87,7 +87,7 @@ export default function App() {
         freshSess = d.rows.some(r => { const x = m.get(r.t); return !!x && (r.v !== x.v || r.h !== x.h || r.o !== x.o || r.p !== x.p) }) && (apiDay > cairoDay(st.updated) || (!!stLast && stLast < apiDay) || (marketOpen() && mx(d.rows) > mx(st.rows) + 120000)); // The published snapshot is the classified list and the priced list. A row the worker returns that we have not
 // classified is dropped rather than shown unclassified, and the price the app displays is the close of the
 // stock's own daily bar, which is what its chart draws and what the reference platforms quote.
-        d = { ...d, rows: d.rows.filter(r => m.has(r.t)).map(r => { const x = m.get(r.t); return x ? { ...r, ...(!!(x as any).held && (x as any).held.kind === 'noPrice' ? { p: 0, noData: true, lastClose: undefined, asOf: undefined } : {}), ...(!freshSess && x.p > 0 ? { p: x.p, ...(x.asOf ? { asOf: x.asOf } : {}) } : {}), ...(x.lastClose != null ? { lastClose: x.lastClose } : {}), ...(x.v !== undefined ? { snapV: x.v } : {}), ...(x.lastDate ? { lastDate: x.lastDate } : {}), ...(x.perf !== undefined ? { perf: x.perf } : {}), ...(x.chartWarn ? { chartWarn: x.chartWarn } : {}), ...(x.chartWarnDate ? { chartWarnDate: x.chartWarnDate } : {}), ...(x.profile ? { profile: x.profile } : {}), ...(x.board ? { board: x.board } : {}), ...(x.official ? { official: true, officialSrc: x.officialSrc, pcOfficial: x.pcOfficial } : {}) } : r }) } } catch { /* static optional */ } }
+        d = { ...d, rows: d.rows.filter(r => m.has(r.t)).map(r => { const x = m.get(r.t); return x ? { ...r, ...(!!(x as any).held && (x as any).held.kind === 'noPrice' ? { p: 0, noData: true, lastClose: undefined, asOf: undefined } : {}), ...(!freshSess && x.p > 0 ? { p: x.p, ...(x.asOf ? { asOf: x.asOf } : {}) } : {}), ...(x.lastClose != null ? { lastClose: x.lastClose } : {}), ...(x.v !== undefined ? { snapV: x.v } : {}), ...(x.ch === null ? { ch: null, hp: 0 } : {}), ...(x.nt === 1 ? { nt: 1 } : {}), ...(x.lastDate ? { lastDate: x.lastDate } : {}), ...(x.perf !== undefined ? { perf: x.perf } : {}), ...(x.chartWarn ? { chartWarn: x.chartWarn } : {}), ...(x.chartWarnDate ? { chartWarnDate: x.chartWarnDate } : {}), ...(x.profile ? { profile: x.profile } : {}), ...(x.board ? { board: x.board } : {}), ...(x.official ? { official: true, officialSrc: x.officialSrc, pcOfficial: x.pcOfficial } : {}) } : r }) } } catch { /* static optional */ } }
       // Own previous close per ticker: every percent change is today's price against that close, so the
       // gainers and losers always agree with the percent shown on each row. Falls back to the feed flags if missing.
       try {
@@ -214,7 +214,11 @@ export default function App() {
   const todayD = cairoDay(new Date().toISOString())
   const newestD = (data?.rows || []).reduce((a, r) => (typeof r.lastDate === 'string' && r.lastDate > a ? r.lastDate : a), '')
   const listStale = isOpen && !data?.liveSession && !!newestD && newestD !== todayD
-  const ageMin = data ? (Date.now() - Date.parse(data.updated)) / 60000 : 0
+  // The age of the data is the age of its newest price, not of the file that carried it: the feed's own updated stamp
+  // moves on every fetch while the prices underneath can be older, and the footer printed "1 minute" beside eight
+  // minute old prices on 2026-12-14 (main, 15:15). Falls back to the file's updated time when no row carries a stamp.
+  const priceMs = data ? (data.rows || []).reduce((m, r) => Math.max(m, Number(r.asOf) || 0), 0) : 0
+  const ageMin = data ? (Date.now() - (priceMs || Date.parse(data.updated))) / 60000 : 0
   return <>
     <header><div className="logo"><img src="logo-72.webp" srcSet="logo-72.webp 1x, logo-108.webp 2x, logo-144.webp 3x" width="36" height="36" alt="" /></div>
       <h1>TradinGo EGX Charts</h1>
