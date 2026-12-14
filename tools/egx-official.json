@@ -1,6 +1,6 @@
 {
  "session": "2026-12-14",
- "fetchedAt": "2026-12-14T08:27:32Z",
+ "fetchedAt": "2026-12-14T08:51:33Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,40 +13,43 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 5
+  "untracked": 1
  },
  "main": {
   "gainers": [
    {
-    "untracked": true,
-    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 1,
-    "chg": 11.11
-   },
-   {
-    "untracked": true,
+    "t": "MAAL",
     "name": "Egyptian Gulf Marseilia For Real Estate Investment",
-    "close": 6.1,
-    "chg": 4.27
-   },
-   {
-    "untracked": true,
-    "name": "Arab Real Estate Investment CO.-ALICO",
-    "close": 2.83,
-    "chg": 4.04
-   },
-   {
-    "untracked": true,
-    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 24.73,
-    "chg": 3.82
+    "pc": 5.85,
+    "close": 6.19,
+    "chg": 5.81
    },
    {
     "t": "GTWL",
     "name": "Golden Textiles & Clothes Wool",
     "pc": 46.53,
-    "close": 48.02,
-    "chg": 3.2
+    "close": 49,
+    "chg": 5.31
+   },
+   {
+    "t": "RREI",
+    "name": "Arab Real Estate Investment CO.-ALICO",
+    "pc": 2.72,
+    "close": 2.83,
+    "chg": 4.04
+   },
+   {
+    "t": "TWSA",
+    "name": "TAWASOA For Factoring",
+    "pc": 6,
+    "close": 6.21,
+    "chg": 3.5
+   },
+   {
+    "untracked": true,
+    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+    "close": 24.6,
+    "chg": 3.27
    }
   ],
   "losers": [
@@ -58,31 +61,32 @@
     "chg": -4.12
    },
    {
-    "t": "ARCC",
-    "name": "Arabian Cement Company",
-    "pc": 62.79,
-    "close": 60.66,
-    "chg": -3.39
+    "t": "ACAP",
+    "name": "A Capital Holding",
+    "pc": 6.75,
+    "close": 6.5,
+    "chg": -3.7
    },
    {
-    "t": "SMFR",
-    "name": "Samad Misr -EGYFERT",
-    "pc": 217.77,
-    "close": 211.47,
-    "chg": -2.89
+    "t": "MEPA",
+    "name": "Medical Packaging Company",
+    "pc": 1.26,
+    "close": 1.22,
+    "chg": -3.17
    },
    {
-    "untracked": true,
-    "name": "Glaxo Smith Kline",
-    "close": 313.39,
-    "chg": -2.56
+    "t": "EGS370O1C013",
+    "name": "National Printing",
+    "pc": 43.01,
+    "close": 41.72,
+    "chg": -3
    },
    {
-    "t": "SAUD",
-    "name": "Al Baraka Bank Egypt",
-    "pc": 23.6,
-    "close": 23.01,
-    "chg": -2.5
+    "t": "EALR",
+    "name": "El Arabia for Land Reclamation",
+    "pc": 294.04,
+    "close": 285.57,
+    "chg": -2.88
    }
   ]
  },
@@ -102,6 +106,13 @@
    "chg": 0
   },
   {
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.328,
+   "close": 0.319,
+   "chg": -2.74
+  },
+  {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.205,
@@ -109,18 +120,11 @@
    "chg": 0
   },
   {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 79.39,
-   "close": 79.39,
-   "chg": 0
-  },
-  {
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.41,
-   "close": 2.41,
-   "chg": 0
+   "close": 2.5,
+   "chg": 3.73
   },
   {
    "t": "FNAR",
@@ -137,25 +141,18 @@
    "chg": 0
   },
   {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.328,
-   "close": 0.328,
-   "chg": 0
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.66,
+   "close": 10.67,
+   "chg": 0.09
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.32,
-   "close": 3.23,
-   "chg": -2.71
-  },
-  {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.66,
-   "close": 10.84,
-   "chg": 1.69
+   "close": 3.14,
+   "chg": -5.42
   },
   {
    "t": "UPMS",
@@ -165,60 +162,35 @@
    "chg": 0
   },
   {
-   "t": "FTNS",
-   "name": "Fitness Prime",
-   "pc": 0.847,
-   "close": 0.847,
-   "chg": 0
-  },
-  {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.9,
-   "close": 8.9,
+   "close": 8.68,
+   "chg": -2.47
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 79.39,
+   "close": 79.39,
    "chg": 0
+  },
+  {
+   "t": "FTNS",
+   "name": "Fitness Prime",
+   "pc": 0.847,
+   "close": 0.858,
+   "chg": 1.3
   }
  ],
  "pending": [
   {
-   "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-   "board": "main",
-   "pc": 0.9,
-   "close": 1,
-   "chg": 11.11,
-   "reason": "a rights or subscription line, not the share itself"
-  },
-  {
-   "name": "Egyptian Gulf Marseilia For Real Estate Investment",
-   "board": "main",
-   "pc": 5.85,
-   "close": 6.1,
-   "chg": 4.27,
-   "reason": "no ticker: its P.C. 5.850 matches no ticker in our previous-close map"
-  },
-  {
-   "name": "Arab Real Estate Investment CO.-ALICO",
-   "board": "main",
-   "pc": 2.72,
-   "close": 2.83,
-   "chg": 4.04,
-   "reason": "no ticker: its P.C. 2.720 matches no ticker in our previous-close map"
-  },
-  {
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 23.82,
-   "close": 24.73,
-   "chg": 3.82,
+   "close": 24.6,
+   "chg": 3.27,
    "reason": "a rights or subscription line, not the share itself"
-  },
-  {
-   "name": "Glaxo Smith Kline",
-   "board": "main",
-   "pc": 321.61,
-   "close": 313.39,
-   "chg": -2.56,
-   "reason": "no ticker: its P.C. 321.610 matches no ticker in our previous-close map"
   }
  ]
 }
