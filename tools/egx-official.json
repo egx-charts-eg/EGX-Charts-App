@@ -1,6 +1,6 @@
 {
  "session": "2026-12-14",
- "fetchedAt": "2026-12-14T09:35:36Z",
+ "fetchedAt": "2026-12-14T09:52:07Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -18,74 +18,74 @@
  "main": {
   "gainers": [
    {
-    "untracked": true,
-    "name": "Egyptian Gulf Marseilia For Real Estate Investment",
-    "close": 6.19,
-    "chg": 5.81
-   },
-   {
-    "untracked": true,
-    "name": "Arab Real Estate Investment CO.-ALICO",
-    "close": 2.86,
-    "chg": 5.15
-   },
-   {
     "t": "TWSA",
     "name": "TAWASOA For Factoring",
     "pc": 6,
-    "close": 6.24,
-    "chg": 4
+    "close": 6.39,
+    "chg": 6.5
    },
    {
-    "t": "GTWL",
-    "name": "Golden Textiles & Clothes Wool",
-    "pc": 46.53,
-    "close": 48.32,
-    "chg": 3.85
+    "t": "ASPI",
+    "name": "Aspire Capital Holding For Financial Investments",
+    "pc": 0.303,
+    "close": 0.318,
+    "chg": 4.95
    },
    {
-    "t": "RUBX",
-    "name": "Rubex International for Plastic and Acrylic Manufacturing",
-    "pc": 12.24,
-    "close": 12.71,
-    "chg": 3.84
+    "t": "MAAL",
+    "name": "Egyptian Gulf Marseilia For Real Estate Investment",
+    "pc": 5.85,
+    "close": 6.13,
+    "chg": 4.79
+   },
+   {
+    "t": "RREI",
+    "name": "Arab Real Estate Investment CO.-ALICO",
+    "pc": 2.72,
+    "close": 2.84,
+    "chg": 4.41
+   },
+   {
+    "t": "AIDC",
+    "name": "Arabia for Investment and Development",
+    "pc": 0.522,
+    "close": 0.538,
+    "chg": 3.07
    }
   ],
   "losers": [
    {
-    "t": "LCSW",
-    "name": "Lecico Egypt",
-    "pc": 34.75,
-    "close": 33.53,
-    "chg": -3.51
-   },
-   {
-    "t": "NAPR",
-    "name": "National Printing",
-    "pc": 43.01,
-    "close": 41.51,
-    "chg": -3.49
-   },
-   {
     "t": "AMER",
     "name": "Amer Group Holding",
     "pc": 3.68,
-    "close": 3.56,
-    "chg": -3.26
+    "close": 3.49,
+    "chg": -5.16
    },
    {
-    "t": "ELWA",
-    "name": "El Wadi For International and Investement Development",
-    "pc": 0.97,
-    "close": 0.94,
-    "chg": -3.09
+    "t": "LCSW",
+    "name": "Lecico Egypt",
+    "pc": 34.75,
+    "close": 33.01,
+    "chg": -5.01
+   },
+   {
+    "untracked": true,
+    "name": "Cairo Pharmaceuticals",
+    "close": 484.41,
+    "chg": -4.24
    },
    {
     "t": "EALR",
     "name": "El Arabia for Land Reclamation",
     "pc": 294.04,
-    "close": 285.97,
-    "chg": -2.74
+    "close": 283.46,
+    "chg": -3.6
+   },
+   {
+    "untracked": true,
+    "name": "Misr Life Insurance",
+    "close": 11.77,
+    "chg": -3.6
    }
   ]
  },
@@ -143,15 +143,15 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.328,
-   "close": 0.322,
-   "chg": -1.83
+   "close": 0.321,
+   "chg": -2.13
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.32,
-   "close": 3.24,
-   "chg": -2.41
+   "close": 3.23,
+   "chg": -2.71
   },
   {
    "t": "ADRI",
@@ -178,26 +178,26 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.9,
-   "close": 8.86,
-   "chg": -0.45
+   "close": 8.89,
+   "chg": -0.11
   }
  ],
  "pending": [
   {
-   "name": "Egyptian Gulf Marseilia For Real Estate Investment",
+   "name": "Cairo Pharmaceuticals",
    "board": "main",
-   "pc": 5.85,
-   "close": 6.19,
-   "chg": 5.81,
-   "reason": "no ticker: its P.C. 5.850 matches no ticker in our previous-close map"
+   "pc": 505.84,
+   "close": 484.41,
+   "chg": -4.24,
+   "reason": "no ticker: its P.C. 505.840 matches no ticker in our previous-close map"
   },
   {
-   "name": "Arab Real Estate Investment CO.-ALICO",
+   "name": "Misr Life Insurance",
    "board": "main",
-   "pc": 2.72,
-   "close": 2.86,
-   "chg": 5.15,
-   "reason": "no ticker: its P.C. 2.720 matches no ticker in our previous-close map"
+   "pc": 12.21,
+   "close": 11.77,
+   "chg": -3.6,
+   "reason": "no ticker: its P.C. 12.210 matches MLIC, but the printed name shares no word with our name for MLIC (no name on file), so the match could be a coincidence of two prices"
   }
  ]
 }
