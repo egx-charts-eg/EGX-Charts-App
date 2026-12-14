@@ -533,6 +533,28 @@ prev.egxOfficial = {
 // with the platform's close after enrich has already computed the percent from an older price, and the two then
 // disagree on screen: DGTZ carried 1.87 against a basis of 1.87 with -1.058 beside it, the platform's change against
 // the platform's own previous close, which we do not publish. A row with no print today carries no percent at all.
+// The exchange's printed P.C. is the divisor for a name it prints on a board this session: it is the number the exchange
+// itself divides by, so a basis map that disagrees with it cannot be published beside the printed close. Where they
+// disagree the row takes the printed P.C., recorded as an exchange print with the board read time, and the disagreement
+// is logged rather than resolved in silence. A name carrying a corporate action keeps the adjusted basis, because the
+// print is not adjusted and dividing by it would publish the action as a price move. Main, 2026-12-14 14:05.
+const pcAligned = []
+{
+ const byRow = new Map(market.rows.map((r) => [r.t, r]))
+ for (const o of flat) {
+  if (!o.t || !(o.pc > 0) || !boardOf[o.t]) continue
+  const row = byRow.get(o.t)
+  if (row && row.ca === 1) continue
+  const b = prev.basis && prev.basis[o.t]
+  if (b != null && Math.abs(b - o.pc) <= 1e-9) continue
+  pcAligned.push(o.t + ' basis ' + b + ' -> exchange P.C. ' + o.pc)
+  if (!prev.basis) prev.basis = {}
+  if (!prev.basisSource) prev.basisSource = {}
+  prev.basis[o.t] = o.pc
+  prev.basisSource[o.t] = { kind: 'exchange-print', source: 'egx.com.eg board P.C. read for ' + session, session, readAt: off.fetchedAt || null, gapDays: 0 }
+ }
+}
+if (pcAligned.length) console.log('boards: basis set to the exchange printed P.C. on ' + pcAligned.length + ' board names: ' + pcAligned.slice(0, 12).join(' | '))
 let chFixed = []
 for (const r of market.rows) {
  if (r.nt === 1) { if (r.ch !== null) { r.ch = null; chFixed.push(r.t + ' no trade') } continue }
