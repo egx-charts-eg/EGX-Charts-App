@@ -343,6 +343,19 @@ for (const o of flat) {
  if (typeof o.pc === 'number' && off.session === buildSession && !off.sessionAssumed && prev.basis[o.t] !== o.pc) {
  changed.push(`${o.t} basis ${prev.basis[o.t]} -> ${o.pc}`);
  prev.basis[o.t] = o.pc;
+ // The value is now the exchange's own P.C., so the record beside it has to say so and carry the read time. Replacing the
+ // number and keeping the old "series bar" or "settled" record is how MMAT and FERC came to serve the right basis with
+ // the wrong provenance on 2026-12-14 (main, 14:32: the read time goes with it).
+ if (!prev.basisSource) prev.basisSource = {};
+ prev.basisSource[o.t] = { kind: 'exchange-print', source: 'the exchange P.C. printed on the board read of ' + off.session, session: (prev.basisSource[o.t] && prev.basisSource[o.t].session) || (settledFile && settledFile.session) || null, readAt: off.fetchedAt || null, gapDays: 0 };
+ } else if (typeof o.pc === 'number' && off.session === buildSession && !off.sessionAssumed && prev.basis[o.t] === o.pc) {
+ // The value already equals the printed P.C. but the record beside it may still name the series or the settlement stage.
+ // The number did not change, so the reason it is right did: the print is what agrees with it, and that is what is recorded.
+ const cur = prev.basisSource && prev.basisSource[o.t];
+ if (!cur || cur.kind !== 'exchange-print') {
+  if (!prev.basisSource) prev.basisSource = {};
+  prev.basisSource[o.t] = { kind: 'exchange-print', source: 'the exchange P.C. printed on the board read of ' + off.session, session: (cur && cur.session) || (settledFile && settledFile.session) || null, readAt: off.fetchedAt || null, gapDays: 0 };
+ }
  }
  if (typeof o.pc === 'number' && o.pc > 0) {
  if (typeof prev.close[o.t] === 'number' && prev.close[o.t] > 0) prev.seriesClose[o.t] = prev.close[o.t];
