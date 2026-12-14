@@ -93,6 +93,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
   const ar = lang === 'ar', x = L[ar ? 'ar' : 'en']
   const [full, setFull] = useState(false), [sheet, setSheet] = useState(false)
   const chR = useRef<IChartApi | null>(null), srR = useRef<ISeriesApi<'Candlestick'> | null>(null)
+  const xlR = useRef<ReturnType<ISeriesApi<'Candlestick'>['createPriceLine']> | null>(null)
   const [, bump] = useState(0)
   const [sel, setSel] = useState<number | null>(null)
   const [tool, setTool] = useState<'' | Dr['k']>(''); const [col, setCol] = useState(COLORS[0]); const [cur, setCur] = useState<Dr | null>(null)
@@ -186,14 +187,22 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
     const pOut = pineRes && 'out' in pineRes && pineRes.out ? pineRes.out : null
     const base = 1 + (on.rsi ? 1 : 0) + (on.macd ? 1 : 0), panes = base + (pOut && !pOut.overlay && pOut.plots.length ? 1 : 0)
     const h = full ? Math.max(240, Math.round(window.innerHeight - 215)) : (window.innerWidth >= 1024 ? Math.min(760, Math.max(440, Math.round(window.innerHeight * 0.62))) : window.innerWidth >= 600 ? 380 : 300) + (panes - 1) * 110
-    const ch = createChart(ref, { height: h, layout: { background: { color: 'transparent' }, textColor: c0.tx, panes: { separatorColor: c0.gr }, attributionLogo: false }, grid: { vertLines: { color: c0.gr }, horzLines: { color: c0.gr } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: intraday, secondsVisible: false }, crosshair: { mode: 1, vertLine: { color: c0.tx, width: 1, style: LineStyle.Dashed, labelVisible: true, labelBackgroundColor: '#0f172a' }, horzLine: { color: c0.tx, width: 1, style: LineStyle.Dashed, labelVisible: true, labelBackgroundColor: '#0f172a' } } })
+    const ch = createChart(ref, { height: h, layout: { background: { color: 'transparent' }, textColor: c0.tx, panes: { separatorColor: c0.gr }, attributionLogo: false }, grid: { vertLines: { color: c0.gr }, horzLines: { color: c0.gr } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: intraday, secondsVisible: false }, crosshair: { mode: 0, vertLine: { color: c0.tx, width: 1, style: LineStyle.Dashed, labelVisible: true, labelBackgroundColor: '#0f172a' }, horzLine: { visible: false } } })
     const c = ch.addSeries(CandlestickSeries, { upColor: '#16a34a', downColor: '#dc2626', borderVisible: false, wickUpColor: '#16a34a', wickDownColor: '#dc2626' })
     const T = (b: Bar) => b[0] as UTCTimestamp
     const few = data.length < 20 || (wantI && intra === null)
     if (few) { c.applyOptions({ upColor: 'transparent', downColor: 'transparent', wickUpColor: 'transparent', wickDownColor: 'transparent' }); const fl = ch.addSeries(LineSeries, { color: '#2563eb', lineWidth: 2, pointMarkersVisible: data.length < 20, priceLineVisible: false, lastValueVisible: false }); fl.setData(data.map(b => ({ time: T(b), value: b[4] }))); if (price) c.createPriceLine({ price, color: '#2563eb', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: '' }) }
     chR.current = ch; srR.current = c
     const idxOf = new Map<number, number>(data.map((b, i) => [b[0], i]))
-    ch.subscribeCrosshairMove(p => { if (p.time == null) return; const i = idxOf.get(p.time as number); if (i != null) setSel(i) })
+    const xl = c.createPriceLine({ price: 0, color: '#0f172a', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: '' })
+    xlR.current = xl
+    ch.subscribeCrosshairMove(p => {
+      if (p.time == null) { xl.applyOptions({ axisLabelVisible: false }); return }
+      const i = idxOf.get(p.time as number); if (i != null) setSel(i)
+      const d = p.seriesData.get(c) as { close?: number } | undefined
+      if (d && d.close != null) xl.applyOptions({ price: d.close, axisLabelVisible: true })
+      else xl.applyOptions({ axisLabelVisible: false })
+    })
     ch.timeScale().subscribeVisibleLogicalRangeChange(() => bump(n => n + 1))
     c.setData(data.map(b => ({ time: T(b), open: b[1], high: b[2], low: b[3], close: b[4] })))
     const closes = data.map(b => b[4])
@@ -244,8 +253,8 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
 
   const si = data ? Math.min(sel ?? data.length - 1, data.length - 1) : 0, cb = data ? data[si] : null, pc = data && si > 0 ? data[si - 1][4] : cb ? cb[1] : 0
   const step = (d: number) => { if (!data) return; const i = Math.max(0, Math.min(data.length - 1, si + d)); setSel(i); try { chR.current?.setCrosshairPosition(data[i][4], data[i][0] as UTCTimestamp, srR.current as ISeriesApi<'Candlestick'>); const ts = chR.current?.timeScale(), r = ts?.getVisibleLogicalRange(); if (ts && r && (i < r.from + 1 || i > r.to - 1)) ts.scrollToPosition(i - data.length + 1 + (r.to - r.from) / 2, false) } catch { /* ignore */ } }
-  const pick = (e: React.PointerEvent) => { if (tool || !data || e.pointerType !== 'touch') return; const r = (e.currentTarget as HTMLElement).getBoundingClientRect(), l = chR.current?.timeScale().coordinateToLogical(e.clientX - r.left); if (l == null) return; const i = Math.max(0, Math.min(data.length - 1, Math.round(l as number))); setSel(i); try { chR.current?.setCrosshairPosition(data[i][4], data[i][0] as UTCTimestamp, srR.current as ISeriesApi<'Candlestick'>) } catch { /* ignore */ } }
-  const unpick = (e: React.PointerEvent) => { if (e.pointerType !== 'touch') return; try { chR.current?.clearCrosshairPosition() } catch { /* ignore */ } }
+  const pick = (e: React.PointerEvent) => { if (tool || !data || e.pointerType !== 'touch') return; const r = (e.currentTarget as HTMLElement).getBoundingClientRect(), l = chR.current?.timeScale().coordinateToLogical(e.clientX - r.left); if (l == null) return; const i = Math.max(0, Math.min(data.length - 1, Math.round(l as number))); setSel(i); try { chR.current?.setCrosshairPosition(data[i][4], data[i][0] as UTCTimestamp, srR.current as ISeriesApi<'Candlestick'>); xlR.current?.applyOptions({ price: data[i][4], axisLabelVisible: true }) } catch { /* ignore */ } }
+  const unpick = (e: React.PointerEvent) => { if (e.pointerType !== 'touch') return; try { chR.current?.clearCrosshairPosition(); xlR.current?.applyOptions({ axisLabelVisible: false }) } catch { /* ignore */ } }
   const dt = cb ? new Date(cb[0] * 1000).toISOString() : '', chgBar = cb && pc ? (cb[4] / pc - 1) * 100 : 0
   // The last bar's percent must agree with the header, which is priced against the session's previous close. A bar
   // series can carry a different basis across a corporate action, and two percentages on one screen is a contradiction.
