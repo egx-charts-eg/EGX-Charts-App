@@ -1,6 +1,6 @@
 {
  "session": "2026-12-14",
- "fetchedAt": "2026-12-14T11:04:05Z",
+ "fetchedAt": "2026-12-14T11:26:30Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -21,72 +21,72 @@
     "t": "TWSA",
     "name": "TAWASOA For Factoring",
     "pc": 6,
-    "close": 6.37,
-    "chg": 6.17
+    "close": 6.29,
+    "chg": 4.83
    },
    {
     "t": "MAAL",
     "name": "Egyptian Gulf Marseilia For Real Estate Investment",
     "pc": 5.85,
-    "close": 6.01,
-    "chg": 2.74
+    "close": 5.96,
+    "chg": 1.88
    },
    {
     "t": "ETEL",
     "name": "Telecom Egypt",
     "pc": 132.65,
-    "close": 135.78,
-    "chg": 2.36
+    "close": 134.7,
+    "chg": 1.55
    },
    {
     "t": "EFIH",
     "name": "E-finance For Digital and Financial Investments",
     "pc": 23.1,
-    "close": 23.46,
-    "chg": 1.56
+    "close": 23.26,
+    "chg": 0.69
    },
    {
     "t": "ORAS",
     "name": "Orascom Construction PLC",
     "pc": 710,
-    "close": 719.01,
-    "chg": 1.27
+    "close": 714.93,
+    "chg": 0.69
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.709,
-    "chg": -21.22
+    "close": 0.675,
+    "chg": -25
    },
    {
-    "t": "CRST",
-    "name": "Creast Mark For Contracting And Real Estate Development",
-    "pc": 0.96,
-    "close": 0.768,
-    "chg": -20
-   },
-   {
-    "t": "LCSW",
-    "name": "Lecico Egypt",
-    "pc": 34.75,
-    "close": 31.73,
-    "chg": -8.69
+    "t": "CCRS",
+    "name": "Gulf Canadian Real Estate Investment Co.",
+    "pc": 2.56,
+    "close": 2.33,
+    "chg": -8.98
    },
    {
     "t": "MBEG",
     "name": "M.B Engineering",
     "pc": 6.33,
-    "close": 5.8,
-    "chg": -8.37
+    "close": 5.77,
+    "chg": -8.85
+   },
+   {
+    "t": "LCSW",
+    "name": "Lecico Egypt",
+    "pc": 34.75,
+    "close": 31.76,
+    "chg": -8.6
    },
    {
     "t": "CPCI",
     "name": "Cairo Pharmaceuticals",
     "pc": 505.84,
-    "close": 470.43,
-    "chg": -7
+    "close": 464.71,
+    "chg": -8.13
    }
   ]
  },
@@ -95,8 +95,8 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.69,
-   "close": 3.54,
-   "chg": -4.07
+   "close": 3.45,
+   "chg": -6.5
   },
   {
    "t": "IBCT",
@@ -116,8 +116,8 @@
    "t": "UTOP",
    "name": "UTOPIA",
    "pc": 79.39,
-   "close": 79.39,
-   "chg": 0
+   "close": 78.87,
+   "chg": -0.65
   },
   {
    "t": "AMPI",
@@ -144,22 +144,22 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.328,
-   "close": 0.321,
-   "chg": -2.13
+   "close": 0.33,
+   "chg": 0.61
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.32,
-   "close": 3.23,
-   "chg": -2.71
+   "close": 3.17,
+   "chg": -4.52
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.66,
-   "close": 10.5,
-   "chg": -1.5
+   "close": 10.46,
+   "chg": -1.88
   },
   {
    "t": "UPMS",
@@ -172,15 +172,15 @@
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.847,
-   "close": 0.864,
-   "chg": 2.01
+   "close": 0.851,
+   "chg": 0.47
   },
   {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.9,
-   "close": 8.72,
-   "chg": -2.02
+   "close": 8.68,
+   "chg": -2.47
   }
  ],
  "pending": [
@@ -188,8 +188,8 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.9,
-   "close": 0.709,
-   "chg": -21.22,
+   "close": 0.675,
+   "chg": -25,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
