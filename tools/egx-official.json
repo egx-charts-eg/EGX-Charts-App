@@ -1,6 +1,6 @@
 {
  "session": "2026-12-14",
- "fetchedAt": "2026-12-14T09:02:05Z",
+ "fetchedAt": "2026-12-14T09:35:36Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,80 +13,79 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 1
+  "untracked": 2
  },
  "main": {
   "gainers": [
    {
-    "t": "MAAL",
+    "untracked": true,
     "name": "Egyptian Gulf Marseilia For Real Estate Investment",
-    "pc": 5.85,
-    "close": 6.23,
-    "chg": 6.5
+    "close": 6.19,
+    "chg": 5.81
+   },
+   {
+    "untracked": true,
+    "name": "Arab Real Estate Investment CO.-ALICO",
+    "close": 2.86,
+    "chg": 5.15
    },
    {
     "t": "TWSA",
     "name": "TAWASOA For Factoring",
     "pc": 6,
-    "close": 6.34,
-    "chg": 5.67
-   },
-   {
-    "t": "RREI",
-    "name": "Arab Real Estate Investment CO.-ALICO",
-    "pc": 2.72,
-    "close": 2.83,
-    "chg": 4.04
+    "close": 6.24,
+    "chg": 4
    },
    {
     "t": "GTWL",
     "name": "Golden Textiles & Clothes Wool",
     "pc": 46.53,
-    "close": 48.33,
-    "chg": 3.87
+    "close": 48.32,
+    "chg": 3.85
    },
    {
-    "t": "IEEC",
-    "name": "Industrial & Engineering Projects",
-    "pc": 0.641,
-    "close": 0.664,
-    "chg": 3.59
+    "t": "RUBX",
+    "name": "Rubex International for Plastic and Acrylic Manufacturing",
+    "pc": 12.24,
+    "close": 12.71,
+    "chg": 3.84
    }
   ],
   "losers": [
    {
-    "untracked": true,
-    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.855,
-    "chg": -5
+    "t": "LCSW",
+    "name": "Lecico Egypt",
+    "pc": 34.75,
+    "close": 33.53,
+    "chg": -3.51
+   },
+   {
+    "t": "NAPR",
+    "name": "National Printing",
+    "pc": 43.01,
+    "close": 41.51,
+    "chg": -3.49
+   },
+   {
+    "t": "AMER",
+    "name": "Amer Group Holding",
+    "pc": 3.68,
+    "close": 3.56,
+    "chg": -3.26
    },
    {
     "t": "ELWA",
     "name": "El Wadi For International and Investement Development",
     "pc": 0.97,
-    "close": 0.93,
-    "chg": -4.12
-   },
-   {
-    "t": "LCSW",
-    "name": "Lecico Egypt",
-    "pc": 34.75,
-    "close": 33.52,
-    "chg": -3.54
-   },
-   {
-    "t": "EGS370O1C013",
-    "name": "National Printing",
-    "pc": 43.01,
-    "close": 41.54,
-    "chg": -3.42
+    "close": 0.94,
+    "chg": -3.09
    },
    {
     "t": "EALR",
     "name": "El Arabia for Land Reclamation",
     "pc": 294.04,
-    "close": 285.57,
-    "chg": -2.88
+    "close": 285.97,
+    "chg": -2.74
    }
   ]
  },
@@ -123,8 +122,8 @@
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.41,
-   "close": 2.51,
-   "chg": 4.15
+   "close": 2.53,
+   "chg": 4.98
   },
   {
    "t": "FNAR",
@@ -144,22 +143,22 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.328,
-   "close": 0.319,
-   "chg": -2.74
+   "close": 0.322,
+   "chg": -1.83
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.32,
-   "close": 3.26,
-   "chg": -1.81
+   "close": 3.24,
+   "chg": -2.41
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.66,
-   "close": 10.61,
-   "chg": -0.47
+   "close": 10.6,
+   "chg": -0.56
   },
   {
    "t": "UPMS",
@@ -172,25 +171,33 @@
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.847,
-   "close": 0.86,
-   "chg": 1.53
+   "close": 0.876,
+   "chg": 3.42
   },
   {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.9,
-   "close": 8.68,
-   "chg": -2.47
+   "close": 8.86,
+   "chg": -0.45
   }
  ],
  "pending": [
   {
-   "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+   "name": "Egyptian Gulf Marseilia For Real Estate Investment",
    "board": "main",
-   "pc": 0.9,
-   "close": 0.855,
-   "chg": -5,
-   "reason": "a rights or subscription line, not the share itself"
+   "pc": 5.85,
+   "close": 6.19,
+   "chg": 5.81,
+   "reason": "no ticker: its P.C. 5.850 matches no ticker in our previous-close map"
+  },
+  {
+   "name": "Arab Real Estate Investment CO.-ALICO",
+   "board": "main",
+   "pc": 2.72,
+   "close": 2.86,
+   "chg": 5.15,
+   "reason": "no ticker: its P.C. 2.720 matches no ticker in our previous-close map"
   }
  ]
 }
