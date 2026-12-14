@@ -10,6 +10,8 @@
 // platform list so short or so different that it cannot be a real read. A platform difference inside those bounds is
 // a loud note, never a block (main, 13:14): our publish must not stop because someone else's row list moved, which is
 // how one dropped SPAC froze the whole site for twenty minutes. Every difference is recorded under platformDiff.
+// A row marked not traded today publishes no percent, so its price sitting away from the basis is not a bad row, and
+// a universe name we carry as a no-trade row is present, not missing (main, 2026-12-14 13:44).
 // Output: public/data/platform-equal.json
 import fs from 'fs'
 const D = process.env.DATA_DIR ? new URL('file://' + process.env.DATA_DIR + '/') : new URL('../public/data/', import.meta.url)
@@ -53,7 +55,7 @@ if (S) {
   const tvSet = new Set(S.map(r => r.name)), ourSet = new Set(M.rows.map(r => r.t))
   // A row we carry as no trade today because the platform has no row for it (prevclose.conformance.carried) is not an
   // extra row: conform keeps it so a gap in the platform's list cannot shrink our universe, and it carries no volume.
-  const carriedSet = new Set((P.conformance && P.conformance.carried) || [])
+  const carriedSet = new Set([...((P.conformance && P.conformance.carried) || []), ...M.rows.filter(r => r.carriedForward && r.nt === 1).map(r => r.t)])
   const extra = [...ourSet].filter(t => !tvSet.has(t) && !carriedSet.has(t)), missing = [...tvSet].filter(t => !ourSet.has(t))
   const carried = [...ourSet].filter(t => !tvSet.has(t) && carriedSet.has(t))
   out.universe = { ours: ourSet.size, theirs: tvSet.size, extra, missing, carried }
@@ -75,7 +77,7 @@ if (S) {
       // The platform's own number, read a minute after conform read it. A difference here is their number moving
       // between two reads, not our arithmetic, so it is recorded and never published as a block.
       if (s.change == null || Math.abs((r.ch ?? 0) - s.change) > 0.011) diff.push({ t: r.t, kind: 'screener value moved between the two reads', ours: r.ch, theirs: s.change })
-    } else if (!String(r.src || '').includes('no session bar') && P.basis && P.basis[r.t] > 0 && r.p > 0) {
+    } else if (r.nt !== 1 && !String(r.src || '').includes('no session bar') && P.basis && P.basis[r.t] > 0 && r.p > 0) {
       const want = +(((r.p / P.basis[r.t]) - 1) * 100).toFixed(3)
       if (Math.abs((r.ch ?? 0) - want) > 0.011) bad.push(r.t + ' row ' + r.ch + '% but its close over basis is ' + want + '%')
     }
