@@ -6,6 +6,9 @@ import { ZoneBands } from './bands'
 import { getMine, setMine, type Draw as AD } from './anl'
 import { loadPicks, loadScanRow, type P, type SR } from './own'
 import { EXAMPLES, run as runPine } from './pine'
+import type React from 'react'
+import { CONCEPTS, GROUPS, ICT_DEF, computeIct, readIct, type IctCfg, type Need } from './ict'
+import { DOCS, TITLES } from './ictdocs'
 
 type Dr = { k: 'line' | 'h' | 'rect' | 'pen'; c: string; pts: { l: number; p: number }[] }
 const COLORS = ['#f59e0b', '#3b82f6', '#16a34a', '#dc2626', '#a855f7']
@@ -99,6 +102,23 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
   const [on, setOn] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('ind2') || '') } catch { return { s20: true, s50: true, vol: true } } })
   const [ownOn, setOwnOn] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('own2') || '') } catch { return { zone: true, picks: true } } })
   const [panel, setPanel] = useState<'draw' | 'pine' | 'own' | 'ind'>('ind')
+  // The ICT group: one entry, every property of the school behind it, each with its own switch and parameters.
+  // Off by default, and nothing is drawn while it is off, so the chart is exactly as it was.
+  const [ict, setIctS] = useState<IctCfg>(() => { try { return { ...ICT_DEF, ...JSON.parse(localStorage.getItem('ict1') || '{}') } } catch { return { ...ICT_DEF } } })
+  const [ictOpen, setIctOpen] = useState(false)
+  const [ictSel, setIctSel] = useState<string | null>(null)
+  const [ictDoc, setIctDoc] = useState<string | null>(null)
+  const [peer, setPeer] = useState<Bar[] | null>(null)
+  const setIct = (v: IctCfg) => setIctS(v)
+  const setIctK = (k: keyof IctCfg, v: boolean | number | string) => setIctS(s => ({ ...s, [k]: v }) as IctCfg)
+  useEffect(() => { try { localStorage.setItem('ict1', JSON.stringify(ict)) } catch { /* private mode */ } }, [ict])
+  useEffect(() => {
+    const t = (ict.smtSym || '').trim().toUpperCase()
+    if (!ict.master || !ict.smt || !/^[A-Z]{3,6}$/.test(t)) { setPeer(null); return }
+    let alive = true
+    fetch(`data/h/${t}.json`).then(r => r.ok ? r.json() : null).then(j => { if (alive) setPeer(Array.isArray(j) ? (j as Bar[]) : null) }).catch(() => { if (alive) setPeer(null) })
+    return () => { alive = false }
+  }, [ict.master, ict.smt, ict.smtSym])
   const [ref, setRef] = useState<HTMLDivElement | null>(null)
   const [mine, setMineS] = useState<AD | null>(() => getMine(sym))
   useEffect(() => { const f = () => setMineS(getMine(sym)); f(); window.addEventListener('an-change', f); return () => window.removeEventListener('an-change', f) }, [sym])
@@ -147,6 +167,8 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
     const why = srv && srv.closeGap != null ? 'gap' as const : srv && srv.secondFeed && srv.secondFeed.agree === false ? 'feed' as const : null
     return why ? { ...g, unc: true, why } : g
   }, [on.fz, shown, intraday, srv])
+  const ictOut = useMemo(() => computeIct(data || [], ict, intraday, peer), [data, ict, intraday, peer])
+  const ictRead = useMemo(() => readIct(data || [], ict, ictOut, intraday), [data, ict, ictOut, intraday])
   const dkey = `dr:${sym}:${tf === '1W' ? 'w' : tf === '1M' ? 'm' : intraday ? 'i' + tf : 'd'}`
   useEffect(() => { try { setDrs(JSON.parse(localStorage.getItem(dkey) || '[]')) } catch { setDrs([]) } }, [dkey])
   const saveD = (d: Dr[]) => { setDrs(d); try { localStorage.setItem(dkey, JSON.stringify(d)) } catch { /* full */ } }
@@ -248,6 +270,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
   const rzone = rsiNow >= 70 ? 'hot' : rsiNow <= 30 ? 'cold' : 'neu'
   const tfRow = <div className="chips tfrow" dir="ltr">{TFS.map(k => <button key={k} className={tf === k ? 'on' : ''} onClick={() => setTf(k)}>{k}</button>)}</div>
   const pErr = pineRes && 'err' in pineRes ? pineRes.err : ''
+  const needLabel = (nd: Need, a2: boolean) => nd === 'intra' ? (a2 ? 'يحتاج شموع 15 دقيقة' : 'needs 15-minute bars') : nd === 'peer' ? (a2 ? 'يحتاج سهم مقارنة' : 'needs a comparison ticker') : nd === 'text' ? (a2 ? 'قراءة مكتوبة، بدون رسم' : 'written read, nothing drawn') : (a2 ? 'محسوب من الشموع اليومية' : 'computed from the daily bars')
   // Why a zone is named unconfirmed, in one short line: the pivot is a hair from the next extreme in its own
   // leg, or the retracement that closed the swing is a hair from its threshold, so a small revision of the
   // feed's bars can pick a different pair.
@@ -270,10 +293,44 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
     {data && data.length < 20 && !(wantI && intra === null) && <p className="note">{ar ? 'تاريخ قصير' : 'Short history'}</p>}
     {infoBar}
     <div className="cwrap" onPointerDown={pick} onPointerMove={e => { bump(n => n + 1); if (e.pointerType === 'touch') pick(e) }} onWheel={() => bump(n => n + 1)}><div ref={setRef} dir="ltr" />
-      <svg className={'ov' + (tool ? ' act' : '')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{(() => { if (!on.fz || !gz || gz.bad) return null; const y1 = srR.current?.priceToCoordinate(gz.r500), y2 = srR.current?.priceToCoordinate(gz.r618); if (y1 == null || y2 == null) return null; const top = Math.min(y1, y2), hgt = Math.max(2, Math.abs(y2 - y1)); return <g><rect x={0} y={top} width={ref?.clientWidth || 0} height={hgt} fill="#f59e0b22" stroke="#f59e0b66" /><text x={8} y={top + hgt / 2 + 3} fontSize="10" fill="#d97706" textAnchor="start" style={{ direction: 'ltr' }}>{ar ? (gz.unc ? 'المنطقة الذهبية · سوينج غير مؤكد' : 'المنطقة الذهبية') : (gz.unc ? 'Golden zone · swing unconfirmed' : 'Golden zone')}</text></g> })()}{mine?.zones.map((z, i) => { const y1 = srR.current?.priceToCoordinate(z.hi), y2 = srR.current?.priceToCoordinate(z.lo); return y1 == null || y2 == null ? null : <g key={'z' + i}><rect x={0} y={y1} width={ref?.clientWidth || 0} height={Math.max(2, y2 - y1)} fill={z.c + '26'} stroke={z.c + '77'} /><text x={6} y={y1 - 3} fontSize="10" fill={z.c}>{z.t}</text></g> })}{[...drs, ...(cur ? [cur] : [])].map(shape)}</svg></div>
+      <svg className={'ov' + (tool ? ' act' : '')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{(() => { if (!on.fz || !gz || gz.bad) return null; const y1 = srR.current?.priceToCoordinate(gz.r500), y2 = srR.current?.priceToCoordinate(gz.r618); if (y1 == null || y2 == null) return null; const top = Math.min(y1, y2), hgt = Math.max(2, Math.abs(y2 - y1)); return <g><rect x={0} y={top} width={ref?.clientWidth || 0} height={hgt} fill="#f59e0b22" stroke="#f59e0b66" /><text x={8} y={top + hgt / 2 + 3} fontSize="10" fill="#d97706" textAnchor="start" style={{ direction: 'ltr' }}>{ar ? (gz.unc ? 'المنطقة الذهبية · سوينج غير مؤكد' : 'المنطقة الذهبية') : (gz.unc ? 'Golden zone · swing unconfirmed' : 'Golden zone')}</text></g> })()}      {ict.master && (() => { const tsx = chR.current?.timeScale(), srx = srR.current, w = ref?.clientWidth || 0
+        if (!tsx || !srx || !w) return null
+        const XX = (i: number) => { const v = tsx.logicalToCoordinate(i as never); return v == null ? null : v as number }
+        const YY = (p: number) => { const v = srx.priceToCoordinate(p); return v == null ? null : v as number }
+        const colOf = (k: string, dir: number) => k === 'FVG' ? '#f59e0b' : k === 'BB' ? '#7c3aed' : k === 'IFVG' ? '#0ea5e9' : k === 'BPR' ? '#14b8a6' : k === 'OTE' ? '#eab308' : k === 'REJ' ? '#f472b6' : k === 'MB' ? '#a855f7' : dir === 1 ? '#16a34a' : '#dc2626'
+        const tap = { pointerEvents: 'auto' as const, cursor: 'pointer' }
+        const g: React.JSX.Element[] = []
+        ictOut.bands.forEach((bd, i) => { const x1 = XX(bd.a), x2 = XX(bd.b); if (x1 == null || x2 == null) return
+          g.push(<rect key={'ib' + i} x={Math.min(x1, x2)} y={0} width={Math.max(2, Math.abs(x2 - x1))} height={ref?.clientHeight || 0} fill="#2563eb10" stroke="#2563eb30" onClick={() => setIctSel(bd.d)} style={tap} />)
+          g.push(<text key={'ibt' + i} x={Math.min(x1, x2) + 2} y={10} fill="#2563eb" fontSize={8} onClick={() => setIctSel(bd.d)} style={tap}>{bd.label}</text>) })
+        ictOut.zones.forEach((z, i) => { const x1 = XX(z.a), x2 = XX(Math.min(z.b, data.length - 1 + 6)), y1 = YY(z.hi), y2 = YY(z.lo)
+          if (x1 == null || x2 == null || y1 == null || y2 == null) return
+          const l = Math.max(0, Math.min(x1, x2)), r = Math.min(w, Math.max(x1, x2)); if (r - l < 1) return
+          const c = colOf(z.k, z.dir)
+          g.push(<rect key={'iz' + i} x={l} y={Math.min(y1, y2)} width={r - l} height={Math.max(2, Math.abs(y2 - y1))} fill={c + '26'} stroke={c + '99'} strokeWidth={0.9} onClick={() => setIctSel(z.d)} style={tap} />)
+          g.push(<text key={'izt' + i} x={l + 2} y={Math.min(y1, y2) + 9} fill={c} fontSize={8} fontWeight={700} onClick={() => setIctSel(z.d)} style={tap}>{z.label}</text>) })
+        ictOut.lines.forEach((ln2, i) => { const y = YY(ln2.p), x1 = XX(ln2.a), x2 = XX(Math.min(ln2.b, data.length - 1 + 6))
+          if (y == null) return
+          const c = ln2.k === 'range' ? (ln2.label === 'EQUILIBRIUM 0.5' ? '#64748b' : ln2.label === 'PREMIUM' ? '#dc2626' : '#16a34a') : ln2.k === 'sweep' ? '#7c3aed' : ln2.k === 'pool' ? '#f59e0b' : ln2.k === 'idm' ? '#94a3b8' : ln2.k === 'ce' ? '#f59e0b' : ln2.k === 'brk' ? (ln2.strong ? '#0ea5e9' : '#64748b') : '#64748b'
+          const a0 = x1 ?? 0, a1 = x2 ?? w
+          g.push(<line key={'il' + i} x1={Math.max(0, a0)} y1={y} x2={Math.min(w, a1)} y2={y} stroke={c} strokeWidth={ln2.strong ? 1.4 : 1} strokeDasharray={ln2.k === 'range' ? '6 4' : '3 3'} onClick={() => setIctSel(ln2.d)} style={tap} />)
+          g.push(<text key={'ilt' + i} x={Math.min(w - 46, Math.max(2, a1) + 2)} y={y - 2} fill={c} fontSize={8} onClick={() => setIctSel(ln2.d)} style={tap}>{ln2.label}</text>) })
+        ictOut.marks.forEach((m, i) => { const x = XX(m.i), b2 = data[m.i]; if (x == null || !b2) return
+          const y = YY(m.up ? b2[3] : b2[2]); if (y == null) return
+          g.push(<text key={'im' + i} x={x} y={y + (m.up ? 8 : -4)} fill={m.k === 'sweep' ? '#7c3aed' : m.k === 'disp' ? '#0ea5e9' : m.k === 'smt' ? '#f97316' : m.up ? '#16a34a' : '#dc2626'} fontSize={8} fontWeight={700} textAnchor="middle" onClick={() => setIctSel(m.d)} style={tap}>{m.label}</text>) })
+        return <g key="ict">{g}</g> })()}{mine?.zones.map((z, i) => { const y1 = srR.current?.priceToCoordinate(z.hi), y2 = srR.current?.priceToCoordinate(z.lo); return y1 == null || y2 == null ? null : <g key={'z' + i}><rect x={0} y={y1} width={ref?.clientWidth || 0} height={Math.max(2, y2 - y1)} fill={z.c + '26'} stroke={z.c + '77'} /><text x={6} y={y1 - 3} fontSize="10" fill={z.c}>{z.t}</text></g> })}{[...drs, ...(cur ? [cur] : [])].map(shape)}</svg></div>
     {tfRow}
     {wantI && !noDaily && intra === null && <p className="note">{ar ? 'لا توجد بيانات 15 دقيقة لهذا السهم، يعرض اليومي' : 'No 15-minute data for this stock, showing daily'}</p>}
-    <div className="chips tog">{togKeys.map(k => <button key={k} className={on[k] ? 'on' : ''} onClick={() => setI(k)}>{x.tog[k]}</button>)}</div>
+    <div className="chips tog"><button className={ict.master ? 'on' : ''} onClick={() => { setIctOpen(true); setIctSel(null) }} aria-expanded={ictOpen}>{ar ? 'مدرسة ICT' : 'ICT school'} <span aria-hidden>▾</span></button>{togKeys.map(k => <button key={k} className={on[k] ? 'on' : ''} onClick={() => setI(k)}>{x.tog[k]}</button>)}</div>
+    {ict.master && <div className="ictread">
+      <div className="ictrh"><b>{ar ? 'تحليل المدرسة للسهم ده' : 'The school read on this stock'}</b><span>{ar ? 'اضغط على أي سطر يشرح الخاصية اللي جاي منه' : 'tap any line for the property it comes from'}</span></div>
+      {ictRead.map((l, i) => <button key={i} type="button" className={'ictrl ' + l.tone} onClick={() => setIctSel(l.k)}><i>{l.k}</i>{ar ? l.ar : l.en}</button>)}
+    </div>}
+    {ictSel && DOCS[ictSel] && <div className="tgex" role="dialog" style={{ position: 'fixed', left: 8, right: 8, bottom: 'calc(8px + env(safe-area-inset-bottom))', margin: 0, zIndex: 95, maxHeight: '46vh', overflow: 'auto', boxShadow: '0 8px 28px rgba(0,0,0,.28)' }}>
+      <div><b>{ar ? TITLES[ictSel][0] : TITLES[ictSel][1]}</b><button className="ib" aria-label={ar ? 'إغلاق' : 'Close'} onClick={() => setIctSel(null)}>×</button></div>
+      {[0, 1, 2, 3].map(i => <p key={i}><b>{ar ? ['إيه هو: ' , 'الرسمة معناها إيه: ', 'بنحسبها إزاي من بياناتك: ', 'إمتى تبقى غلط: '][i] : ['What it is: ', 'What the drawing means: ', 'How this app computes it: ', 'What invalidates it: '][i]}</b>{ar ? DOCS[ictSel].ar[i] : DOCS[ictSel].en[i]}</p>)}
+    </div>}
+    {ict.master && <p className="note"><b>{ar ? 'مدرسة ICT' : 'ICT school'}</b> · {ar ? ictOut.biasAr : ictOut.biasEn}{(ictOut.zones.length || ictOut.lines.length) ? <> · <span dir="ltr">{ictOut.zones.length} {ar ? 'منطقة' : 'zones'} · {ictOut.lines.length} {ar ? 'خط' : 'lines'}</span></> : null} · <button className="btn sm" onClick={() => setIctOpen(true)}>{ar ? 'الخصائص' : 'Properties'}</button></p>}
     {on.fz && (gz
       ? gz.bad
         ? <p className="note"><b>{ar ? 'مفيش منطقة ذهبية' : 'No golden zone'}</b> · {ar ? 'في سعر شاذ جوه الموجة، فالطرف اللي المفروض نقيس منه مش آخر قمة أو قاع فيها.' : 'the swing carries an anomalous print, so its pivot is not the extreme of its own leg.'}</p>
@@ -307,5 +364,25 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
         {pks.length > 0 && <p className="note">{x.picks}: {pks.map(p => p.date.slice(5) + ' (' + p.st + ')').join(' · ')}</p>}
         <p className="note">{x.ownHint}</p></div>}
     </div></>}
+    {ictOpen && <><div className="tgback" onClick={() => setIctOpen(false)} /><div className="tgset" dir={ar ? 'rtl' : 'ltr'}><div className="tgsh"><b>{ar ? 'مدرسة ICT · كل الخصائص' : 'ICT school · all properties'}</b><button type="button" className="ib" aria-label="close" onClick={() => setIctOpen(false)}>×</button></div>
+      <label className="tgf"><span><b>{ar ? 'المجموعة كلها' : 'The whole group'}</b><em className="mut" style={{ display: 'block', fontSize: '.72rem', fontStyle: 'normal' }}>{ar ? 'مقفولة افتراضياً: مفيش أي حاجة على الشارت لحد ما تفتحها' : 'Off by default: nothing is drawn until you turn it on'}</em></span><input type="checkbox" checked={ict.master} onChange={e => setIctK('master', e.target.checked)} /></label>
+      {GROUPS.map((g, gi) => <details className="tgg" key={gi} open={gi === 0}><summary>{ar ? g.ar : g.en}</summary>
+        {CONCEPTS.filter(c => c.g === gi).map(cp => { const isOn = !!ict[cp.k]; const kk = String(cp.k); const dk = cp.doc; return <div key={kk}>
+          <div className="ictrow">
+            <label className="tgf"><span>{ar ? cp.ar : cp.en}<em className="mut" style={{ display: 'block', fontSize: '.72rem', fontStyle: 'normal' }}>{needLabel(cp.need, ar)}{cp.whyAr && isOn ? ' · ' + (ar ? cp.whyAr : cp.whyEn || '') : ''}</em></span><input type="checkbox" disabled={!ict.master} checked={isOn} onChange={e => setIctK(cp.k, e.target.checked)} /></label>
+            <button type="button" className="ib ictq" aria-label={ar ? 'شرح الخاصية' : 'explain this property'} aria-expanded={ictDoc === kk} onClick={() => setIctDoc(ictDoc === kk ? null : kk)}>؟</button>
+          </div>
+          {ictDoc === kk && DOCS[dk] && <div className="ictdoc">
+            {[0, 1, 2, 3].map(i => <p key={i}><b>{ar ? ['إيه هو: ', 'الرسمة معناها إيه: ', 'بنحسبها إزاي من بياناتك: ', 'إمتى تبقى غلط: '][i] : ['What it is: ', 'What the drawing means: ', 'How this app computes it: ', 'What invalidates it: '][i]}</b>{ar ? DOCS[dk].ar[i] : DOCS[dk].en[i]}</p>)}
+          </div>}
+          {cp.p && isOn && (cp.p.text
+            ? <label className="tgf"><span>{ar ? cp.p.ar : cp.p.en}</span><input dir="ltr" value={String(ict[cp.p.k] || '')} placeholder="COMI" onChange={e => setIctK(cp.p!.k, e.target.value.toUpperCase())} /></label>
+            : <label className="tgf"><span>{ar ? cp.p.ar : cp.p.en}</span><input type="number" dir="ltr" min={cp.p.min} max={cp.p.max} step={cp.p.step} value={Number(ict[cp.p.k])} onChange={e => { const v = parseFloat(e.target.value); if (isFinite(v)) setIctK(cp.p!.k, Math.min(cp.p!.max, Math.max(cp.p!.min, v))) }} /></label>)}
+        </div> })}
+      </details>)}
+      {ict.master && <p className="note"><b>{ar ? 'القراءة' : 'Read'}</b> · {ar ? ictOut.biasAr : ictOut.biasEn}{ictOut.notes.some(nn => nn.state === 'intra') ? ' · ' + (ar ? 'في خصائص مختارة محتاجة شموع 15 دقيقة' : 'some enabled properties need 15-minute bars') : ''}</p>}
+      <p className="note">{ar ? 'كل حاجة هنا محسوبة من الشموع اللي التطبيق عنده، ومفيش حاجة مرسومة غير اللي شغّلتها. الرسم تعليمي مش توصية.' : 'Everything here is computed from the bars the app holds, and nothing is drawn except what you switched on. Educational drawing, not advice.'}</p>
+      <div className="chips"><button className="btn" onClick={() => setIct({ ...ICT_DEF, master: true })}>{ar ? 'الافتراضي' : 'Defaults'}</button><button className="btn" onClick={() => setIct({ ...ICT_DEF })}>{ar ? 'قفل الكل' : 'Turn all off'}</button><button className="btn pri" onClick={() => setIctOpen(false)}>{ar ? 'تم' : 'Done'}</button></div>
+    </div></>}
     {!noDaily && <p className="note">{x.bars}: {new Date(data[data.length - 1][0] * 1000).toISOString().slice(0, 10)}</p>}</div>
-                                                                            }
+                                                                     }
