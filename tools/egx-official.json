@@ -1,6 +1,6 @@
 {
  "session": "2026-12-14",
- "fetchedAt": "2026-12-14T10:26:32Z",
+ "fetchedAt": "2026-12-14T10:55:07Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,7 +13,7 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 1
+  "untracked": 2
  },
  "main": {
   "gainers": [
@@ -21,72 +21,71 @@
     "t": "TWSA",
     "name": "TAWASOA For Factoring",
     "pc": 6,
-    "close": 6.31,
-    "chg": 5.17
+    "close": 6.3,
+    "chg": 5
    },
    {
     "t": "RREI",
     "name": "Arab Real Estate Investment CO.-ALICO",
     "pc": 2.72,
-    "close": 2.83,
-    "chg": 4.04
-   },
-   {
-    "t": "RUBX",
-    "name": "Rubex International for Plastic and Acrylic Manufacturing",
-    "pc": 12.24,
-    "close": 12.62,
-    "chg": 3.1
-   },
-   {
-    "t": "MAAL",
-    "name": "Egyptian Gulf Marseilia For Real Estate Investment",
-    "pc": 5.85,
-    "close": 6.03,
-    "chg": 3.08
+    "close": 2.79,
+    "chg": 2.57
    },
    {
     "t": "ETEL",
     "name": "Telecom Egypt",
     "pc": 132.65,
-    "close": 136.15,
-    "chg": 2.64
+    "close": 136,
+    "chg": 2.53
+   },
+   {
+    "t": "MAAL",
+    "name": "Egyptian Gulf Marseilia For Real Estate Investment",
+    "pc": 5.85,
+    "close": 5.99,
+    "chg": 2.39
+   },
+   {
+    "t": "RUBX",
+    "name": "Rubex International for Plastic and Acrylic Manufacturing",
+    "pc": 12.24,
+    "close": 12.49,
+    "chg": 2.04
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.778,
-    "chg": -13.56
+    "close": 0.702,
+    "chg": -22
    },
    {
     "t": "MBEG",
     "name": "M.B Engineering",
     "pc": 6.33,
-    "close": 5.95,
-    "chg": -6
-   },
-   {
-    "t": "LCSW",
-    "name": "Lecico Egypt",
-    "pc": 34.75,
-    "close": 32.77,
-    "chg": -5.7
-   },
-   {
-    "t": "MLIC",
-    "name": "Misr Life Insurance",
-    "pc": 12.21,
-    "close": 11.6,
-    "chg": -5
+    "close": 5.81,
+    "chg": -8.21
    },
    {
     "t": "CPCI",
     "name": "Cairo Pharmaceuticals",
     "pc": 505.84,
-    "close": 481.31,
-    "chg": -4.85
+    "close": 470.86,
+    "chg": -6.92
+   },
+   {
+    "untracked": true,
+    "name": "FERCHEM MISR CO. FOR FERTILLIZERS & CHEMICALS",
+    "close": 58.47,
+    "chg": -6.92
+   },
+   {
+    "t": "LCSW",
+    "name": "Lecico Egypt",
+    "pc": 34.75,
+    "close": 32.35,
+    "chg": -6.91
    }
   ]
  },
@@ -95,8 +94,8 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.69,
-   "close": 3.65,
-   "chg": -1.08
+   "close": 3.54,
+   "chg": -4.07
   },
   {
    "t": "IBCT",
@@ -130,8 +129,8 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 9.15,
-   "close": 9.04,
-   "chg": -1.2
+   "close": 8.95,
+   "chg": -2.19
   },
   {
    "t": "FIRE",
@@ -144,8 +143,8 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.328,
-   "close": 0.321,
-   "chg": -2.13
+   "close": 0.337,
+   "chg": 2.74
   },
   {
    "t": "VERT",
@@ -158,8 +157,8 @@
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.66,
-   "close": 10.66,
-   "chg": 0
+   "close": 10.51,
+   "chg": -1.41
   },
   {
    "t": "UPMS",
@@ -172,15 +171,15 @@
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.847,
-   "close": 0.876,
-   "chg": 3.42
+   "close": 0.875,
+   "chg": 3.31
   },
   {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.9,
-   "close": 8.82,
-   "chg": -0.9
+   "close": 8.77,
+   "chg": -1.46
   }
  ],
  "pending": [
@@ -188,9 +187,17 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.9,
-   "close": 0.778,
-   "chg": -13.56,
+   "close": 0.702,
+   "chg": -22,
    "reason": "a rights or subscription line, not the share itself"
+  },
+  {
+   "name": "FERCHEM MISR CO. FOR FERTILLIZERS & CHEMICALS",
+   "board": "main",
+   "pc": 62.82,
+   "close": 58.47,
+   "chg": -6.92,
+   "reason": "no ticker: its P.C. 62.820 matches no ticker in our previous-close map"
   }
  ]
 }
