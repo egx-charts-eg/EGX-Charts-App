@@ -50,7 +50,20 @@ if (!M || !M.rows) { console.log('movers: market.json missing'); process.exit(MO
 // feed still carries the previous session's closes, so dating the run by the fetch time made every change compute to
 // zero and failed every pre-open build at the gate.
 const lastDataDate = M.rows.map((r) => r.lastDate).filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop()
-const session = lastDataDate || day(Date.parse(M.updated) / 1000)
+// The series never defines the session. On 2026-12-14 the history step wrote bars dated 2026-11-02, that date became the
+// session, and every basis gap check and the movers gate then refused a build whose feed and board were both live: the
+// page sat an hour behind with the market open. The session is the day the exchange's own board was read, or the feed's
+// own print day when there is no board read for it. A series that is older is logged and repaired after the close, never
+// a reason to block the publish. Main, 2026-12-14 14:15.
+const feedDay = day(Date.parse(M.updated) / 1000)
+const boardDay = (() => {
+ try {
+  const o = JSON.parse(fs.readFileSync(new URL('./egx-official.json', import.meta.url), 'utf8'))
+  return o && typeof o.session === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.session) && o.session <= feedDay ? o.session : null
+ } catch { return null }
+})()
+const session = boardDay || feedDay
+if (lastDataDate && lastDataDate < session) console.log('movers: the series is dated ' + lastDataDate + ' while the session is ' + session + ': publishing the feed on the board basis, and leaving the series repair to the post-close run')
 
 // ---- universe reconciled with the market feed, so a real ticker can never sit outside it
 function universeLive() {
