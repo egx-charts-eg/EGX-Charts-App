@@ -2436,12 +2436,12 @@
  {
   "id": "MLIC",
   "ar": "مصر لتأمينات الحياة",
-  "en": "",
+  "en": "Misr Life Insurance",
   "secAr": "خدمات مالية غير مصرفية",
   "secEn": "Non-bank Financial Services",
   "daily": false,
-  "isin": null,
-  "isinSrc": null
+  "isin": "EGS632D1C010.CA",
+  "isinSrc": "exchange listed securities, 2026-12-14"
  },
  {
   "id": "MITR",
