@@ -24,8 +24,8 @@ const T: Record<string, Record<string, string>> = {
 const ls = <V,>(k: string, d: V): V => { try { return JSON.parse(localStorage.getItem(k) || '') as V } catch { return d } }
 
 const H = {
-  ar: { status: ['السوق مفتوح', 'السوق مغلق'], qa: ['تحليل سهم', 'الفرص', 'أفكار الغد', 'صفقاتي'], pulse: 'نبض السوق', topOpp: 'أبرز الفرص اليوم', all: 'الكل', movers: 'حركة الأسهم', gain: 'الأعلى ارتفاعا', lose: 'الأكثر تراجعا', liq: 'الأعلى سيولة', prices: 'الأسعار', indices: 'المؤشرات', sectors: 'القطاعات', investors: 'المستثمرون', stocks: 'سهم', trades: 'الصفقات المفتوحة', alerts: 'التنبيهات', hist: 'سجل التحليلات', settings: 'الإعدادات', fontSize: 'حجم الخط', notif: 'إشعارات المتصفح', notifOn: 'مفعّلة', notifOff: 'تفعيل', notifNo: 'غير مدعومة في المتصفح ده', stale: 'الأسعار ممكن تكون قديمة: آخر تحديث من', news: 'أخبار السوق', favOnly: 'المفضلة', sortAll: 'الكل', moreMenu: 'المزيد', back: 'رجوع', open: 'فتح', mkt: 'السوق المصري' },
-  en: { status: ['Market open', 'Market closed'], qa: ['Analyze stock', 'Opportunities', 'Tomorrow ideas', 'My trades'], pulse: 'Market pulse', topOpp: "Today's top opportunities", all: 'All', movers: 'Movers', gain: 'Top gainers', lose: 'Top losers', liq: 'Most liquid', prices: 'Prices', indices: 'Indices', sectors: 'Sectors', investors: 'Investors', stocks: 'stocks', trades: 'Open trades', alerts: 'Alerts', hist: 'Analysis history', settings: 'Settings', fontSize: 'Font size', notif: 'Browser notifications', notifOn: 'On', notifOff: 'Enable', notifNo: 'Not supported in this browser', stale: 'Prices may be old: last update', news: 'Market news', favOnly: 'Favorites', sortAll: 'All', moreMenu: 'More', back: 'Back', open: 'Open', mkt: 'Egyptian market' }
+  ar: { status: ['السوق مفتوح', 'السوق مغلق', 'بيانات آخر جلسة'], qa: ['تحليل سهم', 'الفرص', 'أفكار الغد', 'صفقاتي'], pulse: 'نبض السوق', topOpp: 'أبرز الفرص اليوم', all: 'الكل', movers: 'حركة الأسهم', gain: 'الأعلى ارتفاعا', lose: 'الأكثر تراجعا', liq: 'الأعلى سيولة', prices: 'الأسعار', indices: 'المؤشرات', sectors: 'القطاعات', investors: 'المستثمرون', stocks: 'سهم', trades: 'الصفقات المفتوحة', alerts: 'التنبيهات', hist: 'سجل التحليلات', settings: 'الإعدادات', fontSize: 'حجم الخط', notif: 'إشعارات المتصفح', notifOn: 'مفعّلة', notifOff: 'تفعيل', notifNo: 'غير مدعومة في المتصفح ده', stale: 'الأسعار ممكن تكون قديمة: آخر تحديث من', news: 'أخبار السوق', favOnly: 'المفضلة', sortAll: 'الكل', moreMenu: 'المزيد', back: 'رجوع', open: 'فتح', mkt: 'السوق المصري' },
+  en: { status: ['Market open', 'Market closed', 'Last session data'], qa: ['Analyze stock', 'Opportunities', 'Tomorrow ideas', 'My trades'], pulse: 'Market pulse', topOpp: "Today's top opportunities", all: 'All', movers: 'Movers', gain: 'Top gainers', lose: 'Top losers', liq: 'Most liquid', prices: 'Prices', indices: 'Indices', sectors: 'Sectors', investors: 'Investors', stocks: 'stocks', trades: 'Open trades', alerts: 'Alerts', hist: 'Analysis history', settings: 'Settings', fontSize: 'Font size', notif: 'Browser notifications', notifOn: 'On', notifOff: 'Enable', notifNo: 'Not supported in this browser', stale: 'Prices may be old: last update', news: 'Market news', favOnly: 'Favorites', sortAll: 'All', moreMenu: 'More', back: 'Back', open: 'Open', mkt: 'Egyptian market' }
 }
 const cairoNow = () => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()); const g = (k: string) => p.find(x => x.type === k)!.value; return { d: g('weekday'), m: +g('hour') * 60 + +g('minute') } }
 const marketOpen = () => { const n = cairoNow(); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'].includes(n.d) && n.m >= 600 && n.m < 870 }
@@ -104,12 +104,7 @@ export default function App() {
         const CL = (pc.close || {}) as Record<string, number>
         const mxAsOf = d.rows.reduce((a: number, r: Row) => Math.max(a, Number(r.asOf) || 0), 0)
         const feedDay = mxAsOf ? cairoDay(new Date(mxAsOf).toISOString()) : cairoDay(d.updated)
-        // A later day on the feed's own stamp does not make a new session. The worker stamps every row with its fetch
-        // time, so at Cairo midnight the stamp rolls to the next day while the prices are still the session that just
-        // closed. Dividing by the row's settled close then turned every percent into 0.00 and collapsed breadth to
-        // 4 up / 269 flat / 4 down at 01:34 on 2026-12-14. A session can only be newer than the published one once that
-        // day's market is open. Main, 2026-12-14 01:36.
-        const newerFeed = !!sess && feedDay > sess && marketOpen()
+        const newerFeed = !!sess && feedDay > sess
         // The reference close while the feed is on a later session than the snapshot: the row's own settled close is the
         // number the row already prints as its close and the number its chart draws, so it is preferred over the
         // snapshot's close map, which for a name on the exchange's board carries that board's P.C. and not its close.
@@ -142,7 +137,10 @@ export default function App() {
           if (c > 0 && !OFF.has(r.t)) return { v: c, ok: true }
           return { v: 0, ok: false }
         }
-        d = { ...d, boards: (pc.boards && pc.boards.session === sess) ? pc.boards : null, rows: d.rows.map(r => { const pf = prevOf(r); const prev = pf.v; const traded = freshSess ? (r.v > 0 && r.nt !== 1 && (!r.lastDate || r.lastDate === sess)) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = pf.ok && prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : 0; const mv = traded && pf.ok && prev > 0 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv, hp: !NO_PCT.has(r.t) && !HELD.has(r.t) && pf.ok && prev > 0 ? 1 : 0 } }) }
+        d = { ...d, boards: (pc.boards && pc.boards.session === sess) ? pc.boards : null, rows: d.rows.map(r => { const pf = prevOf(r); const prev = pf.v; const traded = freshSess ? (r.v > 0 && r.nt !== 1 && (!r.lastDate || r.lastDate === sess)) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = pf.ok && prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : 0; const mv = traded && pf.ok && prev > 0 ? 1 : 0; // A price that equals the row's own settled close while the feed is on a later session is not a print from that
+          // session: the feed is still carrying the previous session's closes. Marking the row keeps the page from printing
+          // 0.00 percent as if the name had traded today. Main, 2026-12-14 10:06.
+          const nd = newerFeed && Number(r.lastClose) > 0 && Math.abs(Number(r.p) - Number(r.lastClose)) < 0.0005 ? 1 : 0; return { ...r, ch, nt: traded ? 0 : 1, ca, mv, nd, hp: !NO_PCT.has(r.t) && !HELD.has(r.t) && pf.ok && prev > 0 ? 1 : 0 } }) }
         PCT_READY = true
       } catch { /* keep the feed flags */ }
       // The reader commits the exchange's boards to the repo, so the app reads that file itself on a 25 minute cadence
@@ -198,11 +196,16 @@ export default function App() {
   const go = (k: string, s = '') => { setTab(k); setSub(s); window.scrollTo(0, 0) }
   const tabs: [string, string, string][] = [['home', 'home', t.home], ['market', 'market', t.market], ['opp', 'opp', t.opp], ['chat', 'chat', lang === 'ar' ? 'المساعد' : 'Assistant'], ['more', 'more', t.more]]
   const isOpen = marketOpen()
+  // The badge must not claim a live session while every price on the page is still the previous session's close. The
+  // newest trade date in the list is the evidence: while the market runs and no row carries today, the header says so.
+  const todayD = cairoDay(new Date().toISOString())
+  const newestD = (data?.rows || []).reduce((a, r) => (typeof r.lastDate === 'string' && r.lastDate > a ? r.lastDate : a), '')
+  const listStale = isOpen && !!newestD && newestD !== todayD
   const ageMin = data ? (Date.now() - Date.parse(data.updated)) / 60000 : 0
   return <>
     <header><div className="logo"><img src="logo-72.webp" srcSet="logo-72.webp 1x, logo-108.webp 2x, logo-144.webp 3x" width="36" height="36" alt="" /></div>
       <h1>TradinGo EGX Charts</h1>
-      <span className={'status ' + (isOpen ? 'open' : '')}><i />{h.status[isOpen ? 0 : 1]}</span>
+      <span className={'status ' + (isOpen && !listStale ? 'open' : '')}><i />{listStale ? h.status[2] : h.status[isOpen ? 0 : 1]}</span>
       <button className="btn sm" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'EN' : 'عربي'}</button></header>
     <div className="main">
       {!data ? <div className="card">{err ? t.err : t.loading}</div> : <>
@@ -259,7 +262,7 @@ function RowItem({ r, lang, open, fav, toggle, vol }: { r: Row; lang: string; op
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
     <div className="n"><b>{isin ? nm(r, lang) : r.t}{r.nt === 1 && <em className="catag">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</em>}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}{isOtc(r.t) && <em className="catag">OTC</em>}{(HELD.has(r.t) || NO_PCT.has(r.t)) && <em className="catag">{lang === 'ar' ? 'قيد المراجعة' : 'Under review'}</em>}</b>{!isin && <span>{nm(r, lang)}</span>}{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}{vol && (r.v || 0) > 0 && <small className="mut" dir="ltr">{lang === 'ar' ? 'الحجم ' : 'Vol '}{r.v.toLocaleString('en-US')}</small>}</div>
-    <div className="p">{r.noData ? <b>—<small> {lang === 'ar' ? 'لا بيانات' : 'no data'}</small></b> : <b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b>}{PCT_READY && r.nt !== 1 && !r.noData && r.hp !== 0 && <Pill n={r.ch} />}{r.nt === 1 && !r.noData && r.lastDate && <small className="mut">{lang === 'ar' ? 'آخر تداول ' : 'last traded '}{new Date(r.lastDate + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}</small>}{r.src === 'live' && <small className="up">● LIVE</small>}</div></div>
+    <div className="p">{r.noData ? <b>—<small> {lang === 'ar' ? 'لا بيانات' : 'no data'}</small></b> : <b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b>}{PCT_READY && r.nt !== 1 && !r.noData && r.hp !== 0 && r.nd !== 1 && <Pill n={r.ch} />}{r.nd === 1 && !r.noData && <em className="catag">{lang === 'ar' ? 'آخر جلسة' : 'Last session'}</em>}{r.nt === 1 && !r.noData && r.lastDate && <small className="mut">{lang === 'ar' ? 'آخر تداول ' : 'last traded '}{new Date(r.lastDate + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}</small>}{r.src === 'live' && <small className="up">● LIVE</small>}</div></div>
 }
 type RIdx = { symbol: string; nameAr: string; value: number; change: number; changePercent: number }
 const useIdx = (d: Data): RIdx[] => { const [x, setX] = useState<RIdx[] | null>(null); useEffect(() => { if (d.indices && d.indices.length) return; fetch('data/relay/overview.json').then(r => r.ok ? r.json() : null).then(o => setX(o?.data?.indices || null)).catch(() => {}) }, []); return d.indices && d.indices.length ? d.indices.map(i => ({ symbol: i.t, nameAr: i.name, value: i.p, change: 0, changePercent: i.ch })) : x && x.length ? x : d.indices.map(i => ({ symbol: i.t, nameAr: i.name, value: i.p, change: 0, changePercent: i.ch })) }
@@ -374,7 +377,12 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // The three always add up to the total.
   const known = d.rows.some(r => r.hp !== undefined)
   const uni = known ? d.rows.filter(r => r.hp === 1) : d.rows
-  const tr = uni.filter(r => r.nt !== 1 && !r.noData && (r.v || 0) > 0)
+  const tr = uni.filter(r => r.nt !== 1 && !r.noData && r.nd !== 1 && (r.v || 0) > 0)
+  const ndN = uni.filter(r => r.nd === 1).length
+  // When almost every name in the list is still on the previous session's close, there is no split to show: three
+  // numbers computed from a handful of rows would read as the session's breadth. The card says there are no prints yet
+  // instead. Main, 2026-12-14 10:06.
+  const noPrints = ndN > 0 && ndN * 2 > uni.length
   const up = tr.filter(r => r.ch > 0.0001).length, dn = tr.filter(r => r.ch < -0.0001).length, fl = uni.length - up - dn
   const turn = d.rows.reduce((s, r) => s + (r.val || 0), 0)
   // The movers are our own ranking over every row that traded, not the exchange's five-name board lists. A row is
@@ -434,9 +442,9 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
     <div className="qa">{qa.map(([, l, f]) => <button key={l} onClick={f}><span>{l}</span></button>)}</div>
     <Sec title={h.pulse} action={t.sectors} onAction={() => go('market', 'sectors')} />
     <div className="card"><div className="lbl nb"><span className="mut">{t.breadth}</span><b dir="ltr">{big(turn)} {t.egp}</b></div>
-      <div className="bar"><i style={{ flex: up, background: 'var(--up)' }} /><i style={{ flex: fl, background: '#94a3b8' }} /><i style={{ flex: dn, background: 'var(--dn)' }} /></div>
-      <div className="trio"><span className="up">{t.up} {PCT_READY ? up : '—'}</span><span className="mut">{t.flat} {PCT_READY ? fl : '—'}</span><span className="dn">{t.down} {PCT_READY ? dn : '—'}</span></div>
-      <p className="note" style={{ margin: '6px 0 0' }}>{lang === 'ar' ? `من إجمالي ${uni.length} سهم` : `of ${uni.length} stocks`}</p></div>
+      <div className="bar"><i style={{ flex: noPrints ? 0 : up, background: 'var(--up)' }} /><i style={{ flex: noPrints ? 1 : fl, background: '#94a3b8' }} /><i style={{ flex: noPrints ? 0 : dn, background: 'var(--dn)' }} /></div>
+      <div className="trio"><span className="up">{t.up} {PCT_READY && !noPrints ? up : '—'}</span><span className="mut">{t.flat} {PCT_READY && !noPrints ? fl : '—'}</span><span className="dn">{t.down} {PCT_READY && !noPrints ? dn : '—'}</span></div>
+      <p className="note" style={{ margin: '6px 0 0' }}>{lang === 'ar' ? `من إجمالي ${uni.length} سهم` : `of ${uni.length} stocks`}{ndN > 0 ? (lang === 'ar' ? ` · ${ndN} سهم على آخر جلسة` : ` · ${ndN} names still on the last session`) : ''}{noPrints ? (lang === 'ar' ? ' · مفيش تداول مسجل النهارده لسه' : ' · no prints for today yet') : ''}</p></div>
     {su && su.length > 0 && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{su.filter(b => by0[b.symbol]).slice(0, 5).map(b => { const r = by0[b.symbol]; return <div className="row" key={b.symbol} onClick={() => open(r)}><div className="n"><b>{b.symbol}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{b.grade || ''}</b>{b.entryLow != null && <small className="mut" dir="ltr">{fmt(b.entryLow)} - {fmt(b.entryHigh || 0)}</small>}</div></div> })}</div></>}
     {su === null && scan && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{scan.picks.filter(p => by0[p.t]).slice(0, 5).map(p => { const r = by0[p.t]; return <div className="row" key={p.t} onClick={() => open(r)}><div className="n"><b>{p.t}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{p.score}<small>/100</small></b><small className="mut" dir="ltr">{fmt(p.entryLo)} - {fmt(p.entryHi)}</small></div></div> })}</div><p className="note px">{t.scoreNote}</p></>}
     <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
