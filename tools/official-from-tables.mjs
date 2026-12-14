@@ -78,6 +78,11 @@ const ALIAS = {
   // why the name never matched. Read 2026-12-10 19:15 Cairo; the same session's board prints 207,768 shares for Novida,
   // which is exactly AMPI's volume on our feed.
   'novida for investment and technology': 'AMPI',
+  // Confirmed on the ISIN and on the exchange's own P.C., not on the name alone: the exchange's listed-securities list
+  // prints EGS370O1C013 against National Printing, our universe carried that ISIN itself as the ticker, and our feed
+  // carries the same company as NAPR (the feed's open 43.01 is the P.C. the board prints for it). Before this entry the
+  // board's row resolved to the ISIN, which has no market row, and the boards step failed the whole publish on run 527.
+  'national printing': 'NAPR',
 };
 
 // A board name we know is a real listed company but whose ticker is not confirmed against the exchange yet. It is
