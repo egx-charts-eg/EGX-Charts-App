@@ -112,6 +112,7 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  const settledGap = settledOk ? Math.round((Date.parse(session + 'T00:00:00Z') - Date.parse(settledFile.session + 'T00:00:00Z')) / 864e5) : null
  const settledUsable = !!(settledOk && settledGap >= 1 && settledGap <= 5)
  const settledApplied = []
+ const publishedApplied = []
  for (const r of M.rows) {
  let bars = null, intra = null
  try { bars = JSON.parse(fs.readFileSync(new URL('h/' + r.t + '.json', DATA), 'utf8')) } catch {}
@@ -204,6 +205,22 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  out.basisMissing[r.t] = { kind: 'staleBar', reason: 'no basis: its last bar is dated ' + basisSrcSession + ', ' + gap + ' days before ' + session + ', so it is not the previous session and no percent is published' }
  }
  }
+ // A settled close this pipeline already published for the previous session outranks our own series bar, even when the
+ // settled file this run could not resolve that name. The file we served last holds the basis and the session it belongs
+ // to for every name, and a series bar that disagrees with it is the drift, not the close. Only a settled or an
+ // exchange-print entry is used, and only when it belongs to the session before this one. Main, 2026-12-14 13:54.
+ const pubSrc = prevFile && prevFile.basisSource && prevFile.basisSource[r.t]
+ const pubBasis = prevFile && prevFile.basis && prevFile.basis[r.t]
+ if ((basisSrc == null || String(basisSrc.kind).startsWith('series-bar') || basisSrc.kind === 'close-map') && pubSrc && (pubSrc.kind === 'settled' || pubSrc.kind === 'exchange-print') && pubBasis > 0 && pubSrc.session && pubSrc.session < session) {
+  const pgap = Math.round((Date.parse(session + 'T00:00:00Z') - Date.parse(pubSrc.session + 'T00:00:00Z')) / 864e5)
+  if (pgap >= 1 && pgap <= 4) {
+   if (basis !== pubBasis) publishedApplied.push(r.t + ' basis ' + basis + ' -> published settled ' + pubBasis + ' (' + pubSrc.session + ')')
+   basis = pubBasis
+   basisSrc = { kind: pubSrc.kind, source: 'the settled close this pipeline already published for ' + pubSrc.session, session: pubSrc.session, tier: pubSrc.tier }
+   basisSrcSession = pubSrc.session
+   delete out.basisMissing[r.t]
+  }
+ }
  // Every published basis carries its kind and the session it belongs to. A number with no record is not published: the
  // page divides by whatever is in this map, so an unsourced entry is a percent nobody can trace.
  if (basis && basisSrc && basisSrc.session) {
@@ -233,6 +250,7 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  out.settledFrom = settledUsable ? { session: settledFile.session, gapDays: settledGap, applied: settledApplied.length } : { skipped: settledFile ? 'settled-basis.json session ' + settledFile.session + ' is not the previous session of ' + session : 'no settled-basis.json' }
  wr(new URL('prevclose.json', DATA), out)
  if (settledApplied.length) console.log('movers: basis set to the settled close of ' + settledFile.session + ': ' + settledApplied.slice(0, 30).join(' | '))
+ if (publishedApplied.length) console.log('movers: basis taken from the settled close we already published: ' + publishedApplied.slice(0, 30).join(' | '))
  if (basisFromMap.length) console.log('movers: previous close taken from the last published close map instead of the series bar: ' + basisFromMap.slice(0, 20).join(' | '))
  console.log('basis source:', out.basisFrom.session, out.basisFrom.source, out.basisFrom.names, 'names,', JSON.stringify(out.basisFrom.byKind), ', no basis:', out.basisFrom.missing)
  if (out.basisFrom.missing) console.log('no basis, no percent:', Object.keys(out.basisMissing).slice(0, 25).join(' ') + (out.basisFrom.missing > 25 ? ' ...' : ''))
