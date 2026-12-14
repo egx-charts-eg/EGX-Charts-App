@@ -1,6 +1,6 @@
 {
- "session": "2026-12-13",
- "fetchedAt": "2026-12-13T12:50:55Z",
+ "session": "2026-12-14",
+ "fetchedAt": "2026-12-14T08:20:25Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -12,79 +12,78 @@
   "main": 10,
   "gainers": 5,
   "losers": 5,
-  "sme": 13,
-  "untracked": 3
+  "sme": 10,
+  "untracked": 4
  },
  "main": {
   "gainers": [
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.9,
-    "chg": 93.55
-   },
-   {
-    "t": "CCAP",
-    "name": "QALAA For Financial Investments",
-    "pc": 5.31,
-    "close": 5.76,
-    "chg": 8.47
-   },
-   {
-    "t": "CCRS",
-    "name": "Gulf Canadian Real Estate Investment Co.",
-    "pc": 2.4,
-    "close": 2.56,
-    "chg": 6.67
-   },
-   {
-    "t": "ICID",
-    "name": "International Co For Investment & Development",
-    "pc": 17.67,
-    "close": 18.31,
-    "chg": 3.62
+    "close": 1.075,
+    "chg": 19.44
    },
    {
     "untracked": true,
-    "name": "AJWA for Food Industries company Egypt",
-    "close": 315.54,
-    "chg": 3.44
-   }
-  ],
-  "losers": [
-   {
-    "untracked": true,
-    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 23.82,
-    "chg": -8.42
-   },
-   {
-    "t": "LCSW",
-    "name": "Lecico Egypt",
-    "pc": 37.6,
-    "close": 34.75,
-    "chg": -7.58
+    "name": "Egyptian Gulf Marseilia For Real Estate Investment",
+    "close": 6.1,
+    "chg": 4.27
    },
    {
     "t": "GTWL",
     "name": "Golden Textiles & Clothes Wool",
-    "pc": 49.01,
-    "close": 46.53,
-    "chg": -5.06
+    "pc": 46.53,
+    "close": 47.49,
+    "chg": 2.06
    },
    {
-    "t": "INFI",
-    "name": "Ismailia National Food Industries",
-    "pc": 141.82,
-    "close": 134.7,
-    "chg": -5.02
+    "untracked": true,
+    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+    "close": 24.24,
+    "chg": 1.76
    },
    {
-    "t": "ELWA",
-    "name": "El Wadi For International and Investement Development",
-    "pc": 1.02,
-    "close": 0.97,
-    "chg": -4.9
+    "untracked": true,
+    "name": "QALAA For Financial Investments",
+    "close": 5.85,
+    "chg": 1.56
+   }
+  ],
+  "losers": [
+   {
+    "t": "ARCC",
+    "name": "Arabian Cement Company",
+    "pc": 62.79,
+    "close": 61.34,
+    "chg": -2.31
+   },
+   {
+    "t": "AMII",
+    "name": "Arabian Metal Industries And Industrial Investments",
+    "pc": 9.4,
+    "close": 9.2,
+    "chg": -2.13
+   },
+   {
+    "t": "HDBK",
+    "name": "Housing & Development Bank",
+    "pc": 98.14,
+    "close": 96.21,
+    "chg": -1.97
+   },
+   {
+    "t": "EGAL",
+    "name": "Egypt Aluminum",
+    "pc": 286,
+    "close": 280.55,
+    "chg": -1.91
+   },
+   {
+    "t": "ICFC",
+    "name": "International Company For Fertilizers & Chemicals",
+    "pc": 28.41,
+    "close": 28.02,
+    "chg": -1.37
    }
   ]
  },
@@ -92,23 +91,9 @@
   {
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
-   "pc": 3.77,
+   "pc": 3.69,
    "close": 3.69,
-   "chg": -2.12
-  },
-  {
-   "t": "IBCT",
-   "name": "International Business Corporation For Trading and Agencies",
-   "pc": 10.18,
-   "close": 10.21,
-   "chg": 0.29
-  },
-  {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.333,
-   "close": 0.328,
-   "chg": -1.5
+   "chg": 0
   },
   {
    "t": "BIGP",
@@ -120,16 +105,16 @@
   {
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
-   "pc": 2.3,
+   "pc": 2.41,
    "close": 2.41,
-   "chg": 4.78
+   "chg": 0
   },
   {
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
-   "pc": 9.31,
+   "pc": 9.15,
    "close": 9.15,
-   "chg": -1.72
+   "chg": 0
   },
   {
    "t": "FIRE",
@@ -139,72 +124,73 @@
    "chg": 0
   },
   {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.59,
-   "close": 10.66,
-   "chg": 0.66
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.328,
+   "close": 0.328,
+   "chg": 0
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
-   "pc": 3.02,
+   "pc": 3.32,
    "close": 3.32,
-   "chg": 9.93
+   "chg": 0
   },
   {
-   "t": "UPMS",
-   "name": "Union Pharmacist Company For Medical Services and Investment",
-   "pc": 9.05,
-   "close": 9.05,
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.66,
+   "close": 10.84,
+   "chg": 1.69
+  },
+  {
+   "t": "FTNS",
+   "name": "Fitness Prime",
+   "pc": 0.847,
+   "close": 0.847,
    "chg": 0
   },
   {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
-   "pc": 9.26,
+   "pc": 8.9,
    "close": 8.9,
-   "chg": -3.89
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 79.39,
-   "close": 79.39,
    "chg": 0
-  },
-  {
-   "t": "FTNS",
-   "name": "Fitness Prime",
-   "pc": 0.86,
-   "close": 0.847,
-   "chg": -1.51
   }
  ],
  "pending": [
   {
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
-   "pc": 0.465,
-   "close": 0.9,
-   "chg": 93.55,
+   "pc": 0.9,
+   "close": 1.075,
+   "chg": 19.44,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
-   "name": "AJWA for Food Industries company Egypt",
+   "name": "Egyptian Gulf Marseilia For Real Estate Investment",
    "board": "main",
-   "pc": 305.05,
-   "close": 315.54,
-   "chg": 3.44,
-   "reason": "no ticker: its P.C. 305.050 matches no ticker in our previous-close map"
+   "pc": 5.85,
+   "close": 6.1,
+   "chg": 4.27,
+   "reason": "no ticker: its P.C. 5.850 matches no ticker in our previous-close map"
   },
   {
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
-   "pc": 26.01,
-   "close": 23.82,
-   "chg": -8.42,
+   "pc": 23.82,
+   "close": 24.24,
+   "chg": 1.76,
    "reason": "a rights or subscription line, not the share itself"
+  },
+  {
+   "name": "QALAA For Financial Investments",
+   "board": "main",
+   "pc": 5.76,
+   "close": 5.85,
+   "chg": 1.56,
+   "reason": "no ticker: its P.C. 5.760 matches no ticker in our previous-close map"
   }
  ]
 }
