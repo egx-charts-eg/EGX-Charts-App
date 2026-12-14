@@ -88,6 +88,10 @@ const ALIAS = {
   // القاهرة للادوية is the same company. The board's P.C. 505.84 then becomes CPCI's basis, 1.84 above the 504.00 our
   // series carried, which is the correction main asked for on 2026-12-14.
   'cairo pharmaceuticals': 'CPCI',
+  // Confirmed on the ISIN: the exchange's listed-securities list prints EGS385S1C012 against FERCHEM MISR CO. FOR
+  // FERTILLIZERS & CHEMICALS, and our universe holds FERC on that same ISIN (EGS385S1C012.CA). The printed name is a
+  // different spelling of the company we already carry, so the row belongs to FERC (main, 2026-12-14 12:57).
+  'ferchem misr': 'FERC',
 };
 
 // A board name we know is a real listed company but whose ticker is not confirmed against the exchange yet. It is
