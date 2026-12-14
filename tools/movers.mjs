@@ -394,6 +394,9 @@ if (MODE === 'lists') {
  for (const x of pendingPc) P.heldReasons[x.t] = 'held, the previous close ' + x.basis + ' is a vendor close one tick from the price ' + x.p + ' and the exchange P.C. has not been read: price shown, no percent'
  P.eligible = pool.length
  P.tradedCount = (P.traded || []).length
+ // The percent a held row must not carry lives on market.json's own row, which boards.mjs already wrote. Clearing it in
+ // this list is not enough: GTEX still printed +2.564 on the served row after being held with a reason on 2026-12-14.
+ wr(new URL('market.json', DATA), M)
  wr(new URL('prevclose.json', DATA), P)
  console.log('lists:', M.rows.length, 'rows,', P.tradedCount, 'traded,', M.rows.length - P.tradedCount, 'not traded,', pool.length, 'eligible,', held.length, 'held for review')
  console.log('gainers:', P.gainers.join(' | '))
