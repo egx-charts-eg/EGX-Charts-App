@@ -123,3 +123,18 @@ header .btn.sm{padding:5px 9px;flex:0 0 auto}
 .tgset{left:auto;right:0;top:0;bottom:0;transform:none;width:420px;max-height:none;border-radius:0;box-shadow:-8px 0 30px rgba(0,0,0,.35)}.tgset[dir=rtl]{right:auto;left:0;box-shadow:8px 0 30px rgba(0,0,0,.35)}
 .card.flush:has(>.row){display:grid;grid-template-columns:1fr 1fr;column-gap:0}.card.flush:has(>.row)>h2,.card.flush:has(>.row)>p{grid-column:1/-1}
 .cards2{grid-template-columns:1fr 1fr}}
+
+/* ICT group: the school's read under the chart, and the explanation beside each property in its settings */
+.ictread{margin:10px 0 6px;padding:10px 12px;border-radius:12px;background:var(--flbg,#f1f5f9)}
+.ictrh{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:6px}
+.ictrh b{font-size:.9rem}.ictrh span{font-size:.72rem;opacity:.7}
+.ictrl{display:block;width:100%;text-align:start;border:0;background:transparent;color:inherit;font:inherit;font-size:.83rem;line-height:1.6;padding:6px 0;border-bottom:1px solid var(--bd,#e2e8f0);cursor:pointer}
+.ictrl:last-child{border-bottom:0}
+.ictrl i{display:inline-block;font-style:normal;font-size:.66rem;font-weight:700;letter-spacing:.02em;opacity:.65;border:1px solid currentColor;border-radius:6px;padding:0 5px;margin-inline-end:6px}
+.ictrl.up{color:#15803d}.ictrl.dn{color:#b91c1c}.ictrl.mut{color:inherit}
+.ictrow{display:flex;align-items:center;gap:8px}
+.ictrow .tgf{flex:1;border-bottom:1px solid var(--bd,#e5eaf0)}
+.ictq{width:30px;height:30px;font-size:.9rem;border-radius:10px}
+.ictdoc{padding:2px 0 10px;border-bottom:1px solid var(--bd,#e5eaf0)}
+.ictdoc p{margin:4px 0;font-size:.8rem;line-height:1.65}
+.ictdoc p b{opacity:.75}
