@@ -369,6 +369,40 @@ for (const x of pendingPc) {
  const mr = byT.get(x.t)
  if (mr) { mr.ch = null; mr.hp = 0 }
 }
+// A percent is held only where it is load-bearing (main, 2026-12-14 15:17): a name that would appear in a displayed list
+// while the vendor's previous close disagrees with our basis, or a name whose vendor close flips the sign of our number.
+// Everywhere else the percent stands and the basis record keeps saying what it is. A blanket threshold was measured at
+// 202 of 245 rows held, which empties the page, and an honest page with percents beats an empty one.
+const vendorPc = (t) => { const xx = X && X.rows && X.rows[t]; return xx && typeof xx.tv === 'number' && xx.tv > 0 ? xx.tv : null }
+const isPrinted = (t) => ((P.basisSource && P.basisSource[t]) || {}).kind === 'exchange-print'
+const heldPct = []
+for (const x of rows) {
+ if (!x.eligible || !(x.p > 0) || isPrinted(x.t)) continue
+ const v = vendorPc(x.t)
+ if (!v) continue
+ const vch = +(((x.p / v) - 1) * 100).toFixed(3)
+ if ((x.ch > 0 && vch < 0) || (x.ch < 0 && vch > 0)) heldPct.push([x, 'our percent ' + x.ch + ' against the vendor ' + vch + ' flips the sign'])
+}
+for (let pass = 0; pass < 4; pass++) {
+ const now = rows.filter(x => x.eligible).sort((a, b) => b.ch - a.ch)
+ const listed = [...now.slice(0, 10), ...now.slice(-10)]
+ let moved = false
+ for (const x of listed) {
+  if (isPrinted(x.t)) continue
+  const v = vendorPc(x.t)
+  if (!v) continue
+  const vch = +(((x.p / v) - 1) * 100).toFixed(3)
+  if (Math.abs(vch - x.ch) > 0.05) { heldPct.push([x, 'it would sit in a displayed list on ' + x.ch + ' while the vendor previous close says ' + vch]); moved = true }
+ }
+ if (!moved) break
+}
+for (const [x, why] of heldPct) {
+ x.ch = null; x.eligible = false
+ const mr = byT.get(x.t)
+ if (mr) { mr.ch = null; mr.hp = 0 }
+ P.heldReasons = P.heldReasons || {}
+ P.heldReasons[x.t] = 'held, ' + why + ', and the exchange P.C. for the session has not been read: price shown, no percent'
+}
 const pool = rows.filter(x => x.eligible).sort((a, b) => b.ch - a.ch)
 const gainers = pool.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
 const losers = pool.slice(-10).reverse().map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
