@@ -5,6 +5,10 @@
 // Every name carries the vendor that confirmed its close, because a basis checked by the vendor that produced it is not
 // checked at all: our prices come from the TradingView scanner, so the scanner can never be the second source for a
 // number it produced. Main, 2026-12-10 17:09.
+// Retired 2026-12-14: the untracked-board-line tier patch (tools/basis-untracked-tier.patch) is not applied and never will
+// be. It existed to give an untracked board line a tier so its close could settle a basis, and the exchange's own
+// market-watch closePrice settles those names directly now. A name the API does not carry keeps no basis at all and shows
+// a price with no percent, which is the rule anyway. Main, 2026-12-14 16:46.
 import fs from 'node:fs'
 
 const DATA = new URL('../public/data/', import.meta.url)
