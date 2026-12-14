@@ -1,6 +1,6 @@
 {
  "session": "2026-12-14",
- "fetchedAt": "2026-12-14T08:51:33Z",
+ "fetchedAt": "2026-12-14T09:02:05Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -21,15 +21,15 @@
     "t": "MAAL",
     "name": "Egyptian Gulf Marseilia For Real Estate Investment",
     "pc": 5.85,
-    "close": 6.19,
-    "chg": 5.81
+    "close": 6.23,
+    "chg": 6.5
    },
    {
-    "t": "GTWL",
-    "name": "Golden Textiles & Clothes Wool",
-    "pc": 46.53,
-    "close": 49,
-    "chg": 5.31
+    "t": "TWSA",
+    "name": "TAWASOA For Factoring",
+    "pc": 6,
+    "close": 6.34,
+    "chg": 5.67
    },
    {
     "t": "RREI",
@@ -39,20 +39,27 @@
     "chg": 4.04
    },
    {
-    "t": "TWSA",
-    "name": "TAWASOA For Factoring",
-    "pc": 6,
-    "close": 6.21,
-    "chg": 3.5
+    "t": "GTWL",
+    "name": "Golden Textiles & Clothes Wool",
+    "pc": 46.53,
+    "close": 48.33,
+    "chg": 3.87
    },
    {
-    "untracked": true,
-    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 24.6,
-    "chg": 3.27
+    "t": "IEEC",
+    "name": "Industrial & Engineering Projects",
+    "pc": 0.641,
+    "close": 0.664,
+    "chg": 3.59
    }
   ],
   "losers": [
+   {
+    "untracked": true,
+    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+    "close": 0.855,
+    "chg": -5
+   },
    {
     "t": "ELWA",
     "name": "El Wadi For International and Investement Development",
@@ -61,25 +68,18 @@
     "chg": -4.12
    },
    {
-    "t": "ACAP",
-    "name": "A Capital Holding",
-    "pc": 6.75,
-    "close": 6.5,
-    "chg": -3.7
-   },
-   {
-    "t": "MEPA",
-    "name": "Medical Packaging Company",
-    "pc": 1.26,
-    "close": 1.22,
-    "chg": -3.17
+    "t": "LCSW",
+    "name": "Lecico Egypt",
+    "pc": 34.75,
+    "close": 33.52,
+    "chg": -3.54
    },
    {
     "t": "EGS370O1C013",
     "name": "National Printing",
     "pc": 43.01,
-    "close": 41.72,
-    "chg": -3
+    "close": 41.54,
+    "chg": -3.42
    },
    {
     "t": "EALR",
@@ -106,13 +106,6 @@
    "chg": 0
   },
   {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.328,
-   "close": 0.319,
-   "chg": -2.74
-  },
-  {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.205,
@@ -120,11 +113,18 @@
    "chg": 0
   },
   {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 79.39,
+   "close": 79.39,
+   "chg": 0
+  },
+  {
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.41,
-   "close": 2.5,
-   "chg": 3.73
+   "close": 2.51,
+   "chg": 4.15
   },
   {
    "t": "FNAR",
@@ -141,18 +141,25 @@
    "chg": 0
   },
   {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.66,
-   "close": 10.67,
-   "chg": 0.09
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.328,
+   "close": 0.319,
+   "chg": -2.74
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.32,
-   "close": 3.14,
-   "chg": -5.42
+   "close": 3.26,
+   "chg": -1.81
+  },
+  {
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.66,
+   "close": 10.61,
+   "chg": -0.47
   },
   {
    "t": "UPMS",
@@ -162,34 +169,27 @@
    "chg": 0
   },
   {
+   "t": "FTNS",
+   "name": "Fitness Prime",
+   "pc": 0.847,
+   "close": 0.86,
+   "chg": 1.53
+  },
+  {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.9,
    "close": 8.68,
    "chg": -2.47
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 79.39,
-   "close": 79.39,
-   "chg": 0
-  },
-  {
-   "t": "FTNS",
-   "name": "Fitness Prime",
-   "pc": 0.847,
-   "close": 0.858,
-   "chg": 1.3
   }
  ],
  "pending": [
   {
-   "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+   "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
-   "pc": 23.82,
-   "close": 24.6,
-   "chg": 3.27,
+   "pc": 0.9,
+   "close": 0.855,
+   "chg": -5,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
