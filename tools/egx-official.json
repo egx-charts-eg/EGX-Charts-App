@@ -1,6 +1,6 @@
 {
  "session": "2026-12-14",
- "fetchedAt": "2026-12-14T09:52:07Z",
+ "fetchedAt": "2026-12-14T09:59:33Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,7 +13,7 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 2
+  "untracked": 0
  },
  "main": {
   "gainers": [
@@ -21,71 +21,73 @@
     "t": "TWSA",
     "name": "TAWASOA For Factoring",
     "pc": 6,
-    "close": 6.39,
-    "chg": 6.5
-   },
-   {
-    "t": "ASPI",
-    "name": "Aspire Capital Holding For Financial Investments",
-    "pc": 0.303,
-    "close": 0.318,
-    "chg": 4.95
-   },
-   {
-    "t": "MAAL",
-    "name": "Egyptian Gulf Marseilia For Real Estate Investment",
-    "pc": 5.85,
-    "close": 6.13,
-    "chg": 4.79
+    "close": 6.43,
+    "chg": 7.17
    },
    {
     "t": "RREI",
     "name": "Arab Real Estate Investment CO.-ALICO",
     "pc": 2.72,
-    "close": 2.84,
-    "chg": 4.41
+    "close": 2.85,
+    "chg": 4.78
    },
    {
-    "t": "AIDC",
-    "name": "Arabia for Investment and Development",
-    "pc": 0.522,
-    "close": 0.538,
-    "chg": 3.07
+    "t": "MAAL",
+    "name": "Egyptian Gulf Marseilia For Real Estate Investment",
+    "pc": 5.85,
+    "close": 6.12,
+    "chg": 4.62
+   },
+   {
+    "t": "ASPI",
+    "name": "Aspire Capital Holding For Financial Investments",
+    "pc": 0.303,
+    "close": 0.315,
+    "chg": 3.96
+   },
+   {
+    "t": "RUBX",
+    "name": "Rubex International for Plastic and Acrylic Manufacturing",
+    "pc": 12.24,
+    "close": 12.61,
+    "chg": 3.02
    }
   ],
   "losers": [
    {
-    "t": "AMER",
-    "name": "Amer Group Holding",
-    "pc": 3.68,
-    "close": 3.49,
-    "chg": -5.16
-   },
-   {
     "t": "LCSW",
     "name": "Lecico Egypt",
     "pc": 34.75,
-    "close": 33.01,
-    "chg": -5.01
+    "close": 32.98,
+    "chg": -5.09
    },
    {
-    "untracked": true,
+    "t": "AMER",
+    "name": "Amer Group Holding",
+    "pc": 3.68,
+    "close": 3.51,
+    "chg": -4.62
+   },
+   {
+    "t": "CPCI",
     "name": "Cairo Pharmaceuticals",
-    "close": 484.41,
-    "chg": -4.24
+    "pc": 505.84,
+    "close": 484.8,
+    "chg": -4.16
    },
    {
-    "t": "EALR",
-    "name": "El Arabia for Land Reclamation",
-    "pc": 294.04,
-    "close": 283.46,
-    "chg": -3.6
+    "t": "SCEM",
+    "name": "Sinai Cement",
+    "pc": 88.45,
+    "close": 85.02,
+    "chg": -3.88
    },
    {
-    "untracked": true,
+    "t": "MLIC",
     "name": "Misr Life Insurance",
-    "close": 11.77,
-    "chg": -3.6
+    "pc": 12.21,
+    "close": 11.74,
+    "chg": -3.85
    }
   ]
  },
@@ -105,17 +107,17 @@
    "chg": 0
   },
   {
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.328,
+   "close": 0.321,
+   "chg": -2.13
+  },
+  {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.205,
    "close": 0.205,
-   "chg": 0
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 79.39,
-   "close": 79.39,
    "chg": 0
   },
   {
@@ -129,8 +131,8 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 9.15,
-   "close": 9.15,
-   "chg": 0
+   "close": 9.04,
+   "chg": -1.2
   },
   {
    "t": "FIRE",
@@ -140,11 +142,11 @@
    "chg": 0
   },
   {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.328,
-   "close": 0.321,
-   "chg": -2.13
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.66,
+   "close": 10.6,
+   "chg": -0.56
   },
   {
    "t": "VERT",
@@ -154,17 +156,24 @@
    "chg": -2.71
   },
   {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.66,
-   "close": 10.6,
-   "chg": -0.56
-  },
-  {
    "t": "UPMS",
    "name": "Union Pharmacist Company For Medical Services and Investment",
    "pc": 9.05,
    "close": 9.05,
+   "chg": 0
+  },
+  {
+   "t": "HBCO",
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 8.9,
+   "close": 8.89,
+   "chg": -0.11
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 79.39,
+   "close": 79.39,
    "chg": 0
   },
   {
@@ -173,31 +182,7 @@
    "pc": 0.847,
    "close": 0.876,
    "chg": 3.42
-  },
-  {
-   "t": "HBCO",
-   "name": "Heibco for commercial investments & real estate development",
-   "pc": 8.9,
-   "close": 8.89,
-   "chg": -0.11
   }
  ],
- "pending": [
-  {
-   "name": "Cairo Pharmaceuticals",
-   "board": "main",
-   "pc": 505.84,
-   "close": 484.41,
-   "chg": -4.24,
-   "reason": "no ticker: its P.C. 505.840 matches no ticker in our previous-close map"
-  },
-  {
-   "name": "Misr Life Insurance",
-   "board": "main",
-   "pc": 12.21,
-   "close": 11.77,
-   "chg": -3.6,
-   "reason": "no ticker: its P.C. 12.210 matches MLIC, but the printed name shares no word with our name for MLIC (no name on file), so the match could be a coincidence of two prices"
-  }
- ]
+ "pending": []
 }
