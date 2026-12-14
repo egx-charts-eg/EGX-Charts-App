@@ -448,8 +448,16 @@ export function readIct(b: Bar[], c: IctCfg, o: IctOut, intra: boolean): ReadLin
   if (!c.master || n < 20) return L
   const px = b[n - 1][4]
   const dt = (i: number) => (i >= 0 && i < n ? new Date(b[i][0] * 1000).toISOString().slice(0, 10) : '')
-  const pct = (v: number) => ((v - px) / px * 100).toFixed(2) + '%'
   const money = (v: number) => v.toFixed(2)
+  // how far a level sits from price, and on which side, so nothing reads as "nearest" when it is 15% away
+  const side = (v: number) => Math.abs((v - px) / px * 100).toFixed(1) + '% ' + (v >= px ? 'فوق السعر' : 'تحت السعر')
+  const sideEn = (v: number) => Math.abs((v - px) / px * 100).toFixed(1) + '% ' + (v >= px ? 'above' : 'below')
+  const fromLevel = (v: number) => Math.abs((v - px) / px * 100).toFixed(1) + '% ' + (v >= px ? 'تحت المستوى' : 'فوق المستوى')
+  const fromLevelEn = (v: number) => Math.abs((v - px) / px * 100).toFixed(1) + '% ' + (v >= px ? 'below the level' : 'above the level')
+  // how long ago a bar was, in sessions, so a six-week-old sweep is not read as this week's
+  const age = (i: number) => n - 1 - i
+  const freshAr = (i: number) => age(i) <= 10 ? 'حديث' : `قديم (${age(i)} شمعة)`
+  const freshEn = (i: number) => age(i) <= 10 ? 'recent' : `old (${age(i)} bars)`
   const tone = o.trend === 1 ? 'up' : o.trend === -1 ? 'dn' : 'mut'
 
   // 1. structure and its last shift
@@ -458,33 +466,33 @@ export function readIct(b: Bar[], c: IctCfg, o: IctOut, intra: boolean): ReadLin
   const trendAr = o.trend === 1 ? 'صاعد' : o.trend === -1 ? 'هابط' : 'مش واضح'
   const trendEn = o.trend === 1 ? 'up' : o.trend === -1 ? 'down' : 'unclear'
   if (last) {
-    L.push({ k: last.label, tone, ar: `الهيكل ${trendAr}: آخر ${last.label === 'BOS' ? 'كسر هيكل' : 'تغير هيكل'} عند ${money(last.p)} بتاريخ ${dt(last.b)}${last.strong ? '، ومصحوب بحركة قوية' : ''}.`, en: `Structure is ${trendEn}: last ${last.label} at ${money(last.p)} on ${dt(last.b)}${last.strong ? ', with displacement' : ''}.` })
+    L.push({ k: last.label, tone, ar: `الهيكل ${trendAr}: آخر ${last.label === 'BOS' ? 'كسر هيكل' : 'تغير هيكل'} عند ${money(last.p)} بتاريخ ${dt(last.b)}، ${freshAr(last.b)}${last.strong ? '، ومصحوب بحركة قوية' : ''}، والسعر ${fromLevel(last.p)}.`, en: `Structure is ${trendEn}: last ${last.label} at ${money(last.p)} on ${dt(last.b)}, ${freshEn(last.b)}${last.strong ? ', with displacement' : ''}; price is ${fromLevelEn(last.p)}.` })
   } else L.push({ k: 'BOS', tone, ar: `الهيكل ${trendAr}: مفيش كسر مؤكد على الشموع المعروضة.`, en: `Structure is ${trendEn}: no confirmed break on the bars shown.` })
 
   // 2. liquidity already taken
   const sw = o.marks.filter(m => m.k === 'sweep')[0]
-  if (sw) L.push({ k: 'SWEEP', tone: 'mut', ar: `آخر سيولة اتكنست: ${sw.up ? 'قاع' : 'قمة'} عند ${money(b[sw.i][sw.up ? 3 : 2])} بتاريخ ${dt(sw.i)}، والسعر قفل راجع جوّه المستوى.`, en: `Last liquidity taken: a ${sw.up ? 'low' : 'high'} at ${money(b[sw.i][sw.up ? 3 : 2])} on ${dt(sw.i)}, with the close back inside the level.` })
+  if (sw) L.push({ k: 'SWEEP', tone: 'mut', ar: `آخر سيولة اتكنست: ${sw.up ? 'قاع' : 'قمة'} عند ${money(b[sw.i][sw.up ? 3 : 2])} بتاريخ ${dt(sw.i)}، ${freshAr(sw.i)}، والسعر قفل راجع جوّه المستوى.`, en: `Last liquidity taken: a ${sw.up ? 'low' : 'high'} at ${money(b[sw.i][sw.up ? 3 : 2])} on ${dt(sw.i)}, ${freshEn(sw.i)}, with the close back inside the level.` })
 
   // 3. the liquidity it is drawing toward
   const pools = o.lines.filter(l => (l.k === 'pool' || l.k === 'lv') && Math.abs(l.p - px) / px <= 0.25)
   const above = pools.filter(l => l.p > px).sort((a, q) => a.p - q.p)[0]
   const below = pools.filter(l => l.p < px).sort((a, q) => q.p - a.p)[0]
   if (above || below) L.push({ k: (above || below)!.label.replace(' ', ''), tone: 'mut',
-    ar: `السيولة الجاية: ${above ? above.label + ' عند ' + money(above.p) + ' (' + pct(above.p) + ' فوق)' : 'مفيش مستوى فوق السعر'}${below ? ' · ' + below.label + ' عند ' + money(below.p) + ' (' + pct(below.p) + ' تحت)' : ''}.`,
-    en: `Liquidity ahead: ${above ? above.label + ' at ' + money(above.p) + ' (' + pct(above.p) + ' above)' : 'nothing above price'}${below ? ' · ' + below.label + ' at ' + money(below.p) + ' (' + pct(below.p) + ' below)' : ''}.` })
+    ar: `السيولة الجاية: ${above ? above.label + ' عند ' + money(above.p) + ' (' + side(above.p) + ')' : 'مفيش مستوى قريب فوق السعر'}${below ? ' · ' + below.label + ' عند ' + money(below.p) + ' (' + side(below.p) + ')' : ''}.`,
+    en: `Liquidity ahead: ${above ? above.label + ' at ' + money(above.p) + ' (' + sideEn(above.p) + ')' : 'nothing near above price'}${below ? ' · ' + below.label + ' at ' + money(below.p) + ' (' + sideEn(below.p) + ')' : ''}.` })
 
   // 4. imbalance and the blocks that matter, with their price ranges
   const zOf = (k: string) => o.zones.filter(z => z.k === k).sort((a, q) => Math.abs((a.hi + a.lo) / 2 - px) - Math.abs((q.hi + q.lo) / 2 - px))[0]
   const fv = zOf('FVG'), ob = zOf('OB')
-  if (fv) L.push({ k: 'FVG', tone: 'mut', ar: `أقرب فجوة قيمة عادلة: ${money(fv.lo)} – ${money(fv.hi)} (${fv.dir === 1 ? 'صاعدة' : 'هابطة'})، لسه متملتش.`, en: `Nearest fair value gap: ${money(fv.lo)} – ${money(fv.hi)} (${fv.dir === 1 ? 'bullish' : 'bearish'}), still unfilled.` })
-  if (ob) L.push({ k: 'OB', tone: ob.dir === 1 ? 'up' : 'dn', ar: `أقرب Order Block: ${money(ob.lo)} – ${money(ob.hi)} (${ob.dir === 1 ? 'طلب' : 'عرض'})، على ${pct((ob.lo + ob.hi) / 2)} من السعر.`, en: `Nearest order block: ${money(ob.lo)} – ${money(ob.hi)} (${ob.dir === 1 ? 'demand' : 'supply'}), ${pct((ob.lo + ob.hi) / 2)} from price.` })
+  if (fv) L.push({ k: 'FVG', tone: 'mut', ar: `أقرب فجوة قيمة عادلة: ${money(fv.lo)} – ${money(fv.hi)} (${fv.dir === 1 ? 'صاعدة' : 'هابطة'})، ${side((fv.lo + fv.hi) / 2)}، ولسه متملتش.`, en: `Nearest fair value gap: ${money(fv.lo)} – ${money(fv.hi)} (${fv.dir === 1 ? 'bullish' : 'bearish'}), ${sideEn((fv.lo + fv.hi) / 2)}, still unfilled.` })
+  if (ob) L.push({ k: 'OB', tone: ob.dir === 1 ? 'up' : 'dn', ar: `أقرب Order Block: ${money(ob.lo)} – ${money(ob.hi)} (${ob.dir === 1 ? 'طلب' : 'عرض'})، ${side((ob.lo + ob.hi) / 2)}${ob.dir === o.trend ? '، ومتفق مع اتجاه الهيكل' : '، وعكس اتجاه الهيكل'}.`, en: `Nearest order block: ${money(ob.lo)} – ${money(ob.hi)} (${ob.dir === 1 ? 'demand' : 'supply'}), ${sideEn((ob.lo + ob.hi) / 2)}${ob.dir === o.trend ? ', in line with the structure' : ', against the structure'}.` })
 
   // 5. premium or discount
   const rl = o.lines.filter(l => l.k === 'range')
   const hi = rl.find(l => l.label === 'PREMIUM'), eq = rl.find(l => l.label.startsWith('EQUILIBRIUM')), lo = rl.find(l => l.label === 'DISCOUNT')
   if (hi && lo && eq) {
     const where = px > eq.p ? 'premium' : 'discount'
-    L.push({ k: 'RANGE', tone: px > eq.p ? 'dn' : 'up', ar: `المدى ${money(lo.p)} – ${money(hi.p)} والتوازن ${money(eq.p)}، والسعر في ${where === 'premium' ? 'البريميوم (غالي)' : 'الديسكاونت (رخيص)'}.`, en: `Range ${money(lo.p)} – ${money(hi.p)} with equilibrium ${money(eq.p)}; price is in ${where}.` })
+    L.push({ k: 'RANGE', tone: px > eq.p ? 'dn' : 'up', ar: `المدى ${money(lo.p)} – ${money(hi.p)} من آخر قمة وقاع مؤكدين، ${freshAr(hi.a)}، والتوازن ${money(eq.p)}، والسعر في ${where === 'premium' ? 'البريميوم (غالي)' : 'الديسكاونت (رخيص)'}.`, en: `Range ${money(lo.p)} – ${money(hi.p)} from the last confirmed swing high and low, ${freshEn(hi.a)}, equilibrium ${money(eq.p)}; price is in ${where}.` })
   }
 
   // 6. is price in an entry zone, and what cancels it
@@ -505,7 +513,7 @@ export function readIct(b: Bar[], c: IctCfg, o: IctOut, intra: boolean): ReadLin
     const po = o.marks.filter(m => m.k === 'po3')
     L.push({ k: 'KZ', tone: 'mut', ar: `التوقيت على شموع 15 دقيقة: ${o.bands.length} نوافذ جلسة${po.length ? '، و Power of 3 مقسومة على آخر جلسة' : ''}${jd ? '، وفيه Judas swing في أول الجلسة' : '، ومفيش Judas swing واضح'}.`, en: `Timing on 15-minute bars: ${o.bands.length} session windows${po.length ? ', power of three split over the last session' : ''}${jd ? ', with a Judas swing early in the session' : ', with no clear Judas swing'}.` })
   } else {
-    L.push({ k: 'KZ', tone: 'mut', ar: `التوقيت (نوافذ الجلسة و Power of 3 و Judas) محتاج شموع 15 دقيقة للسهم ده؛ على اليومي مفيش حاجة بتترسم ومفيش تخمين.`, en: `Timing (session windows, power of three, Judas) needs 15-minute bars for this stock; on daily bars nothing is drawn and nothing is guessed.` })
+    L.push({ k: 'KZ', tone: 'mut', ar: `التوقيت: القراءة فوق كلها على الشموع اليومية، وهي اللي بتحدد الاتجاه والسيولة والمناطق. توقيت الجلسة نفسها (نوافذ الافتتاح والمنتصف والإغلاق، وتلاعب أول الجلسة) بيتقرأ على شموع 15 دقيقة: حوّل الإطار الزمني لـ 15m من تحت الشارت وهتلاقي النوافذ و Power of 3 و Judas مرسومين على آخر جلسة.`, en: `Timing: everything above is read on the daily bars, which set the direction, the liquidity and the zones. The session's own timing (the open, mid and close windows, and the manipulation early in the session) is read on 15-minute bars: switch the timeframe to 15m under the chart and the windows, power of three and the Judas swing are drawn on the last session.` })
   }
   return L
 }
