@@ -349,10 +349,20 @@ const rows = M.rows.map(r => {
  const ch = basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
  const xx = X && X.rows && X.rows[r.t]
  const conf = BASIS_CONFIRMED[r.t]
- const held = !!(xx && xx.basisStatus === 'disagree') && !(conf && basis !== null && Math.abs(basis - conf.pc) < 0.0005)
+ // A basis the exchange itself printed this session settles the disagreement, so the name is not held: the print outranks
+ // the outside source that disagreed with it. Main, 2026-12-14 14:32.
+ const printedBasis = !!(P.basisSource && P.basisSource[r.t] && P.basisSource[r.t].kind === 'exchange-print')
+ const held = !printedBasis && !!(xx && xx.basisStatus === 'disagree') && !(conf && basis !== null && Math.abs(basis - conf.pc) < 0.0005)
  const eligible = !!(traded && basis && ch !== null) && !OTC.has(r.t) && !CA_PENDING[r.t]
  return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible }
 })
+// A previous close that is one tick from the price and did not come from the exchange is a basis error, not a rounding:
+// GTEX printed +2.564 on a 0.039 vendor close against a 0.040 price on 2026-12-14. Such a name keeps its price and
+// carries no percent until the exchange's own P.C. is read for it. The gap must be a whole tick or less AND the percent
+// it produces large: a name that simply closed unchanged prints 0.00 and is not touched. Main, 2026-12-14 14:33.
+const TICK = (p) => (p < 5 ? 0.001 : p < 50 ? 0.01 : 0.1)
+const pendingPc = rows.filter(x => x.eligible && x.basis > 0 && x.p > 0 && Math.abs(x.p - x.basis) < TICK(x.basis) + 1e-9 && Math.abs(x.ch || 0) >= 1 && !(P.basisSource && P.basisSource[x.t] && P.basisSource[x.t].kind === 'exchange-print'))
+for (const x of pendingPc) { x.ch = null; x.eligible = false }
 const pool = rows.filter(x => x.eligible).sort((a, b) => b.ch - a.ch)
 const gainers = pool.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
 const losers = pool.slice(-10).reverse().map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
@@ -364,6 +374,18 @@ if (MODE === 'lists') {
  P.losers = losers.map(x => x.t + ' ' + x.ch)
  P.gainersDetail = gainers; P.losersDetail = losers
  P.held = held
+ // Every held name says why it is held. A name dropped without a recorded reason disappears from the page silently, which
+ // is how MMAT, the day's biggest gainer, sat out of the gainers list on 2026-12-14 (main, 14:32).
+ P.heldReasons = { ...(P.heldReasons || {}) }
+ for (const x of rows) {
+  if (!x.held && !CA_PENDING[x.t]) continue
+  const xx = X && X.rows && X.rows[x.t]
+  const conf = BASIS_CONFIRMED[x.t]
+  P.heldReasons[x.t] = CA_PENDING[x.t]
+   ? 'held, corporate action with no factor on record: ' + CA_PENDING[x.t]
+   : 'held, sources disagree on the previous close: ours ' + x.basis + (xx && xx.pc != null ? ', the outside source ' + xx.pc : '') + (conf ? ', exchange print ' + conf.pc : '') + (x.traded ? '' : ', and it has no print today')
+ }
+ for (const x of pendingPc) P.heldReasons[x.t] = 'held, the previous close ' + x.basis + ' is a vendor close one tick from the price ' + x.p + ' and the exchange P.C. has not been read: price shown, no percent'
  P.eligible = pool.length
  P.tradedCount = (P.traded || []).length
  wr(new URL('prevclose.json', DATA), P)
