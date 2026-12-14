@@ -300,6 +300,10 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
         const colOf = (k: string, dir: number) => k === 'FVG' ? '#f59e0b' : k === 'BB' ? '#7c3aed' : k === 'IFVG' ? '#0ea5e9' : k === 'BPR' ? '#14b8a6' : k === 'OTE' ? '#eab308' : k === 'REJ' ? '#f472b6' : k === 'MB' ? '#a855f7' : dir === 1 ? '#16a34a' : '#dc2626'
         const tap = { pointerEvents: 'auto' as const, cursor: 'pointer' }
         const g: React.JSX.Element[] = []
+        // labels are claimed first come, first served: a second label that would sit on top of one already
+        // placed (dense 15-minute charts, many zones) is dropped instead of overprinting it
+        const placed: { x: number; y: number; w: number }[] = []
+        const free = (x: number, y: number, wid: number) => { for (const p of placed) if (Math.abs(p.y - y) < 11 && x < p.x + p.w + 4 && x + wid > p.x - 4) return false; placed.push({ x, y, w: wid }); return true }
         ictOut.bands.forEach((bd, i) => { const x1 = XX(bd.a), x2 = XX(bd.b); if (x1 == null || x2 == null) return
           g.push(<rect key={'ib' + i} x={Math.min(x1, x2)} y={0} width={Math.max(2, Math.abs(x2 - x1))} height={ref?.clientHeight || 0} fill="#2563eb10" stroke="#2563eb30" onClick={() => setIctSel(bd.d)} style={tap} />)
           g.push(<text key={'ibt' + i} x={Math.min(x1, x2) + 2} y={10} fill="#2563eb" fontSize={8} onClick={() => setIctSel(bd.d)} style={tap}>{bd.label}</text>) })
@@ -308,16 +312,16 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
           const l = Math.max(0, Math.min(x1, x2)), r = Math.min(w, Math.max(x1, x2)); if (r - l < 1) return
           const c = colOf(z.k, z.dir)
           g.push(<rect key={'iz' + i} x={l} y={Math.min(y1, y2)} width={r - l} height={Math.max(2, Math.abs(y2 - y1))} fill={c + '26'} stroke={c + '99'} strokeWidth={0.9} onClick={() => setIctSel(z.d)} style={tap} />)
-          g.push(<text key={'izt' + i} x={l + 2} y={Math.min(y1, y2) + 9} fill={c} fontSize={8} fontWeight={700} onClick={() => setIctSel(z.d)} style={tap}>{z.label}</text>) })
+          if (free(l + 2, Math.min(y1, y2) + 9, z.label.length * 5 + 4)) g.push(<text key={'izt' + i} x={l + 2} y={Math.min(y1, y2) + 9} fill={c} fontSize={8} fontWeight={700} onClick={() => setIctSel(z.d)} style={tap}>{z.label}</text>) })
         ictOut.lines.forEach((ln2, i) => { const y = YY(ln2.p), x1 = XX(ln2.a), x2 = XX(Math.min(ln2.b, data.length - 1 + 6))
           if (y == null) return
           const c = ln2.k === 'range' ? (ln2.label === 'EQUILIBRIUM 0.5' ? '#64748b' : ln2.label === 'PREMIUM' ? '#dc2626' : '#16a34a') : ln2.k === 'sweep' ? '#7c3aed' : ln2.k === 'pool' ? '#f59e0b' : ln2.k === 'idm' ? '#94a3b8' : ln2.k === 'ce' ? '#f59e0b' : ln2.k === 'brk' ? (ln2.strong ? '#0ea5e9' : '#64748b') : '#64748b'
           const a0 = x1 ?? 0, a1 = x2 ?? w
           g.push(<line key={'il' + i} x1={Math.max(0, a0)} y1={y} x2={Math.min(w, a1)} y2={y} stroke={c} strokeWidth={ln2.strong ? 1.4 : 1} strokeDasharray={ln2.k === 'range' ? '6 4' : '3 3'} onClick={() => setIctSel(ln2.d)} style={tap} />)
-          g.push(<text key={'ilt' + i} x={Math.min(w - 46, Math.max(2, a1) + 2)} y={y - 2} fill={c} fontSize={8} onClick={() => setIctSel(ln2.d)} style={tap}>{ln2.label}</text>) })
+          if (free(Math.min(w - 46, Math.max(2, a1) + 2), y - 2, ln2.label.length * 5 + 4)) g.push(<text key={'ilt' + i} x={Math.min(w - 46, Math.max(2, a1) + 2)} y={y - 2} fill={c} fontSize={8} onClick={() => setIctSel(ln2.d)} style={tap}>{ln2.label}</text>) })
         ictOut.marks.forEach((m, i) => { const x = XX(m.i), b2 = data[m.i]; if (x == null || !b2) return
           const y = YY(m.up ? b2[3] : b2[2]); if (y == null) return
-          g.push(<text key={'im' + i} x={x} y={y + (m.up ? 8 : -4)} fill={m.k === 'sweep' ? '#7c3aed' : m.k === 'disp' ? '#0ea5e9' : m.k === 'smt' ? '#f97316' : m.up ? '#16a34a' : '#dc2626'} fontSize={8} fontWeight={700} textAnchor="middle" onClick={() => setIctSel(m.d)} style={tap}>{m.label}</text>) })
+          if (free(x - m.label.length * 2.5, y + (m.up ? 8 : -4), m.label.length * 5 + 4)) g.push(<text key={'im' + i} x={x} y={y + (m.up ? 8 : -4)} fill={m.k === 'sweep' ? '#7c3aed' : m.k === 'disp' ? '#0ea5e9' : m.k === 'smt' ? '#f97316' : m.up ? '#16a34a' : '#dc2626'} fontSize={8} fontWeight={700} textAnchor="middle" onClick={() => setIctSel(m.d)} style={tap}>{m.label}</text>) })
         return <g key="ict">{g}</g> })()}{mine?.zones.map((z, i) => { const y1 = srR.current?.priceToCoordinate(z.hi), y2 = srR.current?.priceToCoordinate(z.lo); return y1 == null || y2 == null ? null : <g key={'z' + i}><rect x={0} y={y1} width={ref?.clientWidth || 0} height={Math.max(2, y2 - y1)} fill={z.c + '26'} stroke={z.c + '77'} /><text x={6} y={y1 - 3} fontSize="10" fill={z.c}>{z.t}</text></g> })}{[...drs, ...(cur ? [cur] : [])].map(shape)}</svg></div>
     {tfRow}
     {wantI && !noDaily && intra === null && <p className="note">{ar ? 'لا توجد بيانات 15 دقيقة لهذا السهم، يعرض اليومي' : 'No 15-minute data for this stock, showing daily'}</p>}
@@ -385,4 +389,4 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
       <div className="chips"><button className="btn" onClick={() => setIct({ ...ICT_DEF, master: true })}>{ar ? 'الافتراضي' : 'Defaults'}</button><button className="btn" onClick={() => setIct({ ...ICT_DEF })}>{ar ? 'قفل الكل' : 'Turn all off'}</button><button className="btn pri" onClick={() => setIctOpen(false)}>{ar ? 'تم' : 'Done'}</button></div>
     </div></>}
     {!noDaily && <p className="note">{x.bars}: {new Date(data[data.length - 1][0] * 1000).toISOString().slice(0, 10)}</p>}</div>
-                                                                     }
+}
