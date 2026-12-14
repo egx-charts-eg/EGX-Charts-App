@@ -557,7 +557,9 @@ const pcAligned = []
 if (pcAligned.length) console.log('boards: basis set to the exchange printed P.C. on ' + pcAligned.length + ' board names: ' + pcAligned.slice(0, 12).join(' | '))
 let chFixed = []
 for (const r of market.rows) {
- if (r.nt === 1) { if (r.ch !== null) { r.ch = null; chFixed.push(r.t + ' no trade') } continue }
+ // A row with no print dated this session did not trade today, so it carries no percent and no volume: a volume beside a
+ // row marked no trade is a claim the feed cannot support and the movers gate refuses it. Main, 2026-12-14 14:15.
+ if (r.nt === 1) { if (r.ch !== null) { r.ch = null; chFixed.push(r.t + ' no trade') } if (r.v) { r.v = 0; r.val = 0; chFixed.push(r.t + ' no trade, volume cleared') } continue }
  const b = prev.basis && prev.basis[r.t]
  if (!(b > 0) || !(r.p > 0)) { if (r.ch !== null) { r.ch = null; chFixed.push(r.t + ' no basis') } continue }
  const ch = +(((r.p / b) - 1) * 100).toFixed(3)
