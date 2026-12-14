@@ -110,7 +110,7 @@ if (MODE === 'basis') {
     const rt = String(x.reuters || '').toUpperCase().replace(/\.CA$/, '')
     const t = isinOf.get(key) || isinOf.get(rt) || (rt && !/[^A-Z0-9]/.test(rt) ? rt : null)
     if (!t) continue
-    byT[t] = { prevClose: x.prevClose, closePrice: typeof x.closePrice === 'number' ? x.closePrice : null, chgPer: typeof x.chgPer === 'number' ? x.chgPer : null, lastTradeDate: x.lastTradeDate || null }
+    byT[t] = { prevClose: x.prevClose, closePrice: typeof x.closePrice === 'number' ? x.closePrice : null, lastPrice: typeof x.lastPrice === 'number' ? x.lastPrice : null, chgPer: typeof x.chgPer === 'number' ? x.chgPer : null, lastTradeDate: x.lastTradeDate || null }
    }
    return { at: new Date().toISOString(), count: rowsApi.length, mapped: Object.keys(byT).length, byT, writeTime: rowsApi[0] && rowsApi[0].writeTime }
   } catch (e) { return { error: e.message } }
@@ -438,7 +438,12 @@ for (let pass = 0; pass < 4; pass++) {
   const v = vendorPc(x.t)
   if (!v) continue
   const vch = +(((x.p / v) - 1) * 100).toFixed(3)
-  if (Math.abs(vch - x.ch) > 0.05) { heldPct.push([x, 'it would sit in a displayed list on ' + x.ch + ' while the vendor previous close says ' + vch]); moved = true }
+  if (Math.abs(vch - x.ch) > 0.05) { heldPct.push([x, 'it would sit in a displayed list on ' + x.ch + ' while the vendor previous close says ' + vch]); moved = true; continue }
+  // The price itself, against the exchange's own last print: a percent computed on a price we cannot corroborate is not a
+  // number to put in a list he reads. Main, 2026-12-14 16:09.
+  const ap = API.byT && API.byT[x.t]
+  const lp = ap && typeof ap.lastPrice === 'number' && ap.lastPrice > 0 ? ap.lastPrice : null
+  if (lp && Math.abs(x.p - lp) > Math.max(lp * 0.005, 0.0005)) { heldPct.push([x, 'our price ' + x.p + ' against the exchange last ' + lp + ' (' + (((x.p - lp) / lp) * 100).toFixed(2) + '%)']); moved = true }
  }
  if (!moved) break
 }
