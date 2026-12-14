@@ -197,7 +197,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
     const xl = c.createPriceLine({ price: 0, color: '#0f172a', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: '' })
     xlR.current = xl
     ch.subscribeCrosshairMove(p => {
-      if (p.time == null) { xl.applyOptions({ axisLabelVisible: false }); return }
+      if (p.time == null) { xl.applyOptions({ price: 0, axisLabelVisible: false }); return }
       const i = idxOf.get(p.time as number); if (i != null) setSel(i)
       const d = p.seriesData.get(c) as { close?: number } | undefined
       if (d && d.close != null) xl.applyOptions({ price: d.close, axisLabelVisible: true })
@@ -254,7 +254,7 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live }
   const si = data ? Math.min(sel ?? data.length - 1, data.length - 1) : 0, cb = data ? data[si] : null, pc = data && si > 0 ? data[si - 1][4] : cb ? cb[1] : 0
   const step = (d: number) => { if (!data) return; const i = Math.max(0, Math.min(data.length - 1, si + d)); setSel(i); try { chR.current?.setCrosshairPosition(data[i][4], data[i][0] as UTCTimestamp, srR.current as ISeriesApi<'Candlestick'>); const ts = chR.current?.timeScale(), r = ts?.getVisibleLogicalRange(); if (ts && r && (i < r.from + 1 || i > r.to - 1)) ts.scrollToPosition(i - data.length + 1 + (r.to - r.from) / 2, false) } catch { /* ignore */ } }
   const pick = (e: React.PointerEvent) => { if (tool || !data || e.pointerType !== 'touch') return; const r = (e.currentTarget as HTMLElement).getBoundingClientRect(), l = chR.current?.timeScale().coordinateToLogical(e.clientX - r.left); if (l == null) return; const i = Math.max(0, Math.min(data.length - 1, Math.round(l as number))); setSel(i); try { chR.current?.setCrosshairPosition(data[i][4], data[i][0] as UTCTimestamp, srR.current as ISeriesApi<'Candlestick'>); xlR.current?.applyOptions({ price: data[i][4], axisLabelVisible: true }) } catch { /* ignore */ } }
-  const unpick = (e: React.PointerEvent) => { if (e.pointerType !== 'touch') return; try { chR.current?.clearCrosshairPosition(); xlR.current?.applyOptions({ axisLabelVisible: false }) } catch { /* ignore */ } }
+  const unpick = (e: React.PointerEvent) => { if (e.pointerType !== 'touch') return; try { chR.current?.clearCrosshairPosition(); xlR.current?.applyOptions({ price: 0, axisLabelVisible: false }) } catch { /* ignore */ } }
   const dt = cb ? new Date(cb[0] * 1000).toISOString() : '', chgBar = cb && pc ? (cb[4] / pc - 1) * 100 : 0
   // The last bar's percent must agree with the header, which is priced against the session's previous close. A bar
   // series can carry a different basis across a corporate action, and two percentages on one screen is a contradiction.
