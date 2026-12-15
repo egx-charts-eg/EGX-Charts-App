@@ -24,10 +24,13 @@ try {
   const w = new Map((j.rows || [])
     .filter(r => r && r.t && r.p > 0 && r.asOf && r.mv !== 0 && day(r.asOf) === session)
     .map(r => [r.t, r]))
+  // A row keyed by its exchange ticker while the feed still calls it by its ISIN is the same instrument: look it up by
+  // the alias the rename left on the row, or the row keeps the series price and is stamped as untraded. Main, 2026-12-15 13:03.
+  for (const r of m.rows || []) if (r && r.alias && !w.has(r.t) && w.has(r.alias)) w.set(r.t, w.get(r.alias))
   let priced = 0, pct = 0, kept = 0
   const done = []
   for (const r of m.rows || []) {
-    const x = w.get(r.t)
+    const x = w.get(r.t) || (r.alias ? w.get(r.alias) : undefined)
     if (!x || r.held) { kept++; continue }
     r.feedP = r.p
     r.p = +x.p
