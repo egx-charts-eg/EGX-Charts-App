@@ -93,14 +93,14 @@ try {
   if (!ok) throw new Error('unexpected shape: rows=' + (j.rows || []).length)
   const src = await sourceDelayed()
   if (j.delayed === false && src.delayed) console.log('delayed flag disagreement: the Worker said delayed:false, the scanner mode is ' + (src.mode || 'unknown') + '; publishing delayed:true so the label stays')
-  const rows = await carry(rename(j.rows))
+  const rows = await carry(j.rows)
   fs.writeFileSync(OUT, JSON.stringify({ updated: j.updated, delayed: src.delayed, sourceMode: src.mode, indices: j.indices, rows }))
   console.log('market.json from Worker:', rows.length, 'rows (feed ' + j.rows.length + '), mv=1:', rows.filter((r) => r.mv === 1).length, 'nt=1:', rows.filter((r) => r.nt === 1).length, 'delayed:', src.delayed, 'mode:', src.mode)
 } catch (e) {
   console.log('WARN keeping fetch-market output:', e.message)
   try {
     const cur = JSON.parse(fs.readFileSync(OUT, 'utf8'))
-    const rows = await carry(rename(cur.rows || []))
+    const rows = await carry(cur.rows || [])
     const src = await sourceDelayed()
     fs.writeFileSync(OUT, JSON.stringify({ ...cur, delayed: src.delayed, sourceMode: src.mode, rows }))
     console.log('fallback file carried forward to', rows.length, 'rows, delayed:', src.delayed, 'mode:', src.mode)
