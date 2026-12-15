@@ -76,6 +76,14 @@ for (const r of mk.rows) {
     // already carried 1.78, EOSB daily 1.61 while intraday carried 1.68, GPPL daily 1.40 while intraday carried 1.33. Using
     // the daily close there published our previous close as the price and a 0.000 percent beside it.
     if (ip.bar && (!dp.bar || ip.bar[0] > dp.bar[0])) { r.lastClose = +ip.bar[4]; r.lastDate = session; r.sessionPrintSrc = 'intraday' }
+    // Both series can still sit on yesterday's close while the live feed already carries a print from this session: the
+    // daily bar has not been finalised and the intraday bar restates the previous close. When no bar of this session
+    // carried volume and the worker's print is stamped today, that print is the session's price; the percent still
+    // divides by the previous session's settled close, never by the unfinalised bar.
+    if (session && r.p > 0 && r.asOf && (!tb || day(tb[0]) !== session)) {
+      const asOfDay = new Date(r.asOf + 2 * 3600e3).toISOString().slice(0, 10);
+      if (asOfDay === session) { r.lastClose = r.p; r.lastDate = session; r.nt = 0; r.sessionPrintSrc = 'worker'; liveFromWorker.push(r.t) }
+    }
   }
   else if (r.p > 0) { r.lastClose = r.p; r.lastDate = r.asOf && r.nt !== 1 ? new Date(r.asOf + 2 * 3600e3).toISOString().slice(0, 10) : null; fromRow++; }
   // A row with a series but no print dated the session did not trade, whatever the feed's volume column says: it
@@ -85,13 +93,6 @@ for (const r of mk.rows) {
     const tradedToday = !!(dp.bar || ip.bar);
     if (tradedToday && r.lastDate !== session) r.lastDate = session;
     if (!tradedToday) { r.nt = 1; r.mv = 0; r.ch = null; r.v = 0 }
-  }
-  // A series that has not finalised today's bar leaves the name on yesterday's close while the live feed already carries
-  // a print from this session. The print is the session's price then, and the percent still divides by the previous
-  // session's settled close, never by the unfinalised bar. A name with no print dated the session is untouched.
-  if (session && r.p > 0 && r.lastDate !== session && r.asOf) {
-    const asOfDay = new Date(r.asOf + 2 * 3600e3).toISOString().slice(0, 10);
-    if (asOfDay === session) { r.lastClose = r.p; r.lastDate = session; r.nt = 0; r.sessionPrintSrc = 'worker'; liveFromWorker.push(r.t) }
   }
   const st = SETTLED[r.t]
   if (st) { r.lastClose = st.lastClose; r.lastDate = st.lastDate; r.nt = 1; r.mv = 0; r.ch = null; r.v = 0; r.settledSrc = st.source; settled.push(r.t + ' ' + st.lastClose + ' on ' + st.lastDate) }
