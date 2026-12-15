@@ -4,6 +4,7 @@
 // today's session date, and its percent divides by the previous session's settled close, never by the unfinalised bar.
 // A row with no print today, or one held with no price, is left exactly as it was.
 import fs from 'node:fs'
+import { execSync } from 'node:child_process'
 const API = process.env.VITE_API_BASE || 'https://egx-market-api.g9mqqm.workers.dev'
 const M = new URL('../public/data/market.json', import.meta.url)
 const P = new URL('../public/data/prevclose.json', import.meta.url)
@@ -98,5 +99,18 @@ try {
     have.add(tick); haveIsin.add(x.isin); added++
   }
   if (added) { console.log('exchange snapshot certificate rows added:', added); fs.writeFileSync(P, JSON.stringify(pc)) }
-} catch (e) { console.log('exchange snapshot certificate rows skipped:', String(e.message || e)) }
+} catch (e) {
+  console.log('exchange snapshot certificate rows skipped:', String(e.message || e))
+  // A failed fetch must not silently drop the certificates the last build published. The fallback is the committed
+  // file itself, and each row keeps its own snapshot time and the basis it was published with, so nothing old is
+  // presented as a live quote. Main, 2026-12-15 13:30.
+  try {
+    const prev = JSON.parse(execSync('git show HEAD:public/data/market.json', { maxBuffer: 64 * 1024 * 1024, encoding: 'utf8' }))
+    const certs = (prev.rows || []).filter(r => r && r.cls === 'cert' && r.t && r.p > 0)
+    const have = new Set((m.rows || []).map(r => r.t))
+    let carried = 0
+    for (const c of certs) if (!have.has(c.t)) { m.rows.push({ ...c, src: 'exchange snapshot, carried' }); have.add(c.t); carried++ }
+    if (carried) console.log('certificate rows carried from the last build:', carried)
+  } catch (e2) { console.log('certificate carry skipped:', String(e2.message || e2)) }
+}
 fs.writeFileSync(M, JSON.stringify(m))
