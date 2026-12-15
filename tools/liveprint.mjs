@@ -60,4 +60,29 @@ try {
 } catch (e) {
   console.log('live print step skipped:', String(e.message || e))
 }
+// The exchange prints subscription-rights certificates the chart feed does not carry, so they never reach this file. A
+// certificate is a real instrument with a real print, so it is added from the exchange's own snapshot, marked cert, with
+// the snapshot time on the row and its percent from the exchange's own prevClose. Main, 2026-12-15 12:34.
+try {
+  const ex = await (await fetch('https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=1000&SortBy=value&SortDescending=true', { headers: { Accept: 'application/json', 'x-egx-bff-request': '1' }, signal: AbortSignal.timeout(15000) })).json()
+  const exRows = (ex.data && ex.data.data) || []
+  const have = new Set((m.rows || []).map(r => r.t))
+  const haveIsin = new Set((m.rows || []).map(r => r.isin).filter(Boolean))
+  let added = 0
+  for (const x of exRows) {
+    const nm = String(x.name || '')
+    if (!/rights issue|subscription rights/i.test(nm)) continue
+    if (!x.isin || haveIsin.has(x.isin)) continue
+    const tick = String(x.reuters || '').replace(/\.CA$/i, '')
+    if (!tick || have.has(tick)) continue
+    const p = Number(x.lastPrice), prev = Number(x.prevClose)
+    if (!(p > 0)) continue
+    const wt = String(x.writeTime || '')
+    const snap = /^\d{12}$/.test(wt) ? wt.slice(0, 4) + '-' + wt.slice(4, 6) + '-' + wt.slice(6, 8) + 'T' + wt.slice(8, 10) + ':' + wt.slice(10, 12) : new Date().toISOString()
+    m.rows.push({ t: tick, en: nm, ar: nm, p, v: Number(x.volume) || 0, ch: prev > 0 ? +(((p / prev) - 1) * 100).toFixed(3) : null, nt: 0, mv: 0, cls: 'cert', isin: x.isin, src: 'exchange snapshot', snapshotAt: snap })
+    if (prev > 0) { pc.basis = pc.basis || {}; pc.basisSource = pc.basisSource || {}; pc.basis[tick] = prev; pc.basisSource[tick] = { kind: 'exchange-print', source: 'beta.egx.com.eg market-watch prevClose, snapshot ' + snap, session: pc.session || session, readAt: new Date().toISOString() } }
+    have.add(tick); haveIsin.add(x.isin); added++
+  }
+  if (added) { console.log('exchange snapshot certificate rows added:', added); fs.writeFileSync(P, JSON.stringify(pc)) }
+} catch (e) { console.log('exchange snapshot certificate rows skipped:', String(e.message || e)) }
 fs.writeFileSync(M, JSON.stringify(m))
