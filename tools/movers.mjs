@@ -203,7 +203,9 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  // on a carried number. The series bar stays the basis only when no settled file is usable, because then it is the only
  // previous close there is, and it is published with its own kind and session so the page and the report can tell.
  if (settledUsable && out.caBase[r.t] == null) {
- const sv = settledFile.closes[r.t]
+ // A row renamed from its ISIN carries the settled close under the old key, so the lookup falls back to the alias
+ // rather than leaving the name with no basis tomorrow. Main, 2026-12-15 14:47.
+ const sv = settledFile.closes[r.t] != null ? settledFile.closes[r.t] : (r.alias ? settledFile.closes[r.alias] : undefined)
  if (typeof sv === 'number' && sv > 0) {
  // No equality skip here. The file states the close date of its own values, so a settled close that equals the row's
  // today price is a genuine zero-change day (EGAS, MHOT, PHTV and WCDF on 2026-12-10), not today's print mistaken for a
