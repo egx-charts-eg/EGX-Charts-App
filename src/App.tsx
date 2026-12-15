@@ -89,9 +89,11 @@ export default function App() {
         const wr: Row[] = Array.isArray(wj?.rows) ? wj.rows : []
         const w = new Map(wr.filter(r => r && r.t && Number(r.p) > 0).map(r => [r.t, r]))
         let live = 0
-        // A worker print is taken unless the snapshot already carries a later one: during the session the worker is
-        // ahead, and after the settle the snapshot's own close is the later number and it stays.
-        d = { ...d, rows: d.rows.map(r => { const x = w.get(r.t) || ((r as any).alias ? w.get((r as any).alias) : undefined); if (!x || !(Number(x.p) > 0)) return r; if (r.asOf && x.asOf && Number(x.asOf) < Number(r.asOf)) return r; live++; return { ...r, p: Number(x.p), v: Number(x.v ?? r.v), snapV: r.v, ...(x.asOf ? { asOf: x.asOf } : {}) } }) }
+        // While the session is open the worker's print is the live price and it wins on every row. Once the session is
+        // closed the settled close in the snapshot is the authority and it stays, and the worker only fills a row the
+        // snapshot cannot price at all. The row's asOf is a build stamp shared by all rows, not a print time, so it
+        // cannot decide this. Main, 2026-12-15 15:17.
+        d = { ...d, rows: d.rows.map(r => { const x = w.get(r.t) || ((r as any).alias ? w.get((r as any).alias) : undefined); if (!x || !(Number(x.p) > 0)) return r; if (!marketOpen() && Number(r.p) > 0) return r; live++; return { ...r, p: Number(x.p), v: Number(x.v ?? r.v), snapV: r.v, ...(x.asOf ? { asOf: x.asOf } : {}) } }) }
         freshSess = live > 0
       } catch { fb = true }
       // Own previous close per ticker: every percent change is today's price against that close, so the
