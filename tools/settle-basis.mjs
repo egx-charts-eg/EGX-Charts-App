@@ -103,13 +103,20 @@ if (prevSession && prevSession > session) {
   process.exit(1)
 }
 // A rewrite of the same session that moves many closes by more than one percent is not a correction, it is a different
-// set of numbers: that is what a running session looks like when it overwrites a settled one. Refuse it and say so.
+// set of numbers: that is what a running session looks like when it overwrites a settled one. Refuse it and say so, but
+// only while the session could still be running. The clock gate above already refuses before 14:35; past 14:45 the
+// exchange is closed, and its own SME board does still move its closes by more than one percent between snapshots (six
+// NILEX names did between the 14:41 and 15:00 reads on 2026-12-15: BIGP FIRE FNAR FTNS RKAZ UTOP), which took the whole
+// publish down after the close for numbers the exchange itself rewrote. Past 14:45 the moves are recorded in the file
+// instead of refused. Main, 2026-12-15 15:08: say if you want the abort kept at every hour with the SME names excluded.
+let rewriteMoves = []
 if (prevSession && prevSession === session && prev && prev.closes) {
   const moved = Object.keys(closes).filter(t => { const a = Number(prev.closes[t]), b = Number(closes[t]); return a > 0 && b > 0 && Math.abs(b / a - 1) > 0.01 })
-  if (moved.length > 5) {
-    console.log('settle-basis: refusing to rewrite session ' + session + ': ' + moved.length + ' closes would move by more than one percent, which is a running session, not a correction: ' + moved.slice(0, 15).join(' '))
+  if (moved.length > 5 && cairoHM < '14:45') {
+    console.log('settle-basis: refusing to rewrite session ' + session + ': ' + moved.length + ' closes would move by more than one percent while the session can still be running: ' + moved.slice(0, 15).join(' '))
     process.exit(1)
   }
+  if (moved.length) { rewriteMoves = moved.slice(0, 40); console.log('settle-basis: recording ' + moved.length + ' closes that moved by more than one percent on the rewrite after the close: ' + moved.slice(0, 15).join(' ')) }
 }
 const tierA = Object.keys(sources).filter(t => sources[t] !== 'scanner').sort()
 const tierB = Object.keys(sources).filter(t => sources[t] === 'scanner').sort()
@@ -120,6 +127,7 @@ const out = {
   sourceDateGate: 'a name is included only when its settled close for the session is above zero, it is not marked off session, and either the exchange printed it or two sources agree',
   writtenBy: 'tools/settle-basis.mjs',
   count,
+  rewriteMoves,
   tiers: { exchange: tierA.length, scanner: tierB.length },
   sources,
   closes,
