@@ -18,6 +18,16 @@ if (!M || !M.rows) { console.log('settle: market.json missing'); process.exit(0)
 const P = rd(new URL('prevclose.json', D), null)
 const feedSession = M.updated ? day(Date.parse(M.updated) / 1000) : ''
 const session = feedSession || (P && P.session) || ''
+// A session is settled only after the exchange has closed. A build that runs while the session is still trading settles
+// a partial bar and writes live prices as the session close, and that becomes tomorrow's basis: on 2026-12-15 a midday
+// build settled the running session and every percent on the page divided by its own price. Main, 2026-12-15 12:21.
+const cairo = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()).map(p => [p.type, p.value]))
+const cairoToday = cairo.year + '-' + cairo.month + '-' + cairo.day
+const cairoHM = cairo.hour + ':' + cairo.minute
+if (session === cairoToday && cairoHM < '14:35') {
+  console.log('settle: ' + session + ' is still trading at ' + cairoHM + ' Cairo, nothing settled; the post-close run settles it')
+  process.exit(0)
+}
 // A subscription right is not a share and never gets a session bar.
 const RIGHTS = new Set(['EGS924Q1C012'])
 // Traded today: the worker snapshot reports volume; lastDate is written later by enrich, so it is only used when it
