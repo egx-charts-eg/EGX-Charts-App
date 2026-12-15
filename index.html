@@ -4,4 +4,10 @@
 <head><meta charset="UTF-8"/><link rel="icon" type="image/png" href="favicon.png"/><link rel="apple-touch-icon" href="apple-touch-icon.png"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="theme-color" content="#0f766e"/><title>TradinGo EGX Charts</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" media="print" onload="this.media='all'"/><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap"/></noscript></head>
-<body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<body><div id="root"></div><script type="module" src="/src/main.tsx"></script>
+<script>
+  // A page that mounted nothing is a failed load, not a slow one. Reload once per session so a returning visitor
+  // holding a stale service worker heals by itself, with nothing to clear.
+  setTimeout(function () { try { var r = document.getElementById('root'); if (r && r.childElementCount === 0 && !sessionStorage.getItem('egx-reload')) { sessionStorage.setItem('egx-reload', '1'); location.reload(); } } catch (e) {} }, 5000);
+</script>
+</body></html>
