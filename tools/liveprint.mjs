@@ -15,7 +15,10 @@ try { pc = JSON.parse(fs.readFileSync(P, 'utf8')) } catch { /* no basis file yet
 // The percent divides by the previous session's settled close, which prevclose.json carries in close, not in basis:
 // basis still holds the session before that (TWSA 6.00 on Sunday against 6.19 on Monday), so dividing by it overstates
 // every move. Main, 2026-12-15 11:19.
-const prevClose = pc.close || {}
+// prevclose.session names the session its close map belongs to. While that is today, the close map holds the running
+// session's own prices, so dividing by it turns every percent into zero. The previous settled close is in basis.
+// Main, 2026-12-15 12:12.
+const prevClose = (pc.session && pc.session !== session) ? (pc.close || {}) : (pc.basis || pc.close || {})
 try {
   const j = await (await fetch(API + '/api/market', { signal: AbortSignal.timeout(20000) })).json()
   const w = new Map((j.rows || [])
