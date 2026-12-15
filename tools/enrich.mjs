@@ -46,6 +46,7 @@ const sessionPrint = (bars) => {
   return rep ? { bar: null, restampOf: rep } : { bar: bars[i], restampOf: null };
 };
 const restamped = [];
+const liveFromWorker = [];
 const settled = [];
 let withLast = 0, fromRow = 0;
 for (const r of mk.rows) {
@@ -85,11 +86,19 @@ for (const r of mk.rows) {
     if (tradedToday && r.lastDate !== session) r.lastDate = session;
     if (!tradedToday) { r.nt = 1; r.mv = 0; r.ch = null; r.v = 0 }
   }
+  // A series that has not finalised today's bar leaves the name on yesterday's close while the live feed already carries
+  // a print from this session. The print is the session's price then, and the percent still divides by the previous
+  // session's settled close, never by the unfinalised bar. A name with no print dated the session is untouched.
+  if (session && r.p > 0 && r.lastDate !== session && r.asOf) {
+    const asOfDay = new Date(r.asOf + 2 * 3600e3).toISOString().slice(0, 10);
+    if (asOfDay === session) { r.lastClose = r.p; r.lastDate = session; r.nt = 0; r.sessionPrintSrc = 'worker'; liveFromWorker.push(r.t) }
+  }
   const st = SETTLED[r.t]
   if (st) { r.lastClose = st.lastClose; r.lastDate = st.lastDate; r.nt = 1; r.mv = 0; r.ch = null; r.v = 0; r.settledSrc = st.source; settled.push(r.t + ' ' + st.lastClose + ' on ' + st.lastDate) }
 }
 console.log('re-stamped bars (today repeats the previous bar, not a trade):', restamped.length, restamped.join(' | '));
 console.log('rows settled against the exchange record (last trade older than the session):', settled.length, settled.join(' | '));
+console.log('rows priced from a live print of this session while the series bar was unfinalised:', liveFromWorker.length, liveFromWorker.join(' | '));
 // The displayed price and the percent are the app's own daily bar close and the adjusted basis, never the feed's
 // price field: that field is the last trade of the session, not the official closing price, and ranking on it put
 // stocks in the wrong movers list. Anything the app renders now equals what its chart draws.
