@@ -42,6 +42,9 @@ try {
   // this step priced; a name it left alone stays on both lists.
   const pricedSet = new Set(done)
   let cleared = 0
+  // The app decides "traded today" from prevclose.traded, which the basis step also built before this one ran, so a
+  // name priced here is still treated as untraded and the row prints no percent. Add the names this step priced.
+  if (Array.isArray(pc.traded)) { const had = new Set(pc.traded); for (const t of done) if (!had.has(t)) pc.traded.push(t) }
   for (const k of ['held', 'noPercent']) {
     if (Array.isArray(pc[k])) { const before = pc[k].length; pc[k] = pc[k].filter(t => !pricedSet.has(t)); cleared += before - pc[k].length }
   }
