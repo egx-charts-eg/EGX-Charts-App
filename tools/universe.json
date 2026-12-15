@@ -1,5 +1,15 @@
 [
  {
+  "id": "FCMI",
+  "ar": "فيوتشر كير للصناعات الطبية",
+  "en": "Future Care for Medical Industries",
+  "secAr": "رعاية صحية و أدوية",
+  "secEn": "Health Care & Pharmaceuticals",
+  "daily": false,
+  "isin": "EGS3I0S1C019.CA",
+  "isinSrc": "name"
+ },
+ {
   "id": "EGX30",
   "ar": "مؤشر EGX 30",
   "en": "EGX 30 Index",
