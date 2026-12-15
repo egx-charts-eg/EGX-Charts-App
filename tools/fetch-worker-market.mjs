@@ -47,6 +47,17 @@ const seriesRow = (id) => {
     return { t: id, p, lastClose: p, lastDate: day, seriesDate: day, nt: 1, ch: null, carriedForward: true, restoredFrom: 'our own last daily bar' }
   } catch { return null }
 }
+// A row the feed identifies only by its ISIN gets the ticker the exchange lists it under, and the ISIN stays on the row
+// as an alias so series history, favourites and links keyed on it keep resolving. Main, 2026-12-15 12:34.
+const RENAME = (() => {
+  try {
+    const m = JSON.parse(fs.readFileSync(new URL('./isins.json', import.meta.url), 'utf8'))
+    const rev = {}
+    for (const [t, isin] of Object.entries(m)) if (/^[A-Z]{2,6}$/.test(t) && typeof isin === 'string' && isin !== t) rev[isin] = t
+    return rev
+  } catch { return {} }
+})()
+const rename = (rows) => rows.map((r) => { const t = r && r.t && RENAME[r.t]; return t ? { ...r, t, isin: r.t, alias: r.t } : r })
 const carry = async (rows) => {
   const have = new Set(rows.map((r) => r && r.t).filter(Boolean))
   const kept = (await previousRows())
@@ -82,14 +93,14 @@ try {
   if (!ok) throw new Error('unexpected shape: rows=' + (j.rows || []).length)
   const src = await sourceDelayed()
   if (j.delayed === false && src.delayed) console.log('delayed flag disagreement: the Worker said delayed:false, the scanner mode is ' + (src.mode || 'unknown') + '; publishing delayed:true so the label stays')
-  const rows = await carry(j.rows)
+  const rows = await carry(rename(j.rows))
   fs.writeFileSync(OUT, JSON.stringify({ updated: j.updated, delayed: src.delayed, sourceMode: src.mode, indices: j.indices, rows }))
   console.log('market.json from Worker:', rows.length, 'rows (feed ' + j.rows.length + '), mv=1:', rows.filter((r) => r.mv === 1).length, 'nt=1:', rows.filter((r) => r.nt === 1).length, 'delayed:', src.delayed, 'mode:', src.mode)
 } catch (e) {
   console.log('WARN keeping fetch-market output:', e.message)
   try {
     const cur = JSON.parse(fs.readFileSync(OUT, 'utf8'))
-    const rows = await carry(cur.rows || [])
+    const rows = await carry(rename(cur.rows || []))
     const src = await sourceDelayed()
     fs.writeFileSync(OUT, JSON.stringify({ ...cur, delayed: src.delayed, sourceMode: src.mode, rows }))
     console.log('fallback file carried forward to', rows.length, 'rows, delayed:', src.delayed, 'mode:', src.mode)
