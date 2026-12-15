@@ -265,6 +265,24 @@ const wr = (f, o) => fs.writeFileSync(new URL(f, D), JSON.stringify(o));
 const offCache = (() => { try { return JSON.parse(fs.readFileSync(new URL('./egx-official.json', import.meta.url), 'utf8')); } catch { return null; } })();
 const off = offCache || OFFICIAL;
 const market = rd('market.json', { rows: [] });
+// A row the feed keys by its ISIN takes the ticker the exchange lists it under, and the ISIN stays on the row as an
+// alias so series history, favourites and links keyed on it keep resolving. The universe restore can add the same name
+// under the ticker while the feed carries it under the ISIN, so the rows are collapsed here and the one with a print
+// today wins. Main, 2026-12-15 12:34.
+const ISINALIAS = (() => {
+ try {
+  const m = JSON.parse(fs.readFileSync(new URL('./isins.json', import.meta.url), 'utf8'))
+  const rev = {}
+  for (const [t, isin] of Object.entries(m)) if (/^[A-Z]{2,6}$/.test(t) && typeof isin === 'string' && isin !== t) rev[isin] = t
+  return rev
+ } catch { return {} }
+})()
+if (Object.keys(ISINALIAS).length) {
+ for (const r of market.rows) { const t = r && r.t && ISINALIAS[r.t]; if (t) { r.alias = r.t; r.isin = r.t; r.t = t } }
+ const best = new Map()
+ for (const r of market.rows) { const cur = best.get(r.t); if (!cur || (Number(r.v) || 0) > (Number(cur.v) || 0)) best.set(r.t, r) }
+ if (best.size !== market.rows.length) { console.log('boards: collapsed ' + (market.rows.length - best.size) + ' ISIN duplicate rows'); market.rows = market.rows.filter((r) => best.get(r.t) === r) }
+}
 const prev = rd('prevclose.json', {});
 // One map, one meaning. This file used to carry both prev and basis, and the app merged them with basis winning, so the
 // prev map could hold a name, never be read, and still be picked up by the next person or the next script. If two maps
