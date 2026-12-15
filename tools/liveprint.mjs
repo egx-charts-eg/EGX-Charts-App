@@ -30,6 +30,7 @@ try {
     r.p = +x.p
     r.lastDate = session
     r.nt = 0
+    r.mv = 1
     r.sessionPrintSrc = 'worker'
     r.dbgPrint = 'worker'
     const b = prevClose[r.t]
