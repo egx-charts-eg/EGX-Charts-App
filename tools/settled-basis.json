@@ -4,10 +4,10 @@
  "source": "our own settled close: the close map this pipeline wrote for the session (public/data/prevclose.json)",
  "sourceDateGate": "a name is included only when its settled close for the session is above zero, it is not marked off session, and either the exchange printed it or two sources agree",
  "writtenBy": "tools/settle-basis.mjs",
- "count": 256,
+ "count": 255,
  "tiers": {
   "exchange": 22,
-  "scanner": 234
+  "scanner": 233
  },
  "sources": {
   "AALR": "scanner",
@@ -71,7 +71,6 @@
   "CRST": "scanner",
   "CSAG": "scanner",
   "DAPH": "scanner",
-  "DCCC": "scanner",
   "DCRC": "scanner",
   "DEIN": "scanner",
   "DGTZ": "scanner",
@@ -329,7 +328,6 @@
   "CRST": 0.915,
   "CSAG": 34.99,
   "DAPH": 77.92,
-  "DCCC": 10,
   "DCRC": 46.01,
   "DEIN": 10.5,
   "DGTZ": 1.7,
