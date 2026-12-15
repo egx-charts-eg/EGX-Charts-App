@@ -30,7 +30,6 @@ try {
     r.p = +x.p
     r.lastDate = session
     r.nt = 0
-    r.mv = 1
     r.sessionPrintSrc = 'worker'
     r.dbgPrint = 'worker'
     const b = prevClose[r.t]
@@ -38,6 +37,16 @@ try {
     priced++
     done.push(r.t)
   }
+  // The held and no-percent lists are built by the basis step, before this one runs, so a name that now carries a live
+  // print and a percent is still listed there and the app badges it under review with no trade today. Drop the names
+  // this step priced; a name it left alone stays on both lists.
+  const pricedSet = new Set(done)
+  let cleared = 0
+  for (const k of ['held', 'noPercent']) {
+    if (Array.isArray(pc[k])) { const before = pc[k].length; pc[k] = pc[k].filter(t => !pricedSet.has(t)); cleared += before - pc[k].length }
+  }
+  fs.writeFileSync(P, JSON.stringify(pc))
+  console.log('names dropped from the held and no-percent lists:', cleared)
   m.livePrintAt = new Date().toISOString()
   m.livePrintSession = session
   console.log('live prints applied:', priced, '| percents recomputed:', pct, '| rows left alone:', kept)
