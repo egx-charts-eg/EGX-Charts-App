@@ -46,6 +46,11 @@ try {
     if (!x || r.held) { kept++; continue }
     r.feedP = r.p
     r.p = +x.p
+    // The worker's volume and value are the exchange's traded figures for the name. A row the feed keys by its ISIN gets
+    // no volume from the series bar, which is how FCMI showed 0 against the exchange's 20.2M: same alias lookup, same
+    // fault class as a wrong percent. Main, 2026-12-15 15:08.
+    if (Number(x.v) > Number(r.v)) r.v = Number(x.v)
+    if (Number(x.val) > Number(r.val)) r.val = Number(x.val)
     r.lastDate = session
     r.nt = 0
     r.sessionPrintSrc = 'worker'
