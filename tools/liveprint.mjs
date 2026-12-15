@@ -36,6 +36,12 @@ try {
   const done = []
   for (const r of m.rows || []) {
     const x = w.get(r.t) || (r.alias ? w.get(r.alias) : undefined)
+    // A row renamed from its ISIN carries its basis under the old key, so the hold it earned under that key is not a
+    // verdict on the name: take the basis across and let the print be priced. Main, 2026-12-15 13:21.
+    if (r.alias && !(prevClose[r.t] > 0) && prevClose[r.alias] > 0) {
+      prevClose[r.t] = prevClose[r.alias]
+      if (r.held && r.held.kind === 'staleBar') delete r.held
+    }
     if (!x || r.held) { kept++; continue }
     r.feedP = r.p
     r.p = +x.p
