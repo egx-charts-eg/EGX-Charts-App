@@ -110,6 +110,10 @@ jobs:
         run: node tools/swing.mjs
       - name: Names from universe.json
         run: node tools/names.mjs
+      - name: Live print (the session price when the series bars are unfinalised)
+        timeout-minutes: 2
+        continue-on-error: true
+        run: node tools/liveprint.mjs
       - run: npm run build
         env:
           VITE_API_BASE: ${{ vars.VITE_API_BASE }}
