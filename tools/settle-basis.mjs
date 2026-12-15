@@ -21,6 +21,15 @@ if (!PC || !PC.session || !PC.close || typeof PC.close !== 'object') {
   process.exit(1)
 }
 const session = String(PC.session)
+// Same rule as the settle step: a session that is still trading is not settled, and a settled file written from live
+// prices becomes the next session's basis. Main, 2026-12-15 12:21.
+const cairo = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()).map(p => [p.type, p.value]))
+const cairoToday = cairo.year + '-' + cairo.month + '-' + cairo.day
+const cairoHM = cairo.hour + ':' + cairo.minute
+if (session === cairoToday && cairoHM < '14:35') {
+  console.log('settle-basis: ' + session + ' is still trading at ' + cairoHM + ' Cairo, nothing written')
+  process.exit(0)
+}
 const off = new Set(Array.isArray(PC.closeOffSession) ? PC.closeOffSession : [])
 
 // The exchange's own closes for the session, from the board file this pipeline read. An exchange print is the arbiter:
@@ -92,6 +101,15 @@ const prevSession = prev && prev.session ? String(prev.session) : ''
 if (prevSession && prevSession > session) {
   console.log('settle-basis: refusing to write session ' + session + ' over session ' + prevSession + ', which is newer')
   process.exit(1)
+}
+// A rewrite of the same session that moves many closes by more than one percent is not a correction, it is a different
+// set of numbers: that is what a running session looks like when it overwrites a settled one. Refuse it and say so.
+if (prevSession && prevSession === session && prev && prev.closes) {
+  const moved = Object.keys(closes).filter(t => { const a = Number(prev.closes[t]), b = Number(closes[t]); return a > 0 && b > 0 && Math.abs(b / a - 1) > 0.01 })
+  if (moved.length > 5) {
+    console.log('settle-basis: refusing to rewrite session ' + session + ': ' + moved.length + ' closes would move by more than one percent, which is a running session, not a correction: ' + moved.slice(0, 15).join(' '))
+    process.exit(1)
+  }
 }
 const tierA = Object.keys(sources).filter(t => sources[t] !== 'scanner').sort()
 const tierB = Object.keys(sources).filter(t => sources[t] === 'scanner').sort()
