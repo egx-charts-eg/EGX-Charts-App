@@ -270,9 +270,13 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
   }
  }
  // The exchange API's prevClose is the last word where it answers: the exchange computes its own percent on it.
- if (!API.error && API.byT && API.byT[r.t] && API.byT[r.t].prevClose > 0) {
-  const ap = API.byT[r.t].prevClose
-  if (basis !== ap) apiApplied.push(r.t + ' ' + basis + ' -> exchange ' + ap)
+ // A row the feed keys by its ISIN does not sit under the ticker, so the same lookup falls back to the alias key: the
+ // exchange print then wins over the settled close for that name instead of the name keeping the settled number. FCMI
+ // carried 8.41 settled against 8.50 printed, +0.36% on the page against the exchange's -0.71%. Main, 2026-12-15 14:57.
+ const apiKey = (!API.error && API.byT) ? (API.byT[r.t] && API.byT[r.t].prevClose > 0 ? r.t : (r.alias && API.byT[r.alias] && API.byT[r.alias].prevClose > 0 ? r.alias : null)) : null
+ if (apiKey) {
+  const ap = API.byT[apiKey].prevClose
+  if (basis !== ap) apiApplied.push(r.t + ' (' + apiKey + ') ' + basis + ' -> exchange ' + ap)
   basis = ap
   basisSrc = { kind: 'exchange-print', source: 'beta.egx.com.eg market-watch prevClose, writeTime ' + (API.writeTime || ''), session: (settledFile && settledFile.session) || null, readAt: API.at, gapDays: 0 }
   basisSrcSession = basisSrc.session
