@@ -24,10 +24,18 @@ try {
   const w = new Map((j.rows || [])
     .filter(r => r && r.t && r.p > 0 && r.asOf && r.mv !== 0 && day(r.asOf) === session)
     .map(r => [r.t, r]))
+  // A row keyed by its exchange ticker while the feed still calls it by its ISIN is the same instrument: look it up by
+  // the alias the rename left on the row, or the row keeps the series price and is stamped as untraded. Main, 2026-12-15 13:03.
+  // The feed can mark an ISIN-keyed row as not a live mover (mv 0) and the map above drops it, so the alias lookup reads
+  // an unfiltered map: the print is real even when the feed does not count the row as a mover. Main, 2026-12-15 13:10.
+  const wAll = new Map((j.rows || [])
+    .filter(r => r && r.t && r.p > 0 && r.asOf && day(r.asOf) === session)
+    .map(r => [r.t, r]))
+  for (const r of m.rows || []) if (r && r.alias && !w.has(r.t) && wAll.has(r.alias)) w.set(r.t, wAll.get(r.alias))
   let priced = 0, pct = 0, kept = 0
   const done = []
   for (const r of m.rows || []) {
-    const x = w.get(r.t)
+    const x = w.get(r.t) || (r.alias ? w.get(r.alias) : undefined)
     if (!x || r.held) { kept++; continue }
     r.feedP = r.p
     r.p = +x.p
@@ -84,22 +92,5 @@ try {
     have.add(tick); haveIsin.add(x.isin); added++
   }
   if (added) { console.log('exchange snapshot certificate rows added:', added); fs.writeFileSync(P, JSON.stringify(pc)) }
-  // The exchange prints its own traded value and volume per name, and our own figures run a few percent behind it even
-  // when this file is stamped later, which is what makes the page liquidity read slow. The session only accumulates, so
-  // a larger exchange figure is a later print: take it, never a smaller one, and stamp the row with the snapshot time.
-  // Main, 2026-12-15 13:06.
-  const wt0 = String((exRows[0] || {}).writeTime || '')
-  const snap0 = /^\d{12}$/.test(wt0) ? wt0.slice(0, 4) + '-' + wt0.slice(4, 6) + '-' + wt0.slice(6, 8) + 'T' + wt0.slice(8, 10) + ':' + wt0.slice(10, 12) : new Date().toISOString()
-  const exByT = new Map()
-  for (const x of exRows) { const k = String(x.reuters || '').replace(/\.CA$/i, '').toUpperCase(); if (k) exByT.set(k, x) }
-  let valUp = 0, volUp = 0
-  for (const r of m.rows || []) {
-    const x = exByT.get(String(r.t).toUpperCase())
-    if (!x) continue
-    const val = Number(x.value), vol = Number(x.volume)
-    if (val > 0 && val > Number(r.val || 0) + 0.5) { r.val = Math.round(val * 100) / 100; r.valAt = snap0; valUp++ }
-    if (vol > 0 && vol > Number(r.v || 0)) { r.v = vol; volUp++ }
-  }
-  if (valUp || volUp) console.log('exchange traded value and volume taken on', valUp, 'and', volUp, 'names, snapshot', snap0)
 } catch (e) { console.log('exchange snapshot certificate rows skipped:', String(e.message || e)) }
 fs.writeFileSync(M, JSON.stringify(m))
