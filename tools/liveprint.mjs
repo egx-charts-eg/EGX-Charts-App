@@ -215,7 +215,13 @@ let bars = 0
 // The count goes into the served file before the pass starts, so a run that is cut short still proves the pass began.
 m.barsStarted = barJobs.length
 fs.writeFileSync(M, JSON.stringify(m))
+// A bar whose low sits above its own open, or whose high sits below its own close, describes a session that cannot
+// exist: the stock would have traded outside its own range. IEEC came out of a build with low 0.656 above open 0.651,
+// so the candle said it never traded at the price it opened. Such a bar is not written, the row stays as it is, and the
+// dropped name is recorded in the served file so the next reader sees it without a workflow log.
+const badBars = []
 for (const [t, o2, h2, l2, c2, v2] of barJobs) {
+  if (!(l2 <= o2 && l2 <= c2 && h2 >= o2 && h2 >= c2)) { badBars.push(t + ' o' + o2 + ' h' + h2 + ' l' + l2 + ' c' + c2); continue }
   try {
     const f = new URL(t + '.json', H)
     const barsJ = JSON.parse(fs.readFileSync(f, 'utf8'))
@@ -232,5 +238,6 @@ console.log('history bars written for today:', bars, 'of', barJobs.length)
 // The counters ride on the served file so the next reader can tell from the artifact alone whether the bar pass ran,
 // instead of having to open a workflow log. Main, 2026-12-16 14:00.
 m.barsWritten = bars
+m.barsRejected = badBars
 m.barJobs = barJobs.length
 fs.writeFileSync(M, JSON.stringify(m))
