@@ -8,6 +8,7 @@ import { execSync } from 'node:child_process'
 const API = process.env.VITE_API_BASE || 'https://egx-market-api.g9mqqm.workers.dev'
 const M = new URL('../public/data/market.json', import.meta.url)
 const P = new URL('../public/data/prevclose.json', import.meta.url)
+const H = new URL('../public/data/h/', import.meta.url)
 const day = ms => new Date(ms + 2 * 3600e3).toISOString().slice(0, 10)
 const session = day(Date.now())
 const m = JSON.parse(fs.readFileSync(M, 'utf8'))
@@ -136,7 +137,8 @@ try {
   const byT = new Map()
   for (const x of exRows) { const tt = String(x.reuters || '').replace(/\.CA$/i, ''); if (tt) byT.set(tt, x) }
   const stamp = wt => /^\d{12}$/.test(String(wt || '')) ? String(wt).slice(0, 4) + '-' + String(wt).slice(4, 6) + '-' + String(wt).slice(6, 8) + 'T' + String(wt).slice(8, 10) + ':' + String(wt).slice(10, 12) : new Date().toISOString()
-  let mapped = 0, bars = 0, rediv = 0
+  let mapped = 0, rediv = 0
+  const barJobs = []
   const redivList = []
   const H = new URL('../public/data/h/', import.meta.url)
   for (const r of m.rows || []) {
@@ -157,18 +159,7 @@ try {
     if (Number(x.volume) > 0) r.v = Number(x.volume)
     if (Number(x.value) > 0) r.val = Number(x.value)
     mapped++
-    try {
-      const f = new URL(r.t + '.json', H)
-      const barsJ = JSON.parse(fs.readFileSync(f, 'utf8'))
-      if (Array.isArray(barsJ) && barsJ.length) {
-        const last = barsJ[barsJ.length - 1]
-        const lastDay = day(last[0] * 1000)
-        const bar = [lastDay === session ? last[0] : Math.floor(Date.UTC(+session.slice(0, 4), +session.slice(5, 7) - 1, +session.slice(8, 10)) / 1000) - 7200, o > 0 ? o : p, hh > 0 ? hh : p, ll > 0 ? ll : p, p, Number(x.volume) || 0]
-        if (lastDay === session) barsJ[barsJ.length - 1] = bar; else barsJ.push(bar)
-        fs.writeFileSync(f, JSON.stringify(barsJ))
-        bars++
-      }
-    } catch { /* a name with no history file keeps its row and no bar */ }
+    barJobs.push([r.t, o > 0 ? o : p, hh > 0 ? hh : p, ll > 0 ? ll : p, p, Number(x.volume) || 0])
   }
   console.log('rows taken from the exchange session record:', mapped, '| history bars written for today:', bars, '| divisors corrected from the series to the exchange:', rediv, redivList.slice(0, 20).join(' | '))
 } catch (e) {
@@ -193,3 +184,20 @@ if (bad.length) {
 }
 console.log('gate passed: every row that carries a percent reproduces it from its own price and last close,', (m.rows || []).length, 'rows')
 fs.writeFileSync(M, JSON.stringify(m))
+// The rows are written first, so a run that is cut short still serves a correct file; the bars follow, and each is the
+// same numbers the row carries. A step timeout that used to kill this half way left bars rewritten and rows stale.
+let bars = 0
+for (const [t, o2, h2, l2, c2, v2] of barJobs) {
+  try {
+    const f = new URL(t + '.json', H)
+    const barsJ = JSON.parse(fs.readFileSync(f, 'utf8'))
+    if (!Array.isArray(barsJ) || !barsJ.length) continue
+    const last = barsJ[barsJ.length - 1]
+    const lastDay = day(last[0] * 1000)
+    const bar = [lastDay === session ? last[0] : Math.floor(Date.UTC(+session.slice(0, 4), +session.slice(5, 7) - 1, +session.slice(8, 10)) / 1000) - 7200, o2, h2, l2, c2, v2]
+    if (lastDay === session) barsJ[barsJ.length - 1] = bar; else barsJ.push(bar)
+    fs.writeFileSync(f, JSON.stringify(barsJ))
+    bars++
+  } catch { /* a name with no history file keeps its row and no bar */ }
+}
+console.log('history bars written for today:', bars, 'of', barJobs.length)
