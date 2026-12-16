@@ -386,7 +386,15 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt, live }: { lang: string; ro
   // After the close the delay sentence is false: the numbers on screen are the session's own closes, so the note says
   // that instead of claiming a fifteen-minute delay. Before the open the same sentence holds, since the file then holds
   // the previous session's closes. Main, 2026-12-10 15:03.
-  const closedNote = lang === 'ar' ? 'الجلسة مقفولة · الأسعار هي إغلاق آخر جلسة. ليست نصيحة استثمارية. تأكد من السعر في تطبيق شركة الوساطة قبل التداول.' : 'Session closed: these are the last session closes. Not investment advice. Check the price on your broker before trading.'
+  // After the close the note must not call an old read the closing price: at 14:30:43 the app said "the session is closed,
+  // these are the last session closes" over rows from a 14:03 snapshot, and CPCI had moved from 469.00 to 494.42 in between.
+  // A closing price that is not the close is the worst number the page can print, so the sentence changes with the data's age:
+  // within twenty minutes of the read it names the close, beyond that it names the time and says the close is not published.
+  // Main, 2026-12-16 14:35.
+  const closeFresh = !!d0 && (Date.now() - d0.getTime()) < 20 * 60 * 1000
+  const closedNote = closeFresh
+    ? (lang === 'ar' ? 'الجلسة مقفولة · الأسعار هي إغلاق آخر جلسة. ليست نصيحة استثمارية. تأكد من السعر في تطبيق شركة الوساطة قبل التداول.' : 'Session closed: these are the last session closes. Not investment advice. Check the price on your broker before trading.')
+    : (lang === 'ar' ? `الجلسة مقفولة · الأسعار من آخر قراءة قبل الإغلاق (${tm})، وإغلاق الجلسة لم يُنشر بعد. ليست نصيحة استثمارية.` : `Session closed: these are the last prices read before the close (${tm}); the session close has not been published yet. Not investment advice.`)
   // A session running on a file that still holds the previous session is the one case the delay sentence must never
   // describe, so it is replaced rather than amended: the note names the old read and says the current session is not
   // verified. Outside market hours the closed sentence already tells the truth about older closes.
