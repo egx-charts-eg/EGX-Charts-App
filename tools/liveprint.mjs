@@ -376,10 +376,18 @@ try {
     fs.writeFileSync(CF, JSON.stringify(cf, null, 1))
     // tools/egx-closes.json is not on the workflow's commit list, so the copy a later build can actually read lives
     // under public/data, which is committed every run. boards.mjs reads it for a row it has no print for.
+    // The committed copy is merged, never replaced: an evening build reaches a small exchange snapshot and on
+    // 2026-12-16 19:15 that rewrote 222 closes down to 3, which would have left a snapshot-less build with almost no
+    // closes. It is seeded from prevclose.close, the authoritative per-row close, and overlaid with what this pass
+    // priced, so a partial pass can only add. Main, 2026-12-16 19:54.
     const PC2 = new URL('../public/data/closes.json', import.meta.url)
-    const pub = { session, note: 'Settled closes from the exchange market-watch snapshot, written by tools/liveprint.mjs', closes: {} }
+    const prevPub = (() => { try { return JSON.parse(fs.readFileSync(PC2, 'utf8')) } catch { return null } })()
+    const pub = { session, note: 'Settled closes: every row close in prevclose.json for this session, plus the exchange prints this pass read', closes: {} }
+    if (prevPub && prevPub.session === session && prevPub.closes) for (const [t, v] of Object.entries(prevPub.closes)) pub.closes[t] = v
+    for (const [t, c] of Object.entries(pc.close || {})) if (typeof c === 'number' && c > 0) pub.closes[t] = { close: c, session }
     for (const [t, v] of Object.entries(cf.closes)) if (v && v.session === session) pub.closes[t] = { close: v.close, session }
     fs.writeFileSync(PC2, JSON.stringify(pub, null, 1))
+    m.closesPublished = Object.keys(pub.closes).length
     m.closesFileWritten = cn
   } catch (e) { m.closesFileError = String(e).slice(0, 120) }
   pc.at = new Date().toISOString()
