@@ -116,7 +116,13 @@ export default function App() {
         // last published close, which is the P.C. the exchange prints for today.
         const CL = (pc.close || {}) as Record<string, number>
         const mxAsOf = d.rows.reduce((a: number, r: Row) => Math.max(a, Number(r.asOf) || 0), 0)
-        const feedDay = mxAsOf ? cairoDay(new Date(mxAsOf).toISOString()) : cairoDay(d.updated)
+        // The day the prices belong to is the session their own rows are dated, never the stamp of the build that wrote
+        // the file. A build runs every morning before the open and stamps today on every row, so the stamp made the app
+        // read the feed as a session ahead of the snapshot every morning, divide every row by its own settled close, print
+        // 0.00 on everything that closed flat and empty the gainers card. That is the morning failure, and it is the same
+        // fault as BIOC reading 322: a comparison against the wrong clock. Main, 2026-12-16 09:40.
+        const lastDateMax = d.rows.reduce((a: string, r: Row) => (typeof r.lastDate === 'string' && r.lastDate > a ? r.lastDate : a), '')
+        const feedDay = lastDateMax || (mxAsOf ? cairoDay(new Date(mxAsOf).toISOString()) : cairoDay(d.updated))
         const newerFeed = !!sess && feedDay > sess
         // The reference close while the feed is on a later session than the snapshot: the row's own settled close is the
         // number the row already prints as its close and the number its chart draws, so it is preferred over the
