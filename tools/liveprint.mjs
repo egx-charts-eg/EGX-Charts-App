@@ -138,6 +138,7 @@ try {
   const byT = new Map()
   for (const x of exRows) { const tt = String(x.reuters || '').replace(/\.CA$/i, ''); if (tt) byT.set(tt, x) }
   const mappedT = new Set()
+  const exPc = new Map()
   const byIsin = new Map()
   for (const x of exRows) { const is = String(x.isin || '').trim().toUpperCase(); if (is) byIsin.set(is, x) }
   const stamp = wt => /^\d{12}$/.test(String(wt || '')) ? String(wt).slice(0, 4) + '-' + String(wt).slice(4, 6) + '-' + String(wt).slice(6, 8) + 'T' + String(wt).slice(8, 10) + ':' + String(wt).slice(10, 12) : new Date().toISOString()
@@ -158,6 +159,7 @@ try {
     r.lastDate = session
     r.nt = 0
     if (pcv > 0) { if (r.lastClose > 0 && Math.abs(r.lastClose - pcv) > 0.0005) { rediv++; redivList.push(r.t + ' series ' + r.lastClose + ' -> exchange ' + pcv) } r.lastClose = pcv; r.ch = +(((p / pcv) - 1) * 100).toFixed(3) } else { r.ch = null }
+    if (pcv > 0) exPc.set(r.t, pcv)
     if (Number(x.volume) > 0) r.v = Number(x.volume)
     if (Number(x.value) > 0) r.val = Number(x.value)
     mapped++
@@ -290,6 +292,24 @@ try {
     if (pc.close[r.t] !== r.p) { pc.close[r.t] = r.p; n++ }
   }
   pc.at = new Date().toISOString()
+  // A rights certificate the exchange trades on its own line carries the exchange's own previous close, and nothing
+  // else in the pipeline gives it a basis, so it was left out of the ranked lists: the QALA rights line closed at 0.636
+  // against 0.782, the market's biggest faller, and our losers list did not carry it. The exchange's own print is the
+  // basis for a certificate line, recorded with its kind so the gate can see where the divisor came from. Only rows
+  // classed cert are touched here: a share's basis stays the basis stage's decision. Main, 2026-12-16 15:54.
+  pc.basis = pc.basis || {}
+  pc.basisSource = pc.basisSource || {}
+  const clsOf = new Map((m.rows || []).map((r) => [r.t, r.cls]))
+  let bn = 0
+  for (const [t, pcv] of exPc) {
+    if (!(pcv > 0)) continue
+    if (clsOf.get(t) !== 'cert') continue
+    if (typeof pc.basis[t] === 'number' && pc.basis[t] > 0) continue
+    pc.basis[t] = pcv
+    pc.basisSource[t] = { kind: 'exchange-print', source: 'exchange market-watch prevClose', session }
+    bn++
+  }
+  m.basisFromLiveprint = bn
   fs.writeFileSync(P, JSON.stringify(pc))
   m.closeFromLiveprint = n
 } catch (e) { m.closeError = String(e).slice(0, 140) }
