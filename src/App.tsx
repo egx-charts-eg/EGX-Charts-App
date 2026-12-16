@@ -88,12 +88,17 @@ export default function App() {
         const wj: { rows?: Row[] } = await J('https://egx-market-api.g9mqqm.workers.dev/api/market')
         const wr: Row[] = Array.isArray(wj?.rows) ? wj.rows : []
         const w = new Map(wr.filter(r => r && r.t && Number(r.p) > 0).map(r => [r.t, r]))
+        // The worker's asOf is not taken while the session is closed: before the open it stamps today on every row, and a
+        // row carrying today's stamp makes the app read the feed as a session ahead of the snapshot, which turns every
+        // percent into a flat 0.00 and empties the gainers card. The price and volume still fill an unpriced row; only the
+        // stamp is left alone. Main, 2026-12-16 09:25.
+        const openNow = marketOpen()
         let live = 0
         // While the session is open the worker's print is the live price and it wins on every row. Once the session is
         // closed the settled close in the snapshot is the authority and it stays, and the worker only fills a row the
         // snapshot cannot price at all. The row's asOf is a build stamp shared by all rows, not a print time, so it
         // cannot decide this. Main, 2026-12-15 15:17.
-        d = { ...d, rows: d.rows.map(r => { const x = w.get(r.t) || ((r as any).alias ? w.get((r as any).alias) : undefined); if (!x || !(Number(x.p) > 0)) return r; if (!marketOpen() && Number(r.p) > 0) return r; live++; return { ...r, p: Number(x.p), v: Number(x.v ?? r.v), snapV: r.v, ...(x.asOf ? { asOf: x.asOf } : {}) } }) }
+        d = { ...d, rows: d.rows.map(r => { const x = w.get(r.t) || ((r as any).alias ? w.get((r as any).alias) : undefined); if (!x || !(Number(x.p) > 0)) return r; if (!marketOpen() && Number(r.p) > 0) return r; live++; return { ...r, p: Number(x.p), v: Number(x.v ?? r.v), snapV: r.v, ...(openNow && x.asOf ? { asOf: x.asOf } : {}) } }) }
         freshSess = live > 0
       } catch { fb = true }
       // Own previous close per ticker: every percent change is today's price against that close, so the
