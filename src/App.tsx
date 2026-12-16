@@ -72,7 +72,7 @@ export default function App() {
   }, [theme])
   useEffect(() => { localStorage.setItem('favs', JSON.stringify(favs)) }, [favs])
   useEffect(() => {
-    const norm = (d: Data, nm0: Record<string, Partial<Row>>): Data => ({ ...d, indices: Array.isArray(d.indices) ? d.indices : [], rows: d.rows.map(r => ({ ...r, ...(nm0[r.t] || {}), p: r.p ?? 0, ch: r.ch ?? 0, v: r.v ?? 0, val: r.val ?? 0, mc: r.mc ?? 0, h: r.h ?? r.p, l: r.l ?? r.p, o: r.o ?? r.p, en: nm0[r.t]?.en || r.en || r.t, ar: /[\u0600-\u06FF]/.test(r.ar || '') ? r.ar : nm0[r.t]?.ar || r.ar || r.t, sec: r.sec || nm0[r.t]?.sec || '', secAr: nm0[r.t]?.secAr || r.secAr || '', cls: r.cls || CLS.get(r.t) || '' })) })
+    const norm = (d: Data, nm0: Record<string, Partial<Row>>): Data => ({ ...d, indices: Array.isArray(d.indices) ? d.indices : [], rows: d.rows.map(r => ({ ...r, ...(nm0[r.t] || {}), p: r.p ?? 0, ch: (r.ch ?? null) as unknown as number, v: r.v ?? 0, val: r.val ?? 0, mc: r.mc ?? 0, h: r.h ?? r.p, l: r.l ?? r.p, o: r.o ?? r.p, en: nm0[r.t]?.en || r.en || r.t, ar: /[\u0600-\u06FF]/.test(r.ar || '') ? r.ar : nm0[r.t]?.ar || r.ar || r.t, sec: r.sec || nm0[r.t]?.sec || '', secAr: nm0[r.t]?.secAr || r.secAr || '', cls: r.cls || CLS.get(r.t) || '' })) })
     // One load cycle asks for every file at once and each step below reads its own answer from here, so the cycle costs
     // the slowest single request instead of the sum of them. The same file asked for twice in a cycle is one request.
     let cyc = new Map<string, Promise<any>>()
