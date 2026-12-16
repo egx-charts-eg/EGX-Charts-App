@@ -12,6 +12,27 @@ const H = new URL('../public/data/h/', import.meta.url)
 const barJobs = []
 // The exchange's own prevClose per ticker, filled in the snapshot pass and read later by the close and basis pass.
 const exPc = new Map()
+// The holds are applied to the rows that are actually published. boards.mjs applies tools/holds.json at its own step,
+// which runs before this one, so a hold was overwritten by the live print: EGSA showed a price while holds.json held it
+// with kind noPrice, and DEIN_r1 would have ranked at +37.12 on an unresolved factor. Applied here, on the final rows,
+// a hold cannot be undone by a later step. Main, 2026-12-16 16:44.
+const HOLDS = (() => { try { return JSON.parse(fs.readFileSync(new URL('../tools/holds.json', import.meta.url), 'utf8')); } catch { return null; } })()
+const applyHolds = (m) => {
+  const h = HOLDS && HOLDS.holds
+  if (!h) return { applied: 0 }
+  const byT = new Map((m.rows || []).map((x) => [x.t, x]))
+  let applied = 0
+  for (const [t, spec] of Object.entries(h)) {
+    const row = byT.get(t)
+    if (!row || !spec) continue
+    const kind = spec.kind || 'noPercent'
+    row.held = { kind, reason: spec.reason || '', values: spec.values || null, release: spec.release || '' }
+    if (kind === 'noPrice') { row.p = null; row.lastClose = null; row.val = null; row.ch = null }
+    else row.ch = null
+    applied++
+  }
+  return { applied }
+}
 const day = ms => new Date(ms + 2 * 3600e3).toISOString().slice(0, 10)
 const session = day(Date.now())
 const m = JSON.parse(fs.readFileSync(M, 'utf8'))
@@ -383,6 +404,7 @@ try {
   fs.writeFileSync(P, JSON.stringify(pc))
   m.closeFromLiveprint = n
 } catch (e) { m.closeError = String(e).slice(0, 140) }
+m.holdsApplied = applyHolds(m).applied
 m.barsWritten = bars
 m.barsRepaired = repairedBars
 m.barJobs = barJobs.length
