@@ -1,6 +1,6 @@
 {
  "session": "2026-12-16",
- "fetchedAt": "2026-12-16T11:02:25Z",
+ "fetchedAt": "2026-12-16T11:26:18Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -21,72 +21,72 @@
     "t": "CPCI",
     "name": "Cairo Pharmaceuticals",
     "pc": 434.13,
-    "close": 485.74,
-    "chg": 11.89
+    "close": 490.32,
+    "chg": 12.94
    },
    {
     "t": "OCPH",
     "name": "October Pharma",
     "pc": 171.35,
-    "close": 182.2,
-    "chg": 6.33
+    "close": 185.05,
+    "chg": 8
    },
    {
-    "t": "IEEC",
-    "name": "Industrial & Engineering Projects",
-    "pc": 0.651,
-    "close": 0.689,
-    "chg": 5.84
+    "t": "RUBX",
+    "name": "Rubex International for Plastic and Acrylic Manufacturing",
+    "pc": 13.03,
+    "close": 13.7,
+    "chg": 5.14
+   },
+   {
+    "t": "ARAB",
+    "name": "Arab Developers Holding",
+    "pc": 0.269,
+    "close": 0.282,
+    "chg": 4.83
    },
    {
     "t": "INFI",
     "name": "Ismailia National Food Industries",
     "pc": 131.6,
-    "close": 139,
-    "chg": 5.62
-   },
-   {
-    "t": "SWDY",
-    "name": "ELSWEDY ELECTRIC",
-    "pc": 107.3,
-    "close": 111.8,
-    "chg": 4.19
+    "close": 137.94,
+    "chg": 4.82
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.7,
-    "chg": -10.49
-   },
-   {
-    "t": "AIFI",
-    "name": "Atlas For Investment and Food Industries",
-    "pc": 2.84,
-    "close": 2.75,
-    "chg": -3.17
+    "close": 0.698,
+    "chg": -10.74
    },
    {
     "t": "MLIC",
     "name": "Misr Life Insurance",
     "pc": 10.79,
-    "close": 10.46,
-    "chg": -3.06
+    "close": 10.37,
+    "chg": -3.89
    },
    {
-    "t": "RACC",
-    "name": "Raya Customer Experience",
-    "pc": 7.8,
-    "close": 7.57,
-    "chg": -2.95
+    "t": "AIFI",
+    "name": "Atlas For Investment and Food Industries",
+    "pc": 2.84,
+    "close": 2.74,
+    "chg": -3.52
+   },
+   {
+    "t": "EFIH",
+    "name": "E-finance For Digital and Financial Investments",
+    "pc": 23.9,
+    "close": 23.21,
+    "chg": -2.89
    },
    {
     "t": "ASCM",
     "name": "ASEC Company For Mining - ASCOM",
     "pc": 47.8,
-    "close": 46.64,
-    "chg": -2.43
+    "close": 46.43,
+    "chg": -2.87
    }
   ]
  },
@@ -95,8 +95,8 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.35,
-   "close": 3.45,
-   "chg": 2.99
+   "close": 3.4,
+   "chg": 1.49
   },
   {
    "t": "IBCT",
@@ -144,29 +144,29 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.322,
-   "close": 0.326,
-   "chg": 1.24
+   "close": 0.325,
+   "chg": 0.93
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.38,
-   "close": 3.39,
-   "chg": 0.3
+   "close": 3.4,
+   "chg": 0.59
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.47,
-   "close": 10.37,
-   "chg": -0.96
+   "close": 10.44,
+   "chg": -0.29
   },
   {
    "t": "UPMS",
    "name": "Union Pharmacist Company For Medical Services and Investment",
    "pc": 9.05,
-   "close": 9.05,
-   "chg": 0
+   "close": 9,
+   "chg": -0.55
   },
   {
    "t": "FTNS",
@@ -179,8 +179,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 9.15,
-   "close": 8.75,
-   "chg": -4.37
+   "close": 8.72,
+   "chg": -4.7
   }
  ],
  "pending": [
@@ -188,8 +188,8 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.782,
-   "close": 0.7,
-   "chg": -10.49,
+   "close": 0.698,
+   "chg": -10.74,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
