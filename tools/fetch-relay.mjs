@@ -17,6 +17,29 @@ for (const [ep, name] of jobs) {
       for (const q of data.quotes || []) { const x = q.liveMetrics || {}; m[q.symbol] = { pe: x.peRatio, pb: x.pbRatio, eps: x.eps, roe: x.roePercent, dy: x.dividendYieldPercent, de: x.debtToEquity, pw: x.perfWeek, pm: x.perfMonth, py: x.perfYtd } }
       const names = {}; for (const q of data.quotes || []) names[q.symbol] = { ar: q.nameAr, en: q.nameEn, secAr: q.sectorAr }
       data = { names, indices: (data.indices || []).map(i => ({ symbol: i.symbol, nameAr: i.nameAr, value: i.value, change: i.change, changePercent: i.changePercent, high: i.high, low: i.low, volume: i.volume, dataTimestamp: i.dataTimestamp, dataStatus: i.dataStatus })), metrics: m }
+      // The provider's Tamayuz series died on 30 November: the exchange reworked that index into "Tamayuz All-Share
+      // EWI" in December and the provider still serves the old frozen level, a different instrument's number under the
+      // same name. While the provider has not updated it today, take the level from a public page that carries the new
+      // series, and only when that page's own date is today. If the provider updates it again, its own value wins.
+      try {
+        const cairo = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+        const t = data.indices.find(i => i.symbol === 'TAMAYUZ')
+        if (t && String(t.dataTimestamp || '').slice(0, 10) !== cairo) {
+          const page = await (await fetch('https://foudalens.com/en/indices', { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'TradinGo-EGX-Charts/1.0 (index check)', accept: 'text/html' } })).text()
+          const m2 = page.match(/Tamayuz<\/h3>[\s\S]{0,200}?(\d{1,2})\/(\d{1,2})\/(\d{4})[\s\S]{0,2500}?text-lg text-text">([\d,]+\.\d+)<\/div>[\s\S]{0,300}?\(<bdi[^>]*>([+-]?)<!-- -->([\d.]+)/)
+          if (m2) {
+            const iso = m2[3] + '-' + m2[1].padStart(2, '0') + '-' + m2[2].padStart(2, '0')
+            if (iso === cairo) {
+              const value = Number(m2[4].replace(/,/g, '')), changePercent = Number((m2[5] || '') + m2[6])
+              t.value = value
+              t.changePercent = changePercent
+              t.change = Math.round(value * changePercent / (100 + changePercent) * 100) / 100
+              t.dataTimestamp = new Date().toISOString()
+              t.dataStatus = 'END_OF_DAY'
+            }
+          }
+        }
+      } catch { /* leave the provider's entry alone: a stale series prints no percent */ }
     }
     if (ep === 'live-news') { // keep a rolling archive (14 days, 400 items) by merging with the one already published
       try {
