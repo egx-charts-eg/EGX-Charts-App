@@ -353,6 +353,12 @@ try {
       cn++
     }
     fs.writeFileSync(CF, JSON.stringify(cf, null, 1))
+    // tools/egx-closes.json is not on the workflow's commit list, so the copy a later build can actually read lives
+    // under public/data, which is committed every run. boards.mjs reads it for a row it has no print for.
+    const PC2 = new URL('../public/data/closes.json', import.meta.url)
+    const pub = { session, note: 'Settled closes from the exchange market-watch snapshot, written by tools/liveprint.mjs', closes: {} }
+    for (const [t, v] of Object.entries(cf.closes)) if (v && v.session === session) pub.closes[t] = { close: v.close, session }
+    fs.writeFileSync(PC2, JSON.stringify(pub, null, 1))
     m.closesFileWritten = cn
   } catch (e) { m.closesFileError = String(e).slice(0, 120) }
   pc.at = new Date().toISOString()
