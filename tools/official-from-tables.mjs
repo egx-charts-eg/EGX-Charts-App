@@ -172,6 +172,14 @@ const pcByVal = () => {
     };
     put(prevMap, false);
     put(basisMap, true);
+    // When the file names a session that has already ended, its close block holds that session's own closes, which is
+    // exactly the P.C. the exchange prints for the next session. Then, and only then, it is a valid source: once the file
+    // is rebuilt for today, close holds today's prices and matching a printed P.C. against it would resolve the wrong
+    // ticker. IEEC (Industrial & Engineering Projects, the exchange's top gainer at +8.14 on 16 Dec) was parked for want
+    // of this: prev is empty, basis carried its adjusted 0.641, and its 0.651 P.C. lives only in close. Main, 2026-12-16 10:29.
+    const settledDay = pc && pc.session ? String(pc.session) : '';
+    const todayCairo = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    if (settledDay && settledDay < todayCairo) put(pc.close, true);
     _pcByVal = m;
     return m;
   } catch { _pcByVal = false; return false; }
