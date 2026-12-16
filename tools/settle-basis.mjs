@@ -112,7 +112,10 @@ if (prevSession && prevSession > session) {
 let rewriteMoves = []
 if (prevSession && prevSession === session && prev && prev.closes) {
   const moved = Object.keys(closes).filter(t => { const a = Number(prev.closes[t]), b = Number(closes[t]); return a > 0 && b > 0 && Math.abs(b / a - 1) > 0.01 })
-  if (moved.length > 5 && cairoHM < '14:45') {
+  // The clock alone is not the test: a rewrite of a session that has already ended is not a running session, whatever
+  // the hour. Before the open the pipeline re-settles yesterday's closes, and the clock-only guard refused 21 of them at
+  // 09:35 on 2026-12-16 and took the whole build down. A running session means today's session before 14:45. Main, 2026-12-16 09:35.
+  if (moved.length > 5 && session === cairoToday && cairoHM < '14:45') {
     console.log('settle-basis: refusing to rewrite session ' + session + ': ' + moved.length + ' closes would move by more than one percent while the session can still be running: ' + moved.slice(0, 15).join(' '))
     process.exit(1)
   }
