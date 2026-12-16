@@ -498,13 +498,13 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   const boardStamp = boardStampRaw && isFinite(Date.parse(boardStampRaw)) ? new Date(boardStampRaw).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''
   const qa: [string, string, () => void][] = [['search', h.qa[0], () => go('market')], ['target', h.qa[1], () => go('opp')], ['spark', h.qa[2], () => go('opp', 'tmrw')], ['list', h.qa[3], () => go('more', 'trades')]]
   return <>
-    {/* The movers are the first thing under the header: they are what he opens the app for, and on a phone the
-        indices and the whole news list pushed them past two screens. Main, 2026-12-16 10:34. */}
+    <Sec title={t.indices} action={h.all} onAction={() => go('market', 'indices')} />
+    <div className="idxg">{idx.slice(0, 8).map(i => <IdxCard key={i.symbol} i={i} lang={lang} />)}</div>
+    {/* The indices are the first block: he asked for indices first and then the lists, and he is the one looking at
+        it. This reverses the 10:34 order that put the movers first. Main, 2026-12-16 14:59. */}
     <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
     <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
     <FeedNote lang={lang} rows={list} at={d.updated} delayed={t.delayed} live={d.liveSession} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
-    <Sec title={t.indices} action={h.all} onAction={() => go('market', 'indices')} />
-    <div className="idxg">{idx.slice(0, 8).map(i => <IdxCard key={i.symbol} i={i} lang={lang} />)}</div>
     <NewsList lang={lang} limit={6} more={() => go('opp', 'news')} />
     <div className="qa">{qa.map(([, l, f]) => <button key={l} onClick={f}><span>{l}</span></button>)}</div>
     <Sec title={h.pulse} action={t.sectors} onAction={() => go('market', 'sectors')} />
