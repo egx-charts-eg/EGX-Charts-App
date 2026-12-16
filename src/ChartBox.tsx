@@ -159,8 +159,13 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live, 
       const lo = Math.min(o, live.p, live.l > 0 ? live.l : live.p)
       return [...bars, [tn, o, hi, lo, live.p, live.v]]
     }
-    const hi = Math.max(lb[2], live.p, live.h > 0 ? live.h : 0), lo = Math.min(lb[3], live.p, live.l > 0 ? live.l : Infinity)
-    return [...bars.slice(0, -1), [lb[0], live.o && live.o > 0 ? live.o : lb[1], hi, lo, live.p, Math.max(lb[5] || 0, live.v), ...lb.slice(6)]]
+    // The session in progress comes from the row the list and the header read, every field of it: the history file's own
+    // today bar carries the delayed feed's open and low, which disagreed with the row (IEEC 0.67 against 0.651 at 10:41)
+    // and made the candle contradict the header beside it. Main, 2026-12-16 10:45.
+    const o = live.o && live.o > 0 ? live.o : lb[1]
+    const hi = Math.max(live.h > 0 ? live.h : 0, live.p, o)
+    const lo = Math.min(live.l > 0 ? live.l : Infinity, live.p, o)
+    return [...bars.slice(0, -1), [lb[0], o, hi, lo, live.p, Math.max(lb[5] || 0, live.v), ...lb.slice(6)]]
   }, [bars, live?.p, live?.h, live?.l, live?.v, live?.o, live?.day])
   const data = useMemo(() => {
     if (noDaily) return intra && intra.length ? agg(intra, MINS[tf] || 15) : null
