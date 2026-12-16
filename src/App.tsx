@@ -305,8 +305,12 @@ type RIdx = { symbol: string; nameAr: string; value: number; change: number; cha
 const useIdx = (d: Data): RIdx[] => { const [x, setX] = useState<RIdx[] | null>(null); useEffect(() => { if (d.indices && d.indices.length) return; fetch('data/relay/overview.json').then(r => r.ok ? r.json() : null).then(o => setX(o?.data?.indices || null)).catch(() => {}) }, []); return d.indices && d.indices.length ? d.indices.map(i => ({ symbol: i.t, nameAr: i.name, value: i.p, change: 0, changePercent: i.ch })) : x && x.length ? x : d.indices.map(i => ({ symbol: i.t, nameAr: i.name, value: i.p, change: 0, changePercent: i.ch })) }
 const IDX_EN: Record<string, string> = { EGX30: 'EGX30', EGX70EWI: 'EGX70 EWI', EGX100EWI: 'EGX100 EWI', SHARIAH: 'EGX33 Shariah', EGX30CAPPED: 'EGX30 Capped', 'EGX35-LV': 'EGX35 Low Vol', TAMAYUZ: 'Tamayuz' }
 const IDX_AR: Record<string, string> = { EGX30: 'EGX30', EGX70EWI: 'EGX70 EWI', EGX100EWI: 'EGX100 EWI', SHARIAH: 'مؤشر الشريعة EGX33', EGX30CAPPED: 'EGX30 المحدد الأوزان', 'EGX35-LV': 'EGX35 منخفض التقلب', TAMAYUZ: 'تميز' }
-const idxName = (i: RIdx, lang: string) => (lang === 'ar' ? IDX_AR : IDX_EN)[i.symbol] || i.symbol
-const IdxCard = ({ i, lang }: { i: RIdx; lang: string }) => <div className="idxc"><div className="top"><b dir="ltr">{idxName(i, lang)}</b><Pill n={i.changePercent} /></div><div className="val" dir="ltr">{fmt(i.value)}</div></div>
+// The index name is Latin on every card, in both languages: he asked for the main indices in English, and an index
+// is quoted by its code, not by a translation of it. The Arabic name stays underneath as a subtitle so nothing is lost.
+// Main, 2026-12-16 10:40.
+const idxName = (i: RIdx) => IDX_EN[i.symbol] || i.symbol
+const idxSub = (i: RIdx, lang: string) => (lang === 'ar' ? IDX_AR[i.symbol] || '' : '')
+const IdxCard = ({ i, lang }: { i: RIdx; lang: string }) => <div className="idxc"><div className="top"><b dir="ltr">{idxName(i)}</b><Pill n={i.changePercent} /></div><div className="val" dir="ltr">{fmt(i.value)}</div>{idxSub(i, lang) ? <div className="mut" style={{ fontSize: 11, marginTop: 2 }}>{idxSub(i, lang)}</div> : null}</div>
 // The exchange's boards are committed to the repo by the reader, so the app can read that file itself and show a
 // same-session read without waiting for a new bundle. The page keeps the read time and the session on screen, and when
 // the file is missing or older than the session it already has, it keeps the last published lists with their own label.
