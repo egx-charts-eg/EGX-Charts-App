@@ -10,6 +10,8 @@ const M = new URL('../public/data/market.json', import.meta.url)
 const P = new URL('../public/data/prevclose.json', import.meta.url)
 const H = new URL('../public/data/h/', import.meta.url)
 const barJobs = []
+// The exchange's own prevClose per ticker, filled in the snapshot pass and read later by the close and basis pass.
+const exPc = new Map()
 const day = ms => new Date(ms + 2 * 3600e3).toISOString().slice(0, 10)
 const session = day(Date.now())
 const m = JSON.parse(fs.readFileSync(M, 'utf8'))
@@ -138,7 +140,6 @@ try {
   const byT = new Map()
   for (const x of exRows) { const tt = String(x.reuters || '').replace(/\.CA$/i, ''); if (tt) byT.set(tt, x) }
   const mappedT = new Set()
-  const exPc = new Map()
   const byIsin = new Map()
   for (const x of exRows) { const is = String(x.isin || '').trim().toUpperCase(); if (is) byIsin.set(is, x) }
   // Whether the exchange's snapshot is a post-close one, from its own writeTime and its own date: after 14:30 Cairo the
@@ -166,7 +167,7 @@ try {
     // merely echoes prevClose while the last price moved is an unfilled field, not a flat close; and a snapshot stamped
     // for another day changes nothing. Where the two disagree, both are kept with the field named. Main, 2026-12-16.
     const cp = Number(x.closePrice)
-    const cpInRange = cp > 0 && cp >= Math.min(ll > 0 ? ll : cp, cp) - 1e-9 && cp <= Math.max(hh > 0 ? hh : cp, cp) + 1e-9
+    const cpInRange = cp > 0 && (ll > 0 ? cp >= ll - 1e-9 : true) && (hh > 0 ? cp <= hh + 1e-9 : true)
     const cpEcho = pcv > 0 && Math.abs(cp - pcv) < 1e-9 && Math.abs(p - pcv) > 1e-9
     const cpUsable = cpInRange && !cpEcho && closedNow && wtDay === session
     if (cp > 0 && !cpInRange) r.closePriceRejected = 'outside the row range: closePrice ' + cp + ' against low ' + ll + ' high ' + hh
