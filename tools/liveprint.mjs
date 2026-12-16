@@ -219,16 +219,24 @@ fs.writeFileSync(M, JSON.stringify(m))
 // exist: the stock would have traded outside its own range. IEEC came out of a build with low 0.656 above open 0.651,
 // so the candle said it never traded at the price it opened. Such a bar is not written, the row stays as it is, and the
 // dropped name is recorded in the served file so the next reader sees it without a workflow log.
-const badBars = []
+const repairedBars = []
 for (const [t, o2, h2, l2, c2, v2] of barJobs) {
-  if (!(l2 <= o2 && l2 <= c2 && h2 >= o2 && h2 >= c2)) { badBars.push(t + ' o' + o2 + ' h' + h2 + ' l' + l2 + ' c' + c2); continue }
+  // The exchange's own range can be impossible against its own open and close: NEDA came back open 2.46 with high 2.38,
+  // MIPH open 767.53 with high 760.01. A missing candle is the complaint this whole pass started from, so the bar is
+  // drawn with a range widened to contain the open and the close, and the repair is named in the served file. Main,
+  // 2026-12-16 15:36: the repaired range with the row's price beats no candle at all.
+  let hh = h2, ll = l2
+  if (!(ll <= o2 && ll <= c2 && hh >= o2 && hh >= c2)) {
+    hh = Math.max(h2, o2, c2); ll = Math.min(l2, o2, c2)
+    repairedBars.push(t + ' o' + o2 + ' h' + h2 + '->' + hh + ' l' + l2 + '->' + ll + ' c' + c2)
+  }
   try {
     const f = new URL(t + '.json', H)
     const barsJ = JSON.parse(fs.readFileSync(f, 'utf8'))
     if (!Array.isArray(barsJ) || !barsJ.length) continue
     const last = barsJ[barsJ.length - 1]
     const lastDay = day(last[0] * 1000)
-    const bar = [lastDay === session ? last[0] : Math.floor(Date.UTC(+session.slice(0, 4), +session.slice(5, 7) - 1, +session.slice(8, 10)) / 1000) - 7200, o2, h2, l2, c2, v2]
+    const bar = [lastDay === session ? last[0] : Math.floor(Date.UTC(+session.slice(0, 4), +session.slice(5, 7) - 1, +session.slice(8, 10)) / 1000) - 7200, o2, hh, ll, c2, v2]
     if (lastDay === session) barsJ[barsJ.length - 1] = bar; else barsJ.push(bar)
     fs.writeFileSync(f, JSON.stringify(barsJ))
     bars++
@@ -237,7 +245,40 @@ for (const [t, o2, h2, l2, c2, v2] of barJobs) {
 console.log('history bars written for today:', bars, 'of', barJobs.length)
 // The counters ride on the served file so the next reader can tell from the artifact alone whether the bar pass ran,
 // instead of having to open a workflow log. Main, 2026-12-16 14:00.
+// One number in both places. The relay's index entry is the settled close for an index, and market.json's own index
+// array still carried the provider's dead Tamayuz series under the same symbol: the page rendered 5,799.64 while any
+// reader of the file got 44,762.40, and the next build's fallback could resurrect it. Main, 2026-12-16 15:35.
+try {
+  const rel = JSON.parse(fs.readFileSync(new URL('../public/data/relay/overview.json', import.meta.url), 'utf8'))
+  const idx = (rel && rel.data && rel.data.indices) || []
+  if (Array.isArray(m.indices) && idx.length) {
+    const byS = new Map(idx.map((i) => [i.symbol, i]))
+    let k = 0
+    for (const x of m.indices) {
+      const y = byS.get(x.t || x.symbol)
+      if (y && typeof y.value === 'number' && y.value > 0) { x.p = y.value; x.ch = y.changePercent; k++ }
+    }
+    m.indicesFromRelay = k
+  }
+} catch { /* the relay snapshot is optional: the page reads it directly as well */ }
+// The close map is built by boards.mjs, which runs before this step, so a row whose price only arrives here - the
+// exchange's own settled print - had no close and would seed no basis tomorrow. Five rows were in that state today
+// (EGSA, FCMI, CCAP_r2, GTWL_r1, DEIN_r1). This writes the settled close for every row this step priced from the
+// exchange snapshot, so the row, the close and tomorrow's basis are one number. Main, 2026-12-16 15:35.
+try {
+  const pc = JSON.parse(fs.readFileSync(P, 'utf8'))
+  pc.close = pc.close || {}
+  let n = 0
+  for (const r of m.rows || []) {
+    if (r.nt === 1 || !(typeof r.p === 'number' && r.p > 0)) continue
+    if (!String(r.src || '').startsWith('exchange snapshot')) continue
+    if (pc.close[r.t] !== r.p) { pc.close[r.t] = r.p; n++ }
+  }
+  pc.at = new Date().toISOString()
+  fs.writeFileSync(P, JSON.stringify(pc))
+  m.closeFromLiveprint = n
+} catch (e) { m.closeError = String(e).slice(0, 140) }
 m.barsWritten = bars
-m.barsRejected = badBars
+m.barsRepaired = repairedBars
 m.barJobs = barJobs.length
 fs.writeFileSync(M, JSON.stringify(m))
