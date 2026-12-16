@@ -11,7 +11,6 @@ const rd = (n, d) => { try { return JSON.parse(fs.readFileSync(new URL(n, D), 'u
 const P = rd('prevclose.json', null)
 const M = rd('market.json', { rows: [] })
 if (!P || !Array.isArray(M.rows) || !M.rows.length) { console.log('reconcile: no data to reconcile'); process.exit(0) }
-const write = process.argv.includes('--write')
 const TOL = 0.06 // percentage points; below this two sources agree
 const parseList = (a) => (Array.isArray(a) ? a : []).map((s) => { const p = String(s).split(' '); return { t: p[0], ch: Number(p[1]) } }).filter((x) => x.t && Number.isFinite(x.ch))
 const ours = { gainers: parseList(P.gainers), losers: parseList(P.losers) }
@@ -104,7 +103,13 @@ const run = async () => {
   console.log('reconcile: ' + rec.lines.losers)
   for (const h of held) console.log('reconcile: held ' + h.t + ' (' + h.side + '): ours ' + h.ours + ' against ' + h.source + ' ' + h.theirs)
   for (const n of rec.notes) console.log('reconcile: note ' + n)
-  if (!write) { console.log('reconcile: dry run, nothing written'); return }
+  // It writes its own file by default and touches nothing that publishes. The step that can hold a row out of a list
+  // goes into the pipeline only after this output has matched the real lists on a whole session, which is main's rule of
+  // 2026-12-16 17:14 after a reorder put a demoted name at the top of the losers. --publish is the explicit opt-in.
+  const publish = process.argv.includes('--publish')
+  fs.writeFileSync(new URL('reconciliation.json', D), JSON.stringify(rec, null, 1))
+  console.log('reconcile: wrote data/reconciliation.json')
+  if (!publish) return
   P.reconciliation = rec
   if (held.length) {
     P.heldReasons = P.heldReasons || {}
