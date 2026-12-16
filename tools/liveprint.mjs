@@ -245,6 +245,21 @@ for (const [t, o2, h2, l2, c2, v2] of barJobs) {
 console.log('history bars written for today:', bars, 'of', barJobs.length)
 // The counters ride on the served file so the next reader can tell from the artifact alone whether the bar pass ran,
 // instead of having to open a workflow log. Main, 2026-12-16 14:00.
+// The exchange can print an OHLC that contradicts itself: IEEC came back open 0.651 with low 0.656, so the row's own
+// range excluded its open. The bar pass repairs the candle; the row has to say the same thing or a card and its candle
+// disagree, which is the contradiction he finds. Only widen, never narrow, and only when the pair is impossible - a low
+// equal to the open is fine, a low above it is not - and every repair is named here with the field and both values, so
+// an audit can see the exchange printed that and we fixed it rather than invented it. Main, 2026-12-16 15:43. If the
+// exchange later publishes a corrected range, its numbers arrive here first and no repair is recorded at all.
+const rowRepairs = []
+for (const r of m.rows || []) {
+  const o = Number(r.o), h = Number(r.h), l = Number(r.l), c = Number(r.p)
+  if (![o, h, l, c].every((x) => Number.isFinite(x) && x > 0)) continue
+  const hi = Math.max(o, h, c), lo = Math.min(o, l, c)
+  if (h < hi) { rowRepairs.push(r.t + ' high ' + h + '->' + hi); r.h = hi }
+  if (l > lo) { rowRepairs.push(r.t + ' low ' + l + '->' + lo); r.l = lo }
+}
+m.rowRepairs = rowRepairs
 // One number in both places. The relay's index entry is the settled close for an index, and market.json's own index
 // array still carried the provider's dead Tamayuz series under the same symbol: the page rendered 5,799.64 while any
 // reader of the file got 44,762.40, and the next build's fallback could resurrect it. Main, 2026-12-16 15:35.
