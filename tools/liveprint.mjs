@@ -169,7 +169,13 @@ try {
     const cp = Number(x.closePrice)
     const cpInRange = cp > 0 && (ll > 0 ? cp >= ll - 1e-9 : true) && (hh > 0 ? cp <= hh + 1e-9 : true)
     const cpEcho = pcv > 0 && Math.abs(cp - pcv) < 1e-9 && Math.abs(p - pcv) > 1e-9
-    const cpUsable = cpInRange && !cpEcho && closedNow && wtDay === session
+    // Withdrawn 2026-12-16 16:10: the exchange's closePrice is not the close on this exchange. ADCI carried closePrice
+    // 216.97 against lastPrice 221.50 in both the 15:03 and the 15:34 snapshots - the field did not move between them -
+    // and the close the user's own screens show is 221.50, +3.46%. Ranking on it made a right number wrong, so lastPrice
+    // is the close again. The guards, the record fields and the rejection reasons stay in place unused, so the day the
+    // field's meaning is established this is a one-line change rather than a rebuild. Main, 2026-12-16 16:09.
+    const USE_CLOSE_PRICE = false
+    const cpUsable = USE_CLOSE_PRICE && cpInRange && !cpEcho && closedNow && wtDay === session
     if (cp > 0 && !cpInRange) r.closePriceRejected = 'outside the row range: closePrice ' + cp + ' against low ' + ll + ' high ' + hh
     else if (cpEcho) r.closePriceRejected = 'echoes prevClose ' + pcv + ' while lastPrice is ' + p
     r.p = cpUsable ? cp : p
