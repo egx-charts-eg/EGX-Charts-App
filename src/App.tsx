@@ -387,7 +387,12 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt, live }: { lang: string; ro
   // describe, so it is replaced rather than amended: the note names the old read and says the current session is not
   // verified. Outside market hours the closed sentence already tells the truth about older closes.
   const staleNote = lang === 'ar' ? 'بيانات آخر جلسة متداولة، والجلسة الحالية لم تتأكد بعد. مش أسعار لحظية.' : 'Last session data: the current session is not verified yet. These are not live prices.'
-  const tail = staleNow ? staleNote : (openNow ? delayed : closedNote)
+  // One number for the age of the prices, computed from the same read the line names. The fixed fifteen-minute sentence
+  // beside a stamp of 10:48 was two answers to one question, and the search view's footer already computed the real age.
+  // Main, 2026-12-16 10:50.
+  const ageMin = d0 ? Math.max(0, Math.round((Date.now() - d0.getTime()) / 60000)) : null
+  const delayText = ageMin == null ? delayed : delayed.replace(/\d+/, String(Math.max(1, ageMin)))
+  const tail = staleNow ? staleNote : (openNow ? delayText : closedNote)
   return <p className="note px">{staleNow ? (lang === 'ar' ? 'من آخر قراءة مؤكدة' : 'From the last verified read') : (lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed')}{showSession ? (dayLabel ? (lang === 'ar' ? ` · بيانات حتى ${dayLabel}` : ` · data as of ${dayLabel}`) : '') : (tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : '')}{!staleNow && openNow && !live && olderN > 0 ? (lang === 'ar' ? ` · ${olderN} سهم على جلسة أقدم` : ` · ${olderN} names on an earlier session`) : ''}{bt ? (lang === 'ar' ? ` · وقوائم البورصة حتى ${bt}` : ` · exchange board read at ${bt}`) : ''} · {tail}</p>
 }
 // One session, one board price. The stock page used to take its price from the published market snapshot and its read
