@@ -148,7 +148,17 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live, 
     if (!bars || !bars.length || !live || !(live.p > 0) || !(live.v > 0)) return bars
     const lb = bars[bars.length - 1], day = new Date(lb[0] * 1000).toISOString().slice(0, 10)
     const sess = live.day || new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' })
-    if (day !== sess) return bars
+    if (day !== sess) {
+      // The history file stops at the last session the build settled; the session in progress is the row's own print.
+      // Returning the file unchanged left the newest candle on yesterday's close while the header showed today's price,
+      // which is the "today's candle is missing" complaint. Append the live session as its own bar. Main, 2026-12-16 10:34.
+      if (!(day < sess)) return bars
+      const tn = Math.floor(Date.parse(sess + 'T00:00:00Z') / 1000)
+      const o = live.o && live.o > 0 ? live.o : live.p
+      const hi = Math.max(o, live.p, live.h > 0 ? live.h : 0)
+      const lo = Math.min(o, live.p, live.l > 0 ? live.l : live.p)
+      return [...bars, [tn, o, hi, lo, live.p, live.v]]
+    }
     const hi = Math.max(lb[2], live.p, live.h > 0 ? live.h : 0), lo = Math.min(lb[3], live.p, live.l > 0 ? live.l : Infinity)
     return [...bars.slice(0, -1), [lb[0], live.o && live.o > 0 ? live.o : lb[1], hi, lo, live.p, Math.max(lb[5] || 0, live.v), ...lb.slice(6)]]
   }, [bars, live?.p, live?.h, live?.l, live?.v, live?.o, live?.day])
