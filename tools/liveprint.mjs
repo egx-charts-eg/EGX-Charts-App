@@ -87,6 +87,18 @@ try {
 // The exchange prints subscription-rights certificates the chart feed does not carry, so they never reach this file. A
 // certificate is a real instrument with a real print, so it is added from the exchange's own snapshot, marked cert, with
 // the snapshot time on the row and its percent from the exchange's own prevClose. Main, 2026-12-15 12:34.
+// A certificate that the exchange's snapshot stops returning is still a listed security: an empty answer is not an
+// empty market. The carry reads the previous build's rows from git, so it works the same whether the snapshot failed or
+// came back without certificates. Main, 2026-12-16 12:50.
+const carryCerts = () => {
+  const prev = JSON.parse(execSync('git show HEAD:public/data/market.json', { maxBuffer: 64 * 1024 * 1024, encoding: 'utf8' }))
+  const certs = (prev.rows || []).filter(r => r && r.cls === 'cert' && r.t && r.p > 0)
+  const have = new Set((m.rows || []).map(r => r.t))
+  let carried = 0
+  for (const c of certs) if (!have.has(c.t)) { m.rows.push({ ...c, src: 'exchange snapshot, carried' }); have.add(c.t); carried++ }
+  if (carried) console.log('certificate rows carried from the last build:', carried)
+  return carried
+}
 try {
   const ex = await (await fetch('https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=1000&SortBy=value&SortDescending=true', { headers: { Accept: 'application/json', 'x-egx-bff-request': '1' }, signal: AbortSignal.timeout(15000) })).json()
   const exRows = (ex.data && ex.data.data) || []
@@ -108,6 +120,7 @@ try {
     have.add(tick); haveIsin.add(x.isin); added++
   }
   if (added) { console.log('exchange snapshot certificate rows added:', added); fs.writeFileSync(P, JSON.stringify(pc)) }
+  else { try { const c = carryCerts(); if (!c) console.log('certificate snapshot carried no certificates and the previous build had none to carry') } catch (e2) { console.log('certificate carry skipped:', String(e2.message || e2)) } }
   // The exchange's own record is the only source of a session's open, high, low, last and previous close. Our chart
   // series stamps the live price onto the previous session's bar when it has not finalised it, so it cannot supply a
   // candle's open, a divisor, or anything a percent depends on: DGTZ's 15 Dec bar reads 1.70 while the exchange's
@@ -157,14 +170,7 @@ try {
   // A failed fetch must not silently drop the certificates the last build published. The fallback is the committed
   // file itself, and each row keeps its own snapshot time and the basis it was published with, so nothing old is
   // presented as a live quote. Main, 2026-12-15 13:30.
-  try {
-    const prev = JSON.parse(execSync('git show HEAD:public/data/market.json', { maxBuffer: 64 * 1024 * 1024, encoding: 'utf8' }))
-    const certs = (prev.rows || []).filter(r => r && r.cls === 'cert' && r.t && r.p > 0)
-    const have = new Set((m.rows || []).map(r => r.t))
-    let carried = 0
-    for (const c of certs) if (!have.has(c.t)) { m.rows.push({ ...c, src: 'exchange snapshot, carried' }); have.add(c.t); carried++ }
-    if (carried) console.log('certificate rows carried from the last build:', carried)
-  } catch (e2) { console.log('certificate carry skipped:', String(e2.message || e2)) }
+  try { carryCerts() } catch (e2) { console.log('certificate carry skipped:', String(e2.message || e2)) }
 }
 // One price per name per build, enforced before this file can be published. Every row that carries a percent must
 // reproduce it from its own price and its own last close; a row that cannot is a row whose price and whose divisor came
