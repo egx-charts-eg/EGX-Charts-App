@@ -317,13 +317,12 @@ const idxSub = (i: RIdx, lang: string) => (lang === 'ar' ? IDX_AR[i.symbol] || '
 const IdxCard = ({ i, lang }: { i: RIdx; lang: string }) => {
   const day = i.dataTimestamp ? cairoDay(i.dataTimestamp) : ''
   const today = cairoDay(new Date().toISOString())
-  const isClose = i.dataStatus === 'END_OF_DAY'
   // A percent is worth printing when the snapshot belongs to today: a live print, or the close the exchange settles
   // after the session, which is what the relay now delivers. An older stamp means the series stopped, so the card
   // carries its date and no number. Hiding a good close is the same class of error as showing a bad number.
-  const fresh = i.dataStatus ? ((i.dataStatus === 'LIVE' || isClose) && day === today) : true
+  const fresh = i.dataStatus ? ((i.dataStatus === 'LIVE' || i.dataStatus === 'END_OF_DAY') && day === today) : true
   const dateTxt = day ? new Date(day + 'T12:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }) : ''
-  return <div className="idxc"><div className="top"><b dir="ltr">{idxName(i)}</b>{fresh ? <><Pill n={i.changePercent} />{isClose ? <span className="mut" style={{ fontSize: 10, marginInlineStart: 4 }}>{lang === 'ar' ? 'إغلاق' : 'close'}</span> : null}</> : <span className="mut" style={{ fontSize: 11 }}>{lang === 'ar' ? 'بدون تحديث' : 'not updated'}{dateTxt ? ' · ' + dateTxt : ''}</span>}</div><div className="val" dir="ltr">{fmt(i.value)}</div>{idxSub(i, lang) ? <div className="mut" style={{ fontSize: 11, marginTop: 2 }}>{idxSub(i, lang)}</div> : null}</div>
+  return <div className="idxc"><div className="top"><b dir="ltr">{idxName(i)}</b>{fresh ? <Pill n={i.changePercent} /> : <span className="mut" style={{ fontSize: 11 }}>{lang === 'ar' ? 'بدون تحديث' : 'not updated'}{dateTxt ? ' · ' + dateTxt : ''}</span>}</div><div className="val" dir="ltr">{fmt(i.value)}</div>{idxSub(i, lang) ? <div className="mut" style={{ fontSize: 11, marginTop: 2 }}>{idxSub(i, lang)}</div> : null}</div>
 }
 // The exchange's boards are committed to the repo by the reader, so the app can read that file itself and show a
 // same-session read without waiting for a new bundle. The page keeps the read time and the session on screen, and when
