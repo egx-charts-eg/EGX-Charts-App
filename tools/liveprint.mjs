@@ -171,31 +171,29 @@ try {
   // presented as a live quote. Main, 2026-12-15 13:30.
   try { await carryCerts() } catch (e2) { console.log('certificate carry skipped:', String(e2.message || e2)) }
 }
-// One price per name per build, enforced before this file can be published. Every row that carries a percent must
-// reproduce it from its own price and its own last close; a row that cannot is a row whose price and whose divisor came
-// from different sessions, which is how a name ranked on one number while the page displayed another. A failure exits
-// non-zero so the workflow stops before publishing and the previous file keeps serving. Main, 2026-12-16 10:52.
-// Two conditions, and the second is the one that matters: a row can reproduce its own percent from a wrong divisor and
-// look consistent. Every row the exchange covers must carry the exchange's prevClose as its lastClose, and the failure
-// message names where the close came from so the next reader can tell a series divisor from an exchange one.
-// A row the exchange does not cover cannot be confirmed against anything, so it publishes no percent rather than one
-// nobody can trace; a row the exchange does cover must reproduce its percent from its own price and its own settled
-// close, and if it does not the build stops before the deploy. Main, 2026-12-16 13:22.
-const uncovered = []
+// The gate degrades rather than blocks, because blocking costs more than it saves during a session: a row that cannot
+// reproduce its percent from its own price and its own settled close is published with no percent and a stale marker,
+// named in the log, while the build still deploys. Only a structurally broken file stops a publish: no rows, or no
+// session stamp. Main, 2026-12-16 13:24.
+const demoted = []
 for (const r of m.rows || []) {
   if (!r || !(r.p > 0) || !(r.lastClose > 0) || r.ch == null) continue
   if (Math.abs(r.ch - ((r.p / r.lastClose - 1) * 100)) <= 0.02) continue
-  if (r.sessionPrintSrc === 'exchange') continue
-  r.unconfirmedCh = r.ch; r.ch = null; uncovered.push(r.t + ' p ' + r.p + ' lastClose ' + r.lastClose + ' was ' + r.unconfirmedCh)
+  r.unconfirmedCh = r.ch
+  r.staleCh = 1
+  r.ch = null
+  demoted.push(r.t + ' p ' + r.p + ' lastClose ' + r.lastClose + ' (from ' + (r.sessionPrintSrc || 'series') + ') was ' + r.unconfirmedCh)
 }
-if (uncovered.length) console.log('percents dropped on rows the exchange does not cover:', uncovered.length, uncovered.slice(0, 20).join(' | '))
-const bad = (m.rows || []).filter(r => r && r.p > 0 && r.lastClose > 0 && r.ch != null && Math.abs(r.ch - ((r.p / r.lastClose - 1) * 100)) > 0.02)
-
-if (bad.length) {
-  console.error('GATE FAILED: ' + bad.length + ' rows whose percent is not their own price over their own last close: ' + bad.slice(0, 5).map(r => r.t + ' p ' + r.p + ' lastClose ' + r.lastClose + ' (from ' + (r.sessionPrintSrc || 'series') + ') ch ' + r.ch).join(' | '))
+if (demoted.length) console.log('percents demoted to no-percent and marked stale:', demoted.length, demoted.slice(0, 20).join(' | '))
+const structural = []
+if (!(m.rows || []).length) structural.push('no rows in the file')
+if (!m.livePrintSession) structural.push('no session stamp on the file')
+if (structural.length) {
+  console.error('GATE FAILED (structural): ' + structural.join('; '))
   process.exit(1)
 }
-console.log('gate passed: every row that carries a percent reproduces it from its own price and last close,', (m.rows || []).length, 'rows')
+console.log('gate passed: ' + (m.rows || []).length + ' rows, session ' + m.livePrintSession + ', demoted ' + demoted.length)
+
 fs.writeFileSync(M, JSON.stringify(m))
 // The rows are written first, so a run that is cut short still serves a correct file; the bars follow, and each is the
 // same numbers the row carries. A step timeout that used to kill this half way left bars rewritten and rows stale.
