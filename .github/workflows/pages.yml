@@ -77,6 +77,10 @@ jobs:
       - name: EGX official boards (P.C., close, percent and board per symbol, two lists)
         timeout-minutes: 3
         run: node tools/boards.mjs
+      - name: Movers lists (our own ranking of the whole market, on the post-board closes)
+        run: node tools/movers.mjs lists
+      - name: Movers gate (blocks the publish when the lists do not hold up)
+        run: node tools/movers.mjs gate
       - name: Settled basis for the next session (the file the pre-open run reads)
         run: node tools/settle-basis.mjs
       - name: Own performance (week, month, year) and sanity-filtered ratios
@@ -121,14 +125,6 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
         continue-on-error: true
-      - name: Movers lists (our own ranking of the whole market, from the final rows)
-        # Built here, after the live print, and only here. Before the reorder this ran at step 81 on rows that the live
-        # print had not yet priced, so every list carried numbers its row no longer had - HBCO -7.104 against a row at
-        # -3.279 - and a certificate whose basis arrives at the live print was left out. One build, from rows that are
-        # already final. Main, 2026-12-16 16:44.
-        run: node tools/movers.mjs lists
-      - name: Movers gate (blocks the publish when the lists do not hold up)
-        run: node tools/movers.mjs gate
       - name: Wait before deploy retry
         if: steps.deployment.outcome == 'failure'
         run: sleep 45
