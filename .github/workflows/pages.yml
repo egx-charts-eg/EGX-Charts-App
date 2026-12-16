@@ -81,6 +81,13 @@ jobs:
         run: node tools/movers.mjs lists
       - name: Movers gate (blocks the publish when the lists do not hold up)
         run: node tools/movers.mjs gate
+      - name: Reconcile the lists against the exchange board and two public sources
+        # Runs on the finished lists, before the deploy. The exchange's board decides; a name it contradicts is held out
+        # of the list with both values recorded where every other hold lives, and one line per list goes into the served
+        # file so a session where everything matched is visible as a match. Fail-soft: a source that cannot be read is a
+        # note, never a reason to block the publish. Main, 2026-12-16 15:57 and 16:52.
+        continue-on-error: true
+        run: node tools/reconcile.mjs --write
       - name: Settled basis for the next session (the file the pre-open run reads)
         run: node tools/settle-basis.mjs
       - name: Own performance (week, month, year) and sanity-filtered ratios
