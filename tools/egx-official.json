@@ -1,6 +1,6 @@
 {
- "session": "2026-12-15",
- "fetchedAt": "2026-12-15T12:58:31Z",
+ "session": "2026-12-16",
+ "fetchedAt": "2026-12-16T08:25:19Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -12,81 +12,77 @@
   "main": 10,
   "gainers": 5,
   "losers": 5,
-  "sme": 13,
-  "untracked": 1
+  "sme": 12,
+  "untracked": 5
  },
  "main": {
   "gainers": [
    {
     "untracked": true,
-    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.782,
-    "chg": 11.71
+    "name": "Industrial & Engineering Projects",
+    "close": 0.704,
+    "chg": 8.14
    },
    {
-    "t": "TWSA",
-    "name": "TAWASOA For Factoring",
-    "pc": 6.19,
-    "close": 6.85,
-    "chg": 10.66
+    "t": "NINH",
+    "name": "Nozha International Hospital",
+    "pc": 13.46,
+    "close": 13.92,
+    "chg": 3.42
    },
    {
     "t": "CRST",
     "name": "Creast Mark For Contracting And Real Estate Development",
-    "pc": 0.915,
-    "close": 1.012,
-    "chg": 10.6
+    "pc": 1.012,
+    "close": 1.046,
+    "chg": 3.36
    },
    {
-    "t": "BIOC",
-    "name": "Glaxo Smith Kline",
-    "pc": 304.8,
-    "close": 330.48,
-    "chg": 8.43
+    "t": "CAED",
+    "name": "Cairo Educational Services",
+    "pc": 93.01,
+    "close": 95.98,
+    "chg": 3.19
    },
    {
-    "t": "RUBX",
-    "name": "Rubex International for Plastic and Acrylic Manufacturing",
-    "pc": 12.14,
-    "close": 13.03,
-    "chg": 7.33
+    "untracked": true,
+    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+    "close": 22.5,
+    "chg": 2.74
    }
   ],
   "losers": [
    {
-    "t": "CPCI",
-    "name": "Cairo Pharmaceuticals",
-    "pc": 473.56,
-    "close": 434.13,
-    "chg": -8.33
+    "untracked": true,
+    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+    "close": 0.626,
+    "chg": -19.95
    },
    {
-    "t": "ACAMD",
-    "name": "Arab Co. for Asset Management And Development",
-    "pc": 1.79,
-    "close": 1.7,
-    "chg": -5.03
+    "untracked": true,
+    "name": "Alexandria New Medical Center",
+    "close": 32.6,
+    "chg": -1.78
    },
    {
-    "t": "CFGH",
-    "name": "Concrete Fashion Group For Commercial& Industrial Investment",
-    "pc": 0.107,
-    "close": 0.102,
-    "chg": -4.67
-   },
-   {
-    "t": "LCSW",
-    "name": "Lecico Egypt",
-    "pc": 32.77,
-    "close": 31.3,
-    "chg": -4.49
+    "untracked": true,
+    "name": "Atlas For Investment and Food Industries",
+    "close": 2.79,
+    "chg": -1.76
    },
    {
     "t": "ASCM",
     "name": "ASEC Company For Mining - ASCOM",
-    "pc": 49.97,
-    "close": 47.8,
-    "chg": -4.34
+    "pc": 47.8,
+    "close": 47.09,
+    "chg": -1.49
+   },
+   {
+    "t": "TAQA",
+    "name": "Taqa Arabia",
+    "pc": 13.2,
+    "close": 13.01,
+    "chg": -1.44
    }
   ]
  },
@@ -99,18 +95,11 @@
    "chg": 0
   },
   {
-   "t": "IBCT",
-   "name": "International Business Corporation For Trading and Agencies",
-   "pc": 10.14,
-   "close": 10.18,
-   "chg": 0.39
-  },
-  {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
-   "pc": 0.2,
+   "pc": 0.198,
    "close": 0.198,
-   "chg": -1
+   "chg": 0
   },
   {
    "t": "UTOP",
@@ -122,16 +111,16 @@
   {
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
-   "pc": 2.53,
+   "pc": 2.65,
    "close": 2.65,
-   "chg": 4.74
+   "chg": 0
   },
   {
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
-   "pc": 8.81,
+   "pc": 8.67,
    "close": 8.67,
-   "chg": -1.59
+   "chg": 0
   },
   {
    "t": "FIRE",
@@ -143,23 +132,23 @@
   {
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.323,
+   "pc": 0.322,
    "close": 0.322,
-   "chg": -0.31
+   "chg": 0
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
-   "pc": 3.5,
+   "pc": 3.38,
    "close": 3.38,
-   "chg": -3.43
+   "chg": 0
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
-   "pc": 10.28,
+   "pc": 10.47,
    "close": 10.47,
-   "chg": 1.85
+   "chg": 0
   },
   {
    "t": "UPMS",
@@ -171,26 +160,58 @@
   {
    "t": "FTNS",
    "name": "Fitness Prime",
-   "pc": 0.839,
+   "pc": 0.834,
    "close": 0.834,
-   "chg": -0.6
+   "chg": 0
   },
   {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
-   "pc": 9.1,
+   "pc": 9.15,
    "close": 9.15,
-   "chg": 0.55
+   "chg": 0
   }
  ],
  "pending": [
   {
+   "name": "Industrial & Engineering Projects",
+   "board": "main",
+   "pc": 0.651,
+   "close": 0.704,
+   "chg": 8.14,
+   "reason": "no ticker: its P.C. 0.651 matches no ticker in our previous-close map"
+  },
+  {
+   "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+   "board": "main",
+   "pc": 21.9,
+   "close": 22.5,
+   "chg": 2.74,
+   "reason": "a rights or subscription line, not the share itself"
+  },
+  {
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
-   "pc": 0.7,
-   "close": 0.782,
-   "chg": 11.71,
+   "pc": 0.782,
+   "close": 0.626,
+   "chg": -19.95,
    "reason": "a rights or subscription line, not the share itself"
+  },
+  {
+   "name": "Alexandria New Medical Center",
+   "board": "main",
+   "pc": 33.19,
+   "close": 32.6,
+   "chg": -1.78,
+   "reason": "no ticker: its P.C. 33.190 matches no ticker in our previous-close map"
+  },
+  {
+   "name": "Atlas For Investment and Food Industries",
+   "board": "main",
+   "pc": 2.84,
+   "close": 2.79,
+   "chg": -1.76,
+   "reason": "no ticker: its P.C. 2.840 matches no ticker in our previous-close map"
   }
  ]
 }
