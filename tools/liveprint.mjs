@@ -56,7 +56,11 @@ try {
     r.sessionPrintSrc = 'worker'
     r.dbgPrint = 'worker'
     const b = prevClose[r.t]
-    if (b > 0) { r.ch = +(((r.p / b) - 1) * 100).toFixed(3); pct++ } else { r.ch = null; r.feedCh = x.ch }
+    // The divisor the percent actually used is published on the row. Without this the row kept the series bar's close,
+    // which during a session is a live print, so the row showed one price and carried another as its last close: SWDY
+    // published 113 against lastClose 115.01 while its percent was already computed from the settled 107.30. Main,
+    // 2026-12-16 10:52: one price per name per build.
+    if (b > 0) { r.ch = +(((r.p / b) - 1) * 100).toFixed(3); r.lastClose = b; pct++ } else { r.ch = null; r.feedCh = x.ch }
     priced++
     done.push(r.t)
   }
@@ -99,7 +103,7 @@ try {
     if (!(p > 0)) continue
     const wt = String(x.writeTime || '')
     const snap = /^\d{12}$/.test(wt) ? wt.slice(0, 4) + '-' + wt.slice(4, 6) + '-' + wt.slice(6, 8) + 'T' + wt.slice(8, 10) + ':' + wt.slice(10, 12) : new Date().toISOString()
-    m.rows.push({ t: tick, en: nm, ar: nm, p, v: Number(x.volume) || 0, ch: prev > 0 ? +(((p / prev) - 1) * 100).toFixed(3) : null, nt: 0, mv: 0, cls: 'cert', isin: x.isin, src: 'exchange snapshot', snapshotAt: snap })
+    m.rows.push({ t: tick, en: nm, ar: nm, p, v: Number(x.volume) || 0, ch: prev > 0 ? +(((p / prev) - 1) * 100).toFixed(3) : null, lastClose: prev > 0 ? prev : undefined, nt: 0, mv: 0, cls: 'cert', isin: x.isin, src: 'exchange snapshot', snapshotAt: snap })
     if (prev > 0) { pc.basis = pc.basis || {}; pc.basisSource = pc.basisSource || {}; pc.basis[tick] = prev; pc.basisSource[tick] = { kind: 'exchange-print', source: 'beta.egx.com.eg market-watch prevClose, snapshot ' + snap, session: pc.session || session, readAt: new Date().toISOString() } }
     have.add(tick); haveIsin.add(x.isin); added++
   }
@@ -118,4 +122,14 @@ try {
     if (carried) console.log('certificate rows carried from the last build:', carried)
   } catch (e2) { console.log('certificate carry skipped:', String(e2.message || e2)) }
 }
+// One price per name per build, enforced before this file can be published. Every row that carries a percent must
+// reproduce it from its own price and its own last close; a row that cannot is a row whose price and whose divisor came
+// from different sessions, which is how a name ranked on one number while the page displayed another. A failure exits
+// non-zero so the workflow stops before publishing and the previous file keeps serving. Main, 2026-12-16 10:52.
+const bad = (m.rows || []).filter(r => r && r.p > 0 && r.lastClose > 0 && r.ch != null && Math.abs(r.ch - ((r.p / r.lastClose - 1) * 100)) > 0.02)
+if (bad.length) {
+  console.error('GATE FAILED: ' + bad.length + ' rows whose percent is not their own price over their own last close: ' + bad.slice(0, 5).map(r => r.t + ' p ' + r.p + ' lastClose ' + r.lastClose + ' ch ' + r.ch).join(' | '))
+  process.exit(1)
+}
+console.log('gate passed: every row that carries a percent reproduces it from its own price and last close,', (m.rows || []).length, 'rows')
 fs.writeFileSync(M, JSON.stringify(m))
