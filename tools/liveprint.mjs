@@ -9,6 +9,7 @@ const API = process.env.VITE_API_BASE || 'https://egx-market-api.g9mqqm.workers.
 const M = new URL('../public/data/market.json', import.meta.url)
 const P = new URL('../public/data/prevclose.json', import.meta.url)
 const H = new URL('../public/data/h/', import.meta.url)
+const barJobs = []
 const day = ms => new Date(ms + 2 * 3600e3).toISOString().slice(0, 10)
 const session = day(Date.now())
 const m = JSON.parse(fs.readFileSync(M, 'utf8'))
@@ -136,13 +137,14 @@ try {
   // same numbers so the chart draws exactly what the row says. Main, 2026-12-16 12:38.
   const byT = new Map()
   for (const x of exRows) { const tt = String(x.reuters || '').replace(/\.CA$/i, ''); if (tt) byT.set(tt, x) }
+  const byIsin = new Map()
+  for (const x of exRows) { const is = String(x.isin || '').trim().toUpperCase(); if (is) byIsin.set(is, x) }
   const stamp = wt => /^\d{12}$/.test(String(wt || '')) ? String(wt).slice(0, 4) + '-' + String(wt).slice(4, 6) + '-' + String(wt).slice(6, 8) + 'T' + String(wt).slice(8, 10) + ':' + String(wt).slice(10, 12) : new Date().toISOString()
   let mapped = 0, rediv = 0
-  const barJobs = []
   const redivList = []
   const H = new URL('../public/data/h/', import.meta.url)
   for (const r of m.rows || []) {
-    const x = byT.get(r.t) || (r.alias ? byT.get(r.alias) : null)
+    const x = byT.get(r.t) || (r.alias ? byT.get(r.alias) : null) || byIsin.get(String(r.isin || r.t || '').toUpperCase()) || null
     if (!x) continue
     const o = Number(x.openPrice), hh = Number(x.high), ll = Number(x.low), p = Number(x.lastPrice), pcv = Number(x.prevClose)
     if (!(p > 0)) continue
@@ -161,7 +163,7 @@ try {
     mapped++
     barJobs.push([r.t, o > 0 ? o : p, hh > 0 ? hh : p, ll > 0 ? ll : p, p, Number(x.volume) || 0])
   }
-  console.log('rows taken from the exchange session record:', mapped, '| history bars written for today:', bars, '| divisors corrected from the series to the exchange:', rediv, redivList.slice(0, 20).join(' | '))
+  console.log('rows taken from the exchange session record:', mapped, '| divisors corrected from the series to the exchange:', rediv, redivList.slice(0, 20).join(' | '))
 } catch (e) {
   console.log('exchange snapshot certificate rows skipped:', String(e.message || e))
   // A failed fetch must not silently drop the certificates the last build published. The fallback is the committed
@@ -176,6 +178,17 @@ try {
 // Two conditions, and the second is the one that matters: a row can reproduce its own percent from a wrong divisor and
 // look consistent. Every row the exchange covers must carry the exchange's prevClose as its lastClose, and the failure
 // message names where the close came from so the next reader can tell a series divisor from an exchange one.
+// A row the exchange does not cover cannot be confirmed against anything, so it publishes no percent rather than one
+// nobody can trace; a row the exchange does cover must reproduce its percent from its own price and its own settled
+// close, and if it does not the build stops before the deploy. Main, 2026-12-16 13:22.
+const uncovered = []
+for (const r of m.rows || []) {
+  if (!r || !(r.p > 0) || !(r.lastClose > 0) || r.ch == null) continue
+  if (Math.abs(r.ch - ((r.p / r.lastClose - 1) * 100)) <= 0.02) continue
+  if (r.sessionPrintSrc === 'exchange') continue
+  r.unconfirmedCh = r.ch; r.ch = null; uncovered.push(r.t + ' p ' + r.p + ' lastClose ' + r.lastClose + ' was ' + r.unconfirmedCh)
+}
+if (uncovered.length) console.log('percents dropped on rows the exchange does not cover:', uncovered.length, uncovered.slice(0, 20).join(' | '))
 const bad = (m.rows || []).filter(r => r && r.p > 0 && r.lastClose > 0 && r.ch != null && Math.abs(r.ch - ((r.p / r.lastClose - 1) * 100)) > 0.02)
 
 if (bad.length) {
