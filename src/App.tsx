@@ -78,14 +78,20 @@ export default function App() {
     let cyc = new Map<string, Promise<any>>()
     const J = (u: string, bust = '?'): Promise<any> => { let p = cyc.get(u); if (!p) { p = fetch(u + bust + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json() }); cyc.set(u, p); p.catch(() => {}) } return p }
     const get = (u: string) => J(u).then((d: Data) => { if (!d || !Array.isArray(d.rows) || d.rows.length < 50) throw 0; return d })
-    const load = async () => { cyc = new Map(); void names(); const base = import.meta.env.VITE_API_BASE; if (base) J(base + '/api/market'); J('data/market.json'); J('data/prevclose.json'); J('data/relay/overview.json'); J('data/sectors.json'); J('data/universe-live.json'); if (Date.now() - lastOfficial > officialMs) J(OFFICIAL, '?v=' + Date.now()); let fb = false; let freshSess = false; try { const nm0 = { ...(await names()) }; try { const ov = await J('data/relay/overview.json'); for (const [k, v] of Object.entries(ov.data.names || {}) as [string, { ar?: string; en?: string; secAr?: string }][]) { const o = nm0[k] || {}; nm0[k] = { ...o, ar: /[\u0600-\u06FF]/.test(o.ar || '') ? o.ar : (/[\u0600-\u06FF]/.test(v.ar || '') ? v.ar : o.ar || v.ar), en: o.en && !/[\u0600-\u06FF]/.test(o.en) ? o.en : v.en || o.en, secAr: o.secAr || v.secAr } } } catch { /* optional */ } let d: Data = await get('data/market.json') // the rows and every classification on the page come from the published snapshot
+    // The worker is the live overlay: it is only worth a call when there is something live to show. While the session is
+    // closed the page keeps its published snapshot and calls the worker at most once every five minutes, which still picks
+    // up a new build without a reload. Before this, every out-of-hours poll wrote the worker's market cache for nothing -
+    // the free KV tier allows 1,000 writes a day and tonight's 500 came from that - while in session nothing changes.
+    // Main, 2026-12-16 23:22.
+    let lastWorker = 0
+    const load = async () => { cyc = new Map(); const wantWorker = marketOpen() || Date.now() - lastWorker > 3e5; if (wantWorker) lastWorker = Date.now(); void names(); const base = import.meta.env.VITE_API_BASE; if (base && wantWorker) J(base + '/api/market'); J('data/market.json'); J('data/prevclose.json'); J('data/relay/overview.json'); J('data/sectors.json'); J('data/universe-live.json'); if (Date.now() - lastOfficial > officialMs) J(OFFICIAL, '?v=' + Date.now()); let fb = false; let freshSess = false; try { const nm0 = { ...(await names()) }; try { const ov = await J('data/relay/overview.json'); for (const [k, v] of Object.entries(ov.data.names || {}) as [string, { ar?: string; en?: string; secAr?: string }][]) { const o = nm0[k] || {}; nm0[k] = { ...o, ar: /[\u0600-\u06FF]/.test(o.ar || '') ? o.ar : (/[\u0600-\u06FF]/.test(v.ar || '') ? v.ar : o.ar || v.ar), en: o.en && !/[\u0600-\u06FF]/.test(o.en) ? o.en : v.en || o.en, secAr: o.secAr || v.secAr } } } catch { /* optional */ } let d: Data = await get('data/market.json') // the rows and every classification on the page come from the published snapshot
       if (!d.indices?.length) { try { const s = await get('data/market.json'); d = { ...d, indices: s.indices } } catch { /* keep empty */ } }
             // The live worker prices the published rows: its price, volume and print time go on the row on every render, and
       // everything else stays exactly as the snapshot published it, so the classes, both certificates and the FCMI label
       // survive. Until 2026-12-15 the app did the opposite and kept the static price whenever the worker was ahead, which
       // is why BIOC read 322 at 14:20 while the exchange had 328. Main, 2026-12-15 14:49.
       try {
-        const wj: { rows?: Row[] } = await J('https://egx-market-api.g9mqqm.workers.dev/api/market')
+        const wj: { rows?: Row[] } = wantWorker ? await J('https://egx-market-api.g9mqqm.workers.dev/api/market') : { rows: [] }
         const wr: Row[] = Array.isArray(wj?.rows) ? wj.rows : []
         const w = new Map(wr.filter(r => r && r.t && Number(r.p) > 0).map(r => [r.t, r]))
         // The worker's asOf is not taken while the session is closed: before the open it stamps today on every row, and a
