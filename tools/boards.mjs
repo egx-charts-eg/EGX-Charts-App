@@ -439,6 +439,9 @@ for (const o of flat) if (o.t) boardOf[o.t] = o.board;
 // A name that already carries a board P.C. this session keeps the board's number: the board is the exchange's own list,
 // and two exchange numbers for one close would be worse than one.
 const closesFile = (() => { try { return JSON.parse(fs.readFileSync(new URL('./egx-closes.json', import.meta.url), 'utf8')); } catch { return null; } })();
+// The committed copy: liveprint writes today's settled closes under public/data, which every run commits, so a build
+// that cannot reach the exchange still seeds the closes instead of dropping them. Main, 2026-12-16 16:35.
+const todayCloses = (() => { try { return JSON.parse(fs.readFileSync(new URL('../public/data/closes.json', import.meta.url), 'utf8')); } catch { return null; } })();
 const closesSourced = [];
 const closesSkipped = [];
 // The read is only a previous close for the session it was taken during. A file read on 2026-12-09 holds the 2026-12-08
@@ -702,7 +705,7 @@ if (zeroUnconfirmed.length) console.log('boards: price only, no percent, a zero 
 // tools/egx-closes.json has one, otherwise the newest bar our series holds for it.
 let closeFromPrint = 0, closeFromRead = 0, closeFromBar = 0;
 for (const r of market.rows) {
- const cf = closesFile && closesFile.closes ? closesFile.closes[r.t] : null;
+ const cf = (closesFile && closesFile.closes ? closesFile.closes[r.t] : null) || (todayCloses && todayCloses.session === session && todayCloses.closes ? todayCloses.closes[r.t] : null);
  if (r.nt !== 1 && typeof r.p === 'number' && r.p > 0) { prev.close[r.t] = r.p; closeFromPrint++; continue; }
  if (r.nt !== 1) continue;
  if (cf && cf.close > 0) { prev.close[r.t] = cf.close; closeFromRead++; continue; }
