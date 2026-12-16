@@ -142,7 +142,6 @@ try {
   const stamp = wt => /^\d{12}$/.test(String(wt || '')) ? String(wt).slice(0, 4) + '-' + String(wt).slice(4, 6) + '-' + String(wt).slice(6, 8) + 'T' + String(wt).slice(8, 10) + ':' + String(wt).slice(10, 12) : new Date().toISOString()
   let mapped = 0, rediv = 0
   const redivList = []
-  const H = new URL('../public/data/h/', import.meta.url)
   for (const r of m.rows || []) {
     const x = byT.get(r.t) || (r.alias ? byT.get(r.alias) : null) || byIsin.get(String(r.isin || r.t || '').toUpperCase()) || null
     if (!x) continue
@@ -212,3 +211,8 @@ for (const [t, o2, h2, l2, c2, v2] of barJobs) {
   } catch { /* a name with no history file keeps its row and no bar */ }
 }
 console.log('history bars written for today:', bars, 'of', barJobs.length)
+// The counters ride on the served file so the next reader can tell from the artifact alone whether the bar pass ran,
+// instead of having to open a workflow log. Main, 2026-12-16 14:00.
+m.barsWritten = bars
+m.barJobs = barJobs.length
+fs.writeFileSync(M, JSON.stringify(m))
