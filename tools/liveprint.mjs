@@ -137,6 +137,7 @@ try {
   // same numbers so the chart draws exactly what the row says. Main, 2026-12-16 12:38.
   const byT = new Map()
   for (const x of exRows) { const tt = String(x.reuters || '').replace(/\.CA$/i, ''); if (tt) byT.set(tt, x) }
+  const mappedT = new Set()
   const byIsin = new Map()
   for (const x of exRows) { const is = String(x.isin || '').trim().toUpperCase(); if (is) byIsin.set(is, x) }
   const stamp = wt => /^\d{12}$/.test(String(wt || '')) ? String(wt).slice(0, 4) + '-' + String(wt).slice(4, 6) + '-' + String(wt).slice(6, 8) + 'T' + String(wt).slice(8, 10) + ':' + String(wt).slice(10, 12) : new Date().toISOString()
@@ -160,7 +161,21 @@ try {
     if (Number(x.volume) > 0) r.v = Number(x.volume)
     if (Number(x.value) > 0) r.val = Number(x.value)
     mapped++
+    mappedT.add(r.t)
     barJobs.push([r.t, o > 0 ? o : p, hh > 0 ? hh : p, ll > 0 ? ll : p, p, Number(x.volume) || 0])
+  }
+  // A main-market share the exchange does not carry has no confirmed divisor, so it publishes no percent: NBKE ranked
+  // first among the losers at -36.32% on a worker price of 21.02 against a last close of 33.01, a crash nothing supports.
+  // Guarded on the exchange having actually answered, so a pre-open empty snapshot does not blank the whole file.
+  if (mapped > 50) {
+    let unconfirmed = 0
+    for (const r of m.rows || []) {
+      if (!r || r.cls === 'cert' || r.cls === 'nilex') continue
+      if (mappedT.has(r.t)) continue
+      if (r.ch == null) continue
+      r.unconfirmedCh = r.ch; r.ch = null; r.staleCh = 1; unconfirmed++
+    }
+    if (unconfirmed) console.log('percents removed on main-market rows the exchange does not carry:', unconfirmed)
   }
   console.log('rows taken from the exchange session record:', mapped, '| divisors corrected from the series to the exchange:', rediv, redivList.slice(0, 20).join(' | '))
 } catch (e) {
