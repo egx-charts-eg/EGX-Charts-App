@@ -1,6 +1,6 @@
 {
  "session": "2026-12-16",
- "fetchedAt": "2026-12-16T08:25:19Z",
+ "fetchedAt": "2026-12-16T08:29:08Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,13 +13,14 @@
   "gainers": 5,
   "losers": 5,
   "sme": 12,
-  "untracked": 5
+  "untracked": 2
  },
  "main": {
   "gainers": [
    {
-    "untracked": true,
+    "t": "IEEC",
     "name": "Industrial & Engineering Projects",
+    "pc": 0.651,
     "close": 0.704,
     "chg": 8.14
    },
@@ -59,14 +60,16 @@
     "chg": -19.95
    },
    {
-    "untracked": true,
+    "t": "AMES",
     "name": "Alexandria New Medical Center",
+    "pc": 33.19,
     "close": 32.6,
     "chg": -1.78
    },
    {
-    "untracked": true,
+    "t": "AIFI",
     "name": "Atlas For Investment and Food Industries",
+    "pc": 2.84,
     "close": 2.79,
     "chg": -1.76
    },
@@ -174,14 +177,6 @@
  ],
  "pending": [
   {
-   "name": "Industrial & Engineering Projects",
-   "board": "main",
-   "pc": 0.651,
-   "close": 0.704,
-   "chg": 8.14,
-   "reason": "no ticker: its P.C. 0.651 matches no ticker in our previous-close map"
-  },
-  {
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 21.9,
@@ -196,22 +191,6 @@
    "close": 0.626,
    "chg": -19.95,
    "reason": "a rights or subscription line, not the share itself"
-  },
-  {
-   "name": "Alexandria New Medical Center",
-   "board": "main",
-   "pc": 33.19,
-   "close": 32.6,
-   "chg": -1.78,
-   "reason": "no ticker: its P.C. 33.190 matches no ticker in our previous-close map"
-  },
-  {
-   "name": "Atlas For Investment and Food Industries",
-   "board": "main",
-   "pc": 2.84,
-   "close": 2.79,
-   "chg": -1.76,
-   "reason": "no ticker: its P.C. 2.840 matches no ticker in our previous-close map"
   }
  ]
 }
