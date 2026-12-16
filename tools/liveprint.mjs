@@ -141,6 +141,13 @@ try {
   const exPc = new Map()
   const byIsin = new Map()
   for (const x of exRows) { const is = String(x.isin || '').trim().toUpperCase(); if (is) byIsin.set(is, x) }
+  // Whether the exchange's snapshot is a post-close one, from its own writeTime and its own date: after 14:30 Cairo the
+  // close is the price, before it the last print is.
+  const wt0 = String((exRows[0] || {}).writeTime || '')
+  const closedNow = /^\d{12}$/.test(wt0) ? (+wt0.slice(8, 10) * 60 + +wt0.slice(10, 12)) >= 14 * 60 + 30 : false
+  const wtDay = /^\d{12}$/.test(wt0) ? wt0.slice(0, 4) + '-' + wt0.slice(4, 6) + '-' + wt0.slice(6, 8) : ''
+  m.snapshotClosed = closedNow
+  m.snapshotDay = wtDay
   const stamp = wt => /^\d{12}$/.test(String(wt || '')) ? String(wt).slice(0, 4) + '-' + String(wt).slice(4, 6) + '-' + String(wt).slice(6, 8) + 'T' + String(wt).slice(8, 10) + ':' + String(wt).slice(10, 12) : new Date().toISOString()
   let mapped = 0, rediv = 0
   const redivList = []
@@ -152,13 +159,26 @@ try {
     if (o > 0) r.o = o
     if (hh > 0) r.h = hh
     if (ll > 0) r.l = ll
-    r.p = p
+    // The exchange ranks on closePrice, not lastPrice: on the rows the comparator could read, its own chgPer equals
+    // (closePrice - prevClose)/prevClose on 50 of 50 and (lastPrice - prevClose)/prevClose on only 41 of 50. After the
+    // session the settled close is the price; during it, lastPrice stays the live price. Three guards, because this
+    // touches every row: a closePrice of zero or outside the row's own high and low is not a close; a closePrice that
+    // merely echoes prevClose while the last price moved is an unfilled field, not a flat close; and a snapshot stamped
+    // for another day changes nothing. Where the two disagree, both are kept with the field named. Main, 2026-12-16.
+    const cp = Number(x.closePrice)
+    const cpInRange = cp > 0 && cp >= Math.min(ll > 0 ? ll : cp, cp) - 1e-9 && cp <= Math.max(hh > 0 ? hh : cp, cp) + 1e-9
+    const cpEcho = pcv > 0 && Math.abs(cp - pcv) < 1e-9 && Math.abs(p - pcv) > 1e-9
+    const cpUsable = cpInRange && !cpEcho && closedNow && wtDay === session
+    if (cp > 0 && !cpInRange) r.closePriceRejected = 'outside the row range: closePrice ' + cp + ' against low ' + ll + ' high ' + hh
+    else if (cpEcho) r.closePriceRejected = 'echoes prevClose ' + pcv + ' while lastPrice is ' + p
+    r.p = cpUsable ? cp : p
+    if (cpUsable && Math.abs(cp - p) > 1e-9) { r.lastPriceAtClose = p; r.closePrice = cp; r.priceFrom = 'exchange closePrice' }
     r.src = 'exchange snapshot'
     r.exchangeAt = stamp(x.writeTime)
     r.sessionPrintSrc = 'exchange'
     r.lastDate = session
     r.nt = 0
-    if (pcv > 0) { if (r.lastClose > 0 && Math.abs(r.lastClose - pcv) > 0.0005) { rediv++; redivList.push(r.t + ' series ' + r.lastClose + ' -> exchange ' + pcv) } r.lastClose = pcv; r.ch = +(((p / pcv) - 1) * 100).toFixed(3) } else { r.ch = null }
+    if (pcv > 0) { if (r.lastClose > 0 && Math.abs(r.lastClose - pcv) > 0.0005) { rediv++; redivList.push(r.t + ' series ' + r.lastClose + ' -> exchange ' + pcv) } r.lastClose = pcv; r.ch = +(((r.p / pcv) - 1) * 100).toFixed(3) } else { r.ch = null }
     if (pcv > 0) exPc.set(r.t, pcv)
     if (Number(x.volume) > 0) r.v = Number(x.volume)
     if (Number(x.value) > 0) r.val = Number(x.value)
@@ -290,6 +310,26 @@ try {
     if (r.nt === 1 || !(typeof r.p === 'number' && r.p > 0)) continue
     if (!String(r.src || '').startsWith('exchange snapshot')) continue
     if (pc.close[r.t] !== r.p) { pc.close[r.t] = r.p; n++ }
+  }
+  // A name the exchange's snapshot does not carry still has one price: the settled close the basis stage recorded.
+  // HBCO displayed 8.85 with -3.279 while the settled close in the same file was 8.50 (the exchange's own NILEX board,
+  // P.C. 9.15), so the row and its percent disagreed with the file that carried both. After the session the settled
+  // close is the price; during it nothing here runs. Main, 2026-12-16 15:57.
+  if (m.snapshotClosed && m.snapshotDay === session) {
+    let pn = 0
+    for (const r of m.rows || []) {
+      if (r.src === 'exchange snapshot') continue
+      const c = pc.close[r.t]
+      if (!(typeof c === 'number' && c > 0)) continue
+      if (typeof r.p === 'number' && Math.abs(r.p - c) < 1e-9) continue
+      const b = pc.basis && pc.basis[r.t]
+      r.priceWas = typeof r.p === 'number' ? r.p : null
+      r.p = c
+      r.priceFrom = 'settled close'
+      if (typeof b === 'number' && b > 0) r.ch = +(((c / b) - 1) * 100).toFixed(3)
+      pn++
+    }
+    m.pricesFromSettledClose = pn
   }
   pc.at = new Date().toISOString()
   // A rights certificate the exchange trades on its own line carries the exchange's own previous close, and nothing
