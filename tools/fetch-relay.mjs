@@ -16,7 +16,7 @@ for (const [ep, name] of jobs) {
       const m = {}
       for (const q of data.quotes || []) { const x = q.liveMetrics || {}; m[q.symbol] = { pe: x.peRatio, pb: x.pbRatio, eps: x.eps, roe: x.roePercent, dy: x.dividendYieldPercent, de: x.debtToEquity, pw: x.perfWeek, pm: x.perfMonth, py: x.perfYtd } }
       const names = {}; for (const q of data.quotes || []) names[q.symbol] = { ar: q.nameAr, en: q.nameEn, secAr: q.sectorAr }
-      data = { names, indices: (data.indices || []).map(i => ({ symbol: i.symbol, nameAr: i.nameAr, value: i.value, change: i.change, changePercent: i.changePercent, high: i.high, low: i.low, volume: i.volume })), metrics: m }
+      data = { names, indices: (data.indices || []).map(i => ({ symbol: i.symbol, nameAr: i.nameAr, value: i.value, change: i.change, changePercent: i.changePercent, high: i.high, low: i.low, volume: i.volume, dataTimestamp: i.dataTimestamp, dataStatus: i.dataStatus })), metrics: m }
     }
     if (ep === 'live-news') { // keep a rolling archive (14 days, 400 items) by merging with the one already published
       try {
