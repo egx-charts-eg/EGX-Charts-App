@@ -1,6 +1,6 @@
 {
  "session": "2026-12-16",
- "fetchedAt": "2026-12-16T10:53:22Z",
+ "fetchedAt": "2026-12-16T11:02:25Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -21,15 +21,22 @@
     "t": "CPCI",
     "name": "Cairo Pharmaceuticals",
     "pc": 434.13,
-    "close": 482.31,
-    "chg": 11.1
+    "close": 485.74,
+    "chg": 11.89
    },
    {
     "t": "OCPH",
     "name": "October Pharma",
     "pc": 171.35,
-    "close": 185.1,
-    "chg": 8.02
+    "close": 182.2,
+    "chg": 6.33
+   },
+   {
+    "t": "IEEC",
+    "name": "Industrial & Engineering Projects",
+    "pc": 0.651,
+    "close": 0.689,
+    "chg": 5.84
    },
    {
     "t": "INFI",
@@ -39,40 +46,33 @@
     "chg": 5.62
    },
    {
-    "t": "IEEC",
-    "name": "Industrial & Engineering Projects",
-    "pc": 0.651,
-    "close": 0.687,
-    "chg": 5.53
-   },
-   {
-    "t": "ADCI",
-    "name": "Arab Pharmaceuticals",
-    "pc": 214.09,
-    "close": 224.34,
-    "chg": 4.79
+    "t": "SWDY",
+    "name": "ELSWEDY ELECTRIC",
+    "pc": 107.3,
+    "close": 111.8,
+    "chg": 4.19
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.688,
-    "chg": -12.02
+    "close": 0.7,
+    "chg": -10.49
    },
    {
     "t": "AIFI",
     "name": "Atlas For Investment and Food Industries",
     "pc": 2.84,
-    "close": 2.74,
-    "chg": -3.52
+    "close": 2.75,
+    "chg": -3.17
    },
    {
     "t": "MLIC",
     "name": "Misr Life Insurance",
     "pc": 10.79,
-    "close": 10.43,
-    "chg": -3.34
+    "close": 10.46,
+    "chg": -3.06
    },
    {
     "t": "RACC",
@@ -85,8 +85,8 @@
     "t": "ASCM",
     "name": "ASEC Company For Mining - ASCOM",
     "pc": 47.8,
-    "close": 46.47,
-    "chg": -2.78
+    "close": 46.64,
+    "chg": -2.43
    }
   ]
  },
@@ -123,8 +123,8 @@
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.65,
-   "close": 2.63,
-   "chg": -0.75
+   "close": 2.65,
+   "chg": 0
   },
   {
    "t": "FNAR",
@@ -151,15 +151,15 @@
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.38,
-   "close": 3.32,
-   "chg": -1.78
+   "close": 3.39,
+   "chg": 0.3
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.47,
-   "close": 10.36,
-   "chg": -1.05
+   "close": 10.37,
+   "chg": -0.96
   },
   {
    "t": "UPMS",
@@ -172,15 +172,15 @@
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.834,
-   "close": 0.826,
-   "chg": -0.96
+   "close": 0.824,
+   "chg": -1.2
   },
   {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 9.15,
-   "close": 8.74,
-   "chg": -4.48
+   "close": 8.75,
+   "chg": -4.37
   }
  ],
  "pending": [
@@ -188,8 +188,8 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.782,
-   "close": 0.688,
-   "chg": -12.02,
+   "close": 0.7,
+   "chg": -10.49,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
