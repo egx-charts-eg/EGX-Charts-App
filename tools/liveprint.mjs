@@ -318,25 +318,23 @@ try {
     if (!String(r.src || '').startsWith('exchange snapshot')) continue
     if (pc.close[r.t] !== r.p) { pc.close[r.t] = r.p; n++ }
   }
-  // A name the exchange's snapshot does not carry still has one price: the settled close the basis stage recorded.
-  // HBCO displayed 8.85 with -3.279 while the settled close in the same file was 8.50 (the exchange's own NILEX board,
-  // P.C. 9.15), so the row and its percent disagreed with the file that carried both. After the session the settled
-  // close is the price; during it nothing here runs. Main, 2026-12-16 15:57.
+  // One convention on every board, main and NILEX alike: the displayed price and the ranked percent are the last
+  // trade, and the exchange's official close is kept beside it, named, as the basis for the next session. HBCO is the
+  // case that forced this: the NILEX board's official close 8.50 would have shown -7.10 while every consumer site
+  // shows the last trade 8.85 at -3.28. Consistency across the page wins over agreeing with one board on one row, and
+  // the official close is not lost: it stays on the row and in prevclose.close, so tomorrow's basis is still the
+  // exchange's number. Main, 2026-12-16 16:18.
   if (m.snapshotClosed && m.snapshotDay === session) {
-    let pn = 0
+    let an = 0
     for (const r of m.rows || []) {
       if (r.src === 'exchange snapshot') continue
       const c = pc.close[r.t]
       if (!(typeof c === 'number' && c > 0)) continue
       if (typeof r.p === 'number' && Math.abs(r.p - c) < 1e-9) continue
-      const b = pc.basis && pc.basis[r.t]
-      r.priceWas = typeof r.p === 'number' ? r.p : null
-      r.p = c
-      r.priceFrom = 'settled close'
-      if (typeof b === 'number' && b > 0) r.ch = +(((c / b) - 1) * 100).toFixed(3)
-      pn++
+      r.officialClose = c
+      an++
     }
-    m.pricesFromSettledClose = pn
+    m.officialCloseOnRows = an
   }
   pc.at = new Date().toISOString()
   // A rights certificate the exchange trades on its own line carries the exchange's own previous close, and nothing
