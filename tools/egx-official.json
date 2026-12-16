@@ -1,6 +1,6 @@
 {
  "session": "2026-12-16",
- "fetchedAt": "2026-12-16T08:53:54Z",
+ "fetchedAt": "2026-12-16T09:01:16Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,7 +13,7 @@
   "gainers": 5,
   "losers": 5,
   "sme": 12,
-  "untracked": 2
+  "untracked": 1
  },
  "main": {
   "gainers": [
@@ -21,71 +21,72 @@
     "t": "IEEC",
     "name": "Industrial & Engineering Projects",
     "pc": 0.651,
-    "close": 0.704,
-    "chg": 8.14
+    "close": 0.699,
+    "chg": 7.37
    },
    {
-    "t": "NINH",
-    "name": "Nozha International Hospital",
-    "pc": 13.46,
-    "close": 13.92,
-    "chg": 3.42
+    "t": "SWDY",
+    "name": "ELSWEDY ELECTRIC",
+    "pc": 107.3,
+    "close": 112.72,
+    "chg": 5.05
    },
    {
-    "t": "CRST",
-    "name": "Creast Mark For Contracting And Real Estate Development",
-    "pc": 1.012,
-    "close": 1.046,
-    "chg": 3.36
+    "t": "MBEG",
+    "name": "M.B Engineering",
+    "pc": 5.86,
+    "close": 6.15,
+    "chg": 4.95
    },
    {
-    "t": "CAED",
-    "name": "Cairo Educational Services",
-    "pc": 93.01,
-    "close": 95.98,
-    "chg": 3.19
+    "t": "INFI",
+    "name": "Ismailia National Food Industries",
+    "pc": 131.6,
+    "close": 136.26,
+    "chg": 3.54
    },
    {
-    "untracked": true,
-    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 22.5,
-    "chg": 2.74
+    "t": "SNFC",
+    "name": "Sharkia National Food",
+    "pc": 11.84,
+    "close": 12.22,
+    "chg": 3.21
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.626,
-    "chg": -19.95
+    "close": 0.639,
+    "chg": -18.29
    },
    {
-    "t": "AMES",
-    "name": "Alexandria New Medical Center",
-    "pc": 33.19,
-    "close": 32.6,
-    "chg": -1.78
+    "t": "MLIC",
+    "name": "Misr Life Insurance",
+    "pc": 10.79,
+    "close": 10.49,
+    "chg": -2.78
+   },
+   {
+    "t": "VALU",
+    "name": "U Consumer Finance",
+    "pc": 8.48,
+    "close": 8.29,
+    "chg": -2.24
    },
    {
     "t": "AIFI",
     "name": "Atlas For Investment and Food Industries",
     "pc": 2.84,
-    "close": 2.79,
-    "chg": -1.76
+    "close": 2.78,
+    "chg": -2.11
    },
    {
-    "t": "ASCM",
-    "name": "ASEC Company For Mining - ASCOM",
-    "pc": 47.8,
-    "close": 47.09,
-    "chg": -1.49
-   },
-   {
-    "t": "TAQA",
-    "name": "Taqa Arabia",
-    "pc": 13.2,
-    "close": 13.01,
-    "chg": -1.44
+    "t": "OIH",
+    "name": "Orascom Investment Holding",
+    "pc": 1.5,
+    "close": 1.47,
+    "chg": -2
    }
   ]
  },
@@ -115,8 +116,8 @@
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.65,
-   "close": 2.65,
-   "chg": 0
+   "close": 2.63,
+   "chg": -0.75
   },
   {
    "t": "FNAR",
@@ -136,22 +137,22 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.322,
-   "close": 0.322,
-   "chg": 0
+   "close": 0.326,
+   "chg": 1.24
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.38,
-   "close": 3.38,
-   "chg": 0
+   "close": 3.34,
+   "chg": -1.18
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.47,
-   "close": 10.47,
-   "chg": 0
+   "close": 10.43,
+   "chg": -0.38
   },
   {
    "t": "UPMS",
@@ -171,25 +172,17 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 9.15,
-   "close": 9.15,
-   "chg": 0
+   "close": 8.7,
+   "chg": -4.92
   }
  ],
  "pending": [
   {
-   "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-   "board": "main",
-   "pc": 21.9,
-   "close": 22.5,
-   "chg": 2.74,
-   "reason": "a rights or subscription line, not the share itself"
-  },
-  {
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.782,
-   "close": 0.626,
-   "chg": -19.95,
+   "close": 0.639,
+   "chg": -18.29,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
