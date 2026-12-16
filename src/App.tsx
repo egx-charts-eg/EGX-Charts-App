@@ -477,6 +477,11 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   const boardStamp = boardStampRaw && isFinite(Date.parse(boardStampRaw)) ? new Date(boardStampRaw).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''
   const qa: [string, string, () => void][] = [['search', h.qa[0], () => go('market')], ['target', h.qa[1], () => go('opp')], ['spark', h.qa[2], () => go('opp', 'tmrw')], ['list', h.qa[3], () => go('more', 'trades')]]
   return <>
+    {/* The movers are the first thing under the header: they are what he opens the app for, and on a phone the
+        indices and the whole news list pushed them past two screens. Main, 2026-12-16 10:34. */}
+    <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
+    <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
+    <FeedNote lang={lang} rows={list} at={d.updated} delayed={t.delayed} live={d.liveSession} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
     <Sec title={t.indices} action={h.all} onAction={() => go('market', 'indices')} />
     <div className="idxg">{idx.slice(0, 8).map(i => <IdxCard key={i.symbol} i={i} lang={lang} />)}</div>
     <NewsList lang={lang} limit={6} more={() => go('opp', 'news')} />
@@ -488,9 +493,6 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
       <p className="note" style={{ margin: '6px 0 0' }}>{lang === 'ar' ? `من إجمالي ${uni.length} سهم` : `of ${uni.length} stocks`}{ndN > 0 ? (lang === 'ar' ? ` · ${ndN} سهم على آخر جلسة` : ` · ${ndN} names still on the last session`) : ''}{noPrints ? (lang === 'ar' ? ' · مفيش تداول مسجل النهارده لسه' : ' · no prints for today yet') : ''}</p></div>
     {su && su.length > 0 && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{su.filter(b => by0[b.symbol]).slice(0, 5).map(b => { const r = by0[b.symbol]; return <div className="row" key={b.symbol} onClick={() => open(r)}><div className="n"><b>{b.symbol}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{b.grade || ''}</b>{b.entryLow != null && <small className="mut" dir="ltr">{fmt(b.entryLow)} - {fmt(b.entryHigh || 0)}</small>}</div></div> })}</div></>}
     {su === null && scan && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{scan.picks.filter(p => by0[p.t]).slice(0, 5).map(p => { const r = by0[p.t]; return <div className="row" key={p.t} onClick={() => open(r)}><div className="n"><b>{p.t}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{p.score}<small>/100</small></b><small className="mut" dir="ltr">{fmt(p.entryLo)} - {fmt(p.entryHi)}</small></div></div> })}</div><p className="note px">{t.scoreNote}</p></>}
-    <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
-    <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
-    <FeedNote lang={lang} rows={list} at={d.updated} delayed={t.delayed} live={d.liveSession} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
     {extra.length > 0 && <>
       <div className="sec"><h2>{lang === 'ar' ? 'قوائم البورصة غير المصنّفة' : 'Unclassified exchange board rows'}</h2></div>
       <p className="note px">{lang === 'ar'
