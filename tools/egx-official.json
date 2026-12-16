@@ -1,6 +1,6 @@
 {
  "session": "2026-12-16",
- "fetchedAt": "2026-12-16T12:05:54Z",
+ "fetchedAt": "2026-12-16T12:50:31Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,7 +13,7 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 2
+  "untracked": 1
  },
  "main": {
   "gainers": [
@@ -21,71 +21,72 @@
     "t": "CPCI",
     "name": "Cairo Pharmaceuticals",
     "pc": 434.13,
-    "close": 472.8,
-    "chg": 8.91
-   },
-   {
-    "untracked": true,
-    "name": "Egyptian Arabian(Themar)Comp. For Securities&Bonds Brok. EAC",
-    "close": 5.68,
-    "chg": 7.37
-   },
-   {
-    "t": "OCPH",
-    "name": "October Pharma",
-    "pc": 171.35,
-    "close": 181.95,
-    "chg": 6.19
+    "close": 486.92,
+    "chg": 12.16
    },
    {
     "t": "ARAB",
     "name": "Arab Developers Holding",
     "pc": 0.269,
-    "close": 0.283,
-    "chg": 5.2
+    "close": 0.288,
+    "chg": 7.06
+   },
+   {
+    "t": "OCPH",
+    "name": "October Pharma",
+    "pc": 171.35,
+    "close": 181.41,
+    "chg": 5.87
    },
    {
     "t": "INFI",
     "name": "Ismailia National Food Industries",
     "pc": 131.6,
-    "close": 137.78,
-    "chg": 4.7
+    "close": 138.55,
+    "chg": 5.28
+   },
+   {
+    "t": "RUBX",
+    "name": "Rubex International for Plastic and Acrylic Manufacturing",
+    "pc": 13.03,
+    "close": 13.55,
+    "chg": 3.99
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.673,
-    "chg": -13.94
+    "close": 0.636,
+    "chg": -18.67
    },
    {
     "t": "MPRC",
     "name": "Egyptian Media Production City",
     "pc": 30.49,
-    "close": 29.05,
-    "chg": -4.72
+    "close": 28.56,
+    "chg": -6.33
    },
    {
-    "t": "OFH",
-    "name": "O B Financial Holding",
-    "pc": 0.67,
-    "close": 0.641,
-    "chg": -4.33
+    "t": "CRST",
+    "name": "Creast Mark For Contracting And Real Estate Development",
+    "pc": 1.012,
+    "close": 0.951,
+    "chg": -6.03
    },
    {
     "t": "AIFI",
     "name": "Atlas For Investment and Food Industries",
     "pc": 2.84,
-    "close": 2.73,
-    "chg": -3.87
+    "close": 2.7,
+    "chg": -4.93
    },
    {
-    "t": "MLIC",
-    "name": "Misr Life Insurance",
-    "pc": 10.79,
-    "close": 10.4,
-    "chg": -3.61
+    "t": "RREI",
+    "name": "Arab Real Estate Investment CO.-ALICO",
+    "pc": 2.71,
+    "close": 2.6,
+    "chg": -4.06
    }
   ]
  },
@@ -105,18 +106,18 @@
    "chg": 0
   },
   {
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.322,
+   "close": 0.324,
+   "chg": 0.62
+  },
+  {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.198,
-   "close": 0.198,
-   "chg": 0
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 78.52,
-   "close": 78.52,
-   "chg": 0
+   "close": 0.202,
+   "chg": 2.02
   },
   {
    "t": "AMPI",
@@ -129,8 +130,8 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 8.67,
-   "close": 8.83,
-   "chg": 1.85
+   "close": 8.82,
+   "chg": 1.73
   },
   {
    "t": "FIRE",
@@ -140,25 +141,18 @@
    "chg": 0
   },
   {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.322,
-   "close": 0.325,
-   "chg": 0.93
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.47,
+   "close": 10.54,
+   "chg": 0.67
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.38,
-   "close": 3.46,
-   "chg": 2.37
-  },
-  {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.47,
-   "close": 10.43,
-   "chg": -0.38
+   "close": 3.42,
+   "chg": 1.18
   },
   {
    "t": "UPMS",
@@ -168,35 +162,34 @@
    "chg": -0.55
   },
   {
-   "t": "FTNS",
-   "name": "Fitness Prime",
-   "pc": 0.834,
-   "close": 0.824,
-   "chg": -1.2
-  },
-  {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 9.15,
    "close": 8.5,
    "chg": -7.1
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 78.52,
+   "close": 78.52,
+   "chg": 0
+  },
+  {
+   "t": "FTNS",
+   "name": "Fitness Prime",
+   "pc": 0.834,
+   "close": 0.82,
+   "chg": -1.68
   }
  ],
  "pending": [
   {
-   "name": "Egyptian Arabian(Themar)Comp. For Securities&Bonds Brok. EAC",
-   "board": "main",
-   "pc": 5.29,
-   "close": 5.68,
-   "chg": 7.37,
-   "reason": "no ticker: its P.C. 5.290 matches NCCW, EASB, MMAT, more than one ticker, so it is not mapped"
-  },
-  {
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.782,
-   "close": 0.673,
-   "chg": -13.94,
+   "close": 0.636,
+   "chg": -18.67,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
