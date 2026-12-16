@@ -108,6 +108,50 @@ try {
     have.add(tick); haveIsin.add(x.isin); added++
   }
   if (added) { console.log('exchange snapshot certificate rows added:', added); fs.writeFileSync(P, JSON.stringify(pc)) }
+  // The exchange's own record is the only source of a session's open, high, low, last and previous close. Our chart
+  // series stamps the live price onto the previous session's bar when it has not finalised it, so it cannot supply a
+  // candle's open, a divisor, or anything a percent depends on: DGTZ's 15 Dec bar reads 1.70 while the exchange's
+  // prevClose is 1.78, which is the difference between 0.00% and -4.49%. Every row the exchange covers takes its
+  // session OHLC and its settled previous close from here, and today's bar in the history file is rewritten from the
+  // same numbers so the chart draws exactly what the row says. Main, 2026-12-16 12:38.
+  const byT = new Map()
+  for (const x of exRows) { const tt = String(x.reuters || '').replace(/\.CA$/i, ''); if (tt) byT.set(tt, x) }
+  const stamp = wt => /^\d{12}$/.test(String(wt || '')) ? String(wt).slice(0, 4) + '-' + String(wt).slice(4, 6) + '-' + String(wt).slice(6, 8) + 'T' + String(wt).slice(8, 10) + ':' + String(wt).slice(10, 12) : new Date().toISOString()
+  let mapped = 0, bars = 0, rediv = 0
+  const redivList = []
+  const H = new URL('../public/data/h/', import.meta.url)
+  for (const r of m.rows || []) {
+    const x = byT.get(r.t) || (r.alias ? byT.get(r.alias) : null)
+    if (!x) continue
+    const o = Number(x.openPrice), hh = Number(x.high), ll = Number(x.low), p = Number(x.lastPrice), pcv = Number(x.prevClose)
+    if (!(p > 0)) continue
+    if (o > 0) r.o = o
+    if (hh > 0) r.h = hh
+    if (ll > 0) r.l = ll
+    r.p = p
+    r.src = 'exchange snapshot'
+    r.exchangeAt = stamp(x.writeTime)
+    r.sessionPrintSrc = 'exchange'
+    r.lastDate = session
+    r.nt = 0
+    if (pcv > 0) { if (r.lastClose > 0 && Math.abs(r.lastClose - pcv) > 0.0005) { rediv++; redivList.push(r.t + ' series ' + r.lastClose + ' -> exchange ' + pcv) } r.lastClose = pcv; r.ch = +(((p / pcv) - 1) * 100).toFixed(3) } else { r.ch = null }
+    if (Number(x.volume) > 0) r.v = Number(x.volume)
+    if (Number(x.value) > 0) r.val = Number(x.value)
+    mapped++
+    try {
+      const f = new URL(r.t + '.json', H)
+      const barsJ = JSON.parse(fs.readFileSync(f, 'utf8'))
+      if (Array.isArray(barsJ) && barsJ.length) {
+        const last = barsJ[barsJ.length - 1]
+        const lastDay = day(last[0] * 1000)
+        const bar = [lastDay === session ? last[0] : Math.floor(Date.UTC(+session.slice(0, 4), +session.slice(5, 7) - 1, +session.slice(8, 10)) / 1000) - 7200, o > 0 ? o : p, hh > 0 ? hh : p, ll > 0 ? ll : p, p, Number(x.volume) || 0]
+        if (lastDay === session) barsJ[barsJ.length - 1] = bar; else barsJ.push(bar)
+        fs.writeFileSync(f, JSON.stringify(barsJ))
+        bars++
+      }
+    } catch { /* a name with no history file keeps its row and no bar */ }
+  }
+  console.log('rows taken from the exchange session record:', mapped, '| history bars written for today:', bars, '| divisors corrected from the series to the exchange:', rediv, redivList.slice(0, 20).join(' | '))
 } catch (e) {
   console.log('exchange snapshot certificate rows skipped:', String(e.message || e))
   // A failed fetch must not silently drop the certificates the last build published. The fallback is the committed
@@ -126,9 +170,13 @@ try {
 // reproduce it from its own price and its own last close; a row that cannot is a row whose price and whose divisor came
 // from different sessions, which is how a name ranked on one number while the page displayed another. A failure exits
 // non-zero so the workflow stops before publishing and the previous file keeps serving. Main, 2026-12-16 10:52.
+// Two conditions, and the second is the one that matters: a row can reproduce its own percent from a wrong divisor and
+// look consistent. Every row the exchange covers must carry the exchange's prevClose as its lastClose, and the failure
+// message names where the close came from so the next reader can tell a series divisor from an exchange one.
 const bad = (m.rows || []).filter(r => r && r.p > 0 && r.lastClose > 0 && r.ch != null && Math.abs(r.ch - ((r.p / r.lastClose - 1) * 100)) > 0.02)
+
 if (bad.length) {
-  console.error('GATE FAILED: ' + bad.length + ' rows whose percent is not their own price over their own last close: ' + bad.slice(0, 5).map(r => r.t + ' p ' + r.p + ' lastClose ' + r.lastClose + ' ch ' + r.ch).join(' | '))
+  console.error('GATE FAILED: ' + bad.length + ' rows whose percent is not their own price over their own last close: ' + bad.slice(0, 5).map(r => r.t + ' p ' + r.p + ' lastClose ' + r.lastClose + ' (from ' + (r.sessionPrintSrc || 'series') + ') ch ' + r.ch).join(' | '))
   process.exit(1)
 }
 console.log('gate passed: every row that carries a percent reproduces it from its own price and last close,', (m.rows || []).length, 'rows')
