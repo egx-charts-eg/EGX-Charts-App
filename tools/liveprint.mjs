@@ -327,7 +327,6 @@ try {
   if (m.snapshotClosed && m.snapshotDay === session) {
     let an = 0
     for (const r of m.rows || []) {
-      if (r.src === 'exchange snapshot') continue
       const c = pc.close[r.t]
       if (!(typeof c === 'number' && c > 0)) continue
       if (typeof r.p === 'number' && Math.abs(r.p - c) < 1e-9) continue
@@ -336,6 +335,26 @@ try {
     }
     m.officialCloseOnRows = an
   }
+  // A build that cannot reach the exchange must not lose the settled closes: on the 16:22 run the snapshot came back
+  // empty, the rows fell back to the series, and EGSA's price and EGSA's and FCMI's closes vanished from prevclose.
+  // boards.mjs already reads tools/egx-closes.json for a row it has no print for, so today's settled closes are written
+  // there as well, and a snapshot-less build seeds the same closes instead of dropping them. Main, 2026-12-16 16:28.
+  try {
+    const CF = new URL('../tools/egx-closes.json', import.meta.url)
+    const cf = JSON.parse(fs.readFileSync(CF, 'utf8'))
+    cf.closes = cf.closes || {}
+    cf.session = session
+    cf.note = 'Settled closes written by tools/liveprint.mjs from the exchange market-watch snapshot; boards.mjs reads them for a row it has no print for.'
+    let cn = 0
+    for (const r of m.rows || []) {
+      if (r.nt === 1 || !(typeof r.p === 'number' && r.p > 0)) continue
+      if (!String(r.src || '').startsWith('exchange snapshot')) continue
+      cf.closes[r.t] = { close: r.p, session }
+      cn++
+    }
+    fs.writeFileSync(CF, JSON.stringify(cf, null, 1))
+    m.closesFileWritten = cn
+  } catch (e) { m.closesFileError = String(e).slice(0, 120) }
   pc.at = new Date().toISOString()
   // A rights certificate the exchange trades on its own line carries the exchange's own previous close, and nothing
   // else in the pipeline gives it a basis, so it was left out of the ranked lists: the QALA rights line closed at 0.636
