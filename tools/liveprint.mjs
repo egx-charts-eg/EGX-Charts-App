@@ -197,6 +197,9 @@ fs.writeFileSync(M, JSON.stringify(m))
 // The rows are written first, so a run that is cut short still serves a correct file; the bars follow, and each is the
 // same numbers the row carries. A step timeout that used to kill this half way left bars rewritten and rows stale.
 let bars = 0
+// The count goes into the served file before the pass starts, so a run that is cut short still proves the pass began.
+m.barsStarted = barJobs.length
+fs.writeFileSync(M, JSON.stringify(m))
 for (const [t, o2, h2, l2, c2, v2] of barJobs) {
   try {
     const f = new URL(t + '.json', H)
