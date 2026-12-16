@@ -111,8 +111,11 @@ jobs:
       - name: Names from universe.json
         run: node tools/names.mjs
       - name: Live print (the session price when the series bars are unfinalised)
-        timeout-minutes: 2
-        continue-on-error: true
+        # No continue-on-error: this step carries the gate that refuses to publish a row whose percent does not
+        # reproduce from its own price and its own settled close, so a failure here must stop the deploy rather than
+        # ship the file anyway. Main, 2026-12-16 12:57. The timeout is raised because the step now also rewrites
+        # today's bar in every history file it priced.
+        timeout-minutes: 10
         run: node tools/liveprint.mjs
       - run: npm run build
         env:
