@@ -1,6 +1,6 @@
 {
- "session": "2026-12-16",
- "fetchedAt": "2026-12-16T12:50:31Z",
+ "session": "2026-12-17",
+ "fetchedAt": "2026-12-17T08:45:46Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,80 +13,79 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 1
+  "untracked": 2
  },
  "main": {
   "gainers": [
    {
-    "t": "CPCI",
-    "name": "Cairo Pharmaceuticals",
-    "pc": 434.13,
-    "close": 486.92,
-    "chg": 12.16
-   },
-   {
-    "t": "ARAB",
-    "name": "Arab Developers Holding",
-    "pc": 0.269,
-    "close": 0.288,
-    "chg": 7.06
-   },
-   {
-    "t": "OCPH",
-    "name": "October Pharma",
-    "pc": 171.35,
-    "close": 181.41,
-    "chg": 5.87
-   },
-   {
-    "t": "INFI",
-    "name": "Ismailia National Food Industries",
-    "pc": 131.6,
-    "close": 138.55,
-    "chg": 5.28
-   },
-   {
     "t": "RUBX",
     "name": "Rubex International for Plastic and Acrylic Manufacturing",
-    "pc": 13.03,
-    "close": 13.55,
-    "chg": 3.99
+    "pc": 8.62,
+    "close": 9.51,
+    "chg": 10.32
+   },
+   {
+    "t": "ELEC",
+    "name": "Electro Cable Egypt",
+    "pc": 1.47,
+    "close": 1.55,
+    "chg": 5.44
+   },
+   {
+    "t": "TWSA",
+    "name": "TAWASOA For Factoring",
+    "pc": 7.1,
+    "close": 7.47,
+    "chg": 5.21
+   },
+   {
+    "t": "ASCM",
+    "name": "ASEC Company For Mining - ASCOM",
+    "pc": 45.9,
+    "close": 47.46,
+    "chg": 3.4
+   },
+   {
+    "t": "SAUD",
+    "name": "Al Baraka Bank Egypt",
+    "pc": 22.85,
+    "close": 23.4,
+    "chg": 2.41
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.636,
-    "chg": -18.67
-   },
-   {
-    "t": "MPRC",
-    "name": "Egyptian Media Production City",
-    "pc": 30.49,
-    "close": 28.56,
-    "chg": -6.33
-   },
-   {
-    "t": "CRST",
-    "name": "Creast Mark For Contracting And Real Estate Development",
-    "pc": 1.012,
-    "close": 0.951,
-    "chg": -6.03
-   },
-   {
-    "t": "AIFI",
-    "name": "Atlas For Investment and Food Industries",
-    "pc": 2.84,
-    "close": 2.7,
-    "chg": -4.93
+    "close": 0.597,
+    "chg": -6.13
    },
    {
     "t": "RREI",
     "name": "Arab Real Estate Investment CO.-ALICO",
-    "pc": 2.71,
-    "close": 2.6,
-    "chg": -4.06
+    "pc": 2.6,
+    "close": 2.5,
+    "chg": -3.85
+   },
+   {
+    "t": "AIDC",
+    "name": "Arabia for Investment and Development",
+    "pc": 0.507,
+    "close": 0.492,
+    "chg": -2.96
+   },
+   {
+    "t": "GIHD",
+    "name": "Gharbia Islamic Housing Development",
+    "pc": 50.7,
+    "close": 49.8,
+    "chg": -1.78
+   },
+   {
+    "untracked": true,
+    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+    "close": 21.12,
+    "chg": -1.77
    }
   ]
  },
@@ -94,9 +93,9 @@
   {
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
-   "pc": 3.35,
+   "pc": 3.41,
    "close": 3.41,
-   "chg": 1.79
+   "chg": 0
   },
   {
    "t": "IBCT",
@@ -106,67 +105,11 @@
    "chg": 0
   },
   {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.322,
-   "close": 0.324,
-   "chg": 0.62
-  },
-  {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
-   "pc": 0.198,
+   "pc": 0.202,
    "close": 0.202,
-   "chg": 2.02
-  },
-  {
-   "t": "AMPI",
-   "name": "Novida for Investment and Technology",
-   "pc": 2.65,
-   "close": 2.67,
-   "chg": 0.75
-  },
-  {
-   "t": "FNAR",
-   "name": "Al Fanar Contracting Construction Trade Import And Export Co",
-   "pc": 8.67,
-   "close": 8.82,
-   "chg": 1.73
-  },
-  {
-   "t": "FIRE",
-   "name": "First Investment Company And Real Estate Development",
-   "pc": 4.14,
-   "close": 4.14,
    "chg": 0
-  },
-  {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.47,
-   "close": 10.54,
-   "chg": 0.67
-  },
-  {
-   "t": "VERT",
-   "name": "Vertika for Industry & Trade",
-   "pc": 3.38,
-   "close": 3.42,
-   "chg": 1.18
-  },
-  {
-   "t": "UPMS",
-   "name": "Union Pharmacist Company For Medical Services and Investment",
-   "pc": 9.05,
-   "close": 9,
-   "chg": -0.55
-  },
-  {
-   "t": "HBCO",
-   "name": "Heibco for commercial investments & real estate development",
-   "pc": 9.15,
-   "close": 8.5,
-   "chg": -7.1
   },
   {
    "t": "UTOP",
@@ -176,20 +119,84 @@
    "chg": 0
   },
   {
+   "t": "AMPI",
+   "name": "Novida for Investment and Technology",
+   "pc": 2.67,
+   "close": 2.67,
+   "chg": 0
+  },
+  {
+   "t": "FNAR",
+   "name": "Al Fanar Contracting Construction Trade Import And Export Co",
+   "pc": 8.82,
+   "close": 8.82,
+   "chg": 0
+  },
+  {
+   "t": "FIRE",
+   "name": "First Investment Company And Real Estate Development",
+   "pc": 4.14,
+   "close": 4.14,
+   "chg": 0
+  },
+  {
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.324,
+   "close": 0.321,
+   "chg": -0.93
+  },
+  {
+   "t": "VERT",
+   "name": "Vertika for Industry & Trade",
+   "pc": 3.42,
+   "close": 3.42,
+   "chg": 0
+  },
+  {
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.54,
+   "close": 10.34,
+   "chg": -1.9
+  },
+  {
+   "t": "UPMS",
+   "name": "Union Pharmacist Company For Medical Services and Investment",
+   "pc": 9,
+   "close": 9,
+   "chg": 0
+  },
+  {
    "t": "FTNS",
    "name": "Fitness Prime",
-   "pc": 0.834,
+   "pc": 0.82,
    "close": 0.82,
-   "chg": -1.68
+   "chg": 0
+  },
+  {
+   "t": "HBCO",
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 8.5,
+   "close": 8.48,
+   "chg": -0.24
   }
  ],
  "pending": [
   {
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
-   "pc": 0.782,
-   "close": 0.636,
-   "chg": -18.67,
+   "pc": 0.636,
+   "close": 0.597,
+   "chg": -6.13,
+   "reason": "a rights or subscription line, not the share itself"
+  },
+  {
+   "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+   "board": "main",
+   "pc": 21.5,
+   "close": 21.12,
+   "chg": -1.77,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
