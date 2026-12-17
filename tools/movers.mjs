@@ -395,36 +395,18 @@ const univ = new Set(ULIVE.filter(x => !x.aliasOf && !x.suspended && !x.index).m
 // and Telda, neither of which ranks OTC names. They stay in the app as rows with their own prices and are never ranked.
 const OTC = new Set(((rd(new URL('egx-otc.json', TOOLS), { names: [] }).names) || []).map(x => x.t).filter(Boolean))
 const byT = new Map(M.rows.map(r => [r.t, r]))
-// A certificate whose factor is still unresolved is held by tools/holds.json (DEIN_r1: 104 shares at 6.39 against a 4.66
-// pre-action close). Its last close is not a divisor for today, so it is not ranked on it.
-const HOLDS = (rd(new URL('holds.json', TOOLS), {}) || {}).holds || {}
 const tradedSet = new Set(P.traded || [])
 const rows = M.rows.map(r => {
  const basis = P.basis[r.t] || null, traded = tradedSet.has(r.t), ca = !!CA[r.t]
+ const ch = basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
  const xx = X && X.rows && X.rows[r.t]
  const conf = BASIS_CONFIRMED[r.t]
- // A row the live print demoted is never ranked, whatever its change column says afterwards: NBKE's ch is repopulated
- // and read -36.322 again while only hp 0 kept it off the page. The mark is read from the row (staleCh, unconfirmedCh)
- // and, where the live print has not written it yet - that step runs after these lists - the same test is computed here:
- // a main-market share the exchange does not carry has no divisor the exchange confirms, so it publishes no percent and
- // is never ranked. Main, 2026-12-17 08:00.
- const liveDemoted = !!(r.staleCh || r.unconfirmedCh)
- const exCarries = !!(P.egxApi && P.egxApi.prevClose && P.egxApi.prevClose[r.t] > 0)
- const unprinted = !liveDemoted && (r.cls === 'share' || !r.cls) && !!(P.egxApi && !P.egxApi.error && (P.egxApi.count || 0) > 50) && !exCarries
- const demoted = liveDemoted || unprinted
- // A certificate the exchange printed this session has no settled bar, so the basis step leaves it out of the traded set
- // and out of the basis map: its divisor is the exchange's own last close on the row, which is what the app divides by.
- // CCAP_r2 read -18.67 on 0.636 against 0.782 and never ranked. Main, 2026-12-17 08:00.
- const certPrinted = !!(r.cls === 'cert' && r.sessionPrintSrc === 'exchange' && r.lastClose > 0 && r.p > 0 && r.lastDate === P.session && !(P.held || []).includes(r.t) && !(P.noPercent || []).includes(r.t) && !HOLDS[r.t])
- const effBasis = basis || (certPrinted ? r.lastClose : null)
- const effTraded = traded || certPrinted
- const ch = effBasis && r.p > 0 ? +(((r.p / effBasis) - 1) * 100).toFixed(3) : null
  // A basis the exchange itself printed this session settles the disagreement, so the name is not held: the print outranks
  // the outside source that disagreed with it. Main, 2026-12-14 14:32.
- const printedBasis = certPrinted || !!(P.basisSource && P.basisSource[r.t] && P.basisSource[r.t].kind === 'exchange-print')
- const held = !printedBasis && !!(xx && xx.basisStatus === 'disagree') && !(conf && effBasis !== null && Math.abs(effBasis - conf.pc) < 0.0005)
- const eligible = !!(effTraded && effBasis && ch !== null) && !OTC.has(r.t) && !CA_PENDING[r.t] && !demoted
- return { t: r.t, p: r.p, v: r.v, ch, basis: effBasis, traded: effTraded, ca, held, eligible, demoted }
+ const printedBasis = !!(P.basisSource && P.basisSource[r.t] && P.basisSource[r.t].kind === 'exchange-print')
+ const held = !printedBasis && !!(xx && xx.basisStatus === 'disagree') && !(conf && basis !== null && Math.abs(basis - conf.pc) < 0.0005)
+ const eligible = !!(traded && basis && ch !== null) && !OTC.has(r.t) && !CA_PENDING[r.t]
+ return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible }
 })
 // A previous close that is one tick from the price and did not come from the exchange is a basis error, not a rounding:
 // GTEX printed +2.564 on a 0.039 vendor close against a 0.040 price on 2026-12-14. Such a name keeps its price and
@@ -532,11 +514,7 @@ const listed = [...gainers, ...losers]
 const pub = new Set([...(P.gainers || []), ...(P.losers || [])].map(s => String(s).split(' ')[0]))
 for (const x of listed) {
  if (!byT.has(x.t)) fails.push('listed ticker has no market row: ' + x.t)
- // A subscription certificate the exchange printed this session is a listed instrument even though the universe file,
- // built from the share registry, does not carry it: CCAP_r2 is the rights issue on QALA and is ranked on its own
- // exchange print. Main, 2026-12-17 08:00.
- const mr0 = byT.get(x.t) || {}
- if (!univ.has(x.t) && !(mr0.cls === 'cert' && mr0.sessionPrintSrc === 'exchange')) fails.push('listed ticker is outside the universe: ' + x.t)
+ if (!univ.has(x.t)) fails.push('listed ticker is outside the universe: ' + x.t)
 }
 const seen = new Set()
 for (const x of listed) { if (seen.has(x.t)) fails.push('duplicate ticker in the lists: ' + x.t); seen.add(x.t) }
