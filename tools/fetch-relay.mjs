@@ -26,11 +26,15 @@ for (const [ep, name] of jobs) {
         const t = data.indices.find(i => i.symbol === 'TAMAYUZ')
         if (t && String(t.dataTimestamp || '').slice(0, 10) !== cairo) {
           const page = await (await fetch('https://foudalens.com/en/indices', { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'TradinGo-EGX-Charts/1.0 (index check)', accept: 'text/html' } })).text()
-          const m2 = page.match(/Tamayuz<\/h3>[\s\S]{0,200}?(\d{1,2})\/(\d{1,2})\/(\d{4})[\s\S]{0,2500}?text-lg text-text">([\d,]+\.\d+)<\/div>[\s\S]{0,300}?\(<bdi[^>]*>([+-]?)<!-- -->([\d.]+)/)
+          // The page markup changed in December 2026: the level now sits in a bdi right after the name in the index strip,
+          // with the date once for the whole strip. The old pattern matched nothing, so the stale provider value went
+          // through untouched and the card showed 44,762.40 from 30 November. Main, 2026-12-17 10:33.
+          const m3 = page.match(/Tamayuz<\/span>\s*<bdi[^>]*>([\d,]+\.\d+)<\/bdi>\s*<bdi[^>]*>\(<!-- -->([+-]?[\d.]+)%/)
+          const m2 = m3 ? [m3[0], (page.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/) || [])[1], (page.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/) || [])[2], (page.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/) || [])[3], m3[1], m3[2]] : null
           if (m2) {
             const iso = m2[3] + '-' + m2[1].padStart(2, '0') + '-' + m2[2].padStart(2, '0')
             if (iso === cairo) {
-              const value = Number(m2[4].replace(/,/g, '')), changePercent = Number((m2[5] || '') + m2[6])
+              const value = Number(m2[4].replace(/,/g, '')), changePercent = Number((m2[5] || ''))
               t.value = value
               t.changePercent = changePercent
               t.change = Math.round(value * changePercent / (100 + changePercent) * 100) / 100
