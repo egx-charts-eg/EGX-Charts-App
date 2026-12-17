@@ -1,6 +1,6 @@
 {
  "session": "2026-12-17",
- "fetchedAt": "2026-12-17T09:02:07Z",
+ "fetchedAt": "2026-12-17T09:27:26Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,7 +13,7 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 4
+  "untracked": 2
  },
  "main": {
   "gainers": [
@@ -21,15 +21,15 @@
     "t": "RUBX",
     "name": "Rubex International for Plastic and Acrylic Manufacturing",
     "pc": 8.62,
-    "close": 9.53,
-    "chg": 10.56
+    "close": 9.27,
+    "chg": 7.54
    },
    {
     "t": "TWSA",
     "name": "TAWASOA For Factoring",
     "pc": 7.1,
-    "close": 7.66,
-    "chg": 7.89
+    "close": 7.56,
+    "chg": 6.48
    },
    {
     "t": "ELEC",
@@ -40,50 +40,52 @@
    },
    {
     "untracked": true,
-    "name": "MNT Tech Holding For Financial Investments",
-    "close": 19,
-    "chg": 3.43
+    "name": "Misr Hotels",
+    "close": 15.69,
+    "chg": 4.11
    },
    {
-    "untracked": true,
-    "name": "Misr Hotels",
-    "close": 15.5,
-    "chg": 2.85
+    "t": "ACAP",
+    "name": "A Capital Holding",
+    "pc": 6.35,
+    "close": 6.58,
+    "chg": 3.62
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.601,
-    "chg": -5.5
+    "close": 0.599,
+    "chg": -5.82
    },
    {
     "t": "RREI",
     "name": "Arab Real Estate Investment CO.-ALICO",
     "pc": 2.6,
-    "close": 2.5,
-    "chg": -3.85
+    "close": 2.45,
+    "chg": -5.77
+   },
+   {
+    "t": "UEFM",
+    "name": "Upper Egypt Flour Mills",
+    "pc": 461.09,
+    "close": 440,
+    "chg": -4.57
+   },
+   {
+    "t": "OIH",
+    "name": "Orascom Investment Holding",
+    "pc": 1.48,
+    "close": 1.44,
+    "chg": -2.7
    },
    {
     "t": "ARAB",
     "name": "Arab Developers Holding",
     "pc": 0.288,
-    "close": 0.282,
-    "chg": -2.08
-   },
-   {
-    "t": "ISMA",
-    "name": "Ismailia Misr Poultry",
-    "pc": 19.09,
-    "close": 18.77,
-    "chg": -1.68
-   },
-   {
-    "untracked": true,
-    "name": "Mohandes Insurance",
-    "close": 25.74,
-    "chg": -1.68
+    "close": 0.281,
+    "chg": -2.43
    }
   ]
  },
@@ -120,8 +122,8 @@
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.67,
-   "close": 2.67,
-   "chg": 0
+   "close": 2.59,
+   "chg": -3
   },
   {
    "t": "FNAR",
@@ -148,15 +150,15 @@
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.42,
-   "close": 3.42,
-   "chg": 0
+   "close": 3.36,
+   "chg": -1.75
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.54,
-   "close": 10.35,
-   "chg": -1.8
+   "close": 10.37,
+   "chg": -1.61
   },
   {
    "t": "UPMS",
@@ -176,42 +178,26 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.5,
-   "close": 8.49,
-   "chg": -0.12
+   "close": 8.48,
+   "chg": -0.24
   }
  ],
  "pending": [
   {
-   "name": "MNT Tech Holding For Financial Investments",
-   "board": "main",
-   "pc": 18.37,
-   "close": 19,
-   "chg": 3.43,
-   "reason": "no ticker: its P.C. 18.370 matches no ticker in our previous-close map"
-  },
-  {
    "name": "Misr Hotels",
    "board": "main",
    "pc": 15.07,
-   "close": 15.5,
-   "chg": 2.85,
+   "close": 15.69,
+   "chg": 4.11,
    "reason": "no ticker: its P.C. 15.070 matches no ticker in our previous-close map"
   },
   {
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.636,
-   "close": 0.601,
-   "chg": -5.5,
+   "close": 0.599,
+   "chg": -5.82,
    "reason": "a rights or subscription line, not the share itself"
-  },
-  {
-   "name": "Mohandes Insurance",
-   "board": "main",
-   "pc": 26.18,
-   "close": 25.74,
-   "chg": -1.68,
-   "reason": "no ticker: its P.C. 26.180 matches no ticker in our previous-close map"
   }
  ]
 }
