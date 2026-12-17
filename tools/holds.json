@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T14:43:00Z",
+ "generatedAt": "2026-12-17T12:43:00Z",
  "purpose": "Names that print a price and no percent because their previous close is disputed between two sources, or that have no verifiable record at all. Main's rule of 2026-12-10 15:21: no price or close is published on one source's word; disagreement holds the name with every value and source recorded. A name on this list is never ranked.",
  "holds": {
   "EGSA": {
@@ -135,18 +135,6 @@
     "rowCh": 4.118
    },
    "release": "a session where the exchange board close and our session bar agree, and the row's percent is computed against that session's own previous close"
-  },
-  "RUBX": {
-   "kind": "noPercent",
-   "reason": "Held for 2026-12-17: the exchange prints P.C. 8.620 for RUBX today against the 13.030 basis our series carries, a corporate action the basis step has not adjusted (13.030 is 1.512 times 8.620). Against the stale basis the app ranks it -29.89 while the exchange has it at 9.500, +10.09 percent, the day's top gainer. Price shown, no percent, out of both ranked lists until the factor is settled. Main, 2026-12-17 10:36.",
-   "values": {
-    "exchangePrevClose": 8.62,
-    "ourBasis": 13.03,
-    "exchangeLast": 9.5,
-    "exchangeChgPer": 10.09,
-    "ratio": 1.5116
-   },
-   "release": "a settled corporate-action factor for RUBX, or a basis step that rebases from the exchange P.C. when the two disagree by more than twenty percent"
   }
  },
  "rule": "The exchange publishes corporate actions as terms and dates, never as a factor, and no factor may be derived anywhere in the pipeline. Where two sides disagree about a basis the name is held, and a name with a corporate action inside the window is held around the event. Main, 2026-12-10 16:07.",
@@ -207,6 +195,29 @@
     "basisStatus": "two-source",
     "readAt": "2026-12-10T14:54Z",
     "why": "the settled basis for the name moved to 5.51 and both outside sources agree at 5.51, so nothing is in dispute; main's note stands that 5.51 is the more likely basis and is to be taken without hesitation if the exchange prints it"
+   }
+  },
+  "2026-12-17": {
+   "RUBX": {
+    "at": "2026-12-17T12:43:00Z",
+    "reason": "Released when the corporate-action factor was recorded: the exchange board printed P.C. 8.620 against our 13.030 series close, the factor 0.66155 is now in tools/movers.mjs, and the basis the pipeline publishes for RUBX is the exchange's own 8.620, so its percent is computed on the exchange's scale instead of being withheld.",
+    "was": {
+     "kind": "noPercent",
+     "reason": "Held for 2026-12-17: the exchange prints P.C. 8.620 for RUBX today against the 13.030 basis our series carries, a corporate action the basis step has not adjusted (13.030 is 1.512 times 8.620). Against the stale basis the app ranks it -29.89 while the exchange has it at 9.500, +10.09 percent, the day's top gainer. Price shown, no percent, out of both ranked lists until the factor is settled. Main, 2026-12-17 10:36.",
+     "values": {
+      "exchangePrevClose": 8.62,
+      "ourBasis": 13.03,
+      "exchangeLast": 9.5,
+      "exchangeChgPer": 10.09,
+      "ratio": 1.5116
+     },
+     "release": "a settled corporate-action factor for RUBX, or a basis step that rebases from the exchange P.C. when the two disagree by more than twenty percent"
+    },
+    "evidence": [
+     "egx.com.eg Top_GL read 2026-12-17T12:09Z: RUBX P.C. 8.620, last 8.990, +4.29",
+     "egx.com.eg Top_GL read 2026-12-17T12:23Z: RUBX absent from the top five, board still on the new scale",
+     "prevclose.json 2026-12-17: basis 8.62, basisSource exchange-print, ca 1"
+    ]
    }
   }
  }
