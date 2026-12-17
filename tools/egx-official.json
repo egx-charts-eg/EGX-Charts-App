@@ -1,6 +1,6 @@
 {
  "session": "2026-12-17",
- "fetchedAt": "2026-12-17T12:23:23Z",
+ "fetchedAt": "2026-12-17T12:52:52Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,7 +13,7 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 1
+  "untracked": 2
  },
  "main": {
   "gainers": [
@@ -21,58 +21,51 @@
     "t": "TWSA",
     "name": "TAWASOA For Factoring",
     "pc": 7.1,
-    "close": 7.76,
-    "chg": 9.3
-   },
-   {
-    "t": "ELWA",
-    "name": "El Wadi For International and Investement Development",
-    "pc": 0.93,
-    "close": 0.97,
-    "chg": 4.3
+    "close": 7.79,
+    "chg": 9.72
    },
    {
     "t": "PRMH",
     "name": "Prime Holding",
     "pc": 1.88,
-    "close": 1.96,
-    "chg": 4.26
+    "close": 1.98,
+    "chg": 5.32
    },
    {
-    "t": "ELEC",
-    "name": "Electro Cable Egypt",
-    "pc": 1.47,
-    "close": 1.53,
-    "chg": 4.08
+    "t": "FWRY",
+    "name": "Fawry For Banking Technology And Electronic Payment",
+    "pc": 17.06,
+    "close": 17.9,
+    "chg": 4.92
    },
    {
-    "t": "ODIN",
-    "name": "ODIN Investments",
-    "pc": 1.89,
-    "close": 1.96,
-    "chg": 3.7
+    "t": "GIHD",
+    "name": "Gharbia Islamic Housing Development",
+    "pc": 50.7,
+    "close": 53,
+    "chg": 4.54
+   },
+   {
+    "t": "ADIB",
+    "name": "Abu Dhabi Islamic Bank- Egypt",
+    "pc": 44.32,
+    "close": 46.25,
+    "chg": 4.35
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.58,
-    "chg": -8.81
-   },
-   {
-    "t": "TRTO",
-    "name": "TransOceans Tours",
-    "pc": 0.06,
-    "close": 0.056,
-    "chg": -6.67
+    "close": 0.577,
+    "chg": -9.28
    },
    {
     "t": "RREI",
     "name": "Arab Real Estate Investment CO.-ALICO",
     "pc": 2.6,
-    "close": 2.45,
-    "chg": -5.77
+    "close": 2.43,
+    "chg": -6.54
    },
    {
     "t": "LCSW",
@@ -82,11 +75,17 @@
     "chg": -5.69
    },
    {
-    "t": "MMAT",
-    "name": "Marsa Marsa Alam For Tourism Development",
-    "pc": 5.29,
-    "close": 5.05,
-    "chg": -4.54
+    "t": "NHPS",
+    "name": "National Housing for Professional Syndicates",
+    "pc": 55.97,
+    "close": 53.13,
+    "chg": -5.07
+   },
+   {
+    "untracked": true,
+    "name": "Egyptian Arabian(Themar)Comp. For Securities&Bonds Brok. EAC",
+    "close": 4.18,
+    "chg": -4.57
    }
   ]
  },
@@ -109,8 +108,8 @@
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.202,
-   "close": 0.202,
-   "chg": 0
+   "close": 0.199,
+   "chg": -1.49
   },
   {
    "t": "UTOP",
@@ -123,15 +122,15 @@
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.67,
-   "close": 2.71,
-   "chg": 1.5
+   "close": 2.72,
+   "chg": 1.87
   },
   {
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 8.82,
-   "close": 8.61,
-   "chg": -2.38
+   "close": 8.7,
+   "chg": -1.36
   },
   {
    "t": "FIRE",
@@ -144,22 +143,22 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.324,
-   "close": 0.318,
-   "chg": -1.85
+   "close": 0.319,
+   "chg": -1.54
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.42,
-   "close": 3.45,
-   "chg": 0.88
+   "close": 3.47,
+   "chg": 1.46
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.54,
-   "close": 10.26,
-   "chg": -2.66
+   "close": 10.19,
+   "chg": -3.32
   },
   {
    "t": "UPMS",
@@ -188,9 +187,17 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.636,
-   "close": 0.58,
-   "chg": -8.81,
+   "close": 0.577,
+   "chg": -9.28,
    "reason": "a rights or subscription line, not the share itself"
+  },
+  {
+   "name": "Egyptian Arabian(Themar)Comp. For Securities&Bonds Brok. EAC",
+   "board": "main",
+   "pc": 4.38,
+   "close": 4.18,
+   "chg": -4.57,
+   "reason": "no ticker: its P.C. 4.380 matches no ticker in our previous-close map"
   }
  ]
 }
