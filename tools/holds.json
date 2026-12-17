@@ -123,6 +123,18 @@
     "closePrice": 4.66
    },
    "release": "a settled corporate-action factor for the rights line, from the exchange's own terms for the issue"
+  },
+  "HBCO": {
+   "kind": "noPercent",
+   "reason": "Held for the 2026-12-16 session: the exchange's own NILEX board printed P.C. 9.15 and close 8.5 (-7.1 percent), while our delayed series bar carries 8.85 for the same session, and the row's percent came out as yesterday's last trade 8.85 against yesterday's close 8.5 (+4.118) once the pre-open stamp put today's date on the row. A name cannot sit in the losers at -7.104 and read +4.118 on its own row, and the two conventions cannot be reconciled before the open. Price shown, no percent, out of both lists. Main, 2026-12-17 09:33.",
+   "values": {
+    "pcOfficial": 9.15,
+    "closeOfficial": 8.5,
+    "boardCh": -7.1,
+    "seriesBar": 8.85,
+    "rowCh": 4.118
+   },
+   "release": "a session where the exchange board close and our session bar agree, and the row's percent is computed against that session's own previous close"
   }
  },
  "rule": "The exchange publishes corporate actions as terms and dates, never as a factor, and no factor may be derived anywhere in the pipeline. Where two sides disagree about a basis the name is held, and a name with a corporate action inside the window is held around the event. Main, 2026-12-10 16:07.",
