@@ -1,6 +1,6 @@
 {
  "session": "2026-12-17",
- "fetchedAt": "2026-12-17T12:57:03Z",
+ "fetchedAt": "2026-12-17T12:52:52Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,7 +13,7 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 1
+  "untracked": 2
  },
  "main": {
   "gainers": [
@@ -82,9 +82,8 @@
     "chg": -5.07
    },
    {
-    "t": "EASB",
+    "untracked": true,
     "name": "Egyptian Arabian(Themar)Comp. For Securities&Bonds Brok. EAC",
-    "pc": 4.38,
     "close": 4.18,
     "chg": -4.57
    }
@@ -191,6 +190,14 @@
    "close": 0.577,
    "chg": -9.28,
    "reason": "a rights or subscription line, not the share itself"
+  },
+  {
+   "name": "Egyptian Arabian(Themar)Comp. For Securities&Bonds Brok. EAC",
+   "board": "main",
+   "pc": 4.38,
+   "close": 4.18,
+   "chg": -4.57,
+   "reason": "no ticker: its P.C. 4.380 matches no ticker in our previous-close map"
   }
  ]
 }
