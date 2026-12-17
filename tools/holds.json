@@ -135,6 +135,18 @@
     "rowCh": 4.118
    },
    "release": "a session where the exchange board close and our session bar agree, and the row's percent is computed against that session's own previous close"
+  },
+  "RUBX": {
+   "kind": "noPercent",
+   "reason": "Held for 2026-12-17: the exchange prints P.C. 8.620 for RUBX today against the 13.030 basis our series carries, a corporate action the basis step has not adjusted (13.030 is 1.512 times 8.620). Against the stale basis the app ranks it -29.89 while the exchange has it at 9.500, +10.09 percent, the day's top gainer. Price shown, no percent, out of both ranked lists until the factor is settled. Main, 2026-12-17 10:36.",
+   "values": {
+    "exchangePrevClose": 8.62,
+    "ourBasis": 13.03,
+    "exchangeLast": 9.5,
+    "exchangeChgPer": 10.09,
+    "ratio": 1.5116
+   },
+   "release": "a settled corporate-action factor for RUBX, or a basis step that rebases from the exchange P.C. when the two disagree by more than twenty percent"
   }
  },
  "rule": "The exchange publishes corporate actions as terms and dates, never as a factor, and no factor may be derived anywhere in the pipeline. Where two sides disagree about a basis the name is held, and a name with a corporate action inside the window is held around the event. Main, 2026-12-10 16:07.",
