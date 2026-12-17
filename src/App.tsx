@@ -135,7 +135,13 @@ export default function App() {
         // snapshot's close map, which for a name on the exchange's board carries that board's P.C. and not its close.
         // NCCW is the case: the board's P.C. is 5.30, its close is 5.61, and against 5.30 a live 5.67 printed +6.98
         // percent instead of +1.07.
-        HELD = new Set(Array.isArray(pc.held) ? pc.held : [])
+        // A row can carry its own hold mark, which the pipeline writes on a name whose percent it cannot defend: a
+        // rights line with an unsettled corporate-action factor, for instance. The list in this file is not enough on its
+        // own, because it names the share and not the certificate: on 2026-12-17 it carried DEIN while the ranked row was
+        // DEIN_r1, so the page recomputed +37.12 percent from the price and the previous close and put that certificate at
+        // the top of the gainers. Both marks are read here, before any percent is computed, and a tick marked either way
+        // keeps its price, shows no percent and is out of every ranked list. Main, 2026-12-17 14:31.
+        HELD = new Set([...(Array.isArray(pc.held) ? pc.held : []), ...d.rows.filter(r => !!(r as any).held).map(r => r.t)])
         // Rows the pipeline holds with a price and no percent (no verified previous close, or a zero our own series
         // cannot corroborate). The app recomputes every percent from the previous close, so it has to be told.
         NO_PCT = new Set(Array.isArray(pc.noPercent) ? pc.noPercent : [])
@@ -467,7 +473,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // and a name whose last trade was days ago is not a mover today. Equal percents are ordered by turnover, so a tie goes
   // to the bigger name. The same rule serves both directions.
   const movers = (dir: 1 | -1) => [...d.rows]
-    .filter(r => !isOtc(r.t) && !HELD.has(r.t) && r.nt !== 1 && !r.noData && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
+    .filter(r => !isOtc(r.t) && !HELD.has(r.t) && r.hp !== 0 && r.nt !== 1 && !r.noData && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
     .sort((a, b) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch) || (b.val || 0) - (a.val || 0))
     .slice(0, 8)
   // A subscription-rights certificate is its own instrument, not a share. The exchange prints it on the same board as the
