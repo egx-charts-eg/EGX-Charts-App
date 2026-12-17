@@ -30,13 +30,19 @@ const S = await scanner().catch(e => { console.error('conform: the platform row 
 const session = P.session || ''
 const byT = Object.fromEntries(M.rows.map(r => [r.t, r]))
 const ca = new Set(P.ca || [])
+// The corporate-action names, whether the factor is on record yet or not: either way the screener's own change is measured
+// on the old scale and must not be published beside a percent computed on the new one.
+const caNoScan = new Set([...(P.ca || []), ...(P.caUnadjusted || [])])
 const drift = [], exceptions = [], added = []
 const rows = []
 for (const s of S) {
   let r = byT[s.name]
   if (!r) { r = { t: s.name, en: s.description, ar: s.description, sec: s.sector, secAr: s.sector, nt: 0, p: s.close, ch: 0 }; added.push(s.name) }
-  r.scanP = s.close
-  r.scanCh = s.change
+  // A name whose series is still on the pre-action scale has no scanner change worth publishing: the platform screener is
+  // unadjusted, so for RUBX it printed -33.5 percent against a basis the exchange had already rebased to 8.620. The
+  // scanner numbers are withheld on a corporate-action name rather than published on a scale that no longer exists, so no
+  // fallback can put that number on the page. Main, 2026-12-17 14:31.
+  if (caNoScan.has(s.name)) { r.scanP = null; r.scanCh = null } else { r.scanP = s.close; r.scanCh = s.change }
   // A row with no print dated this session carries no volume: the screener's volume for it is the previous session's
   // carried forward, and writing it back here would undo the no-trade state enrich just set.
   const hasBar = r.lastDate === session
