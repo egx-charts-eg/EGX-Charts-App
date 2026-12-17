@@ -4,52 +4,27 @@
  "source": "our own settled close: the close map this pipeline wrote for the session (public/data/prevclose.json)",
  "sourceDateGate": "a name is included only when its settled close for the session is above zero, it is not marked off session, and either the exchange printed it or two sources agree",
  "writtenBy": "tools/settle-basis.mjs",
- "count": 257,
+ "count": 259,
  "rewriteMoves": [
-  "AIDC",
-  "ARAB",
-  "DGTZ",
+  "CPME",
   "ELEC",
-  "GGRN",
-  "GTWL",
-  "IBCT",
-  "MMAT",
-  "MPRC",
-  "NAPR",
-  "PHGC",
-  "RAKT",
-  "RREI",
+  "ETRS",
+  "INFI",
+  "MPCI",
+  "OCPH",
   "RUBX",
-  "TALM",
-  "UNIP",
+  "TWSA",
   "ACAMD",
-  "ADCI",
+  "AREH",
   "ASCM",
-  "CCAP",
-  "CLHO",
-  "COPR",
-  "DOMT",
-  "DSCW",
-  "EASB",
   "EEII",
-  "EGAS",
-  "GIHD",
-  "ISMA",
-  "LCSW",
+  "GBCO",
   "MBEG",
-  "MCQE",
-  "MICH",
-  "NINH",
-  "OIH",
-  "SAUD",
-  "SMFR",
-  "SPIN",
-  "SVCE",
-  "TMGH"
+  "PHDC"
  ],
  "tiers": {
-  "exchange": 222,
-  "scanner": 35
+  "exchange": 228,
+  "scanner": 31
  },
  "sources": {
   "AALR": "exchange",
@@ -73,7 +48,7 @@
   "ARAB": "exchange",
   "ARCC": "exchange",
   "ASPI": "exchange",
-  "AXPH": "scanner",
+  "AXPH": "exchange",
   "BIDI": "scanner",
   "BIGP": "exchange",
   "BONY": "exchange",
@@ -92,6 +67,7 @@
   "DGTZ": "exchange",
   "EALR": "exchange",
   "EBSC": "exchange",
+  "EDFM": "exchange",
   "EGAL": "exchange",
   "EGBE": "exchange",
   "EGREF": "exchange",
@@ -143,7 +119,8 @@
   "MENA": "exchange",
   "MEPA": "exchange",
   "MFPC": "exchange",
-  "MHOT": "scanner",
+  "MFSC": "exchange",
+  "MHOT": "exchange",
   "MILS": "exchange",
   "MIPH": "exchange",
   "MLIC": "exchange",
@@ -183,7 +160,6 @@
   "SCEM": "exchange",
   "SCTS": "exchange",
   "SDTI": "exchange",
-  "SEIG": "scanner",
   "SMPP": "scanner",
   "SNFI": "scanner",
   "SPMD": "exchange",
@@ -195,7 +171,7 @@
   "TORA": "scanner",
   "TWSA": "exchange",
   "TYCN": "exchange",
-  "UBEE": "scanner",
+  "UBEE": "exchange",
   "UEFM": "exchange",
   "UNIP": "exchange",
   "UNIT": "exchange",
@@ -299,6 +275,7 @@
   "RMDA": "exchange",
   "SAUD": "exchange",
   "SCFM": "exchange",
+  "SEIG": "exchange",
   "SIPC": "exchange",
   "SKPC": "exchange",
   "SMFR": "exchange",
@@ -318,40 +295,41 @@
   "ADPC": 2.76,
   "ADRI": 10.54,
   "AFDI": 46.31,
-  "AIDC": 0.492,
+  "AIDC": 0.488,
   "AIFI": 2.7,
   "AIH": 0.764,
   "ALEX": 18.77,
   "ALUM": 18.32,
   "ALXD": 5,
   "AMIA": 14.7,
-  "AMII": 8.48,
+  "AMII": 8.47,
   "AMPI": 2.67,
   "APPC": 1.21,
   "APSW": 7.37,
-  "ARAB": 0.284,
-  "ARCC": 59,
-  "ASPI": 0.301,
+  "ARAB": 0.285,
+  "ARCC": 59.12,
+  "ASPI": 0.3,
   "AXPH": 1224.86,
   "BIDI": 2.12,
   "BIGP": 0.202,
-  "BONY": 3.66,
-  "BQDC": 5.05,
-  "BTFH": 2.07,
-  "CANA": 30.73,
+  "BONY": 3.67,
+  "BQDC": 5.1,
+  "BTFH": 2.06,
+  "CANA": 30.71,
   "CFGH": 0.103,
   "CIEB": 22.79,
   "CIRA": 36.23,
-  "COMI": 122.5,
+  "COMI": 122.47,
   "COSG": 1.26,
-  "CPCI": 487.06,
-  "CPME": 35.99,
-  "CRST": 0.944,
+  "CPCI": 488.42,
+  "CPME": 35,
+  "CRST": 0.938,
   "DCRC": 46,
   "DGTZ": 1.78,
   "EALR": 280.54,
   "EBSC": 1.6,
-  "EGAL": 270.96,
+  "EDFM": 349.48,
+  "EGAL": 271.03,
   "EGBE": 0.49,
   "EGREF": 20.02,
   "EGS30AJ1C016-EGP": 12.75,
@@ -359,7 +337,7 @@
   "EGS48271C018-EGP": 0.12,
   "EGS659O1C015": 0.79,
   "EITP": 7.65,
-  "ELEC": 1.53,
+  "ELEC": 1.55,
   "ELNA": 41.28,
   "ELSH": 9.73,
   "ELWA": 0.93,
@@ -367,8 +345,8 @@
   "EOSB": 1.61,
   "EPCO": 8.24,
   "EPPK": 9.78,
-  "ETEL": 137.42,
-  "ETRS": 11.1,
+  "ETEL": 137.97,
+  "ETRS": 11.27,
   "EXPA": 13.1,
   "FAIT": 47.48,
   "FAITA": 1.02,
@@ -377,23 +355,23 @@
   "FNAR": 8.82,
   "FTNS": 0.82,
   "GDWA": 0.494,
-  "GGRN": 0.881,
+  "GGRN": 0.882,
   "GMCI": 1.49,
   "GOUR": 12.57,
   "GPIM": 1.56,
   "GSSC": 220.91,
   "GTEX": 0.039,
   "GTHE": 3.5,
-  "GTWL": 41.38,
+  "GTWL": 41.61,
   "HBCO": 8.5,
   "IBCT": 10.18,
   "ICID": 19.05,
   "IFAP": 15.67,
   "INEG": 0.324,
-  "INFI": 138,
+  "INFI": 139.99,
   "IRAX": 1250,
   "IRON": 23.38,
-  "JUFO": 20.3,
+  "JUFO": 20.29,
   "KABO": 7.01,
   "KORA": 1.67,
   "KRDI": 0.318,
@@ -401,18 +379,19 @@
   "MEGM": 12.54,
   "MENA": 5.88,
   "MEPA": 1.22,
-  "MFPC": 35.01,
-  "MHOT": 15.01,
+  "MFPC": 35.02,
+  "MFSC": 32.55,
+  "MHOT": 15.07,
   "MILS": 124.27,
   "MIPH": 767.53,
-  "MLIC": 10.4,
+  "MLIC": 10.39,
   "MMAT": 5.29,
   "MOED": 0.456,
   "MOIL": 0.673,
   "MOSC": 275.97,
-  "MPCI": 290.16,
+  "MPCI": 284.69,
   "MPCO": 2.2,
-  "MPRC": 29.04,
+  "MPRC": 28.96,
   "NAHO": 0.121,
   "NAPR": 41.42,
   "NARE": 12.5,
@@ -422,7 +401,7 @@
   "NEDA": 2.46,
   "NHPS": 55.9,
   "OCDI": 23,
-  "OCPH": 181.41,
+  "OCPH": 178.07,
   "ODIN": 1.89,
   "OLFI": 18.97,
   "ORWE": 22.39,
@@ -435,24 +414,23 @@
   "RAKT": 22.35,
   "RKAZ": 3.41,
   "ROTO": 29.72,
-  "RREI": 2.49,
+  "RREI": 2.51,
   "RTVC": 3.11,
-  "RUBX": 9.49,
+  "RUBX": 9.67,
   "SAIB": 2.53,
   "SCEM": 84.45,
   "SCTS": 479.86,
   "SDTI": 85,
-  "SEIG": 202.9,
   "SMPP": 90,
   "SNFI": 9.5,
   "SPMD": 0.305,
   "SUCE": 120,
-  "SUGR": 52.02,
+  "SUGR": 52.03,
   "TALM": 19.01,
-  "TANM": 5.67,
+  "TANM": 5.69,
   "TAQA": 13.31,
   "TORA": 56,
-  "TWSA": 7.1,
+  "TWSA": 7.27,
   "TYCN": 11.13,
   "UBEE": 14.28,
   "UEFM": 461.09,
@@ -462,49 +440,49 @@
   "UTOP": 78.52,
   "VALU": 8.45,
   "VERT": 3.42,
-  "VLMR": 0.622,
+  "VLMR": 0.62,
   "VLMRA": 23.55,
   "WATP": 35.01,
   "WKOL": 156.44,
   "ZEOT": 12.9,
-  "ABUK": 68.12,
-  "ACAMD": 1.63,
+  "ABUK": 68.43,
+  "ACAMD": 1.65,
   "ADCI": 216.97,
-  "ADIB": 44.39,
-  "AFMC": 120.06,
-  "AJWA": 302.79,
+  "ADIB": 44.47,
+  "AFMC": 119.8,
+  "AJWA": 302.92,
   "ALCN": 29.2,
   "AMER": 3.5,
-  "AMES": 32.38,
-  "AMOC": 10.6,
-  "AREH": 1,
-  "ASCM": 46.63,
+  "AMES": 32.36,
+  "AMOC": 10.69,
+  "AREH": 1.01,
+  "ASCM": 47.31,
   "ATLC": 4.79,
   "ATQA": 9,
   "BINV": 49.06,
-  "BIOC": 322.88,
-  "CAED": 91.06,
-  "CCAP": 5.59,
-  "CCRS": 2.3,
+  "BIOC": 322.46,
+  "CAED": 90.67,
+  "CCAP": 5.58,
+  "CCRS": 2.29,
   "CEFM": 112.68,
   "CERA": 0.91,
   "CICH": 9.96,
-  "CLHO": 12.01,
+  "CLHO": 12.05,
   "CNFN": 3.78,
   "COPR": 0.442,
   "CSAG": 34.42,
-  "DAPH": 74.77,
+  "DAPH": 75.03,
   "DOMT": 22.77,
   "DSCW": 1.37,
-  "DTPP": 50.35,
-  "EASB": 4.49,
+  "DTPP": 50.69,
+  "EASB": 4.48,
   "EAST": 33.43,
   "ECAP": 26.08,
-  "EEII": 1.91,
+  "EEII": 1.94,
   "EFIC": 140.66,
-  "EFID": 20.98,
+  "EFID": 20.99,
   "EFIH": 23.45,
-  "EGAS": 46.49,
+  "EGAS": 46.43,
   "EGCH": 9.2,
   "EGS3I0S1C019": 8.3,
   "EGTS": 11.41,
@@ -512,1317 +490,1354 @@
   "EHDR": 1.89,
   "ELKA": 1.32,
   "ENGC": 32.84,
-  "FWRY": 17.16,
-  "GBCO": 18.4,
+  "FWRY": 17.14,
+  "GBCO": 18.6,
   "GGCC": 0.476,
   "GIHD": 49.79,
   "GRCA": 29.07,
-  "HALN": 18.66,
-  "HDBK": 92.78,
+  "HALN": 18.62,
+  "HDBK": 92.73,
   "HELI": 5.96,
   "HRHO": 24.63,
   "ICFC": 27.27,
   "IDRE": 38.61,
-  "IEEC": 0.662,
-  "ISMA": 18.46,
+  "IEEC": 0.659,
+  "ISMA": 18.48,
   "ISMQ": 6.29,
-  "ISPH": 9.15,
+  "ISPH": 9.14,
   "KASABF": 6.09,
   "KWIN": 62.93,
   "KZPC": 9.09,
-  "LCSW": 31.48,
-  "LUTS": 0.52,
-  "MAAL": 5.91,
-  "MASR": 5.94,
-  "MBEG": 5.84,
-  "MBSC": 309.31,
-  "MCQE": 163.76,
+  "LCSW": 31.62,
+  "LUTS": 0.519,
+  "MAAL": 5.9,
+  "MASR": 5.92,
+  "MBEG": 5.77,
+  "MBSC": 310.13,
+  "MCQE": 163.39,
   "MCRO": 1.17,
   "MICH": 41.83,
   "MOIN": 26.18,
-  "MTIE": 6.51,
-  "NCCW": 5.36,
+  "MTIE": 6.5,
+  "NCCW": 5.34,
   "NINH": 13.36,
-  "NIPH": 217.83,
+  "NIPH": 218.11,
   "OBRI": 20.94,
-  "OFH": 0.644,
+  "OFH": 0.645,
   "OIH": 1.45,
-  "ORAS": 710,
-  "ORHD": 9.95,
+  "ORAS": 711.02,
+  "ORHD": 10,
   "PHAR": 93.7,
-  "PHDC": 10.8,
-  "POUL": 6.07,
-  "PRCL": 17.39,
+  "PHDC": 10.92,
+  "POUL": 6.06,
+  "PRCL": 17.44,
   "RACC": 7.61,
-  "RAYA": 5.65,
+  "RAYA": 5.63,
   "RMDA": 4.83,
-  "SAUD": 23.48,
+  "SAUD": 23.41,
   "SCFM": 179.2,
-  "SIPC": 4.2,
+  "SEIG": 202.9,
+  "SIPC": 4.16,
   "SKPC": 14.4,
   "SMFR": 207.05,
-  "SNFC": 12.29,
+  "SNFC": 12.25,
   "SPIN": 14.25,
   "SVCE": 8.21,
-  "SWDY": 109.88,
-  "TMGH": 83.03,
-  "UEGC": 1.32,
-  "ZMID": 6.21
+  "SWDY": 109.2,
+  "TMGH": 82.97,
+  "UEGC": 1.33,
+  "ZMID": 6.19
  },
  "bothNumbers": {
   "AALR": {
    "ours": 207,
    "exchange": 206.51,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ABUK": {
    "ours": null,
-   "exchange": 68.12,
+   "exchange": 68.43,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ACAMD": {
    "ours": null,
-   "exchange": 1.63,
+   "exchange": 1.65,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ACAP": {
    "ours": 6.35,
    "exchange": 6.35,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ACGC": {
    "ours": 13.25,
    "exchange": 13.36,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ACTF": {
    "ours": 1.94,
    "exchange": 1.93,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ADCI": {
    "ours": null,
    "exchange": 216.97,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ADIB": {
    "ours": null,
-   "exchange": 44.39,
+   "exchange": 44.47,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ADPC": {
    "ours": 2.75,
    "exchange": 2.76,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "AFDI": {
    "ours": 46.02,
    "exchange": 46.31,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "AFMC": {
    "ours": null,
-   "exchange": 120.06,
+   "exchange": 119.8,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "AIDC": {
    "ours": 0.507,
-   "exchange": 0.492,
+   "exchange": 0.488,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "AIFI": {
    "ours": 2.7,
    "exchange": 2.7,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "AIH": {
    "ours": 0.764,
    "exchange": 0.764,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "AJWA": {
    "ours": null,
-   "exchange": 302.79,
+   "exchange": 302.92,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ALCN": {
    "ours": null,
    "exchange": 29.2,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ALUM": {
    "ours": 18.32,
    "exchange": 18.32,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "AMER": {
    "ours": null,
    "exchange": 3.5,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "AMES": {
    "ours": null,
-   "exchange": 32.38,
+   "exchange": 32.36,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "AMIA": {
    "ours": 14.66,
    "exchange": 14.7,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "AMII": {
    "ours": 8.54,
-   "exchange": 8.48,
+   "exchange": 8.47,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "AMOC": {
    "ours": null,
-   "exchange": 10.6,
+   "exchange": 10.69,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "APSW": {
    "ours": 7.34,
    "exchange": 7.37,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ARAB": {
    "ours": 0.288,
-   "exchange": 0.284,
+   "exchange": 0.285,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ARCC": {
    "ours": 59,
-   "exchange": 59,
+   "exchange": 59.12,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "AREH": {
    "ours": null,
-   "exchange": 1,
+   "exchange": 1.01,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ASCM": {
    "ours": null,
-   "exchange": 46.63,
+   "exchange": 47.31,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ASPI": {
    "ours": 0.301,
-   "exchange": 0.301,
+   "exchange": 0.3,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ATLC": {
    "ours": null,
    "exchange": 4.79,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ATQA": {
    "ours": null,
    "exchange": 9,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
+  },
+  "AXPH": {
+   "ours": 1224.86,
+   "exchange": 1224.86,
+   "session": "2026-12-16",
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "BINV": {
    "ours": null,
    "exchange": 49.06,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "BIOC": {
    "ours": null,
-   "exchange": 322.88,
+   "exchange": 322.46,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "BONY": {
    "ours": 3.66,
-   "exchange": 3.66,
+   "exchange": 3.67,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "BQDC": {
    "ours": 5.1,
-   "exchange": 5.05,
+   "exchange": 5.1,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "BTFH": {
    "ours": 2.05,
-   "exchange": 2.07,
+   "exchange": 2.06,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "CAED": {
    "ours": null,
-   "exchange": 91.06,
+   "exchange": 90.67,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "CANA": {
    "ours": 30.81,
-   "exchange": 30.73,
+   "exchange": 30.71,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "CCAP": {
    "ours": null,
-   "exchange": 5.59,
+   "exchange": 5.58,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "CCRS": {
    "ours": null,
-   "exchange": 2.3,
+   "exchange": 2.29,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "CEFM": {
    "ours": null,
    "exchange": 112.68,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "CERA": {
    "ours": null,
    "exchange": 0.91,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "CICH": {
    "ours": null,
    "exchange": 9.96,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "CIEB": {
    "ours": 22.79,
    "exchange": 22.79,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "CIRA": {
    "ours": 36.23,
    "exchange": 36.23,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "CLHO": {
    "ours": null,
-   "exchange": 12.01,
+   "exchange": 12.05,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "CNFN": {
    "ours": null,
    "exchange": 3.78,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "COMI": {
    "ours": 122.65,
-   "exchange": 122.5,
+   "exchange": 122.47,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "COPR": {
    "ours": null,
    "exchange": 0.442,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "COSG": {
    "ours": 1.26,
    "exchange": 1.26,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "CPCI": {
    "ours": 486.92,
-   "exchange": 487.06,
+   "exchange": 488.42,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "CRST": {
    "ours": 0.951,
-   "exchange": 0.944,
+   "exchange": 0.938,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "CSAG": {
    "ours": null,
    "exchange": 34.42,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "DAPH": {
    "ours": null,
-   "exchange": 74.77,
+   "exchange": 75.03,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "DGTZ": {
    "ours": 1.7,
    "exchange": 1.78,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "DOMT": {
    "ours": null,
    "exchange": 22.77,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "DSCW": {
    "ours": null,
    "exchange": 1.37,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "DTPP": {
    "ours": null,
-   "exchange": 50.35,
+   "exchange": 50.69,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EALR": {
    "ours": 278.12,
    "exchange": 280.54,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EASB": {
    "ours": null,
-   "exchange": 4.49,
+   "exchange": 4.48,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EAST": {
    "ours": null,
    "exchange": 33.43,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EBSC": {
    "ours": 1.6,
    "exchange": 1.6,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ECAP": {
    "ours": null,
    "exchange": 26.08,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
+  },
+  "EDFM": {
+   "ours": 346,
+   "exchange": 349.48,
+   "session": "2026-12-16",
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EEII": {
    "ours": null,
-   "exchange": 1.91,
+   "exchange": 1.94,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EFIC": {
    "ours": null,
    "exchange": 140.66,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EFID": {
    "ours": null,
-   "exchange": 20.98,
+   "exchange": 20.99,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EFIH": {
    "ours": null,
    "exchange": 23.45,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EGAL": {
    "ours": 269.1,
-   "exchange": 270.96,
+   "exchange": 271.03,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EGAS": {
    "ours": null,
-   "exchange": 46.49,
+   "exchange": 46.43,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EGBE": {
    "ours": 0.49,
    "exchange": 0.49,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EGCH": {
    "ours": null,
    "exchange": 9.2,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EGREF": {
    "ours": 19.76,
    "exchange": 20.02,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EGS3I0S1C019": {
    "ours": null,
    "exchange": 8.3,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EGTS": {
    "ours": null,
    "exchange": 11.41,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EGX30ETF": {
    "ours": null,
    "exchange": 56.37,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EHDR": {
    "ours": null,
    "exchange": 1.89,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ELEC": {
    "ours": 1.47,
-   "exchange": 1.53,
+   "exchange": 1.55,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ELKA": {
    "ours": null,
    "exchange": 1.32,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ELNA": {
    "ours": 39.22,
    "exchange": 41.28,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ELSH": {
    "ours": 9.73,
    "exchange": 9.73,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ELWA": {
    "ours": 0.96,
    "exchange": 0.93,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EMFD": {
    "ours": 12,
    "exchange": 12,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ENGC": {
    "ours": null,
    "exchange": 32.84,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EPCO": {
    "ours": 8.24,
    "exchange": 8.24,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ETEL": {
    "ours": 137.5,
-   "exchange": 137.42,
+   "exchange": 137.97,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ETRS": {
    "ours": 11.1,
-   "exchange": 11.1,
+   "exchange": 11.27,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "EXPA": {
    "ours": 13.1,
    "exchange": 13.1,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "FAIT": {
    "ours": 47.6,
    "exchange": 47.48,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "FAITA": {
    "ours": 1.02,
    "exchange": 1.02,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "FERC": {
    "ours": 57.5,
    "exchange": 57.36,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "FWRY": {
    "ours": null,
-   "exchange": 17.16,
+   "exchange": 17.14,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "GBCO": {
    "ours": null,
-   "exchange": 18.4,
+   "exchange": 18.6,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "GDWA": {
    "ours": 0.49,
    "exchange": 0.494,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "GGCC": {
    "ours": null,
    "exchange": 0.476,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "GGRN": {
    "ours": 0.89,
-   "exchange": 0.881,
+   "exchange": 0.882,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "GIHD": {
    "ours": null,
    "exchange": 49.79,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "GMCI": {
    "ours": 1.46,
    "exchange": 1.49,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "GOUR": {
    "ours": 12.57,
    "exchange": 12.57,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "GPIM": {
    "ours": 1.56,
    "exchange": 1.56,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "GRCA": {
    "ours": null,
    "exchange": 29.07,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "GSSC": {
    "ours": 220.91,
    "exchange": 220.91,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "GTWL": {
    "ours": 41.81,
-   "exchange": 41.38,
+   "exchange": 41.61,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "HALN": {
    "ours": null,
-   "exchange": 18.66,
+   "exchange": 18.62,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "HDBK": {
    "ours": null,
-   "exchange": 92.78,
+   "exchange": 92.73,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "HELI": {
    "ours": null,
    "exchange": 5.96,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "HRHO": {
    "ours": null,
    "exchange": 24.63,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ICFC": {
    "ours": null,
    "exchange": 27.27,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ICID": {
    "ours": 19.05,
    "exchange": 19.05,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "IDRE": {
    "ours": null,
    "exchange": 38.61,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "IEEC": {
    "ours": null,
-   "exchange": 0.662,
+   "exchange": 0.659,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "IFAP": {
    "ours": 15.67,
    "exchange": 15.67,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "INFI": {
    "ours": 138.55,
-   "exchange": 138,
+   "exchange": 139.99,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "IRON": {
    "ours": 23.38,
    "exchange": 23.38,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ISMA": {
    "ours": null,
-   "exchange": 18.46,
+   "exchange": 18.48,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ISMQ": {
    "ours": null,
    "exchange": 6.29,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ISPH": {
    "ours": null,
-   "exchange": 9.15,
+   "exchange": 9.14,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "JUFO": {
    "ours": 20.26,
-   "exchange": 20.3,
+   "exchange": 20.29,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "KABO": {
    "ours": 7.01,
    "exchange": 7.01,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "KASABF": {
    "ours": null,
    "exchange": 6.09,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "KORA": {
    "ours": 1.68,
    "exchange": 1.67,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "KRDI": {
    "ours": 0.318,
    "exchange": 0.318,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "KWIN": {
    "ours": null,
    "exchange": 62.93,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "KZPC": {
    "ours": null,
    "exchange": 9.09,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "LCSW": {
    "ours": null,
-   "exchange": 31.48,
+   "exchange": 31.62,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "LUTS": {
    "ours": null,
-   "exchange": 0.52,
+   "exchange": 0.519,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MAAL": {
    "ours": null,
-   "exchange": 5.91,
+   "exchange": 5.9,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MASR": {
    "ours": null,
-   "exchange": 5.94,
+   "exchange": 5.92,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MBEG": {
    "ours": null,
-   "exchange": 5.84,
+   "exchange": 5.77,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MBSC": {
    "ours": null,
-   "exchange": 309.31,
+   "exchange": 310.13,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MCQE": {
    "ours": null,
-   "exchange": 163.76,
+   "exchange": 163.39,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MCRO": {
    "ours": null,
    "exchange": 1.17,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MENA": {
    "ours": 5.86,
    "exchange": 5.88,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MEPA": {
    "ours": 1.22,
    "exchange": 1.22,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MFPC": {
    "ours": 35,
-   "exchange": 35.01,
+   "exchange": 35.02,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
+  },
+  "MFSC": {
+   "ours": 32.8,
+   "exchange": 32.55,
+   "session": "2026-12-16",
+   "readAt": "2026-12-17T08:41:12.965Z"
+  },
+  "MHOT": {
+   "ours": 15.01,
+   "exchange": 15.07,
+   "session": "2026-12-16",
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MICH": {
    "ours": null,
    "exchange": 41.83,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MILS": {
    "ours": 124.27,
    "exchange": 124.27,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MIPH": {
    "ours": 745,
    "exchange": 767.53,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MLIC": {
    "ours": 10.36,
-   "exchange": 10.4,
+   "exchange": 10.39,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MMAT": {
    "ours": 5.19,
    "exchange": 5.29,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MOED": {
    "ours": 0.457,
    "exchange": 0.456,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MOIN": {
    "ours": null,
    "exchange": 26.18,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MOSC": {
    "ours": 275,
    "exchange": 275.97,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MPCI": {
    "ours": 289.35,
-   "exchange": 290.16,
+   "exchange": 284.69,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MPCO": {
    "ours": 2.2,
    "exchange": 2.2,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MPRC": {
    "ours": 28.56,
-   "exchange": 29.04,
+   "exchange": 28.96,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "MTIE": {
    "ours": null,
-   "exchange": 6.51,
+   "exchange": 6.5,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "NAHO": {
    "ours": 0.12,
    "exchange": 0.121,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "NAPR": {
    "ours": 40.63,
    "exchange": 41.42,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "NARE": {
    "ours": 12.62,
    "exchange": 12.5,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "NCCW": {
    "ours": null,
-   "exchange": 5.36,
+   "exchange": 5.34,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "NEDA": {
    "ours": 2.34,
    "exchange": 2.46,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "NINH": {
    "ours": null,
    "exchange": 13.36,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "NIPH": {
    "ours": null,
-   "exchange": 217.83,
+   "exchange": 218.11,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "OBRI": {
    "ours": null,
    "exchange": 20.94,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "OCDI": {
    "ours": 23,
    "exchange": 23,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "OCPH": {
    "ours": 181.41,
-   "exchange": 181.41,
+   "exchange": 178.07,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ODIN": {
    "ours": 1.89,
    "exchange": 1.89,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "OFH": {
    "ours": null,
-   "exchange": 0.644,
+   "exchange": 0.645,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "OIH": {
    "ours": null,
    "exchange": 1.45,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "OLFI": {
    "ours": 18.97,
    "exchange": 18.97,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ORAS": {
    "ours": null,
-   "exchange": 710,
+   "exchange": 711.02,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ORHD": {
    "ours": null,
-   "exchange": 9.95,
+   "exchange": 10,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ORWE": {
    "ours": 22.3,
    "exchange": 22.39,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "PHAR": {
    "ours": null,
    "exchange": 93.7,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "PHDC": {
    "ours": null,
-   "exchange": 10.8,
+   "exchange": 10.92,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "PHGC": {
    "ours": 0.078,
    "exchange": 0.079,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "POUL": {
    "ours": null,
-   "exchange": 6.07,
+   "exchange": 6.06,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "PRCL": {
    "ours": null,
-   "exchange": 17.39,
+   "exchange": 17.44,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "PRDC": {
    "ours": 6.17,
    "exchange": 6.16,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "PRMH": {
-   "ours": 1.9,
+   "ours": 1.87,
    "exchange": 1.88,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "QNBE": {
    "ours": 54.8,
    "exchange": 54.8,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "RACC": {
    "ours": null,
    "exchange": 7.61,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "RAKT": {
    "ours": 22,
    "exchange": 22.35,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "RAYA": {
    "ours": null,
-   "exchange": 5.65,
+   "exchange": 5.63,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "RMDA": {
    "ours": null,
    "exchange": 4.83,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ROTO": {
    "ours": 29.72,
    "exchange": 29.72,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "RREI": {
    "ours": 2.6,
-   "exchange": 2.49,
+   "exchange": 2.51,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "RTVC": {
    "ours": 2.96,
    "exchange": 3.11,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "RUBX": {
    "ours": 13.55,
-   "exchange": 9.49,
+   "exchange": 9.67,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "SAIB": {
    "ours": 3.03,
    "exchange": 2.53,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "SAUD": {
    "ours": null,
-   "exchange": 23.48,
+   "exchange": 23.41,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "SCEM": {
    "ours": 84.01,
    "exchange": 84.45,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "SCFM": {
    "ours": null,
    "exchange": 179.2,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "SCTS": {
    "ours": 480,
    "exchange": 479.86,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "SDTI": {
    "ours": 85,
    "exchange": 85,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
+  },
+  "SEIG": {
+   "ours": null,
+   "exchange": 202.9,
+   "session": "2026-12-16",
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "SIPC": {
    "ours": null,
-   "exchange": 4.2,
+   "exchange": 4.16,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "SKPC": {
    "ours": null,
    "exchange": 14.4,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "SMFR": {
    "ours": null,
    "exchange": 207.05,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "SNFC": {
    "ours": null,
-   "exchange": 12.29,
+   "exchange": 12.25,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "SPIN": {
    "ours": null,
    "exchange": 14.25,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "SPMD": {
    "ours": 0.305,
    "exchange": 0.305,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "SUGR": {
    "ours": 52.02,
-   "exchange": 52.02,
+   "exchange": 52.03,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "SVCE": {
    "ours": null,
    "exchange": 8.21,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "SWDY": {
    "ours": null,
-   "exchange": 109.88,
+   "exchange": 109.2,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "TALM": {
    "ours": 19.25,
    "exchange": 19.01,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "TANM": {
    "ours": 5.66,
-   "exchange": 5.67,
+   "exchange": 5.69,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "TAQA": {
    "ours": 13.31,
    "exchange": 13.31,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "TMGH": {
    "ours": null,
-   "exchange": 83.03,
+   "exchange": 82.97,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "TWSA": {
    "ours": 7.1,
-   "exchange": 7.1,
+   "exchange": 7.27,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "TYCN": {
    "ours": 11.13,
    "exchange": 11.13,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
+  },
+  "UBEE": {
+   "ours": 14.28,
+   "exchange": 14.28,
+   "session": "2026-12-16",
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "UEFM": {
    "ours": 461.09,
    "exchange": 461.09,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "UEGC": {
    "ours": null,
-   "exchange": 1.32,
+   "exchange": 1.33,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "UNIP": {
    "ours": 0.299,
    "exchange": 0.293,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "UNIT": {
    "ours": 16.91,
    "exchange": 15.73,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "VALU": {
    "ours": 8.45,
    "exchange": 8.45,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "VLMR": {
    "ours": 0.622,
-   "exchange": 0.622,
+   "exchange": 0.62,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "VLMRA": {
    "ours": 23.7,
    "exchange": 23.55,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "WKOL": {
    "ours": 156.1,
    "exchange": 156.44,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ZEOT": {
    "ours": 12.9,
    "exchange": 12.9,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   },
   "ZMID": {
    "ours": null,
-   "exchange": 6.21,
+   "exchange": 6.19,
    "session": "2026-12-16",
-   "readAt": "2026-12-17T08:33:19.689Z"
+   "readAt": "2026-12-17T08:41:12.965Z"
   }
  }
 }
