@@ -48,6 +48,11 @@ const ALIAS = {
   'union pharmacist': 'UPMS',
   'fitness prime': 'FTNS',
   'heibco for commercial': 'HBCO',
+  // Confirmed on the exchange's own market-watch record, not on the name: the row the exchange carries as reuters EASB.CA
+  // prints P.C. 4.380, last 4.180 and -4.57 percent, the same three numbers the board line carried at the 14:52 close read.
+  // EASB is already in our universe and our rows. Main, 2026-12-17 14:53: do not infer a ticker from a name; this one is
+  // read off the exchange's own listing.
+  'egyptian arabian themar': 'EASB',
   // Confirmed on the ISIN in tools/isins.json, not on the name: the exchange prints a different spelling for each.
   'el wadi for international': 'ELWA',      // El Wadi For International and Investement Development = EGS70R91C016
   'egypt for poultry': 'EPCO',              // Egypt for Poultry = EGS02211C018
