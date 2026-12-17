@@ -74,7 +74,7 @@ function universeLive() {
  if (ALIAS[u.id]) { e.aliasOf = ALIAS[u.id].to; e.note = ALIAS[u.id].why; out.push(e); continue }
  if (SUSPENDED[u.id]) { e.suspended = true; e.suspendedSince = SUSPENDED[u.id].since; e.note = SUSPENDED[u.id].why; out.push(e); continue }
  e.listed = ids.has(u.id)
- e.index = /ÙØ¤Ø´Ø±/.test(u.secAr || '') || /indices/i.test(u.secEn || '')
+ e.index = /ÃÂÃÂ¤ÃÂ´ÃÂ±/.test(u.secAr || '') || /indices/i.test(u.secEn || '')
  out.push(e)
  }
  const known = new Set(UNIV.map(x => x.id))
@@ -395,6 +395,9 @@ const univ = new Set(ULIVE.filter(x => !x.aliasOf && !x.suspended && !x.index).m
 // and Telda, neither of which ranks OTC names. They stay in the app as rows with their own prices and are never ranked.
 const OTC = new Set(((rd(new URL('egx-otc.json', TOOLS), { names: [] }).names) || []).map(x => x.t).filter(Boolean))
 const byT = new Map(M.rows.map(r => [r.t, r]))
+// A name tools/holds.json holds publishes no percent, so it cannot sit in a ranked list either: HBCO sat in the losers at
+// the exchange board's -7.1 while its own row read +4.118 on the session's last trade. Main, 2026-12-17 09:33.
+const HOLDS = (rd(new URL('holds.json', TOOLS), {}) || {}).holds || {}
 const tradedSet = new Set(P.traded || [])
 const rows = M.rows.map(r => {
  const basis = P.basis[r.t] || null, traded = tradedSet.has(r.t), ca = !!CA[r.t]
@@ -405,7 +408,7 @@ const rows = M.rows.map(r => {
  // the outside source that disagreed with it. Main, 2026-12-14 14:32.
  const printedBasis = !!(P.basisSource && P.basisSource[r.t] && P.basisSource[r.t].kind === 'exchange-print')
  const held = !printedBasis && !!(xx && xx.basisStatus === 'disagree') && !(conf && basis !== null && Math.abs(basis - conf.pc) < 0.0005)
- const eligible = !!(traded && basis && ch !== null) && !OTC.has(r.t) && !CA_PENDING[r.t]
+ const eligible = !!(traded && basis && ch !== null) && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t]
  return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible }
 })
 // A previous close that is one tick from the price and did not come from the exchange is a basis error, not a rounding:
