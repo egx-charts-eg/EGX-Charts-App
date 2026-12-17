@@ -1,6 +1,6 @@
 {
  "session": "2026-12-17",
- "fetchedAt": "2026-12-17T12:11:17Z",
+ "fetchedAt": "2026-12-17T12:23:23Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -21,44 +21,44 @@
     "t": "TWSA",
     "name": "TAWASOA For Factoring",
     "pc": 7.1,
-    "close": 7.9,
-    "chg": 11.27
+    "close": 7.76,
+    "chg": 9.3
    },
    {
-    "t": "RUBX",
-    "name": "Rubex International for Plastic and Acrylic Manufacturing",
-    "pc": 8.62,
-    "close": 8.99,
-    "chg": 4.29
+    "t": "ELWA",
+    "name": "El Wadi For International and Investement Development",
+    "pc": 0.93,
+    "close": 0.97,
+    "chg": 4.3
    },
    {
     "t": "PRMH",
     "name": "Prime Holding",
     "pc": 1.88,
-    "close": 1.95,
-    "chg": 3.72
-   },
-   {
-    "t": "FWRY",
-    "name": "Fawry For Banking Technology And Electronic Payment",
-    "pc": 17.06,
-    "close": 17.68,
-    "chg": 3.63
+    "close": 1.96,
+    "chg": 4.26
    },
    {
     "t": "ELEC",
     "name": "Electro Cable Egypt",
     "pc": 1.47,
-    "close": 1.52,
-    "chg": 3.4
+    "close": 1.53,
+    "chg": 4.08
+   },
+   {
+    "t": "ODIN",
+    "name": "ODIN Investments",
+    "pc": 1.89,
+    "close": 1.96,
+    "chg": 3.7
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.533,
-    "chg": -16.19
+    "close": 0.58,
+    "chg": -8.81
    },
    {
     "t": "TRTO",
@@ -68,25 +68,25 @@
     "chg": -6.67
    },
    {
-    "t": "LCSW",
-    "name": "Lecico Egypt",
-    "pc": 31.8,
-    "close": 29.89,
-    "chg": -6.01
-   },
-   {
     "t": "RREI",
     "name": "Arab Real Estate Investment CO.-ALICO",
     "pc": 2.6,
-    "close": 2.47,
-    "chg": -5
+    "close": 2.45,
+    "chg": -5.77
    },
    {
-    "t": "CPCI",
-    "name": "Cairo Pharmaceuticals",
-    "pc": 486.92,
-    "close": 463.5,
-    "chg": -4.81
+    "t": "LCSW",
+    "name": "Lecico Egypt",
+    "pc": 31.8,
+    "close": 29.99,
+    "chg": -5.69
+   },
+   {
+    "t": "MMAT",
+    "name": "Marsa Marsa Alam For Tourism Development",
+    "pc": 5.29,
+    "close": 5.05,
+    "chg": -4.54
    }
   ]
  },
@@ -123,8 +123,8 @@
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.67,
-   "close": 2.69,
-   "chg": 0.75
+   "close": 2.71,
+   "chg": 1.5
   },
   {
    "t": "FNAR",
@@ -137,29 +137,29 @@
    "t": "FIRE",
    "name": "First Investment Company And Real Estate Development",
    "pc": 4.14,
-   "close": 4.14,
-   "chg": 0
+   "close": 3.94,
+   "chg": -4.83
   },
   {
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.324,
-   "close": 0.32,
-   "chg": -1.23
+   "close": 0.318,
+   "chg": -1.85
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.42,
-   "close": 3.46,
-   "chg": 1.17
+   "close": 3.45,
+   "chg": 0.88
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.54,
-   "close": 10.27,
-   "chg": -2.56
+   "close": 10.26,
+   "chg": -2.66
   },
   {
    "t": "UPMS",
@@ -179,8 +179,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.5,
-   "close": 8.68,
-   "chg": 2.12
+   "close": 8.79,
+   "chg": 3.41
   }
  ],
  "pending": [
@@ -188,8 +188,8 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.636,
-   "close": 0.533,
-   "chg": -16.19,
+   "close": 0.58,
+   "chg": -8.81,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
