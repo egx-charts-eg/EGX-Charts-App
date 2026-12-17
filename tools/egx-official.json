@@ -1,6 +1,6 @@
 {
  "session": "2026-12-17",
- "fetchedAt": "2026-12-17T08:45:46Z",
+ "fetchedAt": "2026-12-17T08:52:12Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -21,8 +21,8 @@
     "t": "RUBX",
     "name": "Rubex International for Plastic and Acrylic Manufacturing",
     "pc": 8.62,
-    "close": 9.51,
-    "chg": 10.32
+    "close": 9.66,
+    "chg": 12.06
    },
    {
     "t": "ELEC",
@@ -35,30 +35,30 @@
     "t": "TWSA",
     "name": "TAWASOA For Factoring",
     "pc": 7.1,
-    "close": 7.47,
-    "chg": 5.21
+    "close": 7.45,
+    "chg": 4.93
    },
    {
     "t": "ASCM",
     "name": "ASEC Company For Mining - ASCOM",
     "pc": 45.9,
-    "close": 47.46,
-    "chg": 3.4
+    "close": 47.56,
+    "chg": 3.62
    },
    {
     "t": "SAUD",
     "name": "Al Baraka Bank Egypt",
     "pc": 22.85,
-    "close": 23.4,
-    "chg": 2.41
+    "close": 23.39,
+    "chg": 2.36
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.597,
-    "chg": -6.13
+    "close": 0.596,
+    "chg": -6.29
    },
    {
     "t": "RREI",
@@ -71,21 +71,21 @@
     "t": "AIDC",
     "name": "Arabia for Investment and Development",
     "pc": 0.507,
-    "close": 0.492,
-    "chg": -2.96
-   },
-   {
-    "t": "GIHD",
-    "name": "Gharbia Islamic Housing Development",
-    "pc": 50.7,
-    "close": 49.8,
-    "chg": -1.78
+    "close": 0.495,
+    "chg": -2.37
    },
    {
     "untracked": true,
     "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 21.12,
-    "chg": -1.77
+    "close": 21.13,
+    "chg": -1.72
+   },
+   {
+    "t": "ISMA",
+    "name": "Ismailia Misr Poultry",
+    "pc": 19.09,
+    "close": 18.77,
+    "chg": -1.68
    }
   ]
  },
@@ -178,8 +178,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.5,
-   "close": 8.48,
-   "chg": -0.24
+   "close": 8.49,
+   "chg": -0.12
   }
  ],
  "pending": [
@@ -187,16 +187,16 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.636,
-   "close": 0.597,
-   "chg": -6.13,
+   "close": 0.596,
+   "chg": -6.29,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 21.5,
-   "close": 21.12,
-   "chg": -1.77,
+   "close": 21.13,
+   "chg": -1.72,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
