@@ -28,6 +28,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment2.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
+      # The disclosures scan, the news list, the picks scan, the setups and the swing record do not feed the published numbers,
+      # so they run after the deploy instead of in front of it. Measured on the 12:48 run: 26s of disclosures sat in front of
+      # the publish. The data commit runs last so their files are committed too. Main, 2026-12-17 15:40.
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
@@ -87,27 +90,10 @@ jobs:
         timeout-minutes: 2
         continue-on-error: true
         run: node tools/metrics.mjs
-      - name: EGX disclosures (official, own scan of public EGX pages)
-        timeout-minutes: 4
-        continue-on-error: true
-        run: node tools/fetch-egx-disclosures.mjs
-      - name: News (EGX disclosure text and publisher summaries)
-        timeout-minutes: 4
-        continue-on-error: true
-        run: node tools/fetch-news.mjs
-      - name: Picks scan
-        run: node tools/scan.mjs
-      - name: Own setups and tomorrow ideas
-        continue-on-error: true
-        run: node tools/build-setups.mjs
       - name: Self-check (charts, prices, movers)
         continue-on-error: true
         timeout-minutes: 3
         run: node tools/audit.mjs
-      - name: Swing record behind the golden zone (bars, margins, second feed)
-        timeout-minutes: 3
-        continue-on-error: true
-        run: node tools/swing.mjs
       - name: Names from universe.json
         run: node tools/names.mjs
       - name: Live print (the session price when the series bars are unfinalised)
@@ -132,6 +118,23 @@ jobs:
         name: Retry deploy once (Pages artifact glitch)
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
+      - name: EGX disclosures (official, own scan of public EGX pages)
+        timeout-minutes: 4
+        continue-on-error: true
+        run: node tools/fetch-egx-disclosures.mjs
+      - name: News (EGX disclosure text and publisher summaries)
+        timeout-minutes: 4
+        continue-on-error: true
+        run: node tools/fetch-news.mjs
+      - name: Picks scan
+        run: node tools/scan.mjs
+      - name: Own setups and tomorrow ideas
+        continue-on-error: true
+        run: node tools/build-setups.mjs
+      - name: Swing record behind the golden zone (bars, margins, second feed)
+        timeout-minutes: 3
+        continue-on-error: true
+        run: node tools/swing.mjs
       - name: Commit the settled basis and the session data this run produced
         continue-on-error: true
         run: |
