@@ -586,8 +586,15 @@ if (OFFICIAL && OFFICIAL.session) {
  if (!Array.isArray(bars) || !bars.length) { gaps.push(o.t + ' empty series against P.C. ' + o.pc); continue }
  const pb = [...bars].reverse().find((b) => Array.isArray(b) && b.length >= 5 && day(b[0]) < OFFICIAL.session)
  if (!pb || !(pb[4] > 0)) { gaps.push(o.t + ' no bar before ' + OFFICIAL.session + ' against P.C. ' + o.pc); continue }
- const gap = Math.abs(pb[4] / o.pc - 1) * 100
- if (gap > 0.05) gaps.push(o.t + ' series ' + pb[4] + ' vs exchange P.C. ' + o.pc + ' (' + gap.toFixed(2) + 'pp)')
+ // A name with a corporate-action factor on record keeps its bar on the pre-action scale, so the bar is compared after
+ // the factor, which is the number the exchange P.C. should equal. Without this the factor itself made the gate refuse
+ // the publish: RUBX carries 13.030 in the series against a P.C. of 8.620, a 51 point gap that is the action, not an
+ // error, and it blocked the 13:05 build. A factor that does not bring the bar to the P.C. is a real gap and still
+ // blocks. Main, 2026-12-17 15:10.
+ const caF = CA[o.t] && CA[o.t].factor > 0 && CA[o.t].factor < 1 ? CA[o.t].factor : 0
+ const barCmp = caF ? pb[4] * caF : pb[4]
+ const gap = Math.abs(barCmp / o.pc - 1) * 100
+ if (gap > 0.05) gaps.push(o.t + ' series ' + pb[4] + (caF ? ' x factor ' + caF + ' = ' + barCmp.toFixed(4) : '') + ' vs exchange P.C. ' + o.pc + ' (' + gap.toFixed(2) + 'pp)')
  }
  if (caHeld.length) notes.push('held, corporate action with no factor on record: ' + caHeld.join(' | '))
  if (gaps.length) fails.push('our series close disagrees with the exchange P.C. on names it lists: ' + gaps.join(' | '))
