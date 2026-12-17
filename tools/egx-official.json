@@ -1,6 +1,6 @@
 {
  "session": "2026-12-17",
- "fetchedAt": "2026-12-17T08:52:12Z",
+ "fetchedAt": "2026-12-17T09:02:07Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,7 +13,7 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 2
+  "untracked": 4
  },
  "main": {
   "gainers": [
@@ -21,8 +21,15 @@
     "t": "RUBX",
     "name": "Rubex International for Plastic and Acrylic Manufacturing",
     "pc": 8.62,
-    "close": 9.66,
-    "chg": 12.06
+    "close": 9.53,
+    "chg": 10.56
+   },
+   {
+    "t": "TWSA",
+    "name": "TAWASOA For Factoring",
+    "pc": 7.1,
+    "close": 7.66,
+    "chg": 7.89
    },
    {
     "t": "ELEC",
@@ -32,33 +39,24 @@
     "chg": 5.44
    },
    {
-    "t": "TWSA",
-    "name": "TAWASOA For Factoring",
-    "pc": 7.1,
-    "close": 7.45,
-    "chg": 4.93
+    "untracked": true,
+    "name": "MNT Tech Holding For Financial Investments",
+    "close": 19,
+    "chg": 3.43
    },
    {
-    "t": "ASCM",
-    "name": "ASEC Company For Mining - ASCOM",
-    "pc": 45.9,
-    "close": 47.56,
-    "chg": 3.62
-   },
-   {
-    "t": "SAUD",
-    "name": "Al Baraka Bank Egypt",
-    "pc": 22.85,
-    "close": 23.39,
-    "chg": 2.36
+    "untracked": true,
+    "name": "Misr Hotels",
+    "close": 15.5,
+    "chg": 2.85
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.596,
-    "chg": -6.29
+    "close": 0.601,
+    "chg": -5.5
    },
    {
     "t": "RREI",
@@ -68,23 +66,23 @@
     "chg": -3.85
    },
    {
-    "t": "AIDC",
-    "name": "Arabia for Investment and Development",
-    "pc": 0.507,
-    "close": 0.495,
-    "chg": -2.37
-   },
-   {
-    "untracked": true,
-    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 21.13,
-    "chg": -1.72
+    "t": "ARAB",
+    "name": "Arab Developers Holding",
+    "pc": 0.288,
+    "close": 0.282,
+    "chg": -2.08
    },
    {
     "t": "ISMA",
     "name": "Ismailia Misr Poultry",
     "pc": 19.09,
     "close": 18.77,
+    "chg": -1.68
+   },
+   {
+    "untracked": true,
+    "name": "Mohandes Insurance",
+    "close": 25.74,
     "chg": -1.68
    }
   ]
@@ -157,8 +155,8 @@
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.54,
-   "close": 10.34,
-   "chg": -1.9
+   "close": 10.35,
+   "chg": -1.8
   },
   {
    "t": "UPMS",
@@ -184,20 +182,36 @@
  ],
  "pending": [
   {
+   "name": "MNT Tech Holding For Financial Investments",
+   "board": "main",
+   "pc": 18.37,
+   "close": 19,
+   "chg": 3.43,
+   "reason": "no ticker: its P.C. 18.370 matches no ticker in our previous-close map"
+  },
+  {
+   "name": "Misr Hotels",
+   "board": "main",
+   "pc": 15.07,
+   "close": 15.5,
+   "chg": 2.85,
+   "reason": "no ticker: its P.C. 15.070 matches no ticker in our previous-close map"
+  },
+  {
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.636,
-   "close": 0.596,
-   "chg": -6.29,
+   "close": 0.601,
+   "chg": -5.5,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
-   "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+   "name": "Mohandes Insurance",
    "board": "main",
-   "pc": 21.5,
-   "close": 21.13,
-   "chg": -1.72,
-   "reason": "a rights or subscription line, not the share itself"
+   "pc": 26.18,
+   "close": 25.74,
+   "chg": -1.68,
+   "reason": "no ticker: its P.C. 26.180 matches no ticker in our previous-close map"
   }
  ]
 }
