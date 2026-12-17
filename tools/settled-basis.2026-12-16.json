@@ -6,11 +6,7 @@
  "writtenBy": "tools/settle-basis.mjs",
  "count": 232,
  "rewriteMoves": [
-  "CPME",
-  "EAST",
-  "EEII",
-  "EOSB",
-  "IBCT"
+  "EAST"
  ],
  "tiers": {
   "exchange": 20,
@@ -315,7 +311,7 @@
   "DTPP": 50.35,
   "EALR": 278.12,
   "EASB": 5.47,
-  "EAST": 34.37,
+  "EAST": 33.43,
   "EBSC": 1.6,
   "EEII": 2.05,
   "EFID": 20.9,
