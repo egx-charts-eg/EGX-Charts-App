@@ -26,7 +26,14 @@ const SUSPENDED = {
 }
 // Corporate actions, read per action, never guessed. factor is the ratio applied to the previous close.
 const CA = {
- GTWL: { type: 'rights issue', factor: 0.34519, effective: '2026-12-06', sharesBefore: 14283363, sharesAfter: 50000000, issuePrice: 10, source: 'https://www.decypha.com/en/corporate-actions/232666' }
+ GTWL: { type: 'rights issue', factor: 0.34519, effective: '2026-12-06', sharesBefore: 14283363, sharesAfter: 50000000, issuePrice: 10, source: 'https://www.decypha.com/en/corporate-actions/232666' },
+ // The exchange's own board is the authority when the terms of the action are not published yet. On 2026-12-17 the board
+ // printed P.C. 8.620 for RUBX against the 13.030 our series carries, a gap of 33.8 percent that only a corporate action
+ // explains, and it printed the whole day's trades on the new scale. The factor is the exchange's P.C. over our
+ // pre-action close, so the basis it produces is the exchange's own printed number and not a guess: 13.030 x 0.66155 =
+ // 8.620. Replace it with the terms of the issue if they are ever published; until then this is the one source that
+ // states the new basis. Main, 2026-12-17 14:31.
+ RUBX: { type: 'rights issue', factor: 0.66155, effective: '2026-12-17', basisBefore: 13.03, basisAfter: 8.62, source: 'egx.com.eg Top_GL P.C. 8.620 read 2026-12-17T12:23Z against our series close 13.030' }
 }
 // Names held out of every ranking and every zone card until their basis is settled, printed in the held list on every
 // run. DEIN is here on main's instruction of 2026-12-09 13:31. Our series stops at 2026-12-03 at 12.42 while the
