@@ -139,7 +139,6 @@ export default function App() {
         // Rows the pipeline holds with a price and no percent (no verified previous close, or a zero our own series
         // cannot corroborate). The app recomputes every percent from the previous close, so it has to be told.
         NO_PCT = new Set(Array.isArray(pc.noPercent) ? pc.noPercent : [])
-        NULL_PCT = new Set(d.rows.filter(r => (r as any).hp === 0 || r.ch == null).map(r => r.t))
         // The basis stage publishes a basis only together with the kind of source and the session it came from, and this
         // map is that record. One definition of a usable basis, held in the file: the page accepts a divisor only when the
         // record is there, so a number with no source cannot produce a percent. Main, 2026-12-10 17:26.
@@ -295,11 +294,6 @@ const isOtc = (t: string) => CLS.get(t) === 'otc'
 // list with a tag, never ranked, because a percent we cannot stand behind must not decide the top or bottom of a list.
 let HELD: Set<string> = new Set()
 let NO_PCT: Set<string> = new Set()
-// The ticks whose own row in the published file carries no percent: the pipeline holds them (no verified previous close,
-// or an unresolved corporate-action factor) and marks the row with hp 0 or a null percent. The file's mark is read before
-// the app recomputes anything, because the recomputation would give the row a percent the pipeline deliberately withheld.
-// Main, 2026-12-17 09:45.
-let NULL_PCT: Set<string> = new Set()
 // No percent is drawn until the previous-close file has been read. The bundle ships a baseline market.json, so the first
 // paint carries the feed's own change column and a held row would flash a percent and then lose it, which is the failure
 // class this page exists to avoid. Main, 2026-12-10 17:43.
@@ -473,9 +467,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // and a name whose last trade was days ago is not a mover today. Equal percents are ordered by turnover, so a tie goes
   // to the bigger name. The same rule serves both directions.
   const movers = (dir: 1 | -1) => [...d.rows]
-    // A row the pipeline holds prints a price and no percent, so it has no move to rank: hp 0 is the hold mark the build
-    // writes on the row. Main, 2026-12-17 09:40.
-    .filter(r => !isOtc(r.t) && !HELD.has(r.t) && !NULL_PCT.has(r.t) && r.hp !== 0 && r.nt !== 1 && !r.noData && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
+    .filter(r => !isOtc(r.t) && !HELD.has(r.t) && r.nt !== 1 && !r.noData && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
     .sort((a, b) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch) || (b.val || 0) - (a.val || 0))
     .slice(0, 8)
   // A subscription-rights certificate is its own instrument, not a share. The exchange prints it on the same board as the
@@ -512,13 +504,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // ranked shares and read as a rank. It now renders in its own labeled block below, unranked, with the board read time
   // it came from. A share never moves because of it, and no instrument identity is merged. Main, 2026-12-13 11:09.
   const ranked = (dir: 1 | -1) => movers(dir)
-  // A board line whose price is a row we hold with no percent cannot print a percent of its own: on 2026-12-17 the
-  // exchange board carried the Delta Insurance rights certificate at +37.12 while our own row for it was held for an
-  // unresolved factor, showed 6.39 and no percent, and the board line sat at the top of the gainers card. Main, 2026-12-17
-  // 09:40.
-  const heldPrices = new Set(d.rows.filter(r => (r.hp === 0 || r.ch == null || NULL_PCT.has(r.t)) && Number(r.p) > 0).map(r => Number(r.p).toFixed(3)))
   const unclassified = (dir: 1 | -1) => certs(d.boards)
-    .filter((x: any) => !heldPrices.has(Number(x.p).toFixed(3)))
     .filter((x: any) => typeof x.ch === 'number' && (dir > 0 ? x.ch > 0 : x.ch < 0))
     .sort((a: any, b: any) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch))
   const list = mv === 'gain' ? ranked(1) : mv === 'lose' ? ranked(-1) : [...d.rows].filter(r => avgOk(r) && !isOtc(r.t) && !HELD.has(r.t)).sort((a, b) => b.val - a.val).slice(0, 8)
