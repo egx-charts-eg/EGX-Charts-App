@@ -1,6 +1,6 @@
 {
  "session": "2026-12-17",
- "fetchedAt": "2026-12-17T10:51:41Z",
+ "fetchedAt": "2026-12-17T11:01:38Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,7 +13,7 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 2
+  "untracked": 3
  },
  "main": {
   "gainers": [
@@ -21,22 +21,22 @@
     "t": "TWSA",
     "name": "TAWASOA For Factoring",
     "pc": 7.1,
-    "close": 7.81,
-    "chg": 10
+    "close": 7.78,
+    "chg": 9.58
    },
    {
     "t": "RUBX",
     "name": "Rubex International for Plastic and Acrylic Manufacturing",
     "pc": 8.62,
-    "close": 9.16,
-    "chg": 6.26
+    "close": 9.11,
+    "chg": 5.68
    },
    {
     "t": "ELEC",
     "name": "Electro Cable Egypt",
     "pc": 1.47,
-    "close": 1.52,
-    "chg": 3.4
+    "close": 1.53,
+    "chg": 4.08
    },
    {
     "untracked": true,
@@ -45,19 +45,18 @@
     "chg": 2.99
    },
    {
-    "t": "ZMID",
-    "name": "Zahraa Maadi Investment & Development",
-    "pc": 6.05,
-    "close": 6.21,
-    "chg": 2.64
+    "untracked": true,
+    "name": "Catalyst Partners Middle East –CPME",
+    "close": 35.99,
+    "chg": 2.83
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.556,
-    "chg": -12.58
+    "close": 0.557,
+    "chg": -12.42
    },
    {
     "t": "TRTO",
@@ -77,15 +76,15 @@
     "t": "LCSW",
     "name": "Lecico Egypt",
     "pc": 31.8,
-    "close": 30,
-    "chg": -5.66
+    "close": 30.06,
+    "chg": -5.47
    },
    {
     "t": "ICFC",
     "name": "International Company For Fertilizers & Chemicals",
     "pc": 27.27,
-    "close": 25.96,
-    "chg": -4.8
+    "close": 25.94,
+    "chg": -4.88
    }
   ]
  },
@@ -94,8 +93,8 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.41,
-   "close": 3.3,
-   "chg": -3.23
+   "close": 3.29,
+   "chg": -3.52
   },
   {
    "t": "IBCT",
@@ -143,8 +142,8 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.324,
-   "close": 0.316,
-   "chg": -2.47
+   "close": 0.317,
+   "chg": -2.16
   },
   {
    "t": "VERT",
@@ -157,8 +156,8 @@
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.54,
-   "close": 10.35,
-   "chg": -1.8
+   "close": 10.3,
+   "chg": -2.28
   },
   {
    "t": "UPMS",
@@ -192,11 +191,19 @@
    "reason": "no ticker: its P.C. 15.070 matches no ticker in our previous-close map"
   },
   {
+   "name": "Catalyst Partners Middle East –CPME",
+   "board": "main",
+   "pc": 35,
+   "close": 35.99,
+   "chg": 2.83,
+   "reason": "no ticker: its P.C. 35.000 matches MFPC, but the printed name shares no word with our name for MFPC (misr fertilizers production company mopco), so the match could be a coincidence of two prices"
+  },
+  {
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.636,
-   "close": 0.556,
-   "chg": -12.58,
+   "close": 0.557,
+   "chg": -12.42,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
