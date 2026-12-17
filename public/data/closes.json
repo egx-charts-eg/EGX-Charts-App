@@ -3,7 +3,7 @@
  "note": "Settled closes: every row close in prevclose.json for this session, plus the exchange prints this pass read",
  "closes": {
   "CPME": {
-   "close": 35,
+   "close": 35.99,
    "session": "2026-12-17"
   },
   "ORAS": {
@@ -63,7 +63,7 @@
    "session": "2026-12-17"
   },
   "EOSB": {
-   "close": 1.58,
+   "close": 1.61,
    "session": "2026-12-17"
   },
   "GBCO": {
@@ -207,7 +207,7 @@
    "session": "2026-12-17"
   },
   "EAST": {
-   "close": 33.43,
+   "close": 34.37,
    "session": "2026-12-17"
   },
   "ISMQ": {
@@ -311,7 +311,7 @@
    "session": "2026-12-17"
   },
   "AFDI": {
-   "close": 46.02,
+   "close": 50.63,
    "session": "2026-12-17"
   },
   "PRMH": {
@@ -523,7 +523,7 @@
    "session": "2026-12-17"
   },
   "EDFM": {
-   "close": 346,
+   "close": 356.4,
    "session": "2026-12-17"
   },
   "MPCO": {
@@ -603,7 +603,7 @@
    "session": "2026-12-17"
   },
   "PHTV": {
-   "close": 336.02,
+   "close": 335,
    "session": "2026-12-17"
   },
   "ICID": {
@@ -635,7 +635,7 @@
    "session": "2026-12-17"
   },
   "EEII": {
-   "close": 1.91,
+   "close": 2.05,
    "session": "2026-12-17"
   },
   "SVCE": {
@@ -843,7 +843,7 @@
    "session": "2026-12-17"
   },
   "IBCT": {
-   "close": 10.18,
+   "close": 9.95,
    "session": "2026-12-17"
   },
   "ALCN": {
@@ -1043,7 +1043,7 @@
    "session": "2026-12-17"
   },
   "FIRE": {
-   "close": 4.14,
+   "close": 4,
    "session": "2026-12-17"
   },
   "UTOP": {
