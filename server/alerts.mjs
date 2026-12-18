@@ -43,7 +43,7 @@ export function levelsFromPicks(picksJson) {
     if (!p || !p.id) continue
     if (!['new', 'wait', 'open'].includes(String(p.st))) continue
     const zhi = Number(p.zhi), zlo = Number(p.zlo), stop = Number(p.stop)
-    const row = { t: String(p.id), zhi: zhi > 0 ? zhi : 0, zlo: zlo > 0 ? zlo : 0, stop: stop > 0 ? stop : 0, tier: p.tier ?? null, st: String(p.st) }
+    const row = { t: String(p.id), zhi: zhi > 0 ? zhi : 0, zlo: zlo > 0 ? zlo : 0, stop: stop > 0 ? stop : 0, tier: p.tier ?? null, st: String(p.st), nameAr: String(p.nameAr || '') }
     if (!row.zhi && !row.stop) continue
     out.push(row)
   }
