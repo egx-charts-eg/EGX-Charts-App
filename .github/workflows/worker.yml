@@ -55,6 +55,13 @@ jobs:
             "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/scripts/egx-market-api/schedules")
           echo "$body" | jq -r '.result.schedules[]?.cron' | sort > /tmp/after.txt
           echo "schedules after deploy:"; cat /tmp/after.txt
+          {
+            echo "### Schedules on egx-market-api after this deploy"
+            echo ""
+            echo '```'
+            cat /tmp/after.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
           missing=0
           while IFS= read -r c; do
             grep -qxF "$c" /tmp/after.txt || { echo "MISSING cron: $c"; missing=1; }
