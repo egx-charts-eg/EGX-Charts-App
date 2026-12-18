@@ -19,7 +19,8 @@ id = "117c141110474d5ca9a34170d93a8ece"
 [ai]
 binding = "AI"
 
-# The three triggers the worker already has, copied verbatim from the dashboard, which stores the day range as SUN-THU.
+# The three triggers the worker already has, copied verbatim from the dashboard, which stores the day range as SUN-THU,
+# plus the alert cron as a fourth. A deploy replaces the list wholesale.
 # A numeric range (0-4) is rejected by Cloudflare on this worker: the first deploy failed with "invalid cron string:
 # 40 16 * * 0-4". A deploy replaces the list wholesale, so these three must be here before anything else is added.
 [triggers]
@@ -27,4 +28,5 @@ crons = [
   "40 16 * * SUN-THU",     # 16:40 UTC, the evening run
   "*/30 7-12 * * SUN-THU", # every 30 minutes, 07:00 to 12:59 UTC
   "25 13 * * SUN-THU",     # 13:25 UTC
+  "* 6-12 * * SUN-THU",    # the alert cron: every minute 06:00 to 12:59 UTC, gated in code to 09:55-14:35 Cairo
 ]
