@@ -54,12 +54,18 @@ jobs:
           body=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/scripts/egx-market-api/schedules")
           echo "$body" | jq -r '.result.schedules[]?.cron' | sort > /tmp/after.txt
+          echo "$body" | jq -r '.result.schedules[]? | "\(.cron)  created \(.created_on // "?")  modified \(.modified_on // "?")"' > /tmp/times.txt
           echo "schedules after deploy:"; cat /tmp/after.txt
           {
             echo "### Schedules on egx-market-api after this deploy"
             echo ""
             echo '```'
             cat /tmp/after.txt
+            echo '```'
+            echo ""
+            echo "created / modified:"
+            echo '```'
+            cat /tmp/times.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           missing=0
