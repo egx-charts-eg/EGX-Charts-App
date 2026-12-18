@@ -42,8 +42,10 @@ jobs:
           body=$(curl -s 'https://egx-market-api.g9mqqm.workers.dev/api/ai-status')
           echo "$body"
           echo "$body" | jq -e '.workersAI == true' > /dev/null || { echo "the Workers AI binding did not survive the deploy"; exit 1; }
-      # A deploy replaces the trigger list wholesale. This step reads the schedules back from Cloudflare and fails if any of
-      # the crons that were running before is gone, which is the one breakage a green deploy would otherwise hide.
+      # A deploy replaces the trigger list wholesale. This step reads the schedules back from Cloudflare and fails if any of the
+      # crons that were running before is gone, which is the one breakage a green deploy would otherwise hide. The strings are
+      # the SUN-THU form the dashboard stores: a numeric day range is rejected by this worker, which is what failed the first
+      # deploy with invalid cron string 40 16 * * 0-4.
       - name: Every cron that was there before must still be there
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -57,8 +59,8 @@ jobs:
           while IFS= read -r c; do
             grep -qxF "$c" /tmp/after.txt || { echo "MISSING cron: $c"; missing=1; }
           done <<'CRONS'
-          40 16 * * 0-4
-          */30 7-12 * * 0-4
-          25 13 * * 0-4
+          40 16 * * SUN-THU
+          */30 7-12 * * SUN-THU
+          25 13 * * SUN-THU
           CRONS
           [ "$missing" = "0" ] || exit 1
