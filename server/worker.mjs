@@ -62,6 +62,7 @@ async function tvIndices() {
 }
 const PASS = { investors: 'investor-stats', news: 'live-news', setups: 'daily-setups', tomorrow: 'tomorrow-ideas' };
 import { refresh } from './combiner.mjs';
+import { inSession, levelsFromPicks, detect, alertBody, alertSubject } from './alerts.mjs';
 import { aiRoute } from './ai.mjs';
 const providers = { delayed, egxlive, relay };
 export default {
@@ -74,6 +75,12 @@ export default {
       if (hit) { const c = JSON.parse(hit); if (Date.now() - Date.parse(c.fetchedAt) < ttl * 1000) return json(c); }
       try { const r = await fetch(`${env.RELAY_BASE || RELAY_BASE}/api/market/${PASS[m[1]]}`, { headers: { 'user-agent': 'TradinGo-EGX-Charts/1.0' }, signal: AbortSignal.timeout(8000) }); if (!r.ok) throw 0; const b = { fetchedAt: new Date().toISOString(), data: await r.json() }; await env.KV.put(key, JSON.stringify(b)); return json(b); }
       catch { return hit ? json(JSON.parse(hit)) : new Response('unavailable', { status: 502 }); }
+    }
+    if (url.pathname === '/api/alerts/outbox') {
+      // The sender's read. A token header is required so the outbox is not public: the alerts name levels and prices.
+      if (!env.ALERT_READ_TOKEN || req.headers.get('x-alert-token') !== env.ALERT_READ_TOKEN) return new Response('forbidden', { status: 403 });
+      const ob = (await env.KV.get('alerts:outbox')) || '[]'
+      return json({ events: JSON.parse(ob) })
     }
     if (url.pathname !== '/api/market') return new Response('not found', { status: 404 });
     const cached = await env.KV.get('market'); const ttl = +env.CACHE_SECONDS || 5;
@@ -96,6 +103,46 @@ export default {
     await env.KV.put('market', JSON.stringify(body));
     return json(body);
   },
-  async scheduled(_e, env, ctx) { /* cron during the Cairo session only (Sun-Thu 10:00-14:30): same call, refreshes KV */ },
+  // The alert cron. Detection only: the crossing is recorded in KV, and the sender reads it from /api/alerts/outbox.
+  // Nothing here sends mail, because a Worker cannot. Main, 2026-12-18.
+  async scheduled(_e, env, ctx) { ctx.waitUntil(runAlerts(env)) },
 };
+// The alert pass: level table from the published picks file, prices from the same provider the API serves, the previous
+// prices and the quieting table from KV, and a crossing written to an outbox the sender polls. A first read of the session
+// stores positions and emits nothing; a crossing already recorded for this session never emits again.
+const LEVELS_URL = 'https://egx-charts-eg.github.io/EGX-Charts-App/data/picks.json'
+async function runAlerts(env) {
+  const now = Date.now(), sess = inSession(new Date(now))
+  if (!sess.open) return { skipped: 'outside session', cairo: sess.hm }
+  let levels = null
+  try { const c = JSON.parse((await env.KV.get('alerts:levels')) || 'null'); if (c && now - c.at < 300e3) levels = c.levels } catch {}
+  if (!levels) {
+    const j = await (await fetch(LEVELS_URL, { cf: { cacheTtl: 120 } })).json()
+    levels = levelsFromPicks(j)
+    await env.KV.put('alerts:levels', JSON.stringify({ at: now, levels }))
+  }
+  const p = providers[env.DATA_PROVIDER || 'delayed']
+  let rows = []
+  try { rows = await p.quotes(env) } catch { try { rows = await providers.delayed.quotes() } catch {} }
+  const prices = {}
+  for (const r of rows) if (r && r.t && Number(r.p) > 0) prices[r.t] = Number(r.p)
+  let st = {}
+  try { st = JSON.parse((await env.KV.get('alerts:state')) || '{}') } catch {}
+  const same = st.session === sess.session
+  const r = detect({ levels, prices, prev: same ? (st.last || {}) : {}, quiet: same ? (st.quiet || {}) : {}, session: sess.session, now })
+  const fresh = []
+  for (const e of r.events) {
+    const key = 'alerts:seen:' + e.key
+    if (await env.KV.get(key)) continue
+    await env.KV.put(key, '1', { expirationTtl: 172800 })
+    fresh.push({ ...e, subject: alertSubject(e), body: alertBody(e, ''), cairo: sess.hm })
+  }
+  await env.KV.put('alerts:state', JSON.stringify({ session: sess.session, last: r.nextPrev, quiet: r.nextQuiet }))
+  if (fresh.length && env.ALERT_DRY_RUN !== '1') {
+    let ob = []
+    try { ob = JSON.parse((await env.KV.get('alerts:outbox')) || '[]') } catch {}
+    await env.KV.put('alerts:outbox', JSON.stringify([...ob, ...fresh].slice(-200)))
+  }
+  return { session: sess.session, levels: levels.length, covered: Object.keys(prices).length, events: fresh.length, dry: env.ALERT_DRY_RUN === '1' }
+}
 const json = (o) => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=3' } });
