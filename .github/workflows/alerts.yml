@@ -1,0 +1,47 @@
+name: Crossing alerts
+# Detection only: this workflow records crossings in public/data/alerts-state.json. It does not send anything, because
+# nothing in the build pipeline can send mail; the sender reads that file. Main, 2026-12-18 11:07.
+#
+# The cron is every five minutes across a UTC window wide enough for both Cairo offsets; the script itself refuses to act
+# outside Sunday to Thursday, 09:55 to 14:35 Cairo, so the window here only decides how often it is woken.
+#
+# Honest limits, measured on this repo's own crons: a scheduled fire can be minutes late and some slots are dropped
+# entirely. Print to recorded file is realistically six to twelve minutes, and a lost stretch of slots is a lost stretch of
+# alerts. The crossing rules themselves are slot-independent: the same crossing cannot be recorded twice, whatever the
+# cadence.
+on:
+  schedule:
+    - cron: '*/5 7-12 * * 0-4'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Log what would be recorded without writing the state file'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Detect crossings
+        env:
+          ALERTS_DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: node tools/alerts-run.mjs
+      - name: Commit the alert state
+        run: |
+          git config user.name "egx-charts-eg"
+          git config user.email "egx-charts-eg@users.noreply.github.com"
+          if git diff --quiet -- public/data/alerts-state.json; then
+            echo "no change to the alert state"
+          else
+            git add public/data/alerts-state.json
+            git commit -m "alerts: crossing state $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
