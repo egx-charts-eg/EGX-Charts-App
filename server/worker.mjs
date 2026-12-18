@@ -76,6 +76,19 @@ export default {
       try { const r = await fetch(`${env.RELAY_BASE || RELAY_BASE}/api/market/${PASS[m[1]]}`, { headers: { 'user-agent': 'TradinGo-EGX-Charts/1.0' }, signal: AbortSignal.timeout(8000) }); if (!r.ok) throw 0; const b = { fetchedAt: new Date().toISOString(), data: await r.json() }; await env.KV.put(key, JSON.stringify(b)); return json(b); }
       catch { return hit ? json(JSON.parse(hit)) : new Response('unavailable', { status: 502 }); }
     }
+    if (url.pathname === '/api/alerts/pending') {
+      // What the fallback relay should carry: events whose single delivery record is not 'email', plus records stuck in
+      // 'sending' past a three minute grace, which is the only way a killed worker can hide an undelivered alert.
+      const ob = JSON.parse((await env.KV.get('alerts:outbox')) || '[]')
+      const nowMs = Date.now()
+      const pending = ob.filter((e) => {
+        const d = e.delivered || {}
+        if (d.state === 'email') return false
+        if (d.state === 'sending' && nowMs - Date.parse(d.at || 0) < 180e3) return false
+        return true
+      })
+      return json({ events: pending, at: new Date().toISOString() })
+    }
     if (url.pathname === '/api/alerts/outbox') {
       // The sender's read. Read-only and safe to serve: every field in it is already public on the site, the levels are in
       // data/picks.json and the prices are in data/market.json. A token is still honoured when one is configured, so the
@@ -142,13 +155,25 @@ async function runAlerts(env) {
   }
   await env.KV.put('alerts:state', JSON.stringify({ session: sess.session, last: r.nextPrev, quiet: r.nextQuiet }))
   if (!fresh.length || env.ALERT_DRY_RUN === '1') return { session: sess.session, levels: levels.length, covered: Object.keys(prices).length, events: fresh.length, dry: env.ALERT_DRY_RUN === '1' }
-  // The outbox is written FIRST and unconditionally. The email is a second copy, never the only one: if Resend fails, or is
-  // not configured, the event is already in the outbox and the five minute relay picks it up. An event is marked emailed
-  // only when Resend accepted it, so the relay knows what still needs a human path. Main, 2026-12-18 11:46.
-  const withName = fresh.map((e) => ({ ...e, nameAr: (levels.find((l) => l.t === e.t) || {}).nameAr || '' }))
+  // ONE delivery record per event, not one per route. The record is created with the event and advanced in place:
+  // queued -> sending -> email, or back to queued with the error when the send fails. The relay reads the same record
+  // through /api/alerts/pending, so the two routes cannot disagree about whether an event has been delivered.
+  const at = new Date(now).toISOString()
+  const withName = fresh.map((e) => ({
+    ...e,
+    nameAr: (levels.find((l) => l.t === e.t) || {}).nameAr || '',
+    delivered: { state: 'queued', at, attempts: 0 },
+  }))
   let ob = []
   try { ob = JSON.parse((await env.KV.get('alerts:outbox')) || '[]') } catch {}
-  await env.KV.put('alerts:outbox', JSON.stringify([...ob, ...withName].slice(-200)))
+  const next = [...ob, ...withName].slice(-200)
+  await env.KV.put('alerts:outbox', JSON.stringify(next))
+
+  // Marked sending BEFORE the send, so a worker killed mid-send leaves a record that says so rather than one that claims
+  // nothing happened. A record stuck in sending is treated as still owed by the relay after a three minute grace.
+  for (const e of withName) { e.delivered = { state: 'sending', at: new Date().toISOString(), attempts: 1 } }
+  await env.KV.put('alerts:outbox', JSON.stringify(next))
+
   let emailed = 0, failed = 0
   if (env.RESEND_API_KEY) {
     const from = env.ALERT_FROM || 'onboarding@resend.dev'
@@ -160,17 +185,23 @@ async function runAlerts(env) {
           headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
           body: JSON.stringify({ from, to: [to], subject: alertSubject(e), text: alertBody(e, e.nameAr) }),
         })
-        if (!res.ok) throw new Error('resend HTTP ' + res.status)
-        e.emailed = true; emailed++
+        const body = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error('resend HTTP ' + res.status + ' ' + String(body.message || body.name || '').slice(0, 80))
+        e.delivered = { state: 'email', at: new Date().toISOString(), attempts: 1, provider: 'resend', id: String(body.id || '') }
+        emailed++
       } catch (err) {
-        e.emailed = false; e.emailError = String(err && err.message || err).slice(0, 120); failed++
+        // Back to queued, with the error kept: the relay will carry it, and the record still says the email did not.
+        e.delivered = { state: 'queued', at: new Date().toISOString(), attempts: 1, error: String((err && err.message) || err).slice(0, 120) }
+        failed++
       }
     }
-    // The flags are written back so the relay can tell an emailed event from one that still needs a human path.
-    const all = JSON.parse((await env.KV.get('alerts:outbox')) || '[]')
-    const byKey = new Map(withName.map((e) => [e.key, e]))
-    await env.KV.put('alerts:outbox', JSON.stringify(all.map((e) => byKey.get(e.key) || e).slice(-200)))
+  } else {
+    for (const e of withName) e.delivered = { state: 'queued', at: new Date().toISOString(), attempts: 0, error: 'no_resend_key' }
   }
+  // One write at the end, keyed on the event key, so a concurrent tick that appended its own event does not lose it.
+  const byKey = new Map(withName.map((e) => [e.key, e]))
+  const all = JSON.parse((await env.KV.get('alerts:outbox')) || '[]')
+  await env.KV.put('alerts:outbox', JSON.stringify(all.map((e) => byKey.get(e.key) || e).slice(-200)))
   return { session: sess.session, levels: levels.length, covered: Object.keys(prices).length, events: fresh.length, emailed, failed, dry: false }
 }
 const json = (o) => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=3' } });
