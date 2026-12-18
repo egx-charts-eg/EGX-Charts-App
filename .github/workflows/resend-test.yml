@@ -1,0 +1,34 @@
+name: Resend test
+# One email, sent by hand, to prove the sender works before a session depends on it. Uses the same secret the worker uses
+# and the same From and To, so a delivered message here is evidence for the real alerts too. Nothing scheduled: this only
+# runs when someone presses Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      to:
+        description: 'Recipient. Leave empty for the account address.'
+        required: false
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send one test email
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TO: ${{ inputs.to }}
+        run: |
+          to="${TO:-g9mqqm@mail.instinct.com}"
+          body=$(jq -n --arg to "$to" '{
+            from: "onboarding@resend.dev",
+            to: [$to],
+            subject: "TEST EGX ALERT HOP",
+            text: "This is a test of the alert email hop.\n\nIf this arrived, the worker can email an alert to the agent mailbox on the next crossing.\n\nNo market data in this message."
+          }')
+          echo "sending to $to"
+          code=$(curl -s -o /tmp/r.json -w '%{http_code}' -X POST https://api.resend.com/emails \
+            -H "Authorization: Bearer $RESEND_API_KEY" -H 'content-type: application/json' -d "$body")
+          echo "HTTP $code"
+          cat /tmp/r.json
+          [ "$code" = "200" ] || exit 1
