@@ -1,0 +1,28 @@
+name: Cron audit
+# Reads the worker's schedule list from Cloudflare and prints it. Read-only: it changes nothing. This exists because a
+# deploy replaces the trigger list wholesale, and a failed trigger update leaves the worker partially configured, so we
+# need to see the real list rather than guess at it.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print the schedules the worker has now
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          echo "account=$ACCOUNT"
+          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/scripts/egx-market-api/schedules" \
+            | tee /tmp/s.json | head -c 2000
+          echo
+          echo "--- cron strings ---"
+          jq -r '.result.schedules[]?.cron' /tmp/s.json || true
+          echo "--- count ---"
+          jq -r '.result.schedules | length' /tmp/s.json || true
+          echo "--- token verify ---"
+          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | head -c 400
