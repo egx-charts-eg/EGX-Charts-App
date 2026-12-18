@@ -140,8 +140,8 @@ async function runAlerts(env) {
   const p = providers[env.DATA_PROVIDER || 'delayed']
   let rows = []
   try { rows = await p.quotes(env) } catch { try { rows = await providers.delayed.quotes() } catch {} }
-  const prices = {}
-  for (const r of rows) if (r && r.t && Number(r.p) > 0) prices[r.t] = Number(r.p)
+  const prices = {}, quoteAt = {}
+  for (const r of rows) if (r && r.t && Number(r.p) > 0) { prices[r.t] = Number(r.p); if (r.asOf) quoteAt[r.t] = r.asOf; }
   let st = {}
   try { st = JSON.parse((await env.KV.get('alerts:state')) || '{}') } catch {}
   const same = st.session === sess.session
@@ -162,6 +162,8 @@ async function runAlerts(env) {
   const withName = fresh.map((e) => ({
     ...e,
     nameAr: (levels.find((l) => l.t === e.t) || {}).nameAr || '',
+    quoteAt: quoteAt[e.t] || null,   // when the worker fetched the price it compared, so the quote's age is on the record
+    detectedAt: at,
     delivered: { state: 'queued', at, attempts: 0 },
   }))
   let ob = []
