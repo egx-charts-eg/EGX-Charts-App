@@ -1,10 +1,30 @@
 name = "egx-market-api"
 main = "worker.mjs"
-compatibility_date = "2026-11-01"
+compatibility_date = "2026-12-03"
+
+# Values read off the running worker on 2026-12-18, not from the repo's committed file, which still says delayed, 5 and
+# an older compatibility date. A deploy replaces all of this wholesale, so anything wrong here changes production.
 [vars]
-DATA_PROVIDER = "delayed"   # "delayed" | "egxlive" | "relay" | "combined" (combined = recommended once keys exist)
-CACHE_SECONDS = "5"
-RELAY_ENABLED = "1"   # set "0" to switch the partner relay off instantly
-REQ_PER_RUN = "10"
-# [[kv_namespaces]] binding = "KV"  (id added at deploy)
-# [triggers] crons = ["* 8-12 * * 0-4"]   # session window in UTC, winter time
+DATA_PROVIDER = "relay"
+RELAY_ENABLED = "1"
+CACHE_SECONDS = "20"
+# REQ_PER_RUN is deliberately absent: the running worker does not set it and the code defaults it (10 in the egxlive path,
+# 15 in the combiner), so inventing a value here would change behaviour rather than preserve it.
+
+[[kv_namespaces]]
+binding = "KV"
+id = "117c141110474d5ca9a34170d93a8ece"
+
+# The AI binding must be declared or the deploy drops it, and the app's AI route and /api/ai-status go dark.
+[ai]
+binding = "AI"
+
+# The three crons the worker has today, kept exactly and nothing else. A deploy replaces this list wholesale, so a toml
+# without this block would delete the schedules that are running now. The alert cron is added in a later commit, as a
+# fourth line, once this deploy is verified.
+[triggers]
+crons = [
+  "40 16 * * 0-4",      # 16:40 UTC, Sunday to Thursday, the evening run
+  "*/30 7-12 * * 0-4",  # every 30 minutes, 07:00 to 12:59 UTC
+  "25 13 * * 0-4",      # 13:25 UTC
+]
