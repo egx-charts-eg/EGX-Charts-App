@@ -26,6 +26,15 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # wrangler 4 reads a secret from stdin, so the value is piped and never echoed: nothing in the log carries it.
+      # This runs after the deploy, because the script has to exist before a secret can be attached to it, and before the
+      # checks, so a failed secret push fails the run rather than leaving the worker silently unable to send.
+      - name: Push the Resend key onto the worker
+        run: printf '%s' "$RESEND_API_KEY" | npx --yes wrangler@4 secret put RESEND_API_KEY --config server/wrangler.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
       - name: The market API must answer with a full market
         run: |
           for i in 1 2 3; do
