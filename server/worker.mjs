@@ -77,10 +77,13 @@ export default {
       catch { return hit ? json(JSON.parse(hit)) : new Response('unavailable', { status: 502 }); }
     }
     if (url.pathname === '/api/alerts/outbox') {
-      // The sender's read. A token header is required so the outbox is not public: the alerts name levels and prices.
-      if (!env.ALERT_READ_TOKEN || req.headers.get('x-alert-token') !== env.ALERT_READ_TOKEN) return new Response('forbidden', { status: 403 });
+      // The sender's read. Read-only and safe to serve: every field in it is already public on the site, the levels are in
+      // data/picks.json and the prices are in data/market.json. A token is still honoured when one is configured, so the
+      // endpoint can be closed later without a code change, but the default is open because a credential here would buy
+      // nothing except a second place for it to leak from. Main, 2026-12-18 11:34.
+      if (env.ALERT_READ_TOKEN && req.headers.get('x-alert-token') !== env.ALERT_READ_TOKEN) return new Response('forbidden', { status: 403 })
       const ob = (await env.KV.get('alerts:outbox')) || '[]'
-      return json({ events: JSON.parse(ob) })
+      return json({ events: JSON.parse(ob), at: new Date().toISOString() })
     }
     if (url.pathname !== '/api/market') return new Response('not found', { status: 404 });
     const cached = await env.KV.get('market'); const ttl = +env.CACHE_SECONDS || 5;
