@@ -141,11 +141,36 @@ async function runAlerts(env) {
     fresh.push({ ...e, subject: alertSubject(e), body: alertBody(e, ''), cairo: sess.hm })
   }
   await env.KV.put('alerts:state', JSON.stringify({ session: sess.session, last: r.nextPrev, quiet: r.nextQuiet }))
-  if (fresh.length && env.ALERT_DRY_RUN !== '1') {
-    let ob = []
-    try { ob = JSON.parse((await env.KV.get('alerts:outbox')) || '[]') } catch {}
-    await env.KV.put('alerts:outbox', JSON.stringify([...ob, ...fresh].slice(-200)))
+  if (!fresh.length || env.ALERT_DRY_RUN === '1') return { session: sess.session, levels: levels.length, covered: Object.keys(prices).length, events: fresh.length, dry: env.ALERT_DRY_RUN === '1' }
+  // The outbox is written FIRST and unconditionally. The email is a second copy, never the only one: if Resend fails, or is
+  // not configured, the event is already in the outbox and the five minute relay picks it up. An event is marked emailed
+  // only when Resend accepted it, so the relay knows what still needs a human path. Main, 2026-12-18 11:46.
+  const withName = fresh.map((e) => ({ ...e, nameAr: (levels.find((l) => l.t === e.t) || {}).nameAr || '' }))
+  let ob = []
+  try { ob = JSON.parse((await env.KV.get('alerts:outbox')) || '[]') } catch {}
+  await env.KV.put('alerts:outbox', JSON.stringify([...ob, ...withName].slice(-200)))
+  let emailed = 0, failed = 0
+  if (env.RESEND_API_KEY) {
+    const from = env.ALERT_FROM || 'onboarding@resend.dev'
+    const to = env.ALERT_TO || 'g9mqqm@mail.instinct.com'
+    for (const e of withName) {
+      try {
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
+          body: JSON.stringify({ from, to: [to], subject: alertSubject(e), text: alertBody(e, e.nameAr) }),
+        })
+        if (!res.ok) throw new Error('resend HTTP ' + res.status)
+        e.emailed = true; emailed++
+      } catch (err) {
+        e.emailed = false; e.emailError = String(err && err.message || err).slice(0, 120); failed++
+      }
+    }
+    // The flags are written back so the relay can tell an emailed event from one that still needs a human path.
+    const all = JSON.parse((await env.KV.get('alerts:outbox')) || '[]')
+    const byKey = new Map(withName.map((e) => [e.key, e]))
+    await env.KV.put('alerts:outbox', JSON.stringify(all.map((e) => byKey.get(e.key) || e).slice(-200)))
   }
-  return { session: sess.session, levels: levels.length, covered: Object.keys(prices).length, events: fresh.length, dry: env.ALERT_DRY_RUN === '1' }
+  return { session: sess.session, levels: levels.length, covered: Object.keys(prices).length, events: fresh.length, emailed, failed, dry: false }
 }
 const json = (o) => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=3' } });
