@@ -2,14 +2,14 @@ name = "egx-market-api"
 main = "worker.mjs"
 compatibility_date = "2026-12-03"
 
-# Values read off the running worker on 2026-12-18, not from the repo's committed file, which still says delayed, 5 and
-# an older compatibility date. A deploy replaces all of this wholesale, so anything wrong here changes production.
+# Values read off the running worker on 2026-12-18, not from the repo's old file, which said delayed, 5 and an older
+# compatibility date. A deploy replaces all of this wholesale, so anything wrong here changes production.
 [vars]
 DATA_PROVIDER = "relay"
 RELAY_ENABLED = "1"
 CACHE_SECONDS = "20"
-# Where an alert email goes and who it appears to come from. Free Resend with no verified domain only allows the test sender
-# and a recipient that is the account's own address, so both are explicit here rather than buried in the code.
+# Where an alert email goes and who it appears to come from. On the free plan with no verified domain Resend accepts only
+# its test sender and the account's own address, so both are written here rather than left to a default in the code.
 ALERT_FROM = "onboarding@resend.dev"
 ALERT_TO = "g9mqqm@mail.instinct.com"
 # REQ_PER_RUN is deliberately absent: the running worker does not set it and the code defaults it (10 in the egxlive path,
@@ -23,12 +23,12 @@ id = "117c141110474d5ca9a34170d93a8ece"
 [ai]
 binding = "AI"
 
-# The three crons the worker has today, kept exactly and nothing else. A deploy replaces this list wholesale, so a toml
-# without this block would delete the schedules that are running now. The alert cron is added in a later commit, as a
-# fourth line, once this deploy is verified.
+# Every trigger, in the SUN-THU form this worker accepts: a numeric day range is rejected with "invalid cron string", which
+# failed two deploys today. A deploy replaces this list wholesale, so all four belong here.
 [triggers]
 crons = [
-  "40 16 * * 0-4",      # 16:40 UTC, Sunday to Thursday, the evening run
-  "*/30 7-12 * * 0-4",  # every 30 minutes, 07:00 to 12:59 UTC
-  "25 13 * * 0-4",      # 13:25 UTC
+  "40 16 * * SUN-THU",     # 16:40 UTC, the evening run
+  "*/30 7-12 * * SUN-THU", # every 30 minutes, 07:00 to 12:59 UTC
+  "25 13 * * SUN-THU",     # 13:25 UTC
+  "* 6-12 * * SUN-THU",    # the alert cron: every minute 06:00 to 12:59 UTC, gated in code to 09:55-14:35 Cairo
 ]
