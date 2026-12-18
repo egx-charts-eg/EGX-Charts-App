@@ -1,0 +1,64 @@
+name: Deploy market worker
+# Deploys server/worker.mjs with wrangler. server/wrangler.toml is the single source of the worker's vars, KV binding, AI
+# binding and cron list, so this workflow is the only way the worker changes: no dashboard paste, and every change is a
+# commit that can be reverted.
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', '.github/workflows/worker.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: worker
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: The alert rules must pass before anything deploys
+        run: node server/alerts.test.mjs
+      - name: Deploy
+        run: npx --yes wrangler@4 deploy --config server/wrangler.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - name: The market API must answer with a full market
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /tmp/m.json -w '%{http_code}' 'https://egx-market-api.g9mqqm.workers.dev/api/market')
+            rows=$(jq '.rows | length' /tmp/m.json 2>/dev/null || echo 0)
+            echo "market attempt $i: HTTP $code rows=$rows"
+            if [ "$code" = "200" ] && [ "$rows" -gt 100 ]; then exit 0; fi
+            sleep 10
+          done
+          echo "the worker did not answer with a full market after deploy"
+          exit 1
+      - name: The AI binding must still be there
+        run: |
+          body=$(curl -s 'https://egx-market-api.g9mqqm.workers.dev/api/ai-status')
+          echo "$body"
+          echo "$body" | jq -e '.workersAI == true' > /dev/null || { echo "the Workers AI binding did not survive the deploy"; exit 1; }
+      # A deploy replaces the trigger list wholesale. This step reads the schedules back from Cloudflare and fails if any of
+      # the crons that were running before is gone, which is the one breakage a green deploy would otherwise hide.
+      - name: Every cron that was there before must still be there
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          body=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/scripts/egx-market-api/schedules")
+          echo "$body" | jq -r '.result.schedules[]?.cron' | sort > /tmp/after.txt
+          echo "schedules after deploy:"; cat /tmp/after.txt
+          missing=0
+          while IFS= read -r c; do
+            grep -qxF "$c" /tmp/after.txt || { echo "MISSING cron: $c"; missing=1; }
+          done <<'CRONS'
+          40 16 * * 0-4
+          */30 7-12 * * 0-4
+          25 13 * * 0-4
+          CRONS
+          [ "$missing" = "0" ] || exit 1
