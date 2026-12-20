@@ -1,6 +1,6 @@
 {
  "session": "2026-12-20",
- "fetchedAt": "2026-12-20T12:52:26Z",
+ "fetchedAt": "2026-12-20T13:32:00Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,7 +13,7 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 3
+  "untracked": 2
  },
  "main": {
   "gainers": [
@@ -24,8 +24,9 @@
     "chg": 19.93
    },
    {
-    "untracked": true,
+    "t": "EGREF",
     "name": "Egyptians Real Estate Fund Certificates",
+    "pc": 20.08,
     "close": 24.05,
     "chg": 19.77
    },
@@ -189,14 +190,6 @@
    "close": 7.28,
    "chg": 19.93,
    "reason": "no ticker: its P.C. 6.070 matches no ticker in our previous-close map"
-  },
-  {
-   "name": "Egyptians Real Estate Fund Certificates",
-   "board": "main",
-   "pc": 20.08,
-   "close": 24.05,
-   "chg": 19.77,
-   "reason": "This is a fund certificate the exchange prints on the main board. It has no row in our universe, so it carries no ticker and appears in no list until the instrument itself is confirmed"
   },
   {
    "name": "El Shams Housing & Urbanization",
