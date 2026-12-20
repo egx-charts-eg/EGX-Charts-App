@@ -31,9 +31,11 @@ const cairoNow = () => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 
 const marketOpen = () => { const n = cairoNow(); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'].includes(n.d) && n.m >= 600 && n.m < 870 }
 // The exchange keeps printing for a minute or more past the 14:30 close, and the page dropped the live overlay at the
 // stroke of the clock: at 14:32 on 2026-12-20 it showed prices stamped 14:10 while the exchange was still printing at
-// 14:31:40. The overlay now stays on through a short window after the close, and every row's stamp is the time its own
-// price last changed, so the closing screen names the last print and not the last poll. Main, 2026-12-20 14:32.
-const overlayOn = () => { const n = cairoNow(); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'].includes(n.d) && n.m >= 600 && n.m < 900 }
+// 14:31:40, and RUBX sat outside the losers on that old price while the exchange had it as the first loser at -4.20.
+// The overlay now runs from the open until 17:00, so the closing screen and the evening carry the session's last prints
+// instead of reverting to a build from the middle of the session. It still stops before the open, where the worker's
+// today stamp on yesterday's prices is what emptied the gainers card. Main, 2026-12-20 14:32 and 14:50.
+const overlayOn = () => { const n = cairoNow(); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'].includes(n.d) && n.m >= 600 && n.m < 1020 }
 const lastPx = new Map<string, number>()
 const printAt = new Map<string, number>()
 const Ico = (_: { k: string }) => null // no decorative icons by design
