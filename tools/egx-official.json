@@ -1,6 +1,6 @@
 {
  "session": "2026-12-20",
- "fetchedAt": "2026-12-20T10:55:17Z",
+ "fetchedAt": "2026-12-20T11:28:04Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -19,35 +19,35 @@
   "gainers": [
    {
     "untracked": true,
+    "name": "Egyptians Real Estate Fund Certificates",
+    "close": 24.09,
+    "chg": 19.97
+   },
+   {
+    "untracked": true,
     "name": "Certificates Of Odin Egyptian Equity Investment Fund-KASAB",
     "close": 7.28,
     "chg": 19.93
    },
    {
-    "untracked": true,
-    "name": "Egyptians Real Estate Fund Certificates",
-    "close": 22.93,
-    "chg": 14.19
-   },
-   {
     "t": "TYCN",
     "name": "Tycoon Holding Company For Financial Investments",
     "pc": 10.97,
-    "close": 12.29,
-    "chg": 12.03
-   },
-   {
-    "untracked": true,
-    "name": "El Shams Housing & Urbanization",
-    "close": 10.43,
-    "chg": 9.79
+    "close": 12.56,
+    "chg": 14.49
    },
    {
     "t": "KWIN",
     "name": "El Kahera El Watania Investment",
     "pc": 61.28,
-    "close": 66.73,
-    "chg": 8.89
+    "close": 66.83,
+    "chg": 9.06
+   },
+   {
+    "untracked": true,
+    "name": "El Shams Housing & Urbanization",
+    "close": 10.27,
+    "chg": 8.11
    }
   ],
   "losers": [
@@ -55,36 +55,36 @@
     "t": "MIPH",
     "name": "Minapharm Pharmaceuticals",
     "pc": 767.53,
-    "close": 740.03,
-    "chg": -3.58
+    "close": 740.92,
+    "chg": -3.47
+   },
+   {
+    "t": "RUBX",
+    "name": "Rubex International for Plastic and Acrylic Manufacturing",
+    "pc": 8.81,
+    "close": 8.61,
+    "chg": -2.27
    },
    {
     "t": "CPCI",
     "name": "Cairo Pharmaceuticals",
     "pc": 471.66,
-    "close": 460.01,
-    "chg": -2.47
+    "close": 462.43,
+    "chg": -1.96
    },
    {
     "t": "ACGC",
     "name": "Arab Cotton Ginning",
     "pc": 13.6,
-    "close": 13.38,
-    "chg": -1.62
+    "close": 13.39,
+    "chg": -1.54
    },
    {
     "t": "ICID",
     "name": "International Co For Investment & Development",
     "pc": 19,
-    "close": 18.81,
-    "chg": -1
-   },
-   {
-    "t": "COMI",
-    "name": "Commercial International Bank-Egypt (CIB)",
-    "pc": 126.47,
-    "close": 125.55,
-    "chg": -0.73
+    "close": 18.74,
+    "chg": -1.37
    }
   ]
  },
@@ -93,8 +93,8 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.3,
-   "close": 3.15,
-   "chg": -4.55
+   "close": 3.17,
+   "chg": -3.94
   },
   {
    "t": "IBCT",
@@ -114,8 +114,8 @@
    "t": "UTOP",
    "name": "UTOPIA",
    "pc": 78.52,
-   "close": 78.52,
-   "chg": 0
+   "close": 77.99,
+   "chg": -0.67
   },
   {
    "t": "AMPI",
@@ -142,22 +142,22 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.319,
-   "close": 0.319,
-   "chg": 0
+   "close": 0.32,
+   "chg": 0.31
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.47,
-   "close": 3.59,
-   "chg": 3.46
+   "close": 3.69,
+   "chg": 6.34
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.19,
-   "close": 10.2,
-   "chg": 0.1
+   "close": 10.18,
+   "chg": -0.1
   },
   {
    "t": "UPMS",
@@ -177,11 +177,19 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.79,
-   "close": 8.51,
-   "chg": -3.19
+   "close": 8.5,
+   "chg": -3.3
   }
  ],
  "pending": [
+  {
+   "name": "Egyptians Real Estate Fund Certificates",
+   "board": "main",
+   "pc": 20.08,
+   "close": 24.09,
+   "chg": 19.97,
+   "reason": "This is a fund certificate the exchange prints on the main board. It has no row in our universe, so it carries no ticker and appears in no list until the instrument itself is confirmed"
+  },
   {
    "name": "Certificates Of Odin Egyptian Equity Investment Fund-KASAB",
    "board": "main",
@@ -191,19 +199,11 @@
    "reason": "no ticker: its P.C. 6.070 matches no ticker in our previous-close map"
   },
   {
-   "name": "Egyptians Real Estate Fund Certificates",
-   "board": "main",
-   "pc": 20.08,
-   "close": 22.93,
-   "chg": 14.19,
-   "reason": "This is a fund certificate the exchange prints on the main board. It has no row in our universe, so it carries no ticker and appears in no list until the instrument itself is confirmed"
-  },
-  {
    "name": "El Shams Housing & Urbanization",
    "board": "main",
    "pc": 9.5,
-   "close": 10.43,
-   "chg": 9.79,
+   "close": 10.27,
+   "chg": 8.11,
    "reason": "no ticker: its P.C. 9.500 matches ELSH, SNFI, more than one ticker, so it is not mapped"
   }
  ]
