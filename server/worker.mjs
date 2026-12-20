@@ -159,11 +159,25 @@ async function runAlerts(env) {
       return j.session || null
     } catch { return null }
   })()
+  // Three separate dates, because they are three different questions. Main corrected this on 2026-12-20: the basis is the
+  // previous COMPLETED session's close, so on a Sunday a basis dated Thursday is right and a basis dated today would be
+  // wrong. The levels must have been scanned from data that includes that same completed session. The crossing price must
+  // be today's print, and detect() already refuses to compare against a previous price from another session.
+  const cairoDay = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date(ms))
+  const prevSession = (() => {
+    for (let i = 1; i <= 5; i++) {
+      const ms = now - i * 864e5
+      const d = cairoDay(ms)
+      const wd = new Date(d + 'T12:00:00Z').getUTCDay()          // 0 Sunday .. 6 Saturday
+      if (wd >= 0 && wd <= 4) return d                            // the exchange trades Sunday to Thursday
+    }
+    return null
+  })()
   const stale = []
-  if (picksAt !== sess.session) stale.push('levels dated ' + (picksAt || 'unknown') + ' while the session is ' + sess.session)
-  if (basisSession !== sess.session) stale.push('basis dated ' + (basisSession || 'unknown') + ' while the session is ' + sess.session)
+  if (basisSession !== prevSession) stale.push('basis dated ' + (basisSession || 'unknown') + ' while the last completed session is ' + (prevSession || 'unknown'))
+  if (!picksAt || (prevSession && picksAt < prevSession)) stale.push('levels scanned ' + (picksAt || 'unknown') + ', before the last completed session ' + (prevSession || 'unknown'))
   if (stale.length) {
-    await env.KV.put('alerts:last', JSON.stringify({ ...stamp, suppressed: stale.join('; '), levels: levels.length }))
+    await env.KV.put('alerts:last', JSON.stringify({ ...stamp, suppressed: stale.join('; '), levels: levels.length, basisSession, picksAt, prevSession }))
     return { session: sess.session, suppressed: stale.join('; ') }
   }
   const p = providers[env.DATA_PROVIDER || 'delayed']
