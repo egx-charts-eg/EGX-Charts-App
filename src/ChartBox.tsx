@@ -214,7 +214,10 @@ export function ChartBox({ bars, t, sym, lang, price, onAnalyze, chgLast, live, 
     const xl = c.createPriceLine({ price: 0, color: '#0f172a', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: '' })
     xlR.current = xl
     ch.subscribeCrosshairMove(p => {
-      if (p.time == null) { xl.applyOptions({ price: 0, axisLabelVisible: false }); onHoverRef.current?.(null); return }
+      // The pointer leaving the chart must clear the bar header as well as the headline. It cleared only the headline, so
+      // the strip kept the last hovered bar and its date while the price above it went back to live: the page read as a
+      // chart stuck on an October session. Main, 2026-12-20 12:22.
+      if (p.time == null) { xl.applyOptions({ price: 0, axisLabelVisible: false }); setSel(null); onHoverRef.current?.(null); return }
       const i = idxOf.get(p.time as number); if (i != null) setSel(i)
       const d = p.seriesData.get(c) as { close?: number } | undefined
       if (d && d.close != null) xl.applyOptions({ price: d.close, axisLabelVisible: true })
