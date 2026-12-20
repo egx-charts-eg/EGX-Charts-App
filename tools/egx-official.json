@@ -1,6 +1,6 @@
 {
  "session": "2026-12-20",
- "fetchedAt": "2026-12-20T12:27:53Z",
+ "fetchedAt": "2026-12-20T12:52:26Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -32,22 +32,22 @@
    {
     "untracked": true,
     "name": "El Shams Housing & Urbanization",
-    "close": 10.85,
-    "chg": 14.21
+    "close": 10.88,
+    "chg": 14.53
    },
    {
     "t": "TYCN",
     "name": "Tycoon Holding Company For Financial Investments",
     "pc": 10.97,
-    "close": 12.51,
-    "chg": 14.04
+    "close": 12.45,
+    "chg": 13.49
    },
    {
     "t": "GRCA",
     "name": "Grand Investment Capital",
     "pc": 28.78,
-    "close": 31.9,
-    "chg": 10.84
+    "close": 31.98,
+    "chg": 11.12
    }
   ],
   "losers": [
@@ -55,8 +55,15 @@
     "t": "RUBX",
     "name": "Rubex International for Plastic and Acrylic Manufacturing",
     "pc": 8.81,
-    "close": 8.43,
-    "chg": -4.31
+    "close": 8.44,
+    "chg": -4.2
+   },
+   {
+    "t": "FERC",
+    "name": "FERCHEM MISR CO. FOR FERTILLIZERS & CHEMICALS",
+    "pc": 58.15,
+    "close": 56.09,
+    "chg": -3.54
    },
    {
     "t": "MIPH",
@@ -66,25 +73,18 @@
     "chg": -3.44
    },
    {
-    "t": "FERC",
-    "name": "FERCHEM MISR CO. FOR FERTILLIZERS & CHEMICALS",
-    "pc": 58.15,
-    "close": 56.24,
-    "chg": -3.28
+    "t": "ACGC",
+    "name": "Arab Cotton Ginning",
+    "pc": 13.6,
+    "close": 13.25,
+    "chg": -2.57
    },
    {
     "t": "TWSA",
     "name": "TAWASOA For Factoring",
     "pc": 7.79,
-    "close": 7.6,
-    "chg": -2.44
-   },
-   {
-    "t": "ACGC",
-    "name": "Arab Cotton Ginning",
-    "pc": 13.6,
-    "close": 13.31,
-    "chg": -2.13
+    "close": 7.61,
+    "chg": -2.31
    }
   ]
  },
@@ -93,8 +93,8 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.3,
-   "close": 3.17,
-   "chg": -3.94
+   "close": 3.19,
+   "chg": -3.33
   },
   {
    "t": "IBCT",
@@ -114,15 +114,15 @@
    "t": "UTOP",
    "name": "UTOPIA",
    "pc": 78.52,
-   "close": 78.21,
-   "chg": -0.39
+   "close": 78.44,
+   "chg": -0.1
   },
   {
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.72,
-   "close": 2.79,
-   "chg": 2.57
+   "close": 2.78,
+   "chg": 2.21
   },
   {
    "t": "FNAR",
@@ -149,15 +149,15 @@
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.47,
-   "close": 3.7,
-   "chg": 6.63
+   "close": 3.73,
+   "chg": 7.49
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.19,
-   "close": 10.24,
-   "chg": 0.49
+   "close": 10.18,
+   "chg": -0.1
   },
   {
    "t": "UPMS",
@@ -202,8 +202,8 @@
    "name": "El Shams Housing & Urbanization",
    "board": "main",
    "pc": 9.5,
-   "close": 10.85,
-   "chg": 14.21,
+   "close": 10.88,
+   "chg": 14.53,
    "reason": "no ticker: its P.C. 9.500 matches ELSH, SNFI, more than one ticker, so it is not mapped"
   }
  ]
