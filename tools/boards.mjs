@@ -600,6 +600,27 @@ for (const r of market.rows) {
  if (r.ch !== ch) { chFixed.push(r.t + ' ' + r.ch + ' -> ' + ch); r.ch = ch }
 }
 if (chFixed.length) console.log('boards: percent recomputed as the row own price over the published basis: ' + chFixed.slice(0, 20).join(' | '));
+// A session bar that repeats the previous bar is the feed repeating yesterday, not a print. The percent such a bar
+// produces is its own open to close, and it put ELNA -4.99, RAKT -4.966, RTVC -4.823, DGTZ -4.494 and NEDA -4.472 above
+// RUBX -4.20 in the published losers while the page, which applies this same rule in the movers, had all five out. The
+// file and the page now carry the same rule: a repeated bar keeps its price, carries no percent, no volume, and is marked
+// no trade. Main, 2026-12-20 15:29.
+const barRepeats = [];
+for (const r of market.rows) {
+ if (r.nt === 1) continue;
+ let bars = null;
+ try { bars = JSON.parse(fs.readFileSync(new URL(`h/${r.t}.json`, D), 'utf8')); } catch { continue; }
+ if (!Array.isArray(bars) || !bars.length) continue;
+ const tb = bars.find((b) => Array.isArray(b) && b.length >= 5 && cairoDay(b[0]) === session);
+ if (!tb) continue;
+ const pb = [...bars].reverse().find((b) => Array.isArray(b) && b.length >= 5 && cairoDay(b[0]) < session);
+ if (!pb) continue;
+ if (tb[1] === pb[1] && tb[2] === pb[2] && tb[3] === pb[3] && tb[4] === pb[4]) {
+  if (r.ch !== null) barRepeats.push(`${r.t} ${r.ch}`);
+  r.ch = null; r.nt = 1; r.v = 0; r.val = 0;
+ }
+}
+if (barRepeats.length) console.log('boards: no percent, the session bar repeats the previous bar: ' + barRepeats.join(' | '));
 // A previous close that is weeks old is not a previous close for a name that printed today. GPPL traded on 2026-12-09
 // while our series' last bar for it was 2026-11-15, so dividing by that 1.33 produced a 0.000 percent against the
 // exchange's -5.00: our series is missing a session, and nothing in the pipeline can tell which number the exchange
