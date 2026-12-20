@@ -268,6 +268,13 @@ if (demoted.length) console.log('percents demoted to no-percent and marked stale
 const structural = []
 if (!(m.rows || []).length) structural.push('no rows in the file')
 if (!m.livePrintSession) structural.push('no session stamp on the file')
+// A row can never carry a basis equal to its own price while the exchange printed a different P.C. for it: that basis was
+// built from the session's own print, so the row publishes a zero percent where the exchange prints a move. EGREF carried
+// lastClose 24.05 against its own price 24.05 while the exchange's P.C. was 20.08 on 2026-12-20, which took the exchange's
+// second gainer off the page. The fault is fixed at its source in enrich.mjs; this is the check that stops a build when it
+// comes back, without a person looking. Main, 2026-12-20 16:00.
+const basisEqualPrice = (m.rows || []).filter(r => r && r.p > 0 && r.lastClose > 0 && Math.abs(r.lastClose - r.p) < 1e-9 && r.pcOfficial > 0 && Math.abs(r.pcOfficial - r.lastClose) > 0.0005).map(r => r.t)
+if (basisEqualPrice.length) structural.push('basis equals the row own price against the exchange P.C.: ' + basisEqualPrice.slice(0, 15).join(' '))
 if (structural.length) {
   console.error('GATE FAILED (structural): ' + structural.join('; '))
   process.exit(1)
