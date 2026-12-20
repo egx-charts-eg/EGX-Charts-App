@@ -5,26 +5,7 @@
  "sourceDateGate": "a name is included only when its settled close for the session is above zero, it is not marked off session, and either the exchange printed it or two sources agree",
  "writtenBy": "tools/settle-basis.mjs",
  "count": 230,
- "rewriteMoves": [
-  "DGTZ",
-  "ECAP",
-  "ELNA",
-  "ELSH",
-  "EOSB",
-  "GMCI",
-  "GTEX",
-  "ICLE",
-  "MIPH",
-  "MMAT",
-  "NEDA",
-  "RAKT",
-  "RTVC",
-  "SAIB",
-  "SCFM",
-  "SEIG",
-  "SPIN",
-  "TRTO"
- ],
+ "rewriteMoves": [],
  "tiers": {
   "exchange": 21,
   "scanner": 209
