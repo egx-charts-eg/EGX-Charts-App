@@ -1,6 +1,6 @@
 {
- "session": "2026-12-17",
- "fetchedAt": "2026-12-17T12:52:52Z",
+ "session": "2026-12-20",
+ "fetchedAt": "2026-12-20T08:28:38Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -12,80 +12,79 @@
   "main": 10,
   "gainers": 5,
   "losers": 5,
-  "sme": 13,
-  "untracked": 2
+  "sme": 10,
+  "untracked": 3
  },
  "main": {
   "gainers": [
    {
-    "t": "TWSA",
-    "name": "TAWASOA For Factoring",
-    "pc": 7.1,
-    "close": 7.79,
-    "chg": 9.72
+    "untracked": true,
+    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+    "close": 0.647,
+    "chg": 12.13
    },
    {
-    "t": "PRMH",
-    "name": "Prime Holding",
-    "pc": 1.88,
-    "close": 1.98,
-    "chg": 5.32
+    "untracked": true,
+    "name": "North Cairo Mills",
+    "close": 136.16,
+    "chg": 10.05
    },
    {
-    "t": "FWRY",
-    "name": "Fawry For Banking Technology And Electronic Payment",
-    "pc": 17.06,
-    "close": 17.9,
-    "chg": 4.92
+    "t": "SCFM",
+    "name": "South Cairo & Giza Mills & Bakeries",
+    "pc": 177.81,
+    "close": 190.01,
+    "chg": 6.86
    },
    {
-    "t": "GIHD",
-    "name": "Gharbia Islamic Housing Development",
-    "pc": 50.7,
-    "close": 53,
-    "chg": 4.54
+    "t": "TYCN",
+    "name": "Tycoon Holding Company For Financial Investments",
+    "pc": 10.97,
+    "close": 11.63,
+    "chg": 6.02
    },
    {
-    "t": "ADIB",
-    "name": "Abu Dhabi Islamic Bank- Egypt",
-    "pc": 44.32,
-    "close": 46.25,
-    "chg": 4.35
+    "t": "AFMC",
+    "name": "Alexandria Flour Mills",
+    "pc": 118.07,
+    "close": 124.55,
+    "chg": 5.49
    }
   ],
   "losers": [
    {
-    "untracked": true,
-    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.577,
-    "chg": -9.28
-   },
-   {
-    "t": "RREI",
-    "name": "Arab Real Estate Investment CO.-ALICO",
-    "pc": 2.6,
-    "close": 2.43,
-    "chg": -6.54
-   },
-   {
-    "t": "LCSW",
-    "name": "Lecico Egypt",
-    "pc": 31.8,
-    "close": 29.99,
-    "chg": -5.69
-   },
-   {
-    "t": "NHPS",
-    "name": "National Housing for Professional Syndicates",
-    "pc": 55.97,
-    "close": 53.13,
-    "chg": -5.07
+    "t": "COMI",
+    "name": "Commercial International Bank-Egypt (CIB)",
+    "pc": 126.47,
+    "close": 125.54,
+    "chg": -0.74
    },
    {
     "untracked": true,
-    "name": "Egyptian Arabian(Themar)Comp. For Securities&Bonds Brok. EAC",
-    "close": 4.18,
-    "chg": -4.57
+    "name": "EGX 30 INDEX ETF",
+    "close": 57.15,
+    "chg": -0.7
+   },
+   {
+    "t": "GIHD",
+    "name": "Gharbia Islamic Housing Development",
+    "pc": 53,
+    "close": 52.67,
+    "chg": -0.62
+   },
+   {
+    "t": "EFID",
+    "name": "Edita Food Industries S.A.E",
+    "pc": 21.6,
+    "close": 21.5,
+    "chg": -0.46
+   },
+   {
+    "t": "SNFC",
+    "name": "Sharkia National Food",
+    "pc": 12.36,
+    "close": 12.31,
+    "chg": -0.4
    }
   ]
  },
@@ -93,72 +92,44 @@
   {
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
-   "pc": 3.41,
+   "pc": 3.3,
    "close": 3.3,
-   "chg": -3.23
+   "chg": 0
   },
   {
-   "t": "IBCT",
-   "name": "International Business Corporation For Trading and Agencies",
-   "pc": 10.18,
-   "close": 10.18,
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.319,
+   "close": 0.319,
    "chg": 0
   },
   {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
-   "pc": 0.202,
+   "pc": 0.199,
    "close": 0.199,
-   "chg": -1.49
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 78.52,
-   "close": 78.52,
    "chg": 0
   },
   {
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
-   "pc": 2.67,
+   "pc": 2.72,
    "close": 2.72,
-   "chg": 1.87
+   "chg": 0
   },
   {
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
-   "pc": 8.82,
+   "pc": 8.7,
    "close": 8.7,
-   "chg": -1.36
-  },
-  {
-   "t": "FIRE",
-   "name": "First Investment Company And Real Estate Development",
-   "pc": 4.14,
-   "close": 3.94,
-   "chg": -4.83
-  },
-  {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.324,
-   "close": 0.319,
-   "chg": -1.54
+   "chg": 0
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
-   "pc": 3.42,
+   "pc": 3.47,
    "close": 3.47,
-   "chg": 1.46
-  },
-  {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.54,
-   "close": 10.19,
-   "chg": -3.32
+   "chg": 0
   },
   {
    "t": "UPMS",
@@ -168,36 +139,51 @@
    "chg": 0
   },
   {
+   "t": "HBCO",
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 8.79,
+   "close": 8.35,
+   "chg": -5.01
+  },
+  {
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.19,
+   "close": 10.19,
+   "chg": 0
+  },
+  {
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.82,
    "close": 0.82,
    "chg": 0
-  },
-  {
-   "t": "HBCO",
-   "name": "Heibco for commercial investments & real estate development",
-   "pc": 8.5,
-   "close": 8.79,
-   "chg": 3.41
   }
  ],
  "pending": [
   {
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
-   "pc": 0.636,
-   "close": 0.577,
-   "chg": -9.28,
+   "pc": 0.577,
+   "close": 0.647,
+   "chg": 12.13,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
-   "name": "Egyptian Arabian(Themar)Comp. For Securities&Bonds Brok. EAC",
+   "name": "North Cairo Mills",
    "board": "main",
-   "pc": 4.38,
-   "close": 4.18,
-   "chg": -4.57,
-   "reason": "no ticker: its P.C. 4.380 matches no ticker in our previous-close map"
+   "pc": 123.73,
+   "close": 136.16,
+   "chg": 10.05,
+   "reason": "no ticker: its P.C. 123.730 matches no ticker in our previous-close map"
+  },
+  {
+   "name": "EGX 30 INDEX ETF",
+   "board": "main",
+   "pc": 57.55,
+   "close": 57.15,
+   "chg": -0.7,
+   "reason": "no ticker: its P.C. 57.550 matches no ticker in our previous-close map"
   }
  ]
 }
