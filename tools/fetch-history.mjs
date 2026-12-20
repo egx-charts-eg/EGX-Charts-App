@@ -60,5 +60,20 @@ await Promise.all(Array.from({ length: Number(process.env.CONC || 4) }, async ()
   if (d && d.length) { fs.writeFileSync(new URL(id + '.json', dH), JSON.stringify(clean(d))); stats.d++; } else stats.noD.push(id);
   if (i && i.length) { fs.writeFileSync(new URL(id + '.json', dI), JSON.stringify(clean(i))); stats.i++; } else stats.noI.push(id);
 } }));
+// A name that fails twice inside the concurrent pass is usually a dropped websocket, not a symbol the feed does not
+// serve: on 2026-12-20 seventeen names the exchange lists had no series file, the gate refused the publish all morning,
+// and every one of the seven I retried by hand came back with both a daily and a 15-minute series. The retry runs alone,
+// after the pool has finished, so it is not competing for the same feed session. Main, 2026-12-20 12:50.
+for (const id of [...stats.noD]) {
+  let d = null
+  for (let a = 0; a < 3 && (!d || !d.length); a++) { if (a) await new Promise((r) => setTimeout(r, 1500)); d = await hist('EGX:' + id, '1D', 600) }
+  if (d && d.length) { fs.writeFileSync(new URL(id + '.json', dH), JSON.stringify(clean(d))); stats.d++; stats.noD = stats.noD.filter((x) => x !== id); stats.retried = (stats.retried || 0) + 1 }
+}
+for (const id of [...stats.noI]) {
+  let i = null
+  for (let a = 0; a < 3 && (!i || !i.length); a++) { if (a) await new Promise((r) => setTimeout(r, 1500)); i = await hist('EGX:' + id, '15', 1200) }
+  if (i && i.length) { fs.writeFileSync(new URL(id + '.json', dI), JSON.stringify(clean(i))); stats.i++; stats.noI = stats.noI.filter((x) => x !== id) }
+}
+if (stats.retried) console.log('history retry recovered', stats.retried, 'names the concurrent pass dropped')
 console.log('daily ok', stats.d, '(rebuilt from 15m', (stats.reconciled || 0) + ')', '(yahoo fallback', stats.yahoo + ')', 'no daily', stats.noD.length, stats.noD.join(), '| 15m ok', stats.i, 'no 15m', stats.noI.length, stats.noI.join());
 if (stats.d < ids.length * 0.5) { console.error('too many history failures, keeping last good deploy'); process.exit(1); }
