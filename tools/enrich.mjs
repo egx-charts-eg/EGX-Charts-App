@@ -75,7 +75,14 @@ for (const r of mk.rows) {
     // a name it has not finalised sitting at its opening print: DGTZ daily 1.87 with a 1.78 low while the intraday series
     // already carried 1.78, EOSB daily 1.61 while intraday carried 1.68, GPPL daily 1.40 while intraday carried 1.33. Using
     // the daily close there published our previous close as the price and a 0.000 percent beside it.
-    if (ip.bar && (!dp.bar || ip.bar[0] > dp.bar[0])) { r.lastClose = +ip.bar[4]; r.lastDate = session; r.sessionPrintSrc = 'intraday' }
+    // The intraday bar's close is that print, so on a session bar it is the row's price and never its basis. Writing it
+    // into lastClose made the basis equal the row's own price, the percent compute to zero and liveprint demote the row to
+    // no-percent with a stale marker: EGREF, ELSH, TYCN, GRCA and KWIN on 2026-12-20. The basis stays the previous
+    // session's close, which is the b[4] above. Main, 2026-12-20 16:00.
+    if (ip.bar && (!dp.bar || ip.bar[0] > dp.bar[0])) {
+      r.lastDate = session; r.sessionPrintSrc = 'intraday'
+      if (!session || day(ip.bar[0]) !== session) r.lastClose = +ip.bar[4]
+    }
     // Both series can still sit on yesterday's close while the live feed already carries a print from this session: the
     // daily bar has not been finalised and the intraday bar restates the previous close. When no bar of this session
     // carried volume and the worker's print is stamped today, that print is the session's price; the percent still
