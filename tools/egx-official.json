@@ -1,6 +1,6 @@
 {
  "session": "2026-12-20",
- "fetchedAt": "2026-12-20T08:28:38Z",
+ "fetchedAt": "2026-12-20T09:18:37Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -12,79 +12,79 @@
   "main": 10,
   "gainers": 5,
   "losers": 5,
-  "sme": 10,
+  "sme": 12,
   "untracked": 3
  },
  "main": {
   "gainers": [
    {
     "untracked": true,
-    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.647,
-    "chg": 12.13
+    "name": "Certificates Of Odin Egyptian Equity Investment Fund-KASAB",
+    "close": 6.69,
+    "chg": 10.21
+   },
+   {
+    "t": "MENA",
+    "name": "Mena Touristic & Real Estate Investment",
+    "pc": 5.92,
+    "close": 6.39,
+    "chg": 7.94
    },
    {
     "untracked": true,
-    "name": "North Cairo Mills",
-    "close": 136.16,
-    "chg": 10.05
+    "name": "Egyptians Real Estate Fund Certificates",
+    "close": 21.62,
+    "chg": 7.67
    },
    {
     "t": "SCFM",
     "name": "South Cairo & Giza Mills & Bakeries",
     "pc": 177.81,
-    "close": 190.01,
-    "chg": 6.86
-   },
-   {
-    "t": "TYCN",
-    "name": "Tycoon Holding Company For Financial Investments",
-    "pc": 10.97,
-    "close": 11.63,
+    "close": 188.52,
     "chg": 6.02
    },
    {
-    "t": "AFMC",
-    "name": "Alexandria Flour Mills",
-    "pc": 118.07,
-    "close": 124.55,
-    "chg": 5.49
+    "untracked": true,
+    "name": "El Shams Housing & Urbanization",
+    "close": 10.05,
+    "chg": 5.79
    }
   ],
   "losers": [
    {
+    "t": "FERC",
+    "name": "FERCHEM MISR CO. FOR FERTILLIZERS & CHEMICALS",
+    "pc": 58.15,
+    "close": 56.79,
+    "chg": -2.34
+   },
+   {
+    "t": "ICID",
+    "name": "International Co For Investment & Development",
+    "pc": 19,
+    "close": 18.7,
+    "chg": -1.58
+   },
+   {
+    "t": "ACGC",
+    "name": "Arab Cotton Ginning",
+    "pc": 13.6,
+    "close": 13.42,
+    "chg": -1.32
+   },
+   {
     "t": "COMI",
     "name": "Commercial International Bank-Egypt (CIB)",
     "pc": 126.47,
-    "close": 125.54,
-    "chg": -0.74
+    "close": 125.01,
+    "chg": -1.15
    },
    {
-    "untracked": true,
-    "name": "EGX 30 INDEX ETF",
-    "close": 57.15,
-    "chg": -0.7
-   },
-   {
-    "t": "GIHD",
-    "name": "Gharbia Islamic Housing Development",
-    "pc": 53,
-    "close": 52.67,
-    "chg": -0.62
-   },
-   {
-    "t": "EFID",
-    "name": "Edita Food Industries S.A.E",
-    "pc": 21.6,
-    "close": 21.5,
-    "chg": -0.46
-   },
-   {
-    "t": "SNFC",
-    "name": "Sharkia National Food",
-    "pc": 12.36,
-    "close": 12.31,
-    "chg": -0.4
+    "t": "CANA",
+    "name": "Suez Canal Bank S.A.E",
+    "pc": 30.88,
+    "close": 30.54,
+    "chg": -1.1
    }
   ]
  },
@@ -93,14 +93,14 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.3,
-   "close": 3.3,
-   "chg": 0
+   "close": 3.15,
+   "chg": -4.55
   },
   {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.319,
-   "close": 0.319,
+   "t": "IBCT",
+   "name": "International Business Corporation For Trading and Agencies",
+   "pc": 10.18,
+   "close": 10.18,
    "chg": 0
   },
   {
@@ -108,6 +108,13 @@
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.199,
    "close": 0.199,
+   "chg": 0
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 78.52,
+   "close": 78.52,
    "chg": 0
   },
   {
@@ -121,8 +128,15 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 8.7,
-   "close": 8.7,
-   "chg": 0
+   "close": 8.82,
+   "chg": 1.38
+  },
+  {
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.319,
+   "close": 0.32,
+   "chg": 0.31
   },
   {
    "t": "VERT",
@@ -132,6 +146,13 @@
    "chg": 0
   },
   {
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.19,
+   "close": 10.23,
+   "chg": 0.39
+  },
+  {
    "t": "UPMS",
    "name": "Union Pharmacist Company For Medical Services and Investment",
    "pc": 9,
@@ -139,51 +160,44 @@
    "chg": 0
   },
   {
-   "t": "HBCO",
-   "name": "Heibco for commercial investments & real estate development",
-   "pc": 8.79,
-   "close": 8.35,
-   "chg": -5.01
-  },
-  {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.19,
-   "close": 10.19,
-   "chg": 0
-  },
-  {
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.82,
-   "close": 0.82,
-   "chg": 0
+   "close": 0.799,
+   "chg": -2.56
+  },
+  {
+   "t": "HBCO",
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 8.79,
+   "close": 8.5,
+   "chg": -3.3
   }
  ],
  "pending": [
   {
-   "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+   "name": "Certificates Of Odin Egyptian Equity Investment Fund-KASAB",
    "board": "main",
-   "pc": 0.577,
-   "close": 0.647,
-   "chg": 12.13,
-   "reason": "a rights or subscription line, not the share itself"
+   "pc": 6.07,
+   "close": 6.69,
+   "chg": 10.21,
+   "reason": "no ticker: its P.C. 6.070 matches no ticker in our previous-close map"
   },
   {
-   "name": "North Cairo Mills",
+   "name": "Egyptians Real Estate Fund Certificates",
    "board": "main",
-   "pc": 123.73,
-   "close": 136.16,
-   "chg": 10.05,
-   "reason": "no ticker: its P.C. 123.730 matches no ticker in our previous-close map"
+   "pc": 20.08,
+   "close": 21.62,
+   "chg": 7.67,
+   "reason": "This is a fund certificate the exchange prints on the main board. It has no row in our universe, so it carries no ticker and appears in no list until the instrument itself is confirmed"
   },
   {
-   "name": "EGX 30 INDEX ETF",
+   "name": "El Shams Housing & Urbanization",
    "board": "main",
-   "pc": 57.55,
-   "close": 57.15,
-   "chg": -0.7,
-   "reason": "no ticker: its P.C. 57.550 matches no ticker in our previous-close map"
+   "pc": 9.5,
+   "close": 10.05,
+   "chg": 5.79,
+   "reason": "no ticker: its P.C. 9.500 matches ELSH, SNFI, more than one ticker, so it is not mapped"
   }
  ]
 }
