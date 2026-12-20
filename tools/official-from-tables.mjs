@@ -48,6 +48,7 @@ const ALIAS = {
   'union pharmacist': 'UPMS',
   'fitness prime': 'FTNS',
   'heibco for commercial': 'HBCO',
+  'egyptians real estate fund certificates': 'EGREF',
   // Confirmed on the ISIN in tools/isins.json, not on the name: the exchange prints a different spelling for each.
   'el wadi for international': 'ELWA',      // El Wadi For International and Investement Development = EGS70R91C016
   'egypt for poultry': 'EPCO',              // Egypt for Poultry = EGS02211C018
@@ -99,9 +100,12 @@ const ALIAS = {
 // Novida was attached to NEDA once, and NEDA is a different company (Northern Upper Egypt), so a live site showed one
 // company's price on another's row. That is the class of error this table must not be able to make again: Novida moved
 // to ALIAS only once the exchange's own ISIN printed against its name matched a ticker we hold (AMPI).
-const PENDING = {
-  'egyptians real estate fund certificates': 'This is a fund certificate the exchange prints on the main board. It has no row in our universe, so it carries no ticker and appears in no list until the instrument itself is confirmed',
-};
+// The fund certificate is no longer parked: our universe carries it as EGREF with ISIN EGS694B1C017.CA, the exchange
+// prints P.C. 20.080 against it, and our own previous close for EGREF is 20.08, so the name resolves to the ticker on the
+// same evidence every other name uses. It stays out of the stock movers because it is a certificate, not a share, which
+// the app already enforces; leaving it parked instead meant the board published 24.09 while the exchange settled 24.050,
+// and that wrong close was going to be tomorrow's divisor. Main, 2026-12-20 15:28.
+const PENDING = {};
 
 // A name mapped on a price match rather than on its own name. One such match is a guess that a single old agreement
 // makes plausible, not a fact, so it is re-checked on every read and falls back to parked the moment our own price for
