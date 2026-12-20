@@ -528,11 +528,16 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // ranked when it traded in the session: volume above zero and a real percent. A zero-volume row has no move to rank,
   // and a name whose last trade was days ago is not a mover today. Equal percents are ordered by turnover, so a tie goes
   // to the bigger name. The same rule serves both directions.
-  // A fund or a fund certificate is not a share and must not head a stock gainers list. EGREF, the Egyptians Real Estate
-  // Fund certificates, was our number one gainer at +9.96 on a list the reader takes as stocks, and an ETF would do the
-  // same. The row keeps its price and stays on the page; it just does not rank as a stock. Main, 2026-12-20 11:37.
+  // A fund or a fund certificate ranks exactly where the exchange ranks it. The exchange's own board puts a fund
+  // certificate in the same ranked list as the shares, and on 2026-12-20 it printed EGREF, the Egyptians Real Estate Fund
+  // certificates, as its second gainer at +19.77. The app walks like the exchange and the other platforms with no
+  // difference of ours, so a row the exchange printed on that board ranks here too. A fund we know only from the delayed
+  // feed, with no exchange board print, still does not head a list the reader takes as stocks: EGREF was our number one
+  // gainer at +9.96 on that basis at 11:37 today, and an ETF would do the same. An ETF is never on that board, so it never
+  // ranks. Main's decision, 2026-12-20 16:00, replacing the 11:37 rule.
   const FUNDNAME = /fund|certificate|صندوق|صناديق|وثائق|شهادات/i
-  const isFundRow = (r: Row) => r.cls === 'etf' || FUNDNAME.test(String(r.en || '')) || FUNDNAME.test(String(r.ar || ''))
+  const onExchangeBoard = (r: Row) => r.official === true && !!r.board
+  const isFundRow = (r: Row) => !onExchangeBoard(r) && (r.cls === 'etf' || FUNDNAME.test(String(r.en || '')) || FUNDNAME.test(String(r.ar || '')))
   // EXCHANGE_BOARD_TURNOVER_FLOOR is an empirical setting, not a published rule. The exchange does not state how it picks
   // the five gainers and five losers on its board, and no EGX document we could find gives a turnover threshold (the EGX30
   // methodology covers index membership only). This number is what reproduces its board on the sessions we could check:
