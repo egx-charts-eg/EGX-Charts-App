@@ -65,6 +65,9 @@ import { refresh } from './combiner.mjs';
 import { inSession, levelsFromPicks, picksSession, detect, alertBody, alertSubject } from './alerts.mjs';
 import { aiRoute } from './ai.mjs';
 const providers = { delayed, egxlive, relay };
+// One KV write a minute at most for the market cache, shared by every isolate that serves it.
+let lastMarketPut = 0
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -122,7 +125,14 @@ export default {
     let indices = p === relay && relay.lastIdx?.length ? relay.lastIdx : [];
     if (!indices.length) { try { indices = await tvIndices(); } catch { indices = []; } }
     const body = { updated: new Date().toISOString(), delayed: !p.live, indices, rows };
-    await env.KV.put('market', JSON.stringify(body));
+    // The KV write is what costs: a write on every request whose cache is older than the TTL spends the day's free
+    // allowance on page views. The body is still fresh for every caller; only the stored copy is throttled to one write
+    // a minute, which is enough for a cache that exists to survive a cold start. Main raised the KV budget on
+    // 2026-12-20 after the account hit half its daily allowance by 13:03.
+    // A cold start has no stored copy, so the first request writes one and serves it. A write that fails - the daily
+    // allowance reached, KV unhappy - must not turn into an empty response: the body is already built, so it is served and
+    // the failure is logged. Main, 2026-12-20 13:05.
+    if (Date.now() - lastMarketPut > 60000) { lastMarketPut = Date.now(); try { await env.KV.put('market', JSON.stringify(body)); } catch (e) { console.log('market cache write skipped:', String(e && e.message || e)) } }
     return json(body);
   },
   // The alert cron. Detection only: the crossing is recorded in KV, and the sender reads it from /api/alerts/outbox.
@@ -200,12 +210,20 @@ async function runAlerts(env) {
     await env.KV.put(key, '1', { expirationTtl: 172800 })
     fresh.push({ ...e, subject: alertSubject(e), body: alertBody(e, ''), cairo: sess.hm, picksAt })
   }
-  await env.KV.put('alerts:state', JSON.stringify({ session: sess.session, last: r.nextPrev, quiet: r.nextQuiet }))
+  // Write the state only when it moved. A quiet pass used to rewrite the whole previous-price table every tick, which is
+  // the largest single KV cost in the alert path and buys nothing: an unchanged table is the same table. Main, 2026-12-20.
+  const nextState = JSON.stringify({ session: sess.session, last: r.nextPrev, quiet: r.nextQuiet })
+  if (nextState !== JSON.stringify({ session: st.session, last: st.last || {}, quiet: st.quiet || {} })) await env.KV.put('alerts:state', nextState)
   // A quiet pass stamps too, otherwise the last visible state is whatever the last event or suppression wrote, and a quiet
   // market is indistinguishable from a cron that stopped: on 2026-12-20 the status sat four minutes stale for exactly this.
   if (!fresh.length || env.ALERT_DRY_RUN === '1') {
     const quiet = { session: sess.session, levels: levels.length, covered: Object.keys(prices).length, events: 0, dry: env.ALERT_DRY_RUN === '1', basisSession, picksAt, prevSession }
-    await env.KV.put('alerts:last', JSON.stringify({ ...stamp, ...quiet }))
+    // A quiet pass still stamps, so a stopped cron can be told from a quiet market, but once every five minutes is enough
+    // for that and a stamp per tick was a write per tick. Main, 2026-12-20.
+    let prevLast = null
+    try { prevLast = JSON.parse((await env.KV.get('alerts:last')) || 'null') } catch {}
+    const prevAt = prevLast && prevLast.at ? Date.parse(prevLast.at) : 0
+    if (!prevAt || now - prevAt > 300000) await env.KV.put('alerts:last', JSON.stringify({ ...stamp, ...quiet }))
     return quiet
   }
   // ONE delivery record per event, not one per route. The record is created with the event and advanced in place:
