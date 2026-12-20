@@ -201,7 +201,13 @@ async function runAlerts(env) {
     fresh.push({ ...e, subject: alertSubject(e), body: alertBody(e, ''), cairo: sess.hm, picksAt })
   }
   await env.KV.put('alerts:state', JSON.stringify({ session: sess.session, last: r.nextPrev, quiet: r.nextQuiet }))
-  if (!fresh.length || env.ALERT_DRY_RUN === '1') return { session: sess.session, levels: levels.length, covered: Object.keys(prices).length, events: fresh.length, dry: env.ALERT_DRY_RUN === '1' }
+  // A quiet pass stamps too, otherwise the last visible state is whatever the last event or suppression wrote, and a quiet
+  // market is indistinguishable from a cron that stopped: on 2026-12-20 the status sat four minutes stale for exactly this.
+  if (!fresh.length || env.ALERT_DRY_RUN === '1') {
+    const quiet = { session: sess.session, levels: levels.length, covered: Object.keys(prices).length, events: 0, dry: env.ALERT_DRY_RUN === '1', basisSession, picksAt, prevSession }
+    await env.KV.put('alerts:last', JSON.stringify({ ...stamp, ...quiet }))
+    return quiet
+  }
   // ONE delivery record per event, not one per route. The record is created with the event and advanced in place:
   // queued -> sending -> email, or back to queued with the error when the send fails. The relay reads the same record
   // through /api/alerts/pending, so the two routes cannot disagree about whether an event has been delivered.
