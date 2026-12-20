@@ -281,7 +281,11 @@ export default function App() {
       </>}
     </div>
     <nav className="tabs">{tabs.map(([k, i, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)}><NavIco k={i} /><span>{l}</span></button>)}</nav>
-    {sel && <Detail updated={data?.updated} askAi={(s, auto) => { setCsym(s); setSel(null); setTab('chat'); if (auto) setAuto({ s, n: Date.now() }) }} r={(() => { const base = data?.rows.find(y => y.t === sel.t) || sel; const b = boardFor(data?.boards, base.t); if (!b || !(b.close > 0)) return base; // One ticker, one number, on every screen. The lists rank and print the row's own percent, so the detail page prints the
+    {sel && <Detail updated={data?.updated} askAi={(s, auto) => { setCsym(s); setSel(null); setTab('chat'); if (auto) setAuto({ s, n: Date.now() }) }} r={(() => { // The card ranks the live row, so the detail must open that same row: on 2026-12-20 the card showed TYCN 12.08
+// at +10.12 percent at 12:16:46 while the page it opened showed 12.00 at +9.39 percent three seconds later, because the
+// detail re-resolved the ticker from the published snapshot. Whichever copy carries the newer print wins, so one ticker
+// has one price on every screen. Main, 2026-12-20 12:18.
+const pick = (() => { const f = data?.rows.find(y => y.t === sel.t); if (!f) return sel; const fs = Number((f as unknown as { asOf?: number }).asOf) || 0; const ss = Number((sel as unknown as { asOf?: number }).asOf) || 0; if (ss > fs && Number(sel.p) > 0) return sel; if (Number(f.p) > 0) return f; return sel })(); const base = pick; const b = boardFor(data?.boards, base.t); if (!b || !(b.close > 0)) return base; // One ticker, one number, on every screen. The lists rank and print the row's own percent, so the detail page prints the
         // same one. The exchange board stays the authority at the price it printed: when our close equals the board close the
         // percent is the exchange's own, and when our price has moved off it the percent is recomputed from the same previous
         // close the exchange used, its printed P.C., which is the number the exchange would print for this price. The board's
