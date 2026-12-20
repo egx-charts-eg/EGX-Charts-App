@@ -62,7 +62,7 @@ async function tvIndices() {
 }
 const PASS = { investors: 'investor-stats', news: 'live-news', setups: 'daily-setups', tomorrow: 'tomorrow-ideas' };
 import { refresh } from './combiner.mjs';
-import { inSession, levelsFromPicks, detect, alertBody, alertSubject } from './alerts.mjs';
+import { inSession, levelsFromPicks, picksSession, detect, alertBody, alertSubject } from './alerts.mjs';
 import { aiRoute } from './ai.mjs';
 const providers = { delayed, egxlive, relay };
 export default {
@@ -138,12 +138,33 @@ async function runAlerts(env) {
   // Every pass leaves a stamp, inside the window or not, so 'quiet' can be told apart from 'not running'. Main, 2026-12-20.
   const stamp = { at: new Date(now).toISOString(), cairo: sess.hm, session: sess.session, open: sess.open }
   if (!sess.open) { await env.KV.put('alerts:last', JSON.stringify({ ...stamp, skipped: 'outside session' })); return { skipped: 'outside session', cairo: sess.hm } }
-  let levels = null
-  try { const c = JSON.parse((await env.KV.get('alerts:levels')) || 'null'); if (c && now - c.at < 300e3) levels = c.levels } catch {}
+  // A FRESHNESS GATE in front of everything else. On 2026-12-20 the alert path fired a crossing on levels from a picks file
+  // last written on 16 December, because the pipeline that refreshes it was the same one the movers gate was blocking: a
+  // stale pipeline does not only make the page look old, it makes the alerts wrong in a way nobody can see. A level is only
+  // actionable if the levels and the basis it is compared against are both today's session, so if either is not, nothing
+  // fires and the reason is recorded. Main, 2026-12-20 10:24.
+  let levels = null, picksAt = null
+  try { const c = JSON.parse((await env.KV.get('alerts:levels')) || 'null'); if (c && now - c.at < 300e3) { levels = c.levels; picksAt = c.picksAt } } catch {}
   if (!levels) {
     const j = await (await fetch(LEVELS_URL, { cf: { cacheTtl: 120 } })).json()
     levels = levelsFromPicks(j)
-    await env.KV.put('alerts:levels', JSON.stringify({ at: now, levels }))
+    picksAt = picksSession(j)
+    await env.KV.put('alerts:levels', JSON.stringify({ at: now, levels, picksAt }))
+  }
+  const basisSession = await (async () => {
+    try { const c = JSON.parse((await env.KV.get('alerts:basis')) || 'null'); if (c && now - c.at < 300e3) return c.session } catch {}
+    try {
+      const j = await (await fetch('https://egx-charts-eg.github.io/EGX-Charts-App/data/prevclose.json', { cf: { cacheTtl: 120 } })).json()
+      await env.KV.put('alerts:basis', JSON.stringify({ at: now, session: j.session || null }))
+      return j.session || null
+    } catch { return null }
+  })()
+  const stale = []
+  if (picksAt !== sess.session) stale.push('levels dated ' + (picksAt || 'unknown') + ' while the session is ' + sess.session)
+  if (basisSession !== sess.session) stale.push('basis dated ' + (basisSession || 'unknown') + ' while the session is ' + sess.session)
+  if (stale.length) {
+    await env.KV.put('alerts:last', JSON.stringify({ ...stamp, suppressed: stale.join('; '), levels: levels.length }))
+    return { session: sess.session, suppressed: stale.join('; ') }
   }
   const p = providers[env.DATA_PROVIDER || 'delayed']
   let rows = []
@@ -159,7 +180,7 @@ async function runAlerts(env) {
     const key = 'alerts:seen:' + e.key
     if (await env.KV.get(key)) continue
     await env.KV.put(key, '1', { expirationTtl: 172800 })
-    fresh.push({ ...e, subject: alertSubject(e), body: alertBody(e, ''), cairo: sess.hm })
+    fresh.push({ ...e, subject: alertSubject(e), body: alertBody(e, ''), cairo: sess.hm, picksAt })
   }
   await env.KV.put('alerts:state', JSON.stringify({ session: sess.session, last: r.nextPrev, quiet: r.nextQuiet }))
   if (!fresh.length || env.ALERT_DRY_RUN === '1') return { session: sess.session, levels: levels.length, covered: Object.keys(prices).length, events: fresh.length, dry: env.ALERT_DRY_RUN === '1' }
@@ -167,9 +188,22 @@ async function runAlerts(env) {
   // queued -> sending -> email, or back to queued with the error when the send fails. The relay reads the same record
   // through /api/alerts/pending, so the two routes cannot disagree about whether an event has been delivered.
   const at = new Date(now).toISOString()
+  // The Arabic name lives in names.json, not in the picks file, so the first alert of the session went out nameless. Read
+  // it once an hour and keep it in KV. Main, 2026-12-20 10:24.
+  const names = await (async () => {
+    try { const c = JSON.parse((await env.KV.get('alerts:names')) || 'null'); if (c && now - c.at < 3600e3) return c.map } catch {}
+    try {
+      const j = await (await fetch('https://egx-charts-eg.github.io/EGX-Charts-App/data/names.json', { cf: { cacheTtl: 600 } })).json()
+      const map = {}
+      for (const r of (Array.isArray(j) ? j : [])) if (r && r.t) map[r.t] = r.ar || ''
+      if (typeof j === 'object' && !Array.isArray(j)) for (const k of Object.keys(j)) if (j[k] && j[k].ar) map[k] = j[k].ar
+      await env.KV.put('alerts:names', JSON.stringify({ at: now, map }))
+      return map
+    } catch { return {} }
+  })()
   const withName = fresh.map((e) => ({
     ...e,
-    nameAr: (levels.find((l) => l.t === e.t) || {}).nameAr || '',
+    nameAr: (levels.find((l) => l.t === e.t) || {}).nameAr || names[e.t] || '',
     quoteAt: quoteAt[e.t] || null,   // when the worker fetched the price it compared, so the quote's age is on the record
     detectedAt: at,
     delivered: { state: 'queued', at, attempts: 0 },
