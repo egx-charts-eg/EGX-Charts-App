@@ -465,7 +465,11 @@ for (let pass = 0; pass < 4; pass++) {
   if (Math.abs(vch - x.ch) > 0.05) { heldPct.push([x, 'it would sit in a displayed list on ' + x.ch + ' while the vendor previous close says ' + vch]); moved = true; continue }
   // The price itself, against the exchange's own last print: a percent computed on a price we cannot corroborate is not a
   // number to put in a list he reads. Main, 2026-12-14 16:09.
-  const ap = API.byT && API.byT[x.t]
+  // API only exists in the basis run, so in the gate this threw ReferenceError the moment any listed name had a vendor
+  // previous close: the whole gate died and the publish with it. On 2026-12-20 that is exactly what failed the build two
+  // minutes after the basis was fixed. The check still runs when a basis snapshot is in scope, and the gate no longer
+  // depends on a variable from another mode to stay alive. Main, 2026-12-20 10:16.
+  const ap = (typeof API !== 'undefined' && API.byT) ? API.byT[x.t] : null
   const lp = ap && typeof ap.lastPrice === 'number' && ap.lastPrice > 0 ? ap.lastPrice : null
   if (lp && Math.abs(x.p - lp) > Math.max(lp * 0.005, 0.0005)) { heldPct.push([x, 'our price ' + x.p + ' against the exchange last ' + lp + ' (' + (((x.p - lp) / lp) * 100).toFixed(2) + '%)']); moved = true }
  }
