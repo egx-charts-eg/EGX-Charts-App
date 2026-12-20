@@ -323,6 +323,16 @@ try {
       const y = byS.get(x.t || x.symbol)
       if (y && typeof y.value === 'number' && y.value > 0) { x.p = y.value; x.ch = y.changePercent; k++ }
     }
+    // The relay publishes seven indices; the provider query that seeds this array asks for three, so SHARIAH, EGX30CAPPED,
+    // EGX35-LV and TAMAYUZ never reached the page at all and the index row silently shrank to three cards. An index the
+    // relay carries and this file does not is added here, not dropped. Main, 2026-12-20 10:36.
+    const have = new Set(m.indices.map((x) => x.t || x.symbol))
+    for (const y of idx) {
+      if (!y || !y.symbol || have.has(y.symbol)) continue
+      if (typeof y.value !== 'number' || !(y.value > 0)) continue
+      m.indices.push({ t: y.symbol, name: y.nameAr || y.symbol, p: y.value, ch: y.changePercent })
+      have.add(y.symbol); k++
+    }
     m.indicesFromRelay = k
   }
 } catch { /* the relay snapshot is optional: the page reads it directly as well */ }
