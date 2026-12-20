@@ -421,7 +421,13 @@ try {
   if (list.length >= 50) { exPrinted = new Set(list.map(x => String(x.reuters || '').replace(/\.CA$/i, '')).filter(Boolean)); console.log('today-print test: exchange snapshot names', exPrinted.size) }
   else console.log('today-print test: exchange snapshot returned', list.length, 'rows, falling back to the bar comparison')
 } catch (e) { console.log('today-print test: exchange snapshot failed, falling back to the bar comparison:', String(e.message || e)) }
+// A row can declare the symbol it used to trade under. The row is the row for both keys, so a universe entry that still
+// carries the old symbol, or the ISIN the series is keyed by, is not called rowless while the feed prices it under the
+// other one. EGS3I0S1C019 is that case on 2026-12-20: the feed prices it as FCMI with alias EGS3I0S1C019, the series is
+// stored under the ISIN, and the gate reported a universe stock with no market row for a name that trades every day.
+// Main asked for a decision on it on 2026-12-20 14:40.
 const byT = new Map(M.rows.map(r => [r.t, r]))
+for (const r of M.rows) if (r.alias) byT.set(r.alias, r)
 // A name tools/holds.json holds publishes no percent, so it cannot sit in a ranked list either: HBCO sat in the losers at
 // the exchange board's -7.1 while its own row read +4.118 on the session's last trade. Main, 2026-12-17 09:33.
 const HOLDS = (rd(new URL('holds.json', TOOLS), {}) || {}).holds || {}
