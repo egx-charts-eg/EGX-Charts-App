@@ -155,8 +155,12 @@ async function runAlerts(env) {
     try { const c = JSON.parse((await env.KV.get('alerts:basis')) || 'null'); if (c && now - c.at < 300e3) return c.session } catch {}
     try {
       const j = await (await fetch('https://egx-charts-eg.github.io/EGX-Charts-App/data/prevclose.json', { cf: { cacheTtl: 120 } })).json()
-      await env.KV.put('alerts:basis', JSON.stringify({ at: now, session: j.session || null }))
-      return j.session || null
+      // The file's own session is the session it PRICES (today); the closes inside come from the session it names in
+      // basisFrom. The alert needs the second one: the basis must be the last completed session, which on a Sunday is
+      // Thursday. Reading .session here made a correct basis look one session too new. Main, 2026-12-20 10:40.
+      const from = (j.basisFrom && (j.basisFrom.settled && j.basisFrom.settled.session || j.basisFrom.session)) || j.session || null
+      await env.KV.put('alerts:basis', JSON.stringify({ at: now, session: from }))
+      return from
     } catch { return null }
   })()
   // Three separate dates, because they are three different questions. Main corrected this on 2026-12-20: the basis is the
