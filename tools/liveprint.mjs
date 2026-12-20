@@ -239,6 +239,22 @@ try {
 // reproduce its percent from its own price and its own settled close is published with no percent and a stale marker,
 // named in the log, while the build still deploys. Only a structurally broken file stops a publish: no rows, or no
 // session stamp. Main, 2026-12-16 13:24.
+// A row can carry a price and a basis and still publish no percent, because every step that computes one keys off a print
+// the worker or the exchange snapshot supplied, and a name both of them skip keeps whatever it had: FIRE sat at 3.76 on a
+// 3.94 basis, -4.57 percent and exactly Mubasher's number, with ch null, so the ranker skipped it and DGTZ took its place
+// in the losers. A percent from the row's own two published numbers is not a new claim, it is the claim the row already
+// makes, so it is filled here. Only a row whose series carries today's session bar: a flat series carries the previous
+// close as its price, and that must never become a percent. Held rows stay as they are. Main, 2026-12-20 11:38.
+let filledPct = 0
+for (const r of m.rows || []) {
+  if (!r || r.held || r.ch != null) continue
+  if (!(r.p > 0) || !(r.lastClose > 0)) continue
+  if (r.src !== 'series, session bar') continue
+  r.ch = +(((r.p / r.lastClose) - 1) * 100).toFixed(3)
+  r.sessionPrintSrc = r.sessionPrintSrc || 'series bar'
+  filledPct++
+}
+if (filledPct) console.log('percents filled from the row own price and basis:', filledPct)
 const demoted = []
 for (const r of m.rows || []) {
   if (!r || !(r.p > 0) || !(r.lastClose > 0) || r.ch == null) continue
@@ -343,6 +359,16 @@ try {
     m.indicesFromRelay = k
   }
 } catch { /* the index refresh is optional: a failed fetch must not fail the build */ }
+// TAMAYUZ is on the wrong series and cannot be shown honestly. Our provider serves the level it froze on 30 November
+// (44,762.40, +0.51) while the exchange's reworked Tamayuz All-Share stands near 5,681.61 with the opposite sign, so the
+// card is both the wrong scale and the wrong direction. Nothing we hold carries the new series correctly, and a card that
+// is confidently wrong is worse than no card, so the index is dropped from the strip until a source that agrees with the
+// exchange is found. Main, 2026-12-20 11:37.
+if (Array.isArray(m.indices)) {
+  const before = m.indices.length
+  m.indices = m.indices.filter((x) => (x.t || x.symbol) !== 'TAMAYUZ')
+  if (m.indices.length !== before) console.log('index dropped from the strip: TAMAYUZ, wrong series')
+}
 // The close map is built by boards.mjs, which runs before this step, so a row whose price only arrives here - the
 // exchange's own settled print - had no close and would seed no basis tomorrow. Five rows were in that state today
 // (EGSA, FCMI, CCAP_r2, GTWL_r1, DEIN_r1). This writes the settled close for every row this step priced from the
