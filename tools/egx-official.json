@@ -1,6 +1,6 @@
 {
  "session": "2026-12-20",
- "fetchedAt": "2026-12-20T12:06:27Z",
+ "fetchedAt": "2026-12-20T12:27:53Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -26,28 +26,28 @@
    {
     "untracked": true,
     "name": "Egyptians Real Estate Fund Certificates",
-    "close": 24.08,
-    "chg": 19.92
+    "close": 24.05,
+    "chg": 19.77
+   },
+   {
+    "untracked": true,
+    "name": "El Shams Housing & Urbanization",
+    "close": 10.85,
+    "chg": 14.21
    },
    {
     "t": "TYCN",
     "name": "Tycoon Holding Company For Financial Investments",
     "pc": 10.97,
-    "close": 12.77,
-    "chg": 16.41
+    "close": 12.51,
+    "chg": 14.04
    },
    {
-    "untracked": true,
-    "name": "El Shams Housing & Urbanization",
-    "close": 10.84,
-    "chg": 14.11
-   },
-   {
-    "t": "KWIN",
-    "name": "El Kahera El Watania Investment",
-    "pc": 61.28,
-    "close": 68.27,
-    "chg": 11.41
+    "t": "GRCA",
+    "name": "Grand Investment Capital",
+    "pc": 28.78,
+    "close": 31.9,
+    "chg": 10.84
    }
   ],
   "losers": [
@@ -55,22 +55,29 @@
     "t": "RUBX",
     "name": "Rubex International for Plastic and Acrylic Manufacturing",
     "pc": 8.81,
-    "close": 8.5,
-    "chg": -3.52
+    "close": 8.43,
+    "chg": -4.31
    },
    {
     "t": "MIPH",
     "name": "Minapharm Pharmaceuticals",
     "pc": 767.53,
-    "close": 741.05,
-    "chg": -3.45
+    "close": 741.15,
+    "chg": -3.44
    },
    {
     "t": "FERC",
     "name": "FERCHEM MISR CO. FOR FERTILLIZERS & CHEMICALS",
     "pc": 58.15,
-    "close": 56.67,
-    "chg": -2.55
+    "close": 56.24,
+    "chg": -3.28
+   },
+   {
+    "t": "TWSA",
+    "name": "TAWASOA For Factoring",
+    "pc": 7.79,
+    "close": 7.6,
+    "chg": -2.44
    },
    {
     "t": "ACGC",
@@ -78,13 +85,6 @@
     "pc": 13.6,
     "close": 13.31,
     "chg": -2.13
-   },
-   {
-    "t": "CPCI",
-    "name": "Cairo Pharmaceuticals",
-    "pc": 471.66,
-    "close": 463.31,
-    "chg": -1.77
    }
   ]
  },
@@ -114,22 +114,22 @@
    "t": "UTOP",
    "name": "UTOPIA",
    "pc": 78.52,
-   "close": 78.23,
-   "chg": -0.37
+   "close": 78.21,
+   "chg": -0.39
   },
   {
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.72,
-   "close": 2.72,
-   "chg": 0
+   "close": 2.79,
+   "chg": 2.57
   },
   {
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 8.7,
-   "close": 8.83,
-   "chg": 1.49
+   "close": 8.84,
+   "chg": 1.61
   },
   {
    "t": "FIRE",
@@ -142,8 +142,8 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.319,
-   "close": 0.322,
-   "chg": 0.94
+   "close": 0.32,
+   "chg": 0.31
   },
   {
    "t": "VERT",
@@ -194,16 +194,16 @@
    "name": "Egyptians Real Estate Fund Certificates",
    "board": "main",
    "pc": 20.08,
-   "close": 24.08,
-   "chg": 19.92,
+   "close": 24.05,
+   "chg": 19.77,
    "reason": "This is a fund certificate the exchange prints on the main board. It has no row in our universe, so it carries no ticker and appears in no list until the instrument itself is confirmed"
   },
   {
    "name": "El Shams Housing & Urbanization",
    "board": "main",
    "pc": 9.5,
-   "close": 10.84,
-   "chg": 14.11,
+   "close": 10.85,
+   "chg": 14.21,
    "reason": "no ticker: its P.C. 9.500 matches ELSH, SNFI, more than one ticker, so it is not mapped"
   }
  ]
