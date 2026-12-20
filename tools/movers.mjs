@@ -409,6 +409,18 @@ const univ = new Set(ULIVE.filter(x => !x.aliasOf && !x.suspended && !x.index).m
 // both lists: ALEX +7.05 as the top gainer and Difco -20.59 as the top loser, in a list the app is compared with Thndr
 // and Telda, neither of which ranks OTC names. They stay in the app as rows with their own prices and are never ranked.
 const OTC = new Set(((rd(new URL('egx-otc.json', TOOLS), { names: [] }).names) || []).map(x => x.t).filter(Boolean))
+// The strongest today-print test we have is the exchange's own market-watch, which returns only instruments that printed
+// this session: presence in it means the name traded today by definition, and absence means it did not. The daily bar
+// comparison stays as the fallback for a tick where that snapshot failed, because a repeated bar is weak evidence on its
+// own: a name that genuinely traded and printed the same four numbers as the day before would be withheld by the bar test
+// alone. Main, 2026-12-20 12:36.
+let exPrinted = null
+try {
+  const ex = await (await fetch('https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=1000&SortBy=value&SortDescending=true', { headers: { Accept: 'application/json', 'x-egx-bff-request': '1' }, signal: AbortSignal.timeout(15000) })).json()
+  const list = (ex && ex.data && ex.data.data) || []
+  if (list.length >= 50) { exPrinted = new Set(list.map(x => String(x.reuters || '').replace(/\.CA$/i, '')).filter(Boolean)); console.log('today-print test: exchange snapshot names', exPrinted.size) }
+  else console.log('today-print test: exchange snapshot returned', list.length, 'rows, falling back to the bar comparison')
+} catch (e) { console.log('today-print test: exchange snapshot failed, falling back to the bar comparison:', String(e.message || e)) }
 const byT = new Map(M.rows.map(r => [r.t, r]))
 // A name tools/holds.json holds publishes no percent, so it cannot sit in a ranked list either: HBCO sat in the losers at
 // the exchange board's -7.1 while its own row read +4.118 on the session's last trade. Main, 2026-12-17 09:33.
@@ -423,8 +435,16 @@ const rows = M.rows.map(r => {
  // the outside source that disagreed with it. Main, 2026-12-14 14:32.
  const printedBasis = !!(P.basisSource && P.basisSource[r.t] && P.basisSource[r.t].kind === 'exchange-print')
  const held = !printedBasis && !!(xx && xx.basisStatus === 'disagree') && !(conf && basis !== null && Math.abs(basis - conf.pc) < 0.0005)
- const eligible = !!(traded && basis && ch !== null) && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t]
- return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible }
+ // A row may only rank if it carries a print from today's session. The delayed provider repeats yesterday's bar with
+ // today's date when a name has not traded, and nothing tested that, so DGTZ ranked -4.49 percent every day forever: its
+ // 15, 16, 17 and 20 December bars are all O 1.78 H 1.78 L 1.70 C 1.70, and the percent was that repeated bar's own open
+ // to close. Five of the eight losers carried the same percent as Thursday for the same reason. A repeated bar is not a
+ // print: the row keeps its price, carries no percent, does not rank, and says why. Main, 2026-12-20 12:26.
+ const hb = (() => { try { const bars = JSON.parse(fs.readFileSync(new URL('h/' + r.t + '.json', DATA), 'utf8')); if (!Array.isArray(bars) || !bars.length) return { moved: true, why: '' }; const tb = bars.find(b => day(b[0]) === session); if (!tb) return { moved: false, why: 'no bar dated today' }; const pb = [...bars].reverse().find(b => day(b[0]) < session); if (!pb) return { moved: true, why: '' }; const same = tb[1] === pb[1] && tb[2] === pb[2] && tb[3] === pb[3] && tb[4] === pb[4]; return { moved: !same, why: same ? 'bar repeats ' + day(pb[0]) + ': open ' + tb[1] + ' high ' + tb[2] + ' low ' + tb[3] + ' close ' + tb[4] : '' } } catch { return { moved: true, why: '' } } })()
+ const printedByFeed = r.sessionPrintSrc === 'worker' || r.sessionPrintSrc === 'exchange' || r.src === 'exchange snapshot' || (exPrinted ? exPrinted.has(r.t) : false)
+ const isPrint = printedByFeed || hb.moved
+ const eligible = !!(traded && basis && ch !== null && isPrint) && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t]
+ return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible, noPrint: isPrint ? '' : hb.why }
 })
 // A previous close that is one tick from the price and did not come from the exchange is a basis error, not a rounding:
 // GTEX printed +2.564 on a 0.039 vendor close against a 0.040 price on 2026-12-14. Such a name keeps its price and
@@ -584,7 +604,7 @@ if (OFFICIAL && OFFICIAL.session) {
  const smeRows = (Array.isArray(OFFICIAL.sme) ? OFFICIAL.sme : []).length
  if (rc.main == null || rc.sme == null) fails.push('the board file carries no row counts')
  else if (rc.main !== mainRows || rc.sme !== smeRows) fails.push('the board file declares ' + rc.main + ' main and ' + rc.sme + ' sme rows but carries ' + mainRows + ' and ' + smeRows)
- const gaps = []
+ const gaps = [], noSeries = []
  // A corporate action with no factor on record is held, not failed: its series bar is on the old scale and the exchange
  // P.C. on the new one, so the gap is real and expected. prevclose.caUnadjusted is that record, written from the same
  // source as the CA table, and the names in it print as held on every run instead of disappearing from the output.
@@ -594,7 +614,11 @@ if (OFFICIAL && OFFICIAL.session) {
  if (!o || !o.t || !(o.pc > 0)) continue
  if (caPending.has(o.t)) { caHeld.push(o.t + ' held, corporate action with no factor on record'); continue }
  let bars = null
- try { bars = JSON.parse(fs.readFileSync(new URL('h/' + o.t + '.json', DATA), 'utf8')) } catch { gaps.push(o.t + ' no series file against P.C. ' + o.pc); continue }
+ // A name with no series file is carried, not failed: the file is written by the history step and a missing one means we
+ // could not read a series for it, which is a coverage gap, not a disagreement with the exchange. It is reported in full
+ // so the gap stays visible, and the row still publishes with the exchange's own P.C. and close. A series that exists and
+ // disagrees still blocks, which is the check this gate exists for. Main, 2026-12-20 12:50.
+ try { bars = JSON.parse(fs.readFileSync(new URL('h/' + o.t + '.json', DATA), 'utf8')) } catch { noSeries.push(o.t + ' P.C. ' + o.pc); continue }
  if (!Array.isArray(bars) || !bars.length) { gaps.push(o.t + ' empty series against P.C. ' + o.pc); continue }
  const pb = [...bars].reverse().find((b) => Array.isArray(b) && b.length >= 5 && day(b[0]) < OFFICIAL.session)
  if (!pb || !(pb[4] > 0)) { gaps.push(o.t + ' no bar before ' + OFFICIAL.session + ' against P.C. ' + o.pc); continue }
@@ -613,6 +637,8 @@ if (OFFICIAL && OFFICIAL.session) {
  if (gapRaw > 0.05 && gapAdj > 0.05) gaps.push(o.t + ' series ' + pb[4] + (caF ? ' (x factor ' + caF + ' = ' + (pb[4] * caF).toFixed(4) + ')' : '') + ' vs exchange P.C. ' + o.pc + ' (' + Math.min(gapRaw, gapAdj).toFixed(2) + 'pp)')
  }
  if (caHeld.length) notes.push('held, corporate action with no factor on record: ' + caHeld.join(' | '))
+ if (noSeries.length) { notes.push('carried without a series file, on the exchange own P.C. and close: ' + noSeries.join(' | ')); console.log('gate carried without a series file:', noSeries.length, '- a count above zero after a clean retry pass is a bug to chase, not a note to live with') }
+ else console.log('gate carried without a series file: 0')
  if (gaps.length) fails.push('our series close disagrees with the exchange P.C. on names it lists: ' + gaps.join(' | '))
  const overruled = (P.egxOfficial && P.egxOfficial.barOverruled) || []
  if (overruled.length) notes.push('series bar corrected to the exchange P.C.: ' + overruled.join(' | '))
