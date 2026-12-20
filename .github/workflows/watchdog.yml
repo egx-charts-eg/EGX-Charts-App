@@ -1,0 +1,77 @@
+name: Build watchdog
+# GitHub drops scheduled slots in this repo. On 2026-12-20 the 12:17 build never ran and the served file was still the
+# 11:44 build at 12:24, forty minutes old with the market open, and he checks that age. This workflow is the clock that
+# does not depend on one cron firing: three independent schedules, each of which only acts when the published file is
+# actually stale, so a dropped slot costs one offset and the next one retries. It needs no secret: the built-in token can
+# dispatch a workflow when the job is granted actions: write. Main, 2026-12-20 12:27.
+on:
+  schedule:
+    - cron: '3,23,43 7-12 * * 0-4'
+    - cron: '13,33,53 7-12 * * 0-4'
+    - cron: '7,27,47 7-12 * * 0-4'
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: build-watchdog
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch the build when the published file is stale
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          now=$(date -u +%s)
+          cairo_day=$(TZ=Africa/Cairo date +%u)
+          cairo_hm=$(TZ=Africa/Cairo date +%H%M)
+          echo "cairo $cairo_hm day $cairo_day"
+          # The session runs 10:00 to 14:30 Cairo, Sunday to Thursday. Outside it the file is allowed to be old.
+          if [ "$cairo_day" -gt 4 ] && [ "$cairo_day" -ne 7 ]; then echo "not a session day"; exit 0; fi
+          if [ "$cairo_hm" -lt 1000 ] || [ "$cairo_hm" -gt 1435 ]; then echo "outside the session window"; exit 0; fi
+          json=$(curl -sS --max-time 25 "https://egx-charts-eg.github.io/EGX-Charts-App/data/market.json?cb=$now") || { echo "market.json unreachable"; exit 0; }
+          updated=$(printf '%s' "$json" | jq -r '.updated // empty')
+          if [ -z "$updated" ]; then echo "no updated stamp in the published file"; exit 0; fi
+          built=$(date -u -d "$updated" +%s 2>/dev/null || echo 0)
+          if [ "$built" -le 0 ]; then echo "unparseable updated stamp: $updated"; exit 0; fi
+          age=$(( (now - built) / 60 ))
+          echo "published build $updated, age ${age} min"
+          {
+            echo "### Build watchdog"
+            echo "- published build: $updated"
+            echo "- age: ${age} min"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$age" -lt 10 ]; then echo "fresh, nothing to do"; exit 0; fi
+          # Never more than one build in a fifteen minute window: if the build workflow already started inside that
+          # window, this fire does nothing, whatever the file age says. That is what keeps three schedules from stacking
+          # builds on top of each other. Main, 2026-12-20 12:42.
+          runs=$(curl -sS --max-time 25 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/actions/workflows/pages.yml/runs?per_page=5") || runs='{}'
+          last=$(printf '%s' "$runs" | jq -r '.workflow_runs[0].created_at // empty' 2>/dev/null || true)
+          if [ -n "$last" ]; then
+            lastts=$(date -u -d "$last" +%s 2>/dev/null || echo 0)
+            if [ "$lastts" -gt 0 ] && [ $(( now - lastts )) -lt 900 ]; then
+              echo "a build already started at $last, inside the fifteen minute window; not dispatching"
+              echo "- a build already started at $last; not dispatching" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+          code=$(curl -sS -o /tmp/dispatch.json -w '%{http_code}' --max-time 25 -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/actions/workflows/pages.yml/dispatches" \
+            -d '{"ref":"main"}')
+          echo "dispatch http $code"
+          echo "- dispatched pages.yml at $(date -u +%H:%M:%SZ): http $code" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -ge 300 ]; then
+            # Record the failure and stop. No retry loop: the next schedule is the retry, and it will apply the same
+            # fifteen minute guard.
+            echo "dispatch failed with http $code"
+            cat /tmp/dispatch.json
+            echo "- dispatch failed: http $code" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
