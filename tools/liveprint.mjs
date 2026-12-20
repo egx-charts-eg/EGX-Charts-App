@@ -313,9 +313,20 @@ m.rowRepairs = rowRepairs
 // One number in both places. The relay's index entry is the settled close for an index, and market.json's own index
 // array still carried the provider's dead Tamayuz series under the same symbol: the page rendered 5,799.64 while any
 // reader of the file got 44,762.40, and the next build's fallback could resurrect it. Main, 2026-12-16 15:35.
+// The index row was three cards carrying Thursday's closes while the market was open, because the provider query seeds
+// three and the relay's own entries for EGX30 and EGX70 were stamped 17 December. Our worker carries all seven indices with
+// today's prints, so it is the source: every index it publishes replaces or extends this array, and the relay is only a
+// fallback for a symbol the worker does not carry. Main, 2026-12-20 10:36.
 try {
-  const rel = JSON.parse(fs.readFileSync(new URL('../public/data/relay/overview.json', import.meta.url), 'utf8'))
-  const idx = (rel && rel.data && rel.data.indices) || []
+  let idx = []
+  try {
+    const w = await (await fetch('https://egx-market-api.g9mqqm.workers.dev/api/market', { signal: AbortSignal.timeout(15000) })).json()
+    idx = (Array.isArray(w.indices) ? w.indices : []).filter((i) => i && i.t && typeof i.p === 'number' && i.p > 0).map((i) => ({ symbol: i.t, name: i.name || i.t, value: i.p, changePercent: i.ch }))
+  } catch { /* the worker is optional here: the relay snapshot below still applies */ }
+  if (!idx.length) {
+    const rel = JSON.parse(fs.readFileSync(new URL('../public/data/relay/overview.json', import.meta.url), 'utf8'))
+    idx = ((rel && rel.data && rel.data.indices) || []).map((i) => ({ symbol: i.symbol, name: i.nameAr || i.symbol, value: i.value, changePercent: i.changePercent }))
+  }
   if (Array.isArray(m.indices) && idx.length) {
     const byS = new Map(idx.map((i) => [i.symbol, i]))
     let k = 0
@@ -323,19 +334,15 @@ try {
       const y = byS.get(x.t || x.symbol)
       if (y && typeof y.value === 'number' && y.value > 0) { x.p = y.value; x.ch = y.changePercent; k++ }
     }
-    // The relay publishes seven indices; the provider query that seeds this array asks for three, so SHARIAH, EGX30CAPPED,
-    // EGX35-LV and TAMAYUZ never reached the page at all and the index row silently shrank to three cards. An index the
-    // relay carries and this file does not is added here, not dropped. Main, 2026-12-20 10:36.
     const have = new Set(m.indices.map((x) => x.t || x.symbol))
     for (const y of idx) {
-      if (!y || !y.symbol || have.has(y.symbol)) continue
-      if (typeof y.value !== 'number' || !(y.value > 0)) continue
-      m.indices.push({ t: y.symbol, name: y.nameAr || y.symbol, p: y.value, ch: y.changePercent })
+      if (!y.symbol || have.has(y.symbol) || !(y.value > 0)) continue
+      m.indices.push({ t: y.symbol, name: y.name || y.symbol, p: y.value, ch: y.changePercent })
       have.add(y.symbol); k++
     }
     m.indicesFromRelay = k
   }
-} catch { /* the relay snapshot is optional: the page reads it directly as well */ }
+} catch { /* the index refresh is optional: a failed fetch must not fail the build */ }
 // The close map is built by boards.mjs, which runs before this step, so a row whose price only arrives here - the
 // exchange's own settled print - had no close and would seed no basis tomorrow. Five rows were in that state today
 // (EGSA, FCMI, CCAP_r2, GTWL_r1, DEIN_r1). This writes the settled close for every row this step priced from the
