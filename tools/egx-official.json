@@ -1,6 +1,6 @@
 {
  "session": "2026-12-20",
- "fetchedAt": "2026-12-20T11:28:04Z",
+ "fetchedAt": "2026-12-20T11:53:03Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -19,35 +19,35 @@
   "gainers": [
    {
     "untracked": true,
-    "name": "Egyptians Real Estate Fund Certificates",
-    "close": 24.09,
-    "chg": 19.97
-   },
-   {
-    "untracked": true,
     "name": "Certificates Of Odin Egyptian Equity Investment Fund-KASAB",
     "close": 7.28,
     "chg": 19.93
    },
    {
+    "untracked": true,
+    "name": "Egyptians Real Estate Fund Certificates",
+    "close": 24.08,
+    "chg": 19.92
+   },
+   {
+    "untracked": true,
+    "name": "El Shams Housing & Urbanization",
+    "close": 10.99,
+    "chg": 15.68
+   },
+   {
     "t": "TYCN",
     "name": "Tycoon Holding Company For Financial Investments",
     "pc": 10.97,
-    "close": 12.56,
-    "chg": 14.49
+    "close": 12.68,
+    "chg": 15.59
    },
    {
     "t": "KWIN",
     "name": "El Kahera El Watania Investment",
     "pc": 61.28,
-    "close": 66.83,
-    "chg": 9.06
-   },
-   {
-    "untracked": true,
-    "name": "El Shams Housing & Urbanization",
-    "close": 10.27,
-    "chg": 8.11
+    "close": 68.42,
+    "chg": 11.65
    }
   ],
   "losers": [
@@ -55,29 +55,29 @@
     "t": "MIPH",
     "name": "Minapharm Pharmaceuticals",
     "pc": 767.53,
-    "close": 740.92,
-    "chg": -3.47
+    "close": 741.05,
+    "chg": -3.45
    },
    {
     "t": "RUBX",
     "name": "Rubex International for Plastic and Acrylic Manufacturing",
     "pc": 8.81,
-    "close": 8.61,
-    "chg": -2.27
+    "close": 8.6,
+    "chg": -2.38
    },
    {
     "t": "CPCI",
     "name": "Cairo Pharmaceuticals",
     "pc": 471.66,
-    "close": 462.43,
-    "chg": -1.96
+    "close": 463.6,
+    "chg": -1.71
    },
    {
     "t": "ACGC",
     "name": "Arab Cotton Ginning",
     "pc": 13.6,
-    "close": 13.39,
-    "chg": -1.54
+    "close": 13.38,
+    "chg": -1.62
    },
    {
     "t": "ICID",
@@ -121,8 +121,8 @@
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.72,
-   "close": 2.75,
-   "chg": 1.1
+   "close": 2.76,
+   "chg": 1.47
   },
   {
    "t": "FNAR",
@@ -142,22 +142,22 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.319,
-   "close": 0.32,
-   "chg": 0.31
+   "close": 0.322,
+   "chg": 0.94
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.47,
-   "close": 3.69,
-   "chg": 6.34
+   "close": 3.7,
+   "chg": 6.63
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.19,
-   "close": 10.18,
-   "chg": -0.1
+   "close": 10.24,
+   "chg": 0.49
   },
   {
    "t": "UPMS",
@@ -183,14 +183,6 @@
  ],
  "pending": [
   {
-   "name": "Egyptians Real Estate Fund Certificates",
-   "board": "main",
-   "pc": 20.08,
-   "close": 24.09,
-   "chg": 19.97,
-   "reason": "This is a fund certificate the exchange prints on the main board. It has no row in our universe, so it carries no ticker and appears in no list until the instrument itself is confirmed"
-  },
-  {
    "name": "Certificates Of Odin Egyptian Equity Investment Fund-KASAB",
    "board": "main",
    "pc": 6.07,
@@ -199,11 +191,19 @@
    "reason": "no ticker: its P.C. 6.070 matches no ticker in our previous-close map"
   },
   {
+   "name": "Egyptians Real Estate Fund Certificates",
+   "board": "main",
+   "pc": 20.08,
+   "close": 24.08,
+   "chg": 19.92,
+   "reason": "This is a fund certificate the exchange prints on the main board. It has no row in our universe, so it carries no ticker and appears in no list until the instrument itself is confirmed"
+  },
+  {
    "name": "El Shams Housing & Urbanization",
    "board": "main",
    "pc": 9.5,
-   "close": 10.27,
-   "chg": 8.11,
+   "close": 10.99,
+   "chg": 15.68,
    "reason": "no ticker: its P.C. 9.500 matches ELSH, SNFI, more than one ticker, so it is not mapped"
   }
  ]
