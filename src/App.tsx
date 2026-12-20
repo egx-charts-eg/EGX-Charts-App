@@ -265,7 +265,7 @@ export default function App() {
         {tab === 'opp' && <Opps sub={sub} d={data} t={t} lang={lang} open={openStock} favs={favs} toggle={toggle} />}
         {tab === 'more' && <More d={data} t={t} h={h} lang={lang} sub={sub} setSub={setSub} theme={theme} setTheme={setTheme} setLang={setLang} fs={fs} setFs={setFs} trades={trades} setTrades={setTrades} alerts={alerts} setAlerts={setAlerts} hist={hist} open={openStock} />}
         {/* The delay label is never conditional: the source is delayed and the page says so, whatever flag the feed sends (main, 2026-12-14 12:46). */}
-        <p className="foot">{(t.delayedN || t.delayed).replace('{n}', String(Math.max(1, Math.round(ageMin)))) + (isOpen && ageMin > 15 ? ' ' + (t.staleData || '').replace('{n}', String(Math.round(ageMin))) : '') + ' · '} {t.updated}: {new Date(data.updated).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo' })}</p>
+        <p className="foot">{(t.delayedN || t.delayed).replace('{n}', String(Math.max(1, Math.round(ageMin)))) + (isOpen && ageMin > 15 ? ' ' + (t.staleData || '').replace('{n}', String(Math.round(ageMin))) : '') + ' · '} {(lang === 'ar' ? 'تحديث ملف البيانات' : 'Data file updated')}: {new Date(data.updated).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo' })}</p>
       </>}
     </div>
     <nav className="tabs">{tabs.map(([k, i, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)}><NavIco k={i} /><span>{l}</span></button>)}</nav>
