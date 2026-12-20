@@ -29,6 +29,13 @@ const H = {
 }
 const cairoNow = () => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()); const g = (k: string) => p.find(x => x.type === k)!.value; return { d: g('weekday'), m: +g('hour') * 60 + +g('minute') } }
 const marketOpen = () => { const n = cairoNow(); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'].includes(n.d) && n.m >= 600 && n.m < 870 }
+// The exchange keeps printing for a minute or more past the 14:30 close, and the page dropped the live overlay at the
+// stroke of the clock: at 14:32 on 2026-12-20 it showed prices stamped 14:10 while the exchange was still printing at
+// 14:31:40. The overlay now stays on through a short window after the close, and every row's stamp is the time its own
+// price last changed, so the closing screen names the last print and not the last poll. Main, 2026-12-20 14:32.
+const overlayOn = () => { const n = cairoNow(); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'].includes(n.d) && n.m >= 600 && n.m < 900 }
+const lastPx = new Map<string, number>()
+const printAt = new Map<string, number>()
 const Ico = (_: { k: string }) => null // no decorative icons by design
 const NAV: Record<string, React.ReactNode> = {
   home: <path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6" />,
@@ -84,7 +91,7 @@ export default function App() {
     // the free KV tier allows 1,000 writes a day and tonight's 500 came from that - while in session nothing changes.
     // Main, 2026-12-16 23:22.
     let lastWorker = 0
-    const load = async () => { cyc = new Map(); const wantWorker = marketOpen() || Date.now() - lastWorker > 3e5; if (wantWorker) lastWorker = Date.now(); void names(); const base = import.meta.env.VITE_API_BASE; if (base && wantWorker) J(base + '/api/market'); J('data/market.json'); J('data/prevclose.json'); J('data/relay/overview.json'); J('data/sectors.json'); J('data/universe-live.json'); if (Date.now() - lastOfficial > officialMs) J(OFFICIAL, '?v=' + Date.now()); let fb = false; let freshSess = false; try { const nm0 = { ...(await names()) }; try { const ov = await J('data/relay/overview.json'); for (const [k, v] of Object.entries(ov.data.names || {}) as [string, { ar?: string; en?: string; secAr?: string }][]) { const o = nm0[k] || {}; nm0[k] = { ...o, ar: /[\u0600-\u06FF]/.test(o.ar || '') ? o.ar : (/[\u0600-\u06FF]/.test(v.ar || '') ? v.ar : o.ar || v.ar), en: o.en && !/[\u0600-\u06FF]/.test(o.en) ? o.en : v.en || o.en, secAr: o.secAr || v.secAr } } } catch { /* optional */ } let d: Data = await get('data/market.json') // the rows and every classification on the page come from the published snapshot
+    const load = async () => { cyc = new Map(); const wantWorker = overlayOn() || Date.now() - lastWorker > 3e5; if (wantWorker) lastWorker = Date.now(); void names(); const base = import.meta.env.VITE_API_BASE; if (base && wantWorker) J(base + '/api/market'); J('data/market.json'); J('data/prevclose.json'); J('data/relay/overview.json'); J('data/sectors.json'); J('data/universe-live.json'); if (Date.now() - lastOfficial > officialMs) J(OFFICIAL, '?v=' + Date.now()); let fb = false; let freshSess = false; try { const nm0 = { ...(await names()) }; try { const ov = await J('data/relay/overview.json'); for (const [k, v] of Object.entries(ov.data.names || {}) as [string, { ar?: string; en?: string; secAr?: string }][]) { const o = nm0[k] || {}; nm0[k] = { ...o, ar: /[\u0600-\u06FF]/.test(o.ar || '') ? o.ar : (/[\u0600-\u06FF]/.test(v.ar || '') ? v.ar : o.ar || v.ar), en: o.en && !/[\u0600-\u06FF]/.test(o.en) ? o.en : v.en || o.en, secAr: o.secAr || v.secAr } } } catch { /* optional */ } let d: Data = await get('data/market.json') // the rows and every classification on the page come from the published snapshot
       if (!d.indices?.length) { try { const s = await get('data/market.json'); d = { ...d, indices: s.indices } } catch { /* keep empty */ } }
             // The live worker prices the published rows: its price, volume and print time go on the row on every render, and
       // everything else stays exactly as the snapshot published it, so the classes, both certificates and the FCMI label
@@ -99,12 +106,16 @@ export default function App() {
         // percent into a flat 0.00 and empties the gainers card. The price and volume still fill an unpriced row; only the
         // stamp is left alone. Main, 2026-12-16 09:25.
         const openNow = marketOpen()
+        const ovOn = overlayOn()
         let live = 0
         // While the session is open the worker's print is the live price and it wins on every row. Once the session is
         // closed the settled close in the snapshot is the authority and it stays, and the worker only fills a row the
         // snapshot cannot price at all. The row's asOf is a build stamp shared by all rows, not a print time, so it
         // cannot decide this. Main, 2026-12-15 15:17.
-        d = { ...d, rows: d.rows.map(r => { const x = w.get(r.t) || ((r as any).alias ? w.get((r as any).alias) : undefined); if (!x || !(Number(x.p) > 0)) return r; if (!marketOpen() && Number(r.p) > 0) return r; live++; return { ...r, p: Number(x.p), v: Number(x.v ?? r.v), snapV: r.v, ...(openNow && x.asOf ? { asOf: x.asOf } : {}) } }) }
+        // A row the feed does not carry keeps the published file's price, and the page said nothing about it: on 2026-12-20
+        // twelve of the 300 rows were in that state (four OTC lines, two rights certificates, EGREF, and the shares SAIB, ICLE,
+        // FCMI, NBKE, TYCN), so a price on screen could be a build old with no mark. The row now says so. Main, 2026-12-20 12:31.
+        d = { ...d, rows: d.rows.map(r => { const x = w.get(r.t) || ((r as any).alias ? w.get((r as any).alias) : undefined); if (!x || !(Number(x.p) > 0)) return openNow && Number(r.p) > 0 ? { ...r, fileP: 1 } : r; if (!ovOn && Number(r.p) > 0) return r; const px = Number(x.p); if (lastPx.get(r.t) !== px) { lastPx.set(r.t, px); printAt.set(r.t, Date.now()) } live++; return { ...r, p: px, v: Number(x.v ?? r.v), val: Number(x.val) > 0 ? Number(x.val) : r.val, snapV: r.v, ...(ovOn ? { asOf: printAt.get(r.t) || Date.now() } : {}) } }) }
         // The index cards read the snapshot's own index array, which only changes when the pipeline publishes, so between
         // builds the main index sat at whatever the last build wrote while the market moved: EGX30 showed 50,030.00 and
         // 0.00 percent from a build nine minutes old while the exchange had it at 50,019 and falling. The worker carries
@@ -186,7 +197,11 @@ export default function App() {
         // The header badge and the note both read this flag so they can never contradict the numbers on screen.
         // Main, 2026-12-14 10:32.
         let printedN = 0, pricedN = 0;
-        d = { ...d, boards: (pc.boards && pc.boards.session === sess) ? pc.boards : null, rows: d.rows.map(r => { const pf = prevOf(r); const prev = pf.v; const traded = freshSess ? (r.v > 0 && r.nt !== 1 && (!r.lastDate || r.lastDate === sess || r.lastDate === cairoDay(new Date().toISOString()))) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = pf.ok && prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : 0; const mv = traded && pf.ok && prev > 0 ? 1 : 0; // A price that equals the row's own settled close while the feed is on a later session is not a print from that
+        // The lists on screen carry one read stamp, and it never goes backwards. The snapshot's own board copy is written by the
+// pipeline from whatever the board file said when that run started, so a build can hand the page an older read than the
+// official file it already holds: the delay line read 11:55 and then 11:18 five minutes later on 2026-12-20. The newer
+// read wins, whichever file it came from. Main, 2026-12-20 12:22.
+        d = { ...d, boards: (() => { const nb = (pc.boards && pc.boards.session === sess) ? pc.boards : null; const cur = d.boards; if (!nb) return cur || null; const tn = Date.parse(String(nb.readAt || nb.fetchedAt || '')) || 0; const tc = cur ? (Date.parse(String(cur.readAt || cur.fetchedAt || '')) || 0) : 0; if (cur && String(cur.session || '') === String(nb.session || '') && tc > tn) return cur; return nb })(), rows: d.rows.map(r => { const pf = prevOf(r); const prev = pf.v; const traded = freshSess ? (r.v > 0 && r.nt !== 1 && (!r.lastDate || r.lastDate === sess || r.lastDate === cairoDay(new Date().toISOString()))) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = pf.ok && prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : 0; const mv = traded && pf.ok && prev > 0 ? 1 : 0; // A price that equals the row's own settled close while the feed is on a later session is not a print from that
           // session: the feed is still carrying the previous session's closes. Marking the row keeps the page from printing
           // 0.00 percent as if the name had traded today. Main, 2026-12-14 10:06.
           // An equal price alone cannot decide this: a name can trade today at exactly its settled close, and that is an
@@ -243,7 +258,7 @@ export default function App() {
         if (cm.size) CLS = cm
       } catch { /* keep the last class map */ }
       setFallback(fb); setData(norm(d, nm0)) } catch { setErr(true) } }
-    let last = 0; const run = () => { if (marketOpen() || Date.now() - last > 55000) { last = Date.now(); load() } }
+    let last = 0; const run = () => { if (overlayOn() || Date.now() - last > 55000) { last = Date.now(); load() } }
     run(); const i = setInterval(run, 30000); return () => clearInterval(i)
   }, [])
   const openStock = (r: Row) => { setSel(r); setHist(x => [{ t: r.t, p: r.p, at: Date.now() }, ...x.filter(y => !(y.t === r.t && Date.now() - y.at < 3600e3))].slice(0, 100)) }
@@ -338,7 +353,7 @@ function RowItem({ r, lang, open, fav, toggle, vol }: { r: Row; lang: string; op
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
     <div className="n"><b>{isin ? nm(r, lang) : r.t}{r.nt === 1 && <em className="catag">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</em>}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}{isOtc(r.t) && <em className="catag">OTC</em>}{(HELD.has(r.t) || NO_PCT.has(r.t)) && <em className="catag">{lang === 'ar' ? 'قيد المراجعة' : 'Under review'}</em>}</b>{!isin && <span>{nm(r, lang)}</span>}{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}{vol && (r.v || 0) > 0 && <small className="mut" dir="ltr">{lang === 'ar' ? 'الحجم ' : 'Vol '}{r.v.toLocaleString('en-US')}</small>}</div>
-    <div className="p">{r.noData ? <b>—<small> {lang === 'ar' ? 'لا بيانات' : 'no data'}</small></b> : <b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b>}{PCT_READY && r.nt !== 1 && !r.noData && r.hp !== 0 && r.nd !== 1 && <Pill n={r.ch} />}{(r as any).cls === 'cert' && !r.noData && <em className="catag">{lang === 'ar' ? 'حق اكتتاب' : 'Rights'}</em>}{r.nd === 1 && !r.noData && <em className="catag">{lang === 'ar' ? 'آخر جلسة' : 'Last session'}</em>}{r.nt === 1 && !r.noData && r.lastDate && <small className="mut">{lang === 'ar' ? 'آخر تداول ' : 'last traded '}{new Date(r.lastDate + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}</small>}{r.src === 'live' && <small className="up">● LIVE</small>}</div></div>
+    <div className="p">{r.noData ? <b>—<small> {lang === 'ar' ? 'لا بيانات' : 'no data'}</small></b> : <b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b>}{PCT_READY && r.nt !== 1 && !r.noData && r.hp !== 0 && r.nd !== 1 && <Pill n={r.ch} />}{(r as any).cls === 'cert' && !r.noData && <em className="catag">{lang === 'ar' ? 'حق اكتتاب' : 'Rights'}</em>}{r.nd === 1 && !r.noData && <em className="catag">{lang === 'ar' ? 'آخر جلسة' : 'Last session'}</em>}{(r as unknown as { fileP?: number }).fileP === 1 && <em className="catag">{lang === 'ar' ? 'سعر من الملف' : 'File price'}</em>}{r.nt === 1 && !r.noData && r.lastDate && <small className="mut">{lang === 'ar' ? 'آخر تداول ' : 'last traded '}{new Date(r.lastDate + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}</small>}{r.src === 'live' && <small className="up">● LIVE</small>}</div></div>
 }
 type RIdx = { symbol: string; nameAr: string; value: number; change: number; changePercent: number; dataStatus?: string; dataTimestamp?: string }
 // The relay overview carries each index's own provider status and timestamp. An index the provider stopped updating keeps
@@ -462,6 +477,12 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt, live }: { lang: string; ro
 // itself. Those are two different reads of the exchange, minutes apart, so the same stock could show two closes and two
 // read times on one screen. The detail page now takes its board numbers and their read time from the same read the lists
 // use, and falls back to the row only when the stock is not on a board at all.
+// The delay line states the age of the prices on screen, not the age of the file they were published in. The build is a
+// thirty-minute archive; the prints are a minute old, and it was the file's stamp that made a current page read as stale.
+// The newest print among the rows is the number the line reports, with the file stamp only as a fallback.
+// Main, 2026-12-20 12:30.
+const liveAtOf = (d: Data): string => { const mx = d.rows.reduce((a: number, r: Row) => Math.max(a, Number((r as unknown as { asOf?: number }).asOf) || 0), 0); return mx ? new Date(mx).toISOString() : d.updated }
+
 const boardFor = (b: Boards | null | undefined, t: string): { close: number; chg: number; at?: string } | null => {
   if (!b) return null
   const at = b.readAt || b.fetchedAt
@@ -496,6 +517,10 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // instead. Main, 2026-12-14 10:06.
   const noPrints = ndN > 0 && ndN * 2 > uni.length
   const up = tr.filter(r => r.ch > 0.0001).length, dn = tr.filter(r => r.ch < -0.0001).length, fl = uni.length - up - dn
+  // Turnover is the sum of the rows on screen, and the rows carry the feed's own traded value while the session is open:
+  // on 2026-12-20 the page read 1.55B against the exchange's 1,867,817,918 because the overlay took the feed's price and
+  // volume but kept the file's value, so the total was a thirty-minute-old sum. The feed's value is now taken with its
+  // price, and the total moves with them. Main, 2026-12-20 12:29.
   const turn = d.rows.reduce((s, r) => s + (r.val || 0), 0)
   // The movers are our own ranking over every row that traded, not the exchange's five-name board lists. A row is
   // ranked when it traded in the session: volume above zero and a real percent. A zero-volume row has no move to rank,
@@ -559,7 +584,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
         it. This reverses the 10:34 order that put the movers first. Main, 2026-12-16 14:59. */}
     <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
     <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
-    <FeedNote lang={lang} rows={list} at={d.updated} delayed={t.delayed} live={d.liveSession} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
+    <FeedNote lang={lang} rows={list} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
     <NewsList lang={lang} limit={6} more={() => go('opp', 'news')} />
     <div className="qa">{qa.map(([, l, f]) => <button key={l} onClick={f}><span>{l}</span></button>)}</div>
     <Sec title={h.pulse} action={t.sectors} onAction={() => go('market', 'sectors')} />
@@ -614,7 +639,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
         <button className={'ib sq' + (onlyFav ? ' on' : '')} onClick={() => setOnlyFav(!onlyFav)} aria-label={h.favOnly}>{onlyFav ? '★' : '☆'}</button></div>
       <div className="chips">{(['liquid', 'gainers', 'losers', 'az'] as const).map(k => <button key={k} className={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{t[k]}</button>)}</div>
       <div className="chips"><button className={!sec ? 'on' : ''} onClick={() => setSec('')}>{t.all}</button>{secs.map(s => <button key={s} className={sec === s ? 'on' : ''} onClick={() => setSec(s)}>{secLabel(s, lang)}</button>)}</div>
-      <FeedNote lang={lang} rows={rows} at={d.updated} delayed={t.delayed} live={d.liveSession} boardAt={d.boards && rows.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} />
+      <FeedNote lang={lang} rows={rows} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} boardAt={d.boards && rows.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} />
       <div className="card flush">{onlyFav && !rows.length && !tail.length ? <p className="empty">{t.nofav}</p> : <>{rows.slice(0, lim).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}{!!tail.length && <div className="row"><div className="n"><small className="mut">{lang === 'ar' ? 'قيد المراجعة وغير مصنّفة' : 'Held, not ranked'}</small></div></div>}{tail.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</>}</div>
       {rows.length > lim && <button className="btn wide" onClick={() => setLim(lim + 60)}>{lang === 'ar' ? 'عرض المزيد' : 'Show more'} ({rows.length - lim})</button>}</>}</>
 }
