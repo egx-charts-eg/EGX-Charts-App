@@ -497,8 +497,13 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // ranked when it traded in the session: volume above zero and a real percent. A zero-volume row has no move to rank,
   // and a name whose last trade was days ago is not a mover today. Equal percents are ordered by turnover, so a tie goes
   // to the bigger name. The same rule serves both directions.
+  // A fund or a fund certificate is not a share and must not head a stock gainers list. EGREF, the Egyptians Real Estate
+  // Fund certificates, was our number one gainer at +9.96 on a list the reader takes as stocks, and an ETF would do the
+  // same. The row keeps its price and stays on the page; it just does not rank as a stock. Main, 2026-12-20 11:37.
+  const FUNDNAME = /fund|certificate|صندوق|صناديق|وثائق|شهادات/i
+  const isFundRow = (r: Row) => r.cls === 'etf' || FUNDNAME.test(String(r.en || '')) || FUNDNAME.test(String(r.ar || ''))
   const movers = (dir: 1 | -1) => [...d.rows]
-    .filter(r => !isOtc(r.t) && !HELD.has(r.t) && r.hp !== 0 && r.nt !== 1 && !r.noData && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
+    .filter(r => !isOtc(r.t) && !HELD.has(r.t) && r.hp !== 0 && r.nt !== 1 && !r.noData && !isFundRow(r) && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
     .sort((a, b) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch) || (b.val || 0) - (a.val || 0))
     .slice(0, 8)
   // A subscription-rights certificate is its own instrument, not a share. The exchange prints it on the same board as the
