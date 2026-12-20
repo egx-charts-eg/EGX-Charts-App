@@ -73,10 +73,18 @@ export function NewsList({ lang, limit, more, match, title }: { lang: string; li
 export function Investors({ lang }: { lang: string }) {
   const l = L[lang as 'ar' | 'en']
   return <Wrap name="investors" lang={lang}>{(d) => { const r = d.investorReport, ls = d.liveSummary, au = d.audit
+    // One story, never two. On 2026-12-20 the investor bulletin failed to load: the report carried a failure headline and
+    // an empty category list while the session summary underneath carried real buy and sell totals, so the page showed an
+    // error above a block of zeros right next to live numbers. When the breakdown is missing the page shows the session
+    // numbers it does have and says once that the breakdown is unavailable, and it shows no zeros at all.
+    // Main, 2026-12-20 10:55.
+    const hasBreakdown = Array.isArray(r.categories) && r.categories.length > 0
     return <>
-      <div className="card"><h2><Tx lang={lang} text={r.verdict?.headlineAr} /></h2><p className="note" style={{ marginTop: 0 }}><Tx lang={lang} text={r.verdict?.summaryAr} /></p><p className="note">{r.sessionDateLabel} · <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer">{l.src} ↗</a></p></div>
-      <div className="card"><h2>{l.cats}</h2>{r.categories.map((c: A) => <div className="lbl" key={c.id}><span><Tx lang={lang} text={c.labelAr} /></span><span><span className={c.direction === 'BUY' ? 'up' : 'dn'}>{c.direction === 'BUY' ? l.buy : l.sell}</span> {sgn(c.netEgp)}</span></div>)}</div>
-      <div className="card"><h2>{l.ent}</h2>{r.entityTypes.map((c: A) => <div className="lbl" key={c.id}><span><Tx lang={lang} text={c.labelAr} /> <small className="mut">{l.share} {c.sharePercent}%</small></span>{sgn(c.netEgp)}</div>)}<h2 style={{ marginTop: 14 }}>{l.nat}</h2>{r.nationalities.map((c: A) => <div className="lbl" key={c.id}><span><Tx lang={lang} text={c.labelAr} /> <small className="mut">{l.share} {c.sharePercent}%</small></span>{sgn(c.netEgp)}</div>)}</div>
+      {hasBreakdown ? <>
+        <div className="card"><h2><Tx lang={lang} text={r.verdict?.headlineAr} /></h2><p className="note" style={{ marginTop: 0 }}><Tx lang={lang} text={r.verdict?.summaryAr} /></p><p className="note">{r.sessionDateLabel} · <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer">{l.src} ↗</a></p></div>
+        <div className="card"><h2>{l.cats}</h2>{r.categories.map((c: A) => <div className="lbl" key={c.id}><span><Tx lang={lang} text={c.labelAr} /></span><span><span className={c.direction === 'BUY' ? 'up' : 'dn'}>{c.direction === 'BUY' ? l.buy : l.sell}</span> {sgn(c.netEgp)}</span></div>)}</div>
+        <div className="card"><h2>{l.ent}</h2>{r.entityTypes.map((c: A) => <div className="lbl" key={c.id}><span><Tx lang={lang} text={c.labelAr} /> <small className="mut">{l.share} {c.sharePercent}%</small></span>{sgn(c.netEgp)}</div>)}<h2 style={{ marginTop: 14 }}>{l.nat}</h2>{r.nationalities.map((c: A) => <div className="lbl" key={c.id}><span><Tx lang={lang} text={c.labelAr} /> <small className="mut">{l.share} {c.sharePercent}%</small></span>{sgn(c.netEgp)}</div>)}</div>
+      </> : <div className="card"><h2>{l.total}</h2><p className="note" style={{ marginTop: 0 }}>{lang === 'ar' ? 'النشرة التفصيلية للمستثمرين مش متاحة النهارده، والأرقام اللي تحت من ملخص الجلسة نفسه.' : 'The detailed investor bulletin is not available today. The numbers below come from the session summary itself.'}</p><p className="note">{r.sessionDateLabel} · <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer">{l.src} ↗</a></p></div>}
       <div className="card"><h2>{l.total}</h2><div className="grid">
         <div className="idx"><small>{l.total}</small><b dir="ltr">{big(ls.turnoverEgp)}</b></div><div className="idx"><small>{l.vol}</small><b dir="ltr">{big(ls.volumeShares)}</b></div><div className="idx"><small>{l.trades}</small><b dir="ltr">{f2(ls.tradesCount)}</b></div><div className="idx"><small>{l.cos}</small><b dir="ltr">{ls.tradedCompanies}</b></div></div>
         <div className="bar"><i style={{ flex: ls.advancers, background: 'var(--up)' }} /><i style={{ flex: ls.unchanged, background: '#94a3b8' }} /><i style={{ flex: ls.decliners, background: 'var(--dn)' }} /></div>
