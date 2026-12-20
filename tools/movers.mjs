@@ -69,7 +69,15 @@ const boardDay = (() => {
   return o && typeof o.session === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.session) && o.session <= feedDay ? o.session : null
  } catch { return null }
 })()
-const session = boardDay || feedDay
+// A board file older than the data must not date the run backwards. On 2026-12-20 the board was still Thursday's while the
+// feed already carried 280 rows printed today, so boardDay won, the session stayed 2026-12-17, the basis file was never
+// rolled for the session that was trading, and with the session dated 17 the settled-close lookup then picked the 16
+// December file as "the session before": the page divided today's prices by Wednesday's closes. The session is now the
+// latest date the data itself carries, the board's read or the feed's own prints, whichever is later, and the clock never
+// decides it: before any print exists both are the previous session, so a pre-open build still computes that session's
+// changes rather than zero. Main, 2026-12-20 10:06.
+const evidence = [lastDataDate, boardDay].filter((d) => d && d <= feedDay).sort()
+const session = evidence.length ? evidence[evidence.length - 1] : feedDay
 if (lastDataDate && lastDataDate < session) console.log('movers: the series is dated ' + lastDataDate + ' while the session is ' + session + ': publishing the feed on the board basis, and leaving the series repair to the post-close run')
 
 // ---- universe reconciled with the market feed, so a real ticker can never sit outside it
