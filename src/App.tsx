@@ -462,7 +462,7 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt, live }: { lang: string; ro
   // else. Once the board read is in hand the closes are known, so an evening rebuild must not tell the reader the close
   // has not been published while the rows carry it: on 2026-12-20 the 19:29 build made the page say the close was not
   // published although the exchange printed it at 15:32. Main, 2026-12-20 20:05.
-  const closeFresh = !boardAt && !!d0 && (Date.now() - d0.getTime()) < 20 * 60 * 1000
+  const closeFresh = !!boardAt || (!!d0 && (Date.now() - d0.getTime()) < 20 * 60 * 1000)
   const closedNote = closeFresh
     ? (lang === 'ar' ? 'الجلسة مقفولة · الأسعار هي إغلاق آخر جلسة. ليست نصيحة استثمارية. تأكد من السعر في تطبيق شركة الوساطة قبل التداول.' : 'Session closed: these are the last session closes. Not investment advice. Check the price on your broker before trading.')
     : (lang === 'ar' ? `الجلسة مقفولة · الأسعار من آخر قراءة قبل الإغلاق (${tm})، وإغلاق الجلسة لم يُنشر بعد. ليست نصيحة استثمارية.` : `Session closed: these are the last prices read before the close (${tm}); the session close has not been published yet. Not investment advice.`)
