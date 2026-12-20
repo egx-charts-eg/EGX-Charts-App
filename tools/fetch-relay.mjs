@@ -15,7 +15,13 @@ for (const [ep, name] of jobs) {
     if (ep === 'overview') { // keep only what the app needs: indices + per-stock fundamentals/perf (prices come from our own feed)
       const m = {}
       for (const q of data.quotes || []) { const x = q.liveMetrics || {}; m[q.symbol] = { pe: x.peRatio, pb: x.pbRatio, eps: x.eps, roe: x.roePercent, dy: x.dividendYieldPercent, de: x.debtToEquity, pw: x.perfWeek, pm: x.perfMonth, py: x.perfYtd } }
-      const names = {}; for (const q of data.quotes || []) names[q.symbol] = { ar: q.nameAr, en: q.nameEn, secAr: q.sectorAr }
+      // The partner writes some sectors two ways. This overlay is the last word on a row's sector when names.json has
+      // none, so an unmerged label here split the filter chip in two (بنوك beside بنوك وخدمات مالية, and a
+      // السوق المصري chip that is a placeholder, not a sector). The merge map decides, here as everywhere else.
+      let CANON = {}
+      try { CANON = (JSON.parse(fs.readFileSync(new URL('./sector-merge.json', import.meta.url), 'utf8')).canonical) || {} } catch { }
+      const canonSec = (v) => { const s0 = String(v || '').trim(); if (!s0) return ''; if (s0 === 'السوق المصري') return ''; return CANON[s0] || s0 }
+      const names = {}; for (const q of data.quotes || []) names[q.symbol] = { ar: q.nameAr, en: q.nameEn, secAr: canonSec(q.sectorAr) }
       data = { names, indices: (data.indices || []).map(i => ({ symbol: i.symbol, nameAr: i.nameAr, value: i.value, change: i.change, changePercent: i.changePercent, high: i.high, low: i.low, volume: i.volume, dataTimestamp: i.dataTimestamp, dataStatus: i.dataStatus })), metrics: m }
       // The provider's Tamayuz series died on 30 November: the exchange reworked that index into "Tamayuz All-Share
       // EWI" in December and the provider still serves the old frozen level, a different instrument's number under the
