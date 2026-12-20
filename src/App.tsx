@@ -288,8 +288,11 @@ const secKey = (r: Row) => /[\u0600-\u06FF]/.test(r.secAr || '') ? r.secAr : ''
 const secName = (k: string, lang: string) => lang === 'ar' ? (k || 'أخرى') : (SECNAME[k] || SEC_EN[k] || 'Other')
 // One sector, one chip: the feed prints two Arabic labels for the same sector, so the chip is keyed on the canonical
 // English name and labelled in the current language.
-const secKeyEn = (r: Row) => { const a = secKey(r); return SECNAME[a] || SEC_EN[a] || a }
-const secLabel = (k: string, lang: string) => lang === 'ar' ? (SECAR[k] || k || 'أخرى') : (k || 'Other')
+const secKeyEn = (r: Row) => secKey(r)
+// The chip is keyed on the canonical Arabic label the data carries, because sectors.mjs has already merged the spellings
+// there: keying on an English name made a second set of chips for every row whose spelling was not in the map, so بنوك and
+// Banks appeared side by side. English is a label, not a key. Main, 2026-12-20 11:07.
+const secLabel = (k: string, lang: string) => lang === 'ar' ? (k || 'أخرى') : (SEC_EN[k] || k || 'Other')
 let _names: Promise<Record<string, Partial<Row>>> | null = null
 const names = (): Promise<Record<string, Partial<Row>>> => _names ||= fetch('data/names.json').then(r => r.json()).then((a: Partial<Row>[]) => Object.fromEntries(a.map(x => [x.t!, x])) as Record<string, Partial<Row>>).catch(() => ({} as Record<string, Partial<Row>>))
 // Some names carry no exchange ticker in our data and the ticker field holds their ISIN. An ISIN printed beside real
