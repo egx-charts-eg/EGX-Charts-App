@@ -1,6 +1,6 @@
 {
  "session": "2026-12-20",
- "fetchedAt": "2026-12-20T11:53:03Z",
+ "fetchedAt": "2026-12-20T12:06:27Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -30,27 +30,34 @@
     "chg": 19.92
    },
    {
-    "untracked": true,
-    "name": "El Shams Housing & Urbanization",
-    "close": 10.99,
-    "chg": 15.68
-   },
-   {
     "t": "TYCN",
     "name": "Tycoon Holding Company For Financial Investments",
     "pc": 10.97,
-    "close": 12.68,
-    "chg": 15.59
+    "close": 12.77,
+    "chg": 16.41
+   },
+   {
+    "untracked": true,
+    "name": "El Shams Housing & Urbanization",
+    "close": 10.84,
+    "chg": 14.11
    },
    {
     "t": "KWIN",
     "name": "El Kahera El Watania Investment",
     "pc": 61.28,
-    "close": 68.42,
-    "chg": 11.65
+    "close": 68.27,
+    "chg": 11.41
    }
   ],
   "losers": [
+   {
+    "t": "RUBX",
+    "name": "Rubex International for Plastic and Acrylic Manufacturing",
+    "pc": 8.81,
+    "close": 8.5,
+    "chg": -3.52
+   },
    {
     "t": "MIPH",
     "name": "Minapharm Pharmaceuticals",
@@ -59,32 +66,25 @@
     "chg": -3.45
    },
    {
-    "t": "RUBX",
-    "name": "Rubex International for Plastic and Acrylic Manufacturing",
-    "pc": 8.81,
-    "close": 8.6,
-    "chg": -2.38
-   },
-   {
-    "t": "CPCI",
-    "name": "Cairo Pharmaceuticals",
-    "pc": 471.66,
-    "close": 463.6,
-    "chg": -1.71
+    "t": "FERC",
+    "name": "FERCHEM MISR CO. FOR FERTILLIZERS & CHEMICALS",
+    "pc": 58.15,
+    "close": 56.67,
+    "chg": -2.55
    },
    {
     "t": "ACGC",
     "name": "Arab Cotton Ginning",
     "pc": 13.6,
-    "close": 13.38,
-    "chg": -1.62
+    "close": 13.31,
+    "chg": -2.13
    },
    {
-    "t": "ICID",
-    "name": "International Co For Investment & Development",
-    "pc": 19,
-    "close": 18.74,
-    "chg": -1.37
+    "t": "CPCI",
+    "name": "Cairo Pharmaceuticals",
+    "pc": 471.66,
+    "close": 463.31,
+    "chg": -1.77
    }
   ]
  },
@@ -114,15 +114,15 @@
    "t": "UTOP",
    "name": "UTOPIA",
    "pc": 78.52,
-   "close": 77.99,
-   "chg": -0.67
+   "close": 78.23,
+   "chg": -0.37
   },
   {
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.72,
-   "close": 2.76,
-   "chg": 1.47
+   "close": 2.72,
+   "chg": 0
   },
   {
    "t": "FNAR",
@@ -202,8 +202,8 @@
    "name": "El Shams Housing & Urbanization",
    "board": "main",
    "pc": 9.5,
-   "close": 10.99,
-   "chg": 15.68,
+   "close": 10.84,
+   "chg": 14.11,
    "reason": "no ticker: its P.C. 9.500 matches ELSH, SNFI, more than one ticker, so it is not mapped"
   }
  ]
