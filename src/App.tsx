@@ -533,24 +533,10 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // same. The row keeps its price and stays on the page; it just does not rank as a stock. Main, 2026-12-20 11:37.
   const FUNDNAME = /fund|certificate|صندوق|صناديق|وثائق|شهادات/i
   const isFundRow = (r: Row) => r.cls === 'etf' || FUNDNAME.test(String(r.en || '')) || FUNDNAME.test(String(r.ar || ''))
-  // EXCHANGE_BOARD_TURNOVER_FLOOR is an empirical setting, not a published rule. The exchange does not state how it picks
-  // the five gainers and five losers on its board, and no EGX document we could find gives a turnover threshold (the EGX30
-  // methodology covers index membership only). This number is what reproduces its board on the sessions we could check:
-  //   2026-12-16 gainers match 5 of 5 in order with the floor and not without it (CPCI ARAB OCPH INFI RUBX);
-  //   2026-12-20 losers match its five exactly with the floor (RUBX FERC MIPH ACGC TWSA), and carry FTNS and RKAZ without it;
-  //   2026-12-15 the floor changes nothing at all, and our list differs from the board for other reasons (SIPC extra in the
-  //     gainers, CPME where the board has CFGH);
-  //   2026-12-17 the floor changes little; EASB leads ours with no board row and ADIB is missing from ours.
-  // At 400,000 on 20 December RKAZ (435,000 EGP) displaces ACGC; at 600,000 MIPH (524,000) drops out. It never made any of
-  // the four sessions worse. If a session comes out wrong, this one number changes and we are back to pure percent. The
-  // floor applies only when at least eight names clear it, so a quiet session still fills the list rather than emptying it.
-  // Main's decision, 2026-12-20 15:33: ship it as a reversible setting with this record, not as a fact about the exchange.
-  const EXCHANGE_BOARD_TURNOVER_FLOOR = 500000
-  const movers = (dir: 1 | -1) => {
-    const base = [...d.rows].filter(r => !isOtc(r.t) && !HELD.has(r.t) && r.hp !== 0 && r.nt !== 1 && !r.noData && !isFundRow(r) && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
-    const above = base.filter(r => (r.val || 0) >= EXCHANGE_BOARD_TURNOVER_FLOOR)
-    return (above.length >= 8 ? above : base).sort((a, b) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch) || (b.val || 0) - (a.val || 0)).slice(0, 8)
-  }
+  const movers = (dir: 1 | -1) => [...d.rows]
+    .filter(r => !isOtc(r.t) && !HELD.has(r.t) && r.hp !== 0 && r.nt !== 1 && !r.noData && !isFundRow(r) && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
+    .sort((a, b) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch) || (b.val || 0) - (a.val || 0))
+    .slice(0, 8)
   // A subscription-rights certificate is its own instrument, not a share. The exchange prints it on the same board as the
   // shares, and it has no ticker in our universe and no series of ours, so its row carries the exchange's own printed
   // name and its own printed price and percent, tagged as a rights certificate, and it is placed where the exchange puts
