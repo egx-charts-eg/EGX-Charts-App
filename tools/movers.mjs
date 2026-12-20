@@ -603,10 +603,14 @@ if (OFFICIAL && OFFICIAL.session) {
  // the publish: RUBX carries 13.030 in the series against a P.C. of 8.620, a 51 point gap that is the action, not an
  // error, and it blocked the 13:05 build. A factor that does not bring the bar to the P.C. is a real gap and still
  // blocks. Main, 2026-12-17 15:10.
+ // A name with a corporate-action factor on record can carry its bar on either scale: the history feed re-bases the
+ // bars after the action without notice, so the bar itself may already equal the exchange P.C. RUBX on 2026-12-20 is
+ // that case: series 8.81 against P.C. 8.81, while the 0.66155 factor turns it into 5.8283 and blocked every build from
+ // 11:40. Accept whichever scale matches the exchange P.C. and block only when neither does. Main, 2026-12-20 14:05.
  const caF = CA[o.t] && CA[o.t].factor > 0 && CA[o.t].factor < 1 ? CA[o.t].factor : 0
- const barCmp = caF ? pb[4] * caF : pb[4]
- const gap = Math.abs(barCmp / o.pc - 1) * 100
- if (gap > 0.05) gaps.push(o.t + ' series ' + pb[4] + (caF ? ' x factor ' + caF + ' = ' + barCmp.toFixed(4) : '') + ' vs exchange P.C. ' + o.pc + ' (' + gap.toFixed(2) + 'pp)')
+ const gapRaw = Math.abs(pb[4] / o.pc - 1) * 100
+ const gapAdj = caF ? Math.abs((pb[4] * caF) / o.pc - 1) * 100 : Infinity
+ if (gapRaw > 0.05 && gapAdj > 0.05) gaps.push(o.t + ' series ' + pb[4] + (caF ? ' (x factor ' + caF + ' = ' + (pb[4] * caF).toFixed(4) + ')' : '') + ' vs exchange P.C. ' + o.pc + ' (' + Math.min(gapRaw, gapAdj).toFixed(2) + 'pp)')
  }
  if (caHeld.length) notes.push('held, corporate action with no factor on record: ' + caHeld.join(' | '))
  if (gaps.length) fails.push('our series close disagrees with the exchange P.C. on names it lists: ' + gaps.join(' | '))
