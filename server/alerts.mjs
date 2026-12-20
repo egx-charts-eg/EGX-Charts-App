@@ -36,6 +36,15 @@ export function inSession(d = new Date()) {
 
 // The level table is the picks file the build already publishes: one entry per active pick with its zone top and its
 // stop. A pick without both numbers is skipped rather than guessed at.
+// The date the level table itself was written, which is the date the picks were scanned. A table older than the session it
+// is used in is not a table: it is a guess wearing today's timestamp.
+export function picksSession(picksJson) {
+  const picks = (picksJson && (picksJson.picks || picksJson.rows)) || []
+  const dates = picks.map((p) => String((p && (p.date || p.added || '')) || '').slice(0, 10)).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+  if (!dates.length) return (picksJson && picksJson.session) || null
+  return dates.sort().pop()
+}
+
 export function levelsFromPicks(picksJson) {
   const picks = Array.isArray(picksJson?.picks) ? picksJson.picks : []
   const out = []
