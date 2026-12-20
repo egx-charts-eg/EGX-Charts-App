@@ -105,6 +105,18 @@ export default function App() {
         // snapshot cannot price at all. The row's asOf is a build stamp shared by all rows, not a print time, so it
         // cannot decide this. Main, 2026-12-15 15:17.
         d = { ...d, rows: d.rows.map(r => { const x = w.get(r.t) || ((r as any).alias ? w.get((r as any).alias) : undefined); if (!x || !(Number(x.p) > 0)) return r; if (!marketOpen() && Number(r.p) > 0) return r; live++; return { ...r, p: Number(x.p), v: Number(x.v ?? r.v), snapV: r.v, ...(openNow && x.asOf ? { asOf: x.asOf } : {}) } }) }
+        // The index cards read the snapshot's own index array, which only changes when the pipeline publishes, so between
+        // builds the main index sat at whatever the last build wrote while the market moved: EGX30 showed 50,030.00 and
+        // 0.00 percent from a build nine minutes old while the exchange had it at 50,019 and falling. The worker carries
+        // every index live during the session, so its value replaces the snapshot's on the same poll as the prices.
+        // Main, 2026-12-20 11:38.
+        const wi = (wj as unknown as { indices?: { t?: string; p?: number; ch?: number }[] })?.indices
+        if (wantWorker && Array.isArray(wi) && wi.length && Array.isArray(d.indices)) {
+          const m2 = new Map(wi.filter(i => i && i.t && typeof i.p === 'number' && i.p > 0).map(i => [String(i.t), i]))
+          let idxLive = 0
+          d = { ...d, indices: d.indices.map(x => { const y = m2.get(String(x.t || (x as unknown as { symbol?: string }).symbol)); if (!y) return x; idxLive++; return { ...x, p: Number(y.p), ch: typeof y.ch === 'number' ? y.ch : x.ch } }) }
+          if (idxLive) (d as unknown as { indicesLive?: number }).indicesLive = idxLive
+        }
         freshSess = live > 0
       } catch { fb = true }
       // Own previous close per ticker: every percent change is today's price against that close, so the
