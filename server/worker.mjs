@@ -76,6 +76,12 @@ export default {
       try { const r = await fetch(`${env.RELAY_BASE || RELAY_BASE}/api/market/${PASS[m[1]]}`, { headers: { 'user-agent': 'TradinGo-EGX-Charts/1.0' }, signal: AbortSignal.timeout(8000) }); if (!r.ok) throw 0; const b = { fetchedAt: new Date().toISOString(), data: await r.json() }; await env.KV.put(key, JSON.stringify(b)); return json(b); }
       catch { return hit ? json(JSON.parse(hit)) : new Response('unavailable', { status: 502 }); }
     }
+    if (url.pathname === '/api/alerts/status') {
+      // The last pass, whatever it decided. Read-only and public for the same reason as the outbox: it names counts and a
+      // timestamp, nothing that is not already on the site.
+      const last = (await env.KV.get('alerts:last')) || 'null'
+      return json({ last: JSON.parse(last), at: new Date().toISOString() })
+    }
     if (url.pathname === '/api/alerts/pending') {
       // What the fallback relay should carry: events whose single delivery record is not 'email', plus records stuck in
       // 'sending' past a three minute grace, which is the only way a killed worker can hide an undelivered alert.
@@ -129,7 +135,9 @@ export default {
 const LEVELS_URL = 'https://egx-charts-eg.github.io/EGX-Charts-App/data/picks.json'
 async function runAlerts(env) {
   const now = Date.now(), sess = inSession(new Date(now))
-  if (!sess.open) return { skipped: 'outside session', cairo: sess.hm }
+  // Every pass leaves a stamp, inside the window or not, so 'quiet' can be told apart from 'not running'. Main, 2026-12-20.
+  const stamp = { at: new Date(now).toISOString(), cairo: sess.hm, session: sess.session, open: sess.open }
+  if (!sess.open) { await env.KV.put('alerts:last', JSON.stringify({ ...stamp, skipped: 'outside session' })); return { skipped: 'outside session', cairo: sess.hm } }
   let levels = null
   try { const c = JSON.parse((await env.KV.get('alerts:levels')) || 'null'); if (c && now - c.at < 300e3) levels = c.levels } catch {}
   if (!levels) {
@@ -204,6 +212,8 @@ async function runAlerts(env) {
   const byKey = new Map(withName.map((e) => [e.key, e]))
   const all = JSON.parse((await env.KV.get('alerts:outbox')) || '[]')
   await env.KV.put('alerts:outbox', JSON.stringify(all.map((e) => byKey.get(e.key) || e).slice(-200)))
-  return { session: sess.session, levels: levels.length, covered: Object.keys(prices).length, events: fresh.length, emailed, failed, dry: false }
+  const result = { session: sess.session, levels: levels.length, covered: Object.keys(prices).length, events: fresh.length, emailed, failed, dry: false }
+  await env.KV.put('alerts:last', JSON.stringify({ ...stamp, ...result }))
+  return result
 }
 const json = (o) => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=3' } });
