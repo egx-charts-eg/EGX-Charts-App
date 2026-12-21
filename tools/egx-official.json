@@ -1,6 +1,6 @@
 {
  "session": "2026-12-21",
- "fetchedAt": "2026-12-21T10:28:45Z",
+ "fetchedAt": "2026-12-21T11:04:29Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,16 +13,22 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 1
+  "untracked": 2
  },
  "main": {
   "gainers": [
    {
-    "t": "DAPH",
-    "name": "Development & Engineering Consultants",
-    "pc": 76.65,
-    "close": 81.02,
-    "chg": 5.7
+    "untracked": true,
+    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+    "close": 0.633,
+    "chg": 5.5
+   },
+   {
+    "t": "ARAB",
+    "name": "Arab Developers Holding",
+    "pc": 0.279,
+    "close": 0.294,
+    "chg": 5.38
    },
    {
     "t": "TWSA",
@@ -32,11 +38,11 @@
     "chg": 5.12
    },
    {
-    "t": "ARAB",
-    "name": "Arab Developers Holding",
-    "pc": 0.279,
-    "close": 0.293,
-    "chg": 5.02
+    "t": "NIPH",
+    "name": "El-Nile Co. For Pharmaceuticals And Chemical Industries",
+    "pc": 216,
+    "close": 226.2,
+    "chg": 4.72
    },
    {
     "t": "EBSC",
@@ -44,49 +50,42 @@
     "pc": 1.59,
     "close": 1.66,
     "chg": 4.4
-   },
-   {
-    "t": "FERC",
-    "name": "FERCHEM MISR CO. FOR FERTILLIZERS & CHEMICALS",
-    "pc": 56.09,
-    "close": 58.32,
-    "chg": 3.98
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "close": 4.58,
-    "chg": -24.55
+    "close": 4.65,
+    "chg": -23.39
    },
    {
     "t": "EGREF",
     "name": "Egyptians Real Estate Fund Certificates",
     "pc": 24.05,
-    "close": 22.35,
-    "chg": -7.07
+    "close": 22.19,
+    "chg": -7.73
    },
    {
     "t": "RUBX",
     "name": "Rubex International for Plastic and Acrylic Manufacturing",
     "pc": 8.44,
-    "close": 7.87,
-    "chg": -6.75
+    "close": 7.83,
+    "chg": -7.23
+   },
+   {
+    "t": "TYCN",
+    "name": "Tycoon Holding Company For Financial Investments",
+    "pc": 12.45,
+    "close": 11.81,
+    "chg": -5.14
    },
    {
     "t": "ARCC",
     "name": "Arabian Cement Company",
     "pc": 59.81,
-    "close": 56.74,
-    "chg": -5.13
-   },
-   {
-    "t": "UEFM",
-    "name": "Upper Egypt Flour Mills",
-    "pc": 461.28,
-    "close": 440,
-    "chg": -4.61
+    "close": 56.77,
+    "chg": -5.08
    }
   ]
  },
@@ -123,15 +122,15 @@
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.78,
-   "close": 2.75,
-   "chg": -1.08
+   "close": 2.81,
+   "chg": 1.08
   },
   {
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 8.84,
-   "close": 9.66,
-   "chg": 9.28
+   "close": 9.62,
+   "chg": 8.82
   },
   {
    "t": "FIRE",
@@ -144,22 +143,22 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.32,
-   "close": 0.318,
-   "chg": -0.63
+   "close": 0.315,
+   "chg": -1.56
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.73,
-   "close": 3.83,
-   "chg": 2.68
+   "close": 3.82,
+   "chg": 2.41
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.18,
-   "close": 10.25,
-   "chg": 0.69
+   "close": 10.22,
+   "chg": 0.39
   },
   {
    "t": "UPMS",
@@ -179,17 +178,25 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.5,
-   "close": 8.46,
-   "chg": -0.47
+   "close": 8.35,
+   "chg": -1.76
   }
  ],
  "pending": [
   {
+   "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+   "board": "main",
+   "pc": 0.6,
+   "close": 0.633,
+   "chg": 5.5,
+   "reason": "a rights or subscription line, not the share itself"
+  },
+  {
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 6.07,
-   "close": 4.58,
-   "chg": -24.55,
+   "close": 4.65,
+   "chg": -23.39,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
