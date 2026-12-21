@@ -546,13 +546,22 @@ for (const [x, why] of heldPct) {
 // lists, yet RKAZ +9.40 and FNAR +8.71 held our second and third gainers on 2026-12-21 while the exchange's five held
 // neither. The SME class keeps its rows and its percents and does not rank here. Main, 2026-12-21 15:20.
 const isNilex = (t) => { const r = byT.get(t); return !!(r && r.cls === 'nilex') }
-const pool = rows.filter(x => x.eligible && !isNilex(x.t)).sort((a, b) => b.ch - a.ch)
+// A rights or certificate line ranks only through the board, at the exchange's own printed percent, never through our
+// own computed ranking: its series is not the share's, and DEIN rights on 2026-12-21 computed +37.1 percent off an
+// exchange-print basis and would have topped the gainers on 1,175 pounds of turnover once the floor came down. The
+// Rubex rights row on top of the losers is the board's row and is untouched by this. Main, 2026-12-21 15:38.
+const isCert = (t) => { const r = byT.get(t); return !!(r && r.cls === 'cert') }
+const pool = rows.filter(x => x.eligible && !isNilex(x.t) && !isCert(x.t)).sort((a, b) => b.ch - a.ch)
 // The exchange's board ranks names by value traded as well as by percent, and five names under half a million pounds of
 // turnover took the whole losers list on 2026-12-20 while the exchange's own board opened with RUBX. The floor is an
 // empirical setting, not a published rule: it is the same number the page uses, and it lives here so the published list
 // and the gate rank with one function instead of two that can drift. It applies only when at least eight names clear it,
 // so a quiet session still fills the list. Main, 2026-12-20 15:33 and 2026-12-21 09:30.
-const EXCHANGE_BOARD_TURNOVER_FLOOR = 500000
+// Main, 2026-12-21 15:38: the floor is gone. It was a proxy for "this move is real" and it cost Marsa, a name the
+// exchange ranks at +4.91 on 302,903 pounds of turnover. The two phantoms it was holding back are caught by named rules
+// instead: NBKE by the implausible-step rule (34.00 against a settled 21.02 is +61.7 percent, over the 20 percent limit,
+// and its basis is not an exchange print), and the rights lines by class, below.
+const EXCHANGE_BOARD_TURNOVER_FLOOR = 0
 const aboveFloor = pool.filter(x => (Number((byT.get(x.t) || {}).val) || 0) >= EXCHANGE_BOARD_TURNOVER_FLOOR)
 const ranked = aboveFloor.length >= 8 ? aboveFloor : pool
 const gainers = ranked.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
