@@ -15,7 +15,7 @@ type Scan = { asOf: number; picks: Pick[]; excluded: { t: string; why: string[] 
 type BoardEntry = string | { t?: string; name?: string; close?: number; chg?: number; untracked?: boolean }
 type BoardList = { gainers: BoardEntry[]; losers: BoardEntry[] }
 type Boards = { session?: string; fetchedAt?: string; main?: BoardList; sme?: BoardList; readAt?: string; partial?: boolean; rowCount?: { main?: number; sme?: number; gainers?: number; losers?: number }; fromOfficial?: boolean }
-type Data = { updated: string; delayed?: boolean; rows: Row[]; indices: Idx[]; boards?: Boards | null; held?: string[]; liveSession?: boolean }
+type Data = { updated: string; delayed?: boolean; rows: Row[]; indices: Idx[]; boards?: Boards | null; held?: string[]; liveSession?: boolean; floor?: number }
 
 const T: Record<string, Record<string, string>> = {
   ar: { home: 'الرئيسية', market: 'السوق', opp: 'الفرص', more: 'المزيد', fav: 'المفضلة', indices: 'المؤشرات', breadth: 'اتساع السوق', up: 'صاعد', flat: 'ثابت', down: 'هابط', turnover: 'قيمة التداول', gainers: 'الأكثر ارتفاعا', losers: 'الأكثر انخفاضا', mainMkt: 'السوق الرئيسي', smeBoard: 'سوق الشركات الصغيرة والمتوسطة', liquid: 'الأكثر سيولة', az: 'أ-ي', search: 'ابحث بالاسم أو الرمز', all: 'الكل', sectors: 'القطاعات', price: 'السعر', vol: 'الحجم', value: 'القيمة', mcap: 'القيمة السوقية', hi: 'أعلى', lo: 'أدنى', open: 'الافتتاح', theme: 'المظهر', lang: 'اللغة', auto: 'تلقائي', dark: 'داكن', light: 'فاتح', delayed: 'الأسعار متأخرة حوالي 15 دقيقة. ليست نصيحة استثمارية. تأكد من السعر في تطبيق شركة الوساطة قبل التداول.', delayedN: 'الأسعار متأخرة حوالي {n} دقيقة. ليست نصيحة استثمارية. تأكد من السعر في تطبيق شركة الوساطة قبل التداول.', staleData: 'الصفحة غير محدّثة: البيانات عمرها {n} دقيقة.', updated: 'آخر تحديث', soon: 'قريبا', nofav: 'ما فيش أسهم في المفضلة. اضغط النجمة جنب أي سهم.', egp: 'ج.م', close: 'إغلاق', tools: 'الأدوات', oppSoon: 'سكانر الفرص قيد البناء. هيظهر هنا مع سعر الدخول ووقف الخسارة والهدف، ومعلّم إنه إشارة سعرية مش ضمان.', chart: 'الشارت', chartNo: 'مفيش بيانات تاريخية لهذا السهم', daily: 'شارت يومي', lastBar: 'آخر شمعة',  scoreNote: 'فلتر سعري قائم على قواعد على الشموع اليومية المؤكدة. الدرجة من 100 مجرد تجميع لشروط فنية، مش توقع ومش ضمان. اختبارات سابقة ما أثبتتش ميزة تنبؤية.', asOf: 'بيانات حتى', entry: 'دخول', stop: 'وقف الخسارة', tgt: 'هدف', risk: 'المخاطرة', excl: 'مستبعد', exclN: 'أسهم مستبعدة', trades: 'الصفقات المفتوحة', addTrade: 'إضافة صفقة', qty: 'الكمية', buy: 'سعر الشراء', pl: 'الربح/الخسارة', del: 'حذف', noTrades: 'ما فيش صفقات. أضف صفقة من تفاصيل السهم.', analysis: 'تحليل فني', aboveSma50: 'فوق متوسط 50', sma50AboveSma200: 'متوسط 50 فوق 200', rsiHealthy: 'RSI صحي', near20dHigh: 'قرب أعلى 20 يوم', volumeUp: 'حجم أعلى من المعتاد', near52wHigh: 'قرب أعلى سنة', illiquid: 'سيولة ضعيفة', lowScore: 'درجة أقل من 60', wideStop: 'وقف الخسارة بعيد', stale: 'بيانات قديمة', short: 'تاريخ قصير', mismatch: 'سعر لا يطابق', noScan: 'السهم غير مدرج في الفرص الحالية', basis: 'المستويات محسوبة من إغلاق', nowP: 'السعر الآن', extended: 'مرتفع بالفعل (بعيد عن نقطة الدخول)', rulesNote: 'هذه المستويات تُحسب كل يوم من آخر إغلاق مؤكد بقاعدة بسيطة (ATR)، وهي مختلفة عن سجل التوصيات في موقع الشارتس. قد يختلف السهم بين الاثنين.', addBtn: 'أضف صفقة' , alerts: 'التنبيهات', alertAbove: 'ينبهني لما السعر يعدّي', alertBelow: 'ينبهني لما السعر ينزل عن', addAlert: 'أضف تنبيه', fired: 'اتفعّل', noAlerts: 'ما فيش تنبيهات.', alertNote: 'التنبيهات بتشتغل والتطبيق مفتوح. الإشعار وهو مقفول محتاج سيرفر (مرحلة الحسابات).', zoneBelow: 'السعر تحت منطقة الدخول', zoneIn: 'السعر جوه منطقة الدخول', zoneAbove: 'السعر فوق منطقة الدخول', livePrice: 'السعر الحالي', history: 'سجل التحليلات', noHist: 'ما فيش تحليلات لسه. افتح أي سهم وهيتسجل هنا.', clearHist: 'مسح السجل', ai: 'تحليل بالذكاء الاصطناعي', aiOff: 'غير مفعّل لسه: محتاج مفتاح Gemini على السيرفر. التحليل بالذكاء الاصطناعي رأي آلي مش نصيحة استثمارية.', aiBtn: 'حلّل السهم', tabAll: 'الكل', tabIn: 'جوه منطقة الدخول', tabWait: 'بره المنطقة (انتظار)', sectorsTab: 'القطاعات', investorsTab: 'المستثمرين', newsTab: 'الأخبار', setupsTab: 'فرص اليوم', tmrwTab: 'أفكار الغد', scanTab: 'الفلتر السعري', indicesTab: 'المؤشرات', stocksTab: 'الأسهم', avgCh: 'متوسط التغير', cnt: 'عدد الأسهم', topOpp: 'أفضل الفرص', seeAll: 'عرض الكل',loading: 'جاري التحميل...', err: 'تعذر تحميل البيانات' },
@@ -199,21 +199,36 @@ export default function App() {
         // The header badge and the note both read this flag so they can never contradict the numbers on screen.
         // Main, 2026-12-14 10:32.
         let printedN = 0, pricedN = 0;
+        // The exchange's printed close is the price on screen after the close, not the feed's last print: on 2026-12-20 the
+        // page named the closes while EGREF showed 24.09 against the exchange's printed 24.05. A row takes the exchange's
+        // close when we hold one for this session, its own board print or the market-watch snapshot's close for the name,
+        // and the snapshot counts only when it was written after the close. A row without one keeps the feed price and is
+        // counted, so the note can say how much of the set is settled instead of claiming all of it. The live session is
+        // untouched: nothing is taken while the exchange is still printing. Main, 2026-12-21 09:20.
+        const afterClose = cairoNow().m >= 870
+        const apiWrite = String((pc.egxApi && pc.egxApi.writeTime) || '')
+        const apiMins = /^\d{12}$/.test(apiWrite) ? +apiWrite.slice(8, 10) * 60 + +apiWrite.slice(10, 12) : null
+        const apiCloses: Record<string, number> = afterClose && apiMins != null && apiMins >= 870 ? ((pc.egxApi && pc.egxApi.close) || {}) : {}
+        // A board read taken before the close carries mid-session prints, not closes, so its closeOfficial is not a close
+        // either: the read has to be stamped after 14:30 for a board row's printed close to count. Main, 2026-12-21 09:22.
+        const boardsWt = String((pc.boards && (pc.boards.readAt || pc.boards.fetchedAt)) || '')
+        const boardsMins = boardsWt && isFinite(Date.parse(boardsWt)) ? (() => { const q = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(boardsWt)); const g = (k: string) => +q.find(x => x.type === k)!.value; return g('hour') * 60 + g('minute') })() : null
+        const boardsSettled = afterClose && boardsMins != null && boardsMins >= 870
         // The lists on screen carry one read stamp, and it never goes backwards. The snapshot's own board copy is written by the
 // pipeline from whatever the board file said when that run started, so a build can hand the page an older read than the
 // official file it already holds: the delay line read 11:55 and then 11:18 five minutes later on 2026-12-20. The newer
 // read wins, whichever file it came from. Main, 2026-12-20 12:22.
-        d = { ...d, boards: (() => { const nb = (pc.boards && pc.boards.session === sess) ? pc.boards : null; const cur = d.boards; if (!nb) return cur || null; const tn = Date.parse(String(nb.readAt || nb.fetchedAt || '')) || 0; const tc = cur ? (Date.parse(String(cur.readAt || cur.fetchedAt || '')) || 0) : 0; if (cur && String(cur.session || '') === String(nb.session || '') && tc > tn) return cur; return nb })(), rows: d.rows.map(r => { const pf = prevOf(r); const prev = pf.v; const traded = freshSess ? (r.v > 0 && r.nt !== 1 && (!r.lastDate || r.lastDate === sess || r.lastDate === cairoDay(new Date().toISOString()))) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = ((r.ch === null || r.ch === undefined) ? null : (pf.ok && prev > 0 && r.p > 0 ? +(((r.p / prev) - 1) * 100).toFixed(3) : 0)) as unknown as number; const mv = traded && pf.ok && prev > 0 ? 1 : 0; // A price that equals the row's own settled close while the feed is on a later session is not a print from that
+        d = { ...d, floor: Number((pc && pc.floor) || 0), boards: (() => { const nb = (pc.boards && pc.boards.session === sess) ? pc.boards : null; const cur = d.boards; if (!nb) return cur || null; const tn = Date.parse(String(nb.readAt || nb.fetchedAt || '')) || 0; const tc = cur ? (Date.parse(String(cur.readAt || cur.fetchedAt || '')) || 0) : 0; if (cur && String(cur.session || '') === String(nb.session || '') && tc > tn) return cur; return nb })(), rows: d.rows.map(r => { const ocB = boardsSettled && r.official && Number(r.closeOfficial) > 0 ? Number(r.closeOfficial) : null; const ocA = Number(apiCloses[r.t]) > 0 ? Number(apiCloses[r.t]) : null; const oc = ocB != null ? ocB : ocA; const ocSrc = ocB != null ? 'board' : (ocA != null ? 'api' : null); const p = oc != null && oc > 0 ? oc : r.p; const pf = prevOf(r); const prev = pf.v; const traded = freshSess ? (r.v > 0 && r.nt !== 1 && (!r.lastDate || r.lastDate === sess || r.lastDate === cairoDay(new Date().toISOString()))) : (TR.has(r.t) || (r.v > 0 && r.lastDate === sess)); const ca = CA.has(r.t) ? 1 : (r.ca || 0); const ch = ((r.ch === null || r.ch === undefined) ? null : (pf.ok && prev > 0 && p > 0 ? +(((p / prev) - 1) * 100).toFixed(3) : 0)) as unknown as number; const mv = traded && pf.ok && prev > 0 ? 1 : 0; // A price that equals the row's own settled close while the feed is on a later session is not a print from that
           // session: the feed is still carrying the previous session's closes. Marking the row keeps the page from printing
           // 0.00 percent as if the name had traded today. Main, 2026-12-14 10:06.
           // An equal price alone cannot decide this: a name can trade today at exactly its settled close, and that is an
           // unchanged print, not a missing one. The feed carries the session's own volume, so a positive volume that
           // differs from the published session's volume is evidence of a print today, and the row stays a normal row.
           const printedToday = (Number(r.v) || 0) > 0 && Number(r.v) !== Number(r.snapV);
-          const nd = newerFeed && Number(r.lastClose) > 0 && Math.abs(Number(r.p) - Number(r.lastClose)) < 0.0005 && !printedToday ? 1 : 0;
+          const nd = newerFeed && Number(r.lastClose) > 0 && Math.abs(Number(p) - Number(r.lastClose)) < 0.0005 && !printedToday ? 1 : 0;
           const hp = !NO_PCT.has(r.t) && !HELD.has(r.t) && pf.ok && prev > 0 ? 1 : 0;
           if (hp === 1) { pricedN++; if (nd === 0 && printedToday) printedN++; }
-          return { ...r, ch, nt: traded ? 0 : 1, ca, mv, nd, hp } }) }
+          return { ...r, p, ch, nt: traded ? 0 : 1, ca, mv, nd, hp, ocSrc } }) }
         d = { ...d, liveSession: pricedN > 0 && printedN * 2 > pricedN }
         PCT_READY = true
       } catch { /* keep the feed flags */ }
@@ -413,7 +428,7 @@ const cairoDay = (s?: string) => { const t = Date.parse(s || ''); return isFinit
 // A feed row carries the delayed feed's price, and the only honest time to print beside it is the feed's own. A chip
 // counting minutes since the snapshot labelled fifteen-minute-old prices as a minute old, so the row carries no
 // relative age at all: the section prints the feed's own price time, and it is the same time for every row in the list.
-const FeedNote = ({ lang, rows, at, delayed, boardAt, live }: { lang: string; rows: Row[]; at?: string; delayed: string; boardAt?: string; live?: boolean }) => {
+const FeedNote = ({ lang, rows, at, delayed, boardAt, live, floorMissing }: { lang: string; rows: Row[]; at?: string; delayed: string; boardAt?: string; live?: boolean; floorMissing?: boolean }) => {
   const ms = rows.reduce((m, r) => Math.max(m, Number(r.asOf) || 0), 0)
   const d0 = ms ? new Date(ms) : (at && isFinite(Date.parse(at)) ? new Date(at) : null)
   // The list has to say which day its prices belong to, not only what time they were read. A read from an earlier
@@ -462,8 +477,19 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt, live }: { lang: string; ro
   // else. Once the board read is in hand the closes are known, so an evening rebuild must not tell the reader the close
   // has not been published while the rows carry it: on 2026-12-20 the 19:29 build made the page say the close was not
   // published although the exchange printed it at 15:32. Main, 2026-12-20 20:05.
-  const closeFresh = !!boardAt || (!!d0 && (Date.now() - d0.getTime()) < 20 * 60 * 1000)
-  const closedNote = closeFresh
+  // The note describes the set, not the file's age: when every row on screen carries the exchange's printed close it says
+  // the closes; when only some do it says how many, and names the feed's last print for the rest; when none do it falls back
+  // to the age rule. On 2026-12-20 the page said "the closes" while EGREF showed the feed's 24.09 against the exchange's
+  // 24.05, which is the sentence this replaces. Main, 2026-12-21 09:20.
+  const settledN = rows.filter(r => r.ocSrc).length
+  const allSettled = rows.length > 0 && settledN === rows.length
+  const partSettled = settledN > 0 && !allSettled
+  // A board read taken before the close is not evidence the closes are in, so it cannot carry the sentence on its own.
+  const btMins = boardAt && isFinite(Date.parse(boardAt)) ? (() => { const q = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(boardAt)); const g = (k: string) => +q.find(x => x.type === k)!.value; return g('hour') * 60 + g('minute') })() : null
+  const boardSettled = btMins != null && btMins >= 870
+  const closeFresh = allSettled || (!partSettled && (boardSettled || (!!d0 && (Date.now() - d0.getTime()) < 20 * 60 * 1000)))
+  const partNote = lang === 'ar' ? `الجلسة مقفولة · إغلاق البورصة متاح لـ ${settledN} من ${rows.length} سهم، والباقي آخر طبعة من المصدر المتأخر (${tm}). ليست نصيحة استثمارية.` : `Session closed: the exchange close is in for ${settledN} of ${rows.length} names; the rest show the delayed feed's last print (${tm}). Not investment advice.`
+  const closedNote = partSettled ? partNote : closeFresh
     ? (lang === 'ar' ? 'الجلسة مقفولة · الأسعار هي إغلاق آخر جلسة. ليست نصيحة استثمارية. تأكد من السعر في تطبيق شركة الوساطة قبل التداول.' : 'Session closed: these are the last session closes. Not investment advice. Check the price on your broker before trading.')
     : (lang === 'ar' ? `الجلسة مقفولة · الأسعار من آخر قراءة قبل الإغلاق (${tm})، وإغلاق الجلسة لم يُنشر بعد. ليست نصيحة استثمارية.` : `Session closed: these are the last prices read before the close (${tm}); the session close has not been published yet. Not investment advice.`)
   // A session running on a file that still holds the previous session is the one case the delay sentence must never
@@ -475,7 +501,10 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt, live }: { lang: string; ro
   // Main, 2026-12-16 10:50.
   const ageMin = d0 ? Math.max(0, Math.round((Date.now() - d0.getTime()) / 60000)) : null
   const delayText = ageMin == null ? delayed : delayed.replace(/\d+/, String(Math.max(1, ageMin)))
-  const tail = staleNow ? staleNote : (openNow ? delayText : closedNote)
+  // A missing floor is a different list, not a quieter one: say so rather than let a percent-only ranking look like the
+  // one he sees every other day. Main, 2026-12-21 09:20.
+  const floorNote = floorMissing ? (lang === 'ar' ? ' · الترتيب بنسبة التغيير وحدها، لأن ملف البيانات لا يحمل حد السيولة.' : ' · Ranked on percent alone: the data file carries no turnover floor.') : ''
+  const tail = (staleNow ? staleNote : (openNow ? delayText : closedNote)) + floorNote
   return <p className="note px">{staleNow ? (lang === 'ar' ? 'من آخر قراءة مؤكدة' : 'From the last verified read') : (lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed')}{showSession ? (dayLabel ? (lang === 'ar' ? ` · بيانات حتى ${dayLabel}` : ` · data as of ${dayLabel}`) : '') : (tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : '')}{!staleNow && openNow && !live && olderN > 0 ? (lang === 'ar' ? ` · ${olderN} سهم على جلسة أقدم` : ` · ${olderN} names on an earlier session`) : ''}{bt ? (lang === 'ar' ? ` · وقوائم البورصة حتى ${bt}` : ` · exchange board read at ${bt}`) : ''} · {tail}</p>
 }
 // One session, one board price. The stock page used to take its price from the published market snapshot and its read
@@ -554,10 +583,13 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // the four sessions worse. If a session comes out wrong, this one number changes and we are back to pure percent. The
   // floor applies only when at least eight names clear it, so a quiet session still fills the list rather than emptying it.
   // Main's decision, 2026-12-20 15:33: ship it as a reversible setting with this record, not as a fact about the exchange.
-  const EXCHANGE_BOARD_TURNOVER_FLOOR = 500000
+  // The number itself is published by the pipeline in prevclose.json, so the page and the served list rank with one value
+  // from one place: a copy here would drift from the file the moment either changed. A file that carries no floor ranks on
+  // pure percent, which is the honest default for a setting we cannot read. Main, 2026-12-21 09:20.
+  const EXCHANGE_BOARD_TURNOVER_FLOOR = Number(d.floor) || 0
   const movers = (dir: 1 | -1) => {
     const base = [...d.rows].filter(r => !isOtc(r.t) && !HELD.has(r.t) && r.hp !== 0 && r.nt !== 1 && !r.noData && !isFundRow(r) && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
-    const above = base.filter(r => (r.val || 0) >= EXCHANGE_BOARD_TURNOVER_FLOOR)
+    const above = EXCHANGE_BOARD_TURNOVER_FLOOR > 0 ? base.filter(r => (r.val || 0) >= EXCHANGE_BOARD_TURNOVER_FLOOR) : base
     return (above.length >= 8 ? above : base).sort((a, b) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch) || (b.val || 0) - (a.val || 0)).slice(0, 8)
   }
   // A subscription-rights certificate is its own instrument, not a share. The exchange prints it on the same board as the
@@ -581,7 +613,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
       // The tag follows the printed name, never an assumption: a row the board reader could not tie to a ticker is not
       // necessarily a certificate. Novida for Investment and Technology is a share on the NILEX board whose name our map
       // does not match, and it must not be labeled a rights certificate. Main, 2026-12-10 18:12.
-      const lab = /^Subscription Rights/i.test(printed) ? 'rights' : /Certificate/i.test(printed) ? 'cert' : 'unlisted'
+      const lab = /^Subscription Rights/i.test(printed) || /Rights (Of|Issue Of|of|issue of)/i.test(printed) ? 'rights' : /Certificate/i.test(printed) ? 'cert' : 'unlisted'
       out.push({ t: 'CERT ' + printed, untracked: true, cert: true, lab, printed, en: printed.replace(/^Subscription Rights (Of|of)\s+/i, ''), ar: printed.replace(/^Subscription Rights (Of|of)\s+/i, ''), p: e.close, ch: e.chg, v: 1, val: 0 })
     }
     return out
@@ -597,8 +629,19 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   const unclassified = (dir: 1 | -1) => certs(d.boards)
     .filter((x: any) => typeof x.ch === 'number' && (dir > 0 ? x.ch > 0 : x.ch < 0))
     .sort((a: any, b: any) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch))
-  const list = mv === 'gain' ? ranked(1) : mv === 'lose' ? ranked(-1) : [...d.rows].filter(r => avgOk(r) && !isOtc(r.t) && !HELD.has(r.t)).sort((a, b) => b.val - a.val).slice(0, 8)
-  const extra = mv === 'liq' ? [] : unclassified(mv === 'gain' ? 1 : -1)
+  // The exchange ranks a line on its own board that we carry no ticker for, and a reader comparing this list with Mubasher
+  // or Thndr sees the difference first: on 2026-12-21 the Rubex rights printed -25.21 on the exchange and sat nowhere in
+  // our losers. A row the exchange ranks gets a ranked row here, carrying the exchange's printed name, price and percent,
+  // marked as an instrument we do not track and linking nowhere. It takes its place by the exchange's percent; the share
+  // ranking itself is untouched, and a share moves only because a line the exchange ranks above it exists. Main, 2026-12-21 13:30.
+  const withBoard = (dir: 1 | -1) => {
+    const shares = ranked(dir) as any[]
+    const certRows = unclassified(dir) as any[]
+    if (!certRows.length) return shares
+    return [...shares, ...certRows].sort((a, b) => (dir > 0 ? (Number(b.ch) - Number(a.ch)) : (Number(a.ch) - Number(b.ch)))).slice(0, 8)
+  }
+  const list = mv === 'gain' ? withBoard(1) : mv === 'lose' ? withBoard(-1) : [...d.rows].filter(r => avgOk(r) && !isOtc(r.t) && !HELD.has(r.t)).sort((a, b) => b.val - a.val).slice(0, 8)
+  const extra = mv === 'liq' ? [] : (unclassified(mv === 'gain' ? 1 : -1) as any[]).filter((x: any) => !(list as any[]).some((r: any) => r && r.t === x.t))
   const boardStampRaw = d.boards ? (d.boards.readAt || d.boards.fetchedAt) : undefined
   const boardStamp = boardStampRaw && isFinite(Date.parse(boardStampRaw)) ? new Date(boardStampRaw).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''
   const qa: [string, string, () => void][] = [['search', h.qa[0], () => go('market')], ['target', h.qa[1], () => go('opp')], ['spark', h.qa[2], () => go('opp', 'tmrw')], ['list', h.qa[3], () => go('more', 'trades')]]
@@ -609,7 +652,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
         it. This reverses the 10:34 order that put the movers first. Main, 2026-12-16 14:59. */}
     <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
     <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
-    <FeedNote lang={lang} rows={list} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
+    <FeedNote lang={lang} rows={list} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} floorMissing={!(Number(d.floor) > 0)} /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
     <NewsList lang={lang} limit={6} more={() => go('opp', 'news')} />
     <div className="qa">{qa.map(([, l, f]) => <button key={l} onClick={f}><span>{l}</span></button>)}</div>
     <Sec title={h.pulse} action={t.sectors} onAction={() => go('market', 'sectors')} />
@@ -664,7 +707,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
         <button className={'ib sq' + (onlyFav ? ' on' : '')} onClick={() => setOnlyFav(!onlyFav)} aria-label={h.favOnly}>{onlyFav ? '★' : '☆'}</button></div>
       <div className="chips">{(['liquid', 'gainers', 'losers', 'az'] as const).map(k => <button key={k} className={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{t[k]}</button>)}</div>
       <div className="chips"><button className={!sec ? 'on' : ''} onClick={() => setSec('')}>{t.all}</button>{secs.map(s => <button key={s} className={sec === s ? 'on' : ''} onClick={() => setSec(s)}>{secLabel(s, lang)}</button>)}</div>
-      <FeedNote lang={lang} rows={rows} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} boardAt={d.boards && rows.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} />
+      <FeedNote lang={lang} rows={rows} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} boardAt={d.boards && rows.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined} floorMissing={!(Number(d.floor) > 0)} />
       <div className="card flush">{onlyFav && !rows.length && !tail.length ? <p className="empty">{t.nofav}</p> : <>{rows.slice(0, lim).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}{!!tail.length && <div className="row"><div className="n"><small className="mut">{lang === 'ar' ? 'قيد المراجعة وغير مصنّفة' : 'Held, not ranked'}</small></div></div>}{tail.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</>}</div>
       {rows.length > lim && <button className="btn wide" onClick={() => setLim(lim + 60)}>{lang === 'ar' ? 'عرض المزيد' : 'Show more'} ({rows.length - lim})</button>}</>}</>
 }
