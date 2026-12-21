@@ -214,6 +214,7 @@ export default function App() {
         const boardsWt = String((pc.boards && (pc.boards.readAt || pc.boards.fetchedAt)) || '')
         const boardsMins = boardsWt && isFinite(Date.parse(boardsWt)) ? (() => { const q = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(boardsWt)); const g = (k: string) => +q.find(x => x.type === k)!.value; return g('hour') * 60 + g('minute') })() : null
         const boardsSettled = afterClose && boardsMins != null && boardsMins >= 870
+        const settledSources = afterClose && (boardsSettled || Object.keys(apiCloses).length > 0)
         // The lists on screen carry one read stamp, and it never goes backwards. The snapshot's own board copy is written by the
 // pipeline from whatever the board file said when that run started, so a build can hand the page an older read than the
 // official file it already holds: the delay line read 11:55 and then 11:18 five minutes later on 2026-12-20. The newer
@@ -228,7 +229,7 @@ export default function App() {
           const nd = newerFeed && Number(r.lastClose) > 0 && Math.abs(Number(p) - Number(r.lastClose)) < 0.0005 && !printedToday ? 1 : 0;
           const hp = !NO_PCT.has(r.t) && !HELD.has(r.t) && pf.ok && prev > 0 ? 1 : 0;
           if (hp === 1) { pricedN++; if (nd === 0 && printedToday) printedN++; }
-          return { ...r, p, ch, nt: traded ? 0 : 1, ca, mv, nd, hp, ocSrc } }) }
+          return { ...r, p, ch, nt: traded && !(settledSources && oc == null) ? 0 : 1, ca, mv, nd, hp, ocSrc } }) }
         d = { ...d, liveSession: pricedN > 0 && printedN * 2 > pricedN }
         PCT_READY = true
       } catch { /* keep the feed flags */ }
@@ -355,6 +356,7 @@ const isinLike = (t?: string) => /^[A-Z]{2}[A-Z0-9]{9}[0-9](-[A-Z]{3})?$/.test(t
 // and joined by ticker. Main, 2026-12-10.
 let CLS: Map<string, string> = new Map()
 const isOtc = (t: string) => CLS.get(t) === 'otc'
+const isNilex = (t: string) => CLS.get(t) === 'nilex'
 // Names held for a source disagreement on their previous close (prevclose.json carries the list): shown in the market
 // list with a tag, never ranked, because a percent we cannot stand behind must not decide the top or bottom of a list.
 let HELD: Set<string> = new Set()
@@ -488,8 +490,10 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt, live, floorMissing }: { la
   const btMins = boardAt && isFinite(Date.parse(boardAt)) ? (() => { const q = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(boardAt)); const g = (k: string) => +q.find(x => x.type === k)!.value; return g('hour') * 60 + g('minute') })() : null
   const boardSettled = btMins != null && btMins >= 870
   const closeFresh = allSettled || (!partSettled && (boardSettled || (!!d0 && (Date.now() - d0.getTime()) < 20 * 60 * 1000)))
-  const partNote = lang === 'ar' ? `الجلسة مقفولة · إغلاق البورصة متاح لـ ${settledN} من ${rows.length} سهم، والباقي آخر طبعة من المصدر المتأخر (${tm}). ليست نصيحة استثمارية.` : `Session closed: the exchange close is in for ${settledN} of ${rows.length} names; the rest show the delayed feed's last print (${tm}). Not investment advice.`
-  const closedNote = partSettled ? partNote : closeFresh
+  // Main, 2026-12-21 15:20: a sentence counting how much of the set is settled reads to him as the app admitting it is
+  // broken, the same class as the file-price tag he stripped this afternoon. The read time stays; the count goes. A row
+  // with no exchange close after the close does not rank, rather than ranking on a feed print with a warning above it.
+  const closedNote = closeFresh
     ? (lang === 'ar' ? 'الجلسة مقفولة · الأسعار هي إغلاق آخر جلسة. ليست نصيحة استثمارية. تأكد من السعر في تطبيق شركة الوساطة قبل التداول.' : 'Session closed: these are the last session closes. Not investment advice. Check the price on your broker before trading.')
     : (lang === 'ar' ? `الجلسة مقفولة · الأسعار من آخر قراءة قبل الإغلاق (${tm})، وإغلاق الجلسة لم يُنشر بعد. ليست نصيحة استثمارية.` : `Session closed: these are the last prices read before the close (${tm}); the session close has not been published yet. Not investment advice.`)
   // A session running on a file that still holds the previous session is the one case the delay sentence must never
@@ -588,7 +592,10 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // pure percent, which is the honest default for a setting we cannot read. Main, 2026-12-21 09:20.
   const EXCHANGE_BOARD_TURNOVER_FLOOR = Number(d.floor) || 0
   const movers = (dir: 1 | -1) => {
-    const base = [...d.rows].filter(r => !isOtc(r.t) && !HELD.has(r.t) && r.hp !== 0 && r.nt !== 1 && !r.noData && !isFundRow(r) && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
+    // The exchange's gainers and losers are the main board. A NILEX (SME) name sits on its own board and never on those
+    // lists, yet RKAZ +9.40 and FNAR +8.71 held our second and third places on 2026-12-21 while the exchange's five held
+    // neither. Dropping the SME class from this ranking puts the four it does rank where it ranks them. Main, 2026-12-21 15:20.
+    const base = [...d.rows].filter(r => !isOtc(r.t) && !isNilex(r.t) && !HELD.has(r.t) && r.hp !== 0 && r.nt !== 1 && !r.noData && !isFundRow(r) && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
     const above = EXCHANGE_BOARD_TURNOVER_FLOOR > 0 ? base.filter(r => (r.val || 0) >= EXCHANGE_BOARD_TURNOVER_FLOOR) : base
     return (above.length >= 8 ? above : base).sort((a, b) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch) || (b.val || 0) - (a.val || 0)).slice(0, 8)
   }
