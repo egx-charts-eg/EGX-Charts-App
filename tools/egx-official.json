@@ -1,6 +1,6 @@
 {
  "session": "2026-12-21",
- "fetchedAt": "2026-12-21T09:55:01Z",
+ "fetchedAt": "2026-12-21T10:28:45Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -18,75 +18,75 @@
  "main": {
   "gainers": [
    {
-    "t": "FERC",
-    "name": "FERCHEM MISR CO. FOR FERTILLIZERS & CHEMICALS",
-    "pc": 56.09,
-    "close": 59.55,
-    "chg": 6.17
+    "t": "DAPH",
+    "name": "Development & Engineering Consultants",
+    "pc": 76.65,
+    "close": 81.02,
+    "chg": 5.7
+   },
+   {
+    "t": "TWSA",
+    "name": "TAWASOA For Factoring",
+    "pc": 7.61,
+    "close": 8,
+    "chg": 5.12
    },
    {
     "t": "ARAB",
     "name": "Arab Developers Holding",
     "pc": 0.279,
-    "close": 0.296,
-    "chg": 6.09
+    "close": 0.293,
+    "chg": 5.02
    },
    {
-    "t": "ENGC",
-    "name": "Engineering Industries (ICON)",
-    "pc": 33.46,
-    "close": 35.39,
-    "chg": 5.77
+    "t": "EBSC",
+    "name": "Osool ESB Securities Brokerage",
+    "pc": 1.59,
+    "close": 1.66,
+    "chg": 4.4
    },
    {
-    "t": "DAPH",
-    "name": "Development & Engineering Consultants",
-    "pc": 76.65,
-    "close": 80.74,
-    "chg": 5.34
-   },
-   {
-    "t": "ASCM",
-    "name": "ASEC Company For Mining - ASCOM",
-    "pc": 46.6,
-    "close": 49,
-    "chg": 5.15
+    "t": "FERC",
+    "name": "FERCHEM MISR CO. FOR FERTILLIZERS & CHEMICALS",
+    "pc": 56.09,
+    "close": 58.32,
+    "chg": 3.98
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "close": 4.65,
-    "chg": -23.39
-   },
-   {
-    "t": "RUBX",
-    "name": "Rubex International for Plastic and Acrylic Manufacturing",
-    "pc": 8.44,
-    "close": 7.92,
-    "chg": -6.16
+    "close": 4.58,
+    "chg": -24.55
    },
    {
     "t": "EGREF",
     "name": "Egyptians Real Estate Fund Certificates",
     "pc": 24.05,
-    "close": 22.74,
-    "chg": -5.45
+    "close": 22.35,
+    "chg": -7.07
+   },
+   {
+    "t": "RUBX",
+    "name": "Rubex International for Plastic and Acrylic Manufacturing",
+    "pc": 8.44,
+    "close": 7.87,
+    "chg": -6.75
    },
    {
     "t": "ARCC",
     "name": "Arabian Cement Company",
     "pc": 59.81,
-    "close": 56.63,
-    "chg": -5.32
+    "close": 56.74,
+    "chg": -5.13
    },
    {
-    "t": "KWIN",
-    "name": "El Kahera El Watania Investment",
-    "pc": 68.08,
-    "close": 66.24,
-    "chg": -2.7
+    "t": "UEFM",
+    "name": "Upper Egypt Flour Mills",
+    "pc": 461.28,
+    "close": 440,
+    "chg": -4.61
    }
   ]
  },
@@ -116,22 +116,22 @@
    "t": "UTOP",
    "name": "UTOPIA",
    "pc": 78.44,
-   "close": 78.44,
-   "chg": 0
+   "close": 77.28,
+   "chg": -1.48
   },
   {
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.78,
-   "close": 2.78,
-   "chg": 0
+   "close": 2.75,
+   "chg": -1.08
   },
   {
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 8.84,
-   "close": 9.71,
-   "chg": 9.84
+   "close": 9.66,
+   "chg": 9.28
   },
   {
    "t": "FIRE",
@@ -144,22 +144,22 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.32,
-   "close": 0.319,
-   "chg": -0.31
+   "close": 0.318,
+   "chg": -0.63
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.73,
-   "close": 3.85,
-   "chg": 3.22
+   "close": 3.83,
+   "chg": 2.68
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.18,
-   "close": 10.24,
-   "chg": 0.59
+   "close": 10.25,
+   "chg": 0.69
   },
   {
    "t": "UPMS",
@@ -179,8 +179,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.5,
-   "close": 8.47,
-   "chg": -0.35
+   "close": 8.46,
+   "chg": -0.47
   }
  ],
  "pending": [
@@ -188,8 +188,8 @@
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 6.07,
-   "close": 4.65,
-   "chg": -23.39,
+   "close": 4.58,
+   "chg": -24.55,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
