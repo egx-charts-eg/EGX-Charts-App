@@ -131,13 +131,13 @@ export default function App() {
           if (idxLive) (d as unknown as { indicesLive?: number }).indicesLive = idxLive
         }
         freshSess = live > 0
+        workerFails = 0
       } catch {
         // A single failed poll is not a server outage, and out of hours the worker adds nothing the published snapshot
         // does not already carry: the page said "السيرفر مش متاح" over a settled page while the worker was answering 200
-        // from outside. One retry, and the banner only when the market is open and both calls failed. Main, 2026-12-21 16:10.
-        let ok2 = false
-        try { const w2 = await J('https://egx-market-api.g9mqqm.workers.dev/api/market'); ok2 = !!(w2 && Array.isArray((w2 as { rows?: Row[] }).rows)) } catch { ok2 = false }
-        fb = !ok2 && marketOpen()
+        // from outside. The banner needs two consecutive failed polls and an open market. It is counted, not retried here: an awaited retry against an unreachable host held the whole page on its loading state for eighteen seconds. Main, 2026-12-21 16:10 and 16:23.
+        workerFails += 1
+        fb = marketOpen() && workerFails >= 2
       }
       // Own previous close per ticker: every percent change is today's price against that close, so the
       // gainers and losers always agree with the percent shown on each row. Falls back to the feed flags if missing.
@@ -362,6 +362,8 @@ const isinLike = (t?: string) => /^[A-Z]{2}[A-Z0-9]{9}[0-9](-[A-Z]{3})?$/.test(t
 // screen can come from the worker, which carries no class, so the class map is read from the published market file
 // and joined by ticker. Main, 2026-12-10.
 let CLS: Map<string, string> = new Map()
+// Consecutive failed worker polls. One is a blip; two while the market is open is worth telling him.
+let workerFails = 0
 const isOtc = (t: string) => CLS.get(t) === 'otc'
 const isNilex = (t: string) => CLS.get(t) === 'nilex'
 // A rights or certificate line ranks only through the board, at the exchange's printed percent, never through our own
