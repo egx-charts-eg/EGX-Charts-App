@@ -145,5 +145,19 @@ fs.writeFileSync(OUT, body)
 // run of the same day has no previous session left to read from it; the archive is what keeps today's closes available
 // tomorrow. Main, 2026-12-10 17:41.
 fs.writeFileSync(new URL('./settled-basis.' + session + '.json', import.meta.url), body)
+// A trimmed row-level snapshot of the session, kept so a row-level check can be proved against real past sessions instead of
+// a promise: market.json is not committed, so until now there was nothing to test the basis checks against. One file per
+// session, only the fields those checks read. Main, 2026-12-21 09:20.
+try {
+ const M = rd(new URL('market.json', DATA), null)
+ if (M && Array.isArray(M.rows) && M.rows.length) {
+  const keep = ['t', 'p', 'lastClose', 'pcOfficial', 'closeOfficial', 'sessionPrintSrc', 'lastDate', 'v', 'official', 'board', 'cls', 'src']
+  const rows = M.rows.map((r) => { const o = {}; for (const k of keep) if (r[k] !== undefined) o[k] = r[k]; return o })
+  const dir = new URL('sessions/', DATA)
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(new URL(session + '.rows.json', dir), JSON.stringify({ session, at: new Date().toISOString(), count: rows.length, rows }) + '\n')
+  console.log('settle-basis: row snapshot for ' + session + ' written, ' + rows.length + ' rows')
+ }
+} catch (e) { console.log('settle-basis: row snapshot skipped: ' + String(e.message || e)) }
 console.log('settle-basis: session ' + session + ', ' + count + ' settled names, ' + tierA.length + ' exchange-confirmed, ' + tierB.length + ' scanner-only (provisional)' + (prevSession ? ', previous file was ' + prevSession : '') + (unchanged ? ', identical to the file already there' : ''))
 if (skipped.length) console.log('settle-basis: held, two sources do not agree: ' + skipped.length + ' ' + skipped.slice(0, 20).join(' | '))
