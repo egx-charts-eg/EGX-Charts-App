@@ -1,6 +1,6 @@
 {
  "session": "2026-12-21",
- "fetchedAt": "2026-12-21T08:56:13Z",
+ "fetchedAt": "2026-12-21T09:31:12Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -12,79 +12,81 @@
   "main": 10,
   "gainers": 5,
   "losers": 5,
-  "sme": 12,
-  "untracked": 3
+  "sme": 13,
+  "untracked": 1
  },
  "main": {
   "gainers": [
    {
-    "t": "SEIG",
-    "name": "Saudi Egyptian Investment & Finance",
-    "pc": 205.15,
-    "close": 219.06,
-    "chg": 6.78
-   },
-   {
-    "untracked": true,
-    "name": "Certificates Of Odin Egyptian Equity Investment Fund-KASAB",
-    "close": 7.75,
-    "chg": 6.46
+    "t": "FERC",
+    "name": "FERCHEM MISR CO. FOR FERTILLIZERS & CHEMICALS",
+    "pc": 56.09,
+    "close": 62,
+    "chg": 10.54
    },
    {
     "t": "DAPH",
     "name": "Development & Engineering Consultants",
     "pc": 76.65,
-    "close": 81.53,
-    "chg": 6.37
+    "close": 81.35,
+    "chg": 6.13
    },
    {
-    "untracked": true,
-    "name": "Arab Aluminum",
-    "close": 19.48,
-    "chg": 5.01
+    "t": "ASCM",
+    "name": "ASEC Company For Mining - ASCOM",
+    "pc": 46.6,
+    "close": 49.01,
+    "chg": 5.17
+   },
+   {
+    "t": "EBSC",
+    "name": "Osool ESB Securities Brokerage",
+    "pc": 1.59,
+    "close": 1.66,
+    "chg": 4.4
    },
    {
     "t": "UNIT",
     "name": "United Housing & Development",
     "pc": 16.5,
-    "close": 17.31,
-    "chg": 4.91
+    "close": 17.17,
+    "chg": 4.06
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "close": 4.99,
-    "chg": -17.79
+    "close": 4.8,
+    "chg": -20.92
+   },
+   {
+    "t": "EGREF",
+    "name": "Egyptians Real Estate Fund Certificates",
+    "pc": 24.05,
+    "close": 22.57,
+    "chg": -6.15
    },
    {
     "t": "ARCC",
     "name": "Arabian Cement Company",
     "pc": 59.81,
-    "close": 56.66,
-    "chg": -5.27
+    "close": 56.61,
+    "chg": -5.35
    },
    {
     "t": "RUBX",
     "name": "Rubex International for Plastic and Acrylic Manufacturing",
     "pc": 8.44,
-    "close": 8.16,
-    "chg": -3.32
-   },
-   {
-    "t": "KWIN",
-    "name": "El Kahera El Watania Investment",
-    "pc": 68.08,
-    "close": 66.65,
-    "chg": -2.1
+    "close": 8.04,
+    "chg": -4.74
    },
    {
     "t": "TYCN",
     "name": "Tycoon Holding Company For Financial Investments",
     "pc": 12.45,
-    "close": 12.3,
-    "chg": -1.2
+    "close": 12.16,
+    "chg": -2.33
    }
   ]
  },
@@ -93,21 +95,28 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.19,
-   "close": 3.49,
-   "chg": 9.4
+   "close": 3.5,
+   "chg": 9.72
   },
   {
    "t": "IBCT",
    "name": "International Business Corporation For Trading and Agencies",
    "pc": 10.18,
-   "close": 10.18,
-   "chg": 0
+   "close": 9.93,
+   "chg": -2.46
   },
   {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.2,
    "close": 0.2,
+   "chg": 0
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 78.44,
+   "close": 78.44,
    "chg": 0
   },
   {
@@ -121,8 +130,8 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 8.84,
-   "close": 9.1,
-   "chg": 2.94
+   "close": 9.7,
+   "chg": 9.73
   },
   {
    "t": "FIRE",
@@ -135,22 +144,22 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.32,
-   "close": 0.318,
-   "chg": -0.63
+   "close": 0.322,
+   "chg": 0.63
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.73,
-   "close": 3.81,
-   "chg": 2.14
+   "close": 3.85,
+   "chg": 3.22
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.18,
-   "close": 10.18,
-   "chg": 0
+   "close": 10.24,
+   "chg": 0.59
   },
   {
    "t": "UPMS",
@@ -170,33 +179,17 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.5,
-   "close": 8.5,
-   "chg": 0
+   "close": 8.45,
+   "chg": -0.59
   }
  ],
  "pending": [
   {
-   "name": "Certificates Of Odin Egyptian Equity Investment Fund-KASAB",
-   "board": "main",
-   "pc": 7.28,
-   "close": 7.75,
-   "chg": 6.46,
-   "reason": "no ticker: its P.C. 7.280 matches no ticker in our previous-close map"
-  },
-  {
-   "name": "Arab Aluminum",
-   "board": "main",
-   "pc": 18.55,
-   "close": 19.48,
-   "chg": 5.01,
-   "reason": "no ticker: its P.C. 18.550 matches no ticker in our previous-close map"
-  },
-  {
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 6.07,
-   "close": 4.99,
-   "chg": -17.79,
+   "close": 4.8,
+   "chg": -20.92,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
