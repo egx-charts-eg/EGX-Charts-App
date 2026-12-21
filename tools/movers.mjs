@@ -542,7 +542,11 @@ for (const [x, why] of heldPct) {
  P.heldReasons = P.heldReasons || {}
  P.heldReasons[x.t] = 'held, ' + why + ', and the exchange P.C. for the session has not been read: price shown, no percent'
 }
-const pool = rows.filter(x => x.eligible).sort((a, b) => b.ch - a.ch)
+// The exchange's Top_GL gainers and losers are the main board. A NILEX (SME) name is on its own board and never on those
+// lists, yet RKAZ +9.40 and FNAR +8.71 held our second and third gainers on 2026-12-21 while the exchange's five held
+// neither. The SME class keeps its rows and its percents and does not rank here. Main, 2026-12-21 15:20.
+const isNilex = (t) => { const r = byT.get(t); return !!(r && r.cls === 'nilex') }
+const pool = rows.filter(x => x.eligible && !isNilex(x.t)).sort((a, b) => b.ch - a.ch)
 // The exchange's board ranks names by value traded as well as by percent, and five names under half a million pounds of
 // turnover took the whole losers list on 2026-12-20 while the exchange's own board opened with RUBX. The floor is an
 // empirical setting, not a published rule: it is the same number the page uses, and it lives here so the published list
