@@ -1,6 +1,6 @@
 {
  "session": "2026-12-21",
- "fetchedAt": "2026-12-21T08:24:06Z",
+ "fetchedAt": "2026-12-21T08:56:13Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -12,80 +12,79 @@
   "main": 10,
   "gainers": 5,
   "losers": 5,
-  "sme": 11,
-  "untracked": 2
+  "sme": 12,
+  "untracked": 3
  },
  "main": {
   "gainers": [
    {
+    "t": "SEIG",
+    "name": "Saudi Egyptian Investment & Finance",
+    "pc": 205.15,
+    "close": 219.06,
+    "chg": 6.78
+   },
+   {
     "untracked": true,
     "name": "Certificates Of Odin Egyptian Equity Investment Fund-KASAB",
-    "close": 7.99,
-    "chg": 9.75
+    "close": 7.75,
+    "chg": 6.46
    },
    {
-    "t": "FERC",
-    "name": "FERCHEM MISR CO. FOR FERTILLIZERS & CHEMICALS",
-    "pc": 56.09,
-    "close": 58.16,
-    "chg": 3.69
+    "t": "DAPH",
+    "name": "Development & Engineering Consultants",
+    "pc": 76.65,
+    "close": 81.53,
+    "chg": 6.37
    },
    {
-    "t": "TWSA",
-    "name": "TAWASOA For Factoring",
-    "pc": 7.61,
-    "close": 7.83,
-    "chg": 2.89
+    "untracked": true,
+    "name": "Arab Aluminum",
+    "close": 19.48,
+    "chg": 5.01
    },
    {
-    "t": "ELSH",
-    "name": "El Shams Housing & Urbanization",
-    "pc": 10.88,
-    "close": 11.19,
-    "chg": 2.85
-   },
-   {
-    "t": "PRMH",
-    "name": "Prime Holding",
-    "pc": 2.02,
-    "close": 2.07,
-    "chg": 2.48
+    "t": "UNIT",
+    "name": "United Housing & Development",
+    "pc": 16.5,
+    "close": 17.31,
+    "chg": 4.91
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "close": 4.98,
-    "chg": -17.96
+    "close": 4.99,
+    "chg": -17.79
    },
    {
     "t": "ARCC",
     "name": "Arabian Cement Company",
     "pc": 59.81,
-    "close": 56.72,
-    "chg": -5.17
+    "close": 56.66,
+    "chg": -5.27
+   },
+   {
+    "t": "RUBX",
+    "name": "Rubex International for Plastic and Acrylic Manufacturing",
+    "pc": 8.44,
+    "close": 8.16,
+    "chg": -3.32
    },
    {
     "t": "KWIN",
     "name": "El Kahera El Watania Investment",
     "pc": 68.08,
-    "close": 66.62,
-    "chg": -2.14
-   },
-   {
-    "t": "GRCA",
-    "name": "Grand Investment Capital",
-    "pc": 31.98,
-    "close": 31.3,
-    "chg": -2.13
+    "close": 66.65,
+    "chg": -2.1
    },
    {
     "t": "TYCN",
     "name": "Tycoon Holding Company For Financial Investments",
     "pc": 12.45,
-    "close": 12.21,
-    "chg": -1.93
+    "close": 12.3,
+    "chg": -1.2
    }
   ]
  },
@@ -94,8 +93,8 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.19,
-   "close": 3.19,
-   "chg": 0
+   "close": 3.49,
+   "chg": 9.4
   },
   {
    "t": "IBCT",
@@ -122,8 +121,8 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 8.84,
-   "close": 8.84,
-   "chg": 0
+   "close": 9.1,
+   "chg": 2.94
   },
   {
    "t": "FIRE",
@@ -136,21 +135,28 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.32,
-   "close": 0.32,
-   "chg": 0
+   "close": 0.318,
+   "chg": -0.63
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.73,
-   "close": 3.73,
-   "chg": 0
+   "close": 3.81,
+   "chg": 2.14
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.18,
    "close": 10.18,
+   "chg": 0
+  },
+  {
+   "t": "UPMS",
+   "name": "Union Pharmacist Company For Medical Services and Investment",
+   "pc": 9,
+   "close": 9,
    "chg": 0
   },
   {
@@ -173,16 +179,24 @@
    "name": "Certificates Of Odin Egyptian Equity Investment Fund-KASAB",
    "board": "main",
    "pc": 7.28,
-   "close": 7.99,
-   "chg": 9.75,
+   "close": 7.75,
+   "chg": 6.46,
    "reason": "no ticker: its P.C. 7.280 matches no ticker in our previous-close map"
+  },
+  {
+   "name": "Arab Aluminum",
+   "board": "main",
+   "pc": 18.55,
+   "close": 19.48,
+   "chg": 5.01,
+   "reason": "no ticker: its P.C. 18.550 matches no ticker in our previous-close map"
   },
   {
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 6.07,
-   "close": 4.98,
-   "chg": -17.96,
+   "close": 4.99,
+   "chg": -17.79,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
