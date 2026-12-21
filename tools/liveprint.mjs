@@ -273,8 +273,13 @@ if (!m.livePrintSession) structural.push('no session stamp on the file')
 // lastClose 24.05 against its own price 24.05 while the exchange's P.C. was 20.08 on 2026-12-20, which took the exchange's
 // second gainer off the page. The fault is fixed at its source in enrich.mjs; this is the check that stops a build when it
 // comes back, without a person looking. Main, 2026-12-20 16:00.
-const basisEqualPrice = (m.rows || []).filter(r => r && r.p > 0 && r.lastClose > 0 && Math.abs(r.lastClose - r.p) < 1e-9 && r.pcOfficial > 0 && Math.abs(r.pcOfficial - r.lastClose) > 0.0005).map(r => r.t)
-if (basisEqualPrice.length) console.error('rows carrying a basis equal to their own price against the exchange P.C. (not blocking yet, the list needs a trade check before it can fail a build): ' + basisEqualPrice.slice(0, 20).join(' '))
+// Narrowed to a row that actually printed today: a name that did not trade carries its previous close as its price, and
+// that is not a fault. A row that printed today at exactly its own basis, while the exchange printed a different P.C. for
+// it, has a basis that is not the exchange's previous close, so its percent is built on the wrong number. Main,
+// 2026-12-21 09:25.
+const printedToday = (r) => (Number(r.v) || 0) > 0 && String(r.lastDate || '') === String(m.livePrintSession || '') && ['worker', 'exchange', 'intraday'].includes(String(r.sessionPrintSrc || ''))
+const basisEqualPrice = (m.rows || []).filter(r => r && printedToday(r) && r.p > 0 && r.lastClose > 0 && Math.abs(r.lastClose - r.p) < 1e-9 && r.pcOfficial > 0 && Math.abs(r.pcOfficial - r.lastClose) > 0.0005).map(r => r.t)
+if (basisEqualPrice.length) console.error('rows that printed today carrying a basis equal to their own price against the exchange P.C. (logging, blocking after a second session proves it clean): ' + basisEqualPrice.slice(0, 20).join(' '))
 if (structural.length) {
   console.error('GATE FAILED (structural): ' + structural.join('; '))
   process.exit(1)
