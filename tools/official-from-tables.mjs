@@ -430,6 +430,39 @@ const out = {
   pending: parked,
 };
 
+// Every data row the exchange printed has to arrive on the site. The counts below are the arrays themselves, and the
+// second check is the one that catches a loss: a row that the parser could not read is a row that silently leaves the
+// board, so the raw data rows of each input table are counted here and must equal the rows the parser produced. The
+// browser extraction already drops rows shorter than six cells, so a read that still carries a fragment row is a read
+// that will now fail instead of publishing a shorter board. Main, 2026-12-21 13:40.
+{
+  const rawDataRows = (tables) => {
+    let n = 0;
+    for (const table of tables) for (const r of table) {
+      if (!Array.isArray(r) || r.length < 3) continue;
+      if (isHeader(r)) continue;
+      const first = String(r[0] || '').trim();
+      if (!first || /^company name$/i.test(first)) continue;
+      n++;
+    }
+    return n;
+  };
+  const rawMain = rawDataRows(readTables(files[0]));
+  const rawSme = rawDataRows(readTables(files[1]));
+  if (rawMain !== mainAll.length) problems.push(`main table carries ${rawMain} data rows and ${mainAll.length} were parsed; a row that is read but not parsed must not be dropped silently`);
+  if (rawSme !== smeAll.length) problems.push(`sme table carries ${rawSme} data rows and ${smeAll.length} were parsed; a row that is read but not parsed must not be dropped silently`);
+  const counted = {
+    main: out.main.gainers.length + out.main.losers.length,
+    gainers: out.main.gainers.length,
+    losers: out.main.losers.length,
+    sme: out.sme.length,
+    untracked: [...out.main.gainers, ...out.main.losers, ...out.sme].filter((e) => e && e.untracked).length,
+  };
+  for (const k of Object.keys(counted)) {
+    if (out.rowCount[k] !== counted[k]) problems.push(`rowCount.${k} says ${out.rowCount[k]} and the published array holds ${counted[k]}`);
+  }
+}
+
 const show = (e) => `${e.t || `[untracked] ${e.name}`} ${e.close} ${e.chg}`;
 console.log(`official: session ${session}, main ${mainAll.length} rows read (${gain.length} up, ${lose.length} down published), sme ${smeAll.length} rows read, ${sme.length} published, ${parked.length} untracked`);
 console.log(`official: main gainers ${gain.map(show).join(' | ')}`);
