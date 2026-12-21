@@ -131,7 +131,14 @@ export default function App() {
           if (idxLive) (d as unknown as { indicesLive?: number }).indicesLive = idxLive
         }
         freshSess = live > 0
-      } catch { fb = true }
+      } catch {
+        // A single failed poll is not a server outage, and out of hours the worker adds nothing the published snapshot
+        // does not already carry: the page said "السيرفر مش متاح" over a settled page while the worker was answering 200
+        // from outside. One retry, and the banner only when the market is open and both calls failed. Main, 2026-12-21 16:10.
+        let ok2 = false
+        try { const w2 = await J('https://egx-market-api.g9mqqm.workers.dev/api/market'); ok2 = !!(w2 && Array.isArray((w2 as { rows?: Row[] }).rows)) } catch { ok2 = false }
+        fb = !ok2 && marketOpen()
+      }
       // Own previous close per ticker: every percent change is today's price against that close, so the
       // gainers and losers always agree with the percent shown on each row. Falls back to the feed flags if missing.
       try {
