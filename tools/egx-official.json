@@ -1,6 +1,6 @@
 {
- "session": "2026-12-20",
- "fetchedAt": "2026-12-20T13:32:00Z",
+ "session": "2026-12-21",
+ "fetchedAt": "2026-12-21T08:24:06Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -12,7 +12,7 @@
   "main": 10,
   "gainers": 5,
   "losers": 5,
-  "sme": 13,
+  "sme": 11,
   "untracked": 2
  },
  "main": {
@@ -20,72 +20,72 @@
    {
     "untracked": true,
     "name": "Certificates Of Odin Egyptian Equity Investment Fund-KASAB",
-    "close": 7.28,
-    "chg": 19.93
-   },
-   {
-    "t": "EGREF",
-    "name": "Egyptians Real Estate Fund Certificates",
-    "pc": 20.08,
-    "close": 24.05,
-    "chg": 19.77
-   },
-   {
-    "untracked": true,
-    "name": "El Shams Housing & Urbanization",
-    "close": 10.88,
-    "chg": 14.53
-   },
-   {
-    "t": "TYCN",
-    "name": "Tycoon Holding Company For Financial Investments",
-    "pc": 10.97,
-    "close": 12.45,
-    "chg": 13.49
-   },
-   {
-    "t": "GRCA",
-    "name": "Grand Investment Capital",
-    "pc": 28.78,
-    "close": 31.98,
-    "chg": 11.12
-   }
-  ],
-  "losers": [
-   {
-    "t": "RUBX",
-    "name": "Rubex International for Plastic and Acrylic Manufacturing",
-    "pc": 8.81,
-    "close": 8.44,
-    "chg": -4.2
+    "close": 7.99,
+    "chg": 9.75
    },
    {
     "t": "FERC",
     "name": "FERCHEM MISR CO. FOR FERTILLIZERS & CHEMICALS",
-    "pc": 58.15,
-    "close": 56.09,
-    "chg": -3.54
-   },
-   {
-    "t": "MIPH",
-    "name": "Minapharm Pharmaceuticals",
-    "pc": 767.53,
-    "close": 741.15,
-    "chg": -3.44
-   },
-   {
-    "t": "ACGC",
-    "name": "Arab Cotton Ginning",
-    "pc": 13.6,
-    "close": 13.25,
-    "chg": -2.57
+    "pc": 56.09,
+    "close": 58.16,
+    "chg": 3.69
    },
    {
     "t": "TWSA",
     "name": "TAWASOA For Factoring",
-    "pc": 7.79,
-    "close": 7.61,
-    "chg": -2.31
+    "pc": 7.61,
+    "close": 7.83,
+    "chg": 2.89
+   },
+   {
+    "t": "ELSH",
+    "name": "El Shams Housing & Urbanization",
+    "pc": 10.88,
+    "close": 11.19,
+    "chg": 2.85
+   },
+   {
+    "t": "PRMH",
+    "name": "Prime Holding",
+    "pc": 2.02,
+    "close": 2.07,
+    "chg": 2.48
+   }
+  ],
+  "losers": [
+   {
+    "untracked": true,
+    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
+    "close": 4.98,
+    "chg": -17.96
+   },
+   {
+    "t": "ARCC",
+    "name": "Arabian Cement Company",
+    "pc": 59.81,
+    "close": 56.72,
+    "chg": -5.17
+   },
+   {
+    "t": "KWIN",
+    "name": "El Kahera El Watania Investment",
+    "pc": 68.08,
+    "close": 66.62,
+    "chg": -2.14
+   },
+   {
+    "t": "GRCA",
+    "name": "Grand Investment Capital",
+    "pc": 31.98,
+    "close": 31.3,
+    "chg": -2.13
+   },
+   {
+    "t": "TYCN",
+    "name": "Tycoon Holding Company For Financial Investments",
+    "pc": 12.45,
+    "close": 12.21,
+    "chg": -1.93
    }
   ]
  },
@@ -93,9 +93,9 @@
   {
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
-   "pc": 3.3,
+   "pc": 3.19,
    "close": 3.19,
-   "chg": -3.33
+   "chg": 0
   },
   {
    "t": "IBCT",
@@ -107,30 +107,23 @@
   {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
-   "pc": 0.199,
+   "pc": 0.2,
    "close": 0.2,
-   "chg": 0.5
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 78.52,
-   "close": 78.44,
-   "chg": -0.1
+   "chg": 0
   },
   {
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
-   "pc": 2.72,
+   "pc": 2.78,
    "close": 2.78,
-   "chg": 2.21
+   "chg": 0
   },
   {
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
-   "pc": 8.7,
+   "pc": 8.84,
    "close": 8.84,
-   "chg": 1.61
+   "chg": 0
   },
   {
    "t": "FIRE",
@@ -142,62 +135,55 @@
   {
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.319,
+   "pc": 0.32,
    "close": 0.32,
-   "chg": 0.31
+   "chg": 0
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
-   "pc": 3.47,
+   "pc": 3.73,
    "close": 3.73,
-   "chg": 7.49
+   "chg": 0
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
-   "pc": 10.19,
+   "pc": 10.18,
    "close": 10.18,
-   "chg": -0.1
-  },
-  {
-   "t": "UPMS",
-   "name": "Union Pharmacist Company For Medical Services and Investment",
-   "pc": 9,
-   "close": 9,
    "chg": 0
   },
   {
    "t": "FTNS",
    "name": "Fitness Prime",
-   "pc": 0.82,
+   "pc": 0.793,
    "close": 0.793,
-   "chg": -3.29
+   "chg": 0
   },
   {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
-   "pc": 8.79,
+   "pc": 8.5,
    "close": 8.5,
-   "chg": -3.3
+   "chg": 0
   }
  ],
  "pending": [
   {
    "name": "Certificates Of Odin Egyptian Equity Investment Fund-KASAB",
    "board": "main",
-   "pc": 6.07,
-   "close": 7.28,
-   "chg": 19.93,
-   "reason": "no ticker: its P.C. 6.070 matches no ticker in our previous-close map"
+   "pc": 7.28,
+   "close": 7.99,
+   "chg": 9.75,
+   "reason": "no ticker: its P.C. 7.280 matches no ticker in our previous-close map"
   },
   {
-   "name": "El Shams Housing & Urbanization",
+   "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
-   "pc": 9.5,
-   "close": 10.88,
-   "chg": 14.53,
-   "reason": "no ticker: its P.C. 9.500 matches ELSH, SNFI, more than one ticker, so it is not mapped"
+   "pc": 6.07,
+   "close": 4.98,
+   "chg": -17.96,
+   "reason": "a rights or subscription line, not the share itself"
   }
  ]
 }
