@@ -357,6 +357,9 @@ const isinLike = (t?: string) => /^[A-Z]{2}[A-Z0-9]{9}[0-9](-[A-Z]{3})?$/.test(t
 let CLS: Map<string, string> = new Map()
 const isOtc = (t: string) => CLS.get(t) === 'otc'
 const isNilex = (t: string) => CLS.get(t) === 'nilex'
+// A rights or certificate line ranks only through the board, at the exchange's printed percent, never through our own
+// computed ranking. Main, 2026-12-21 15:38.
+const isCert = (t: string) => CLS.get(t) === 'cert'
 // Names held for a source disagreement on their previous close (prevclose.json carries the list): shown in the market
 // list with a tag, never ranked, because a percent we cannot stand behind must not decide the top or bottom of a list.
 let HELD: Set<string> = new Set()
@@ -595,7 +598,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
     // The exchange's gainers and losers are the main board. A NILEX (SME) name sits on its own board and never on those
     // lists, yet RKAZ +9.40 and FNAR +8.71 held our second and third places on 2026-12-21 while the exchange's five held
     // neither. Dropping the SME class from this ranking puts the four it does rank where it ranks them. Main, 2026-12-21 15:20.
-    const base = [...d.rows].filter(r => !isOtc(r.t) && !isNilex(r.t) && !HELD.has(r.t) && r.hp !== 0 && r.nt !== 1 && !r.noData && !isFundRow(r) && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
+    const base = [...d.rows].filter(r => !isOtc(r.t) && !isNilex(r.t) && !isCert(r.t) && !HELD.has(r.t) && r.hp !== 0 && r.nt !== 1 && !r.noData && !isFundRow(r) && (r.v || 0) > 0 && typeof r.ch === 'number' && isFinite(r.ch))
     const above = EXCHANGE_BOARD_TURNOVER_FLOOR > 0 ? base.filter(r => (r.val || 0) >= EXCHANGE_BOARD_TURNOVER_FLOOR) : base
     return (above.length >= 8 ? above : base).sort((a, b) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch) || (b.val || 0) - (a.val || 0)).slice(0, 8)
   }
