@@ -130,6 +130,49 @@ if (pc && pc.basis) {
   console.log('market rows priced from the daily series:', mk.rows.length, '| feed price replaced on', fixed)
   if (noBasis.length) console.log('traded with no basis of ours, percent left blank and the feed change recorded in feedCh:', noBasis.length, noBasis.join(' '))
 }
+// The exchange's own session print wins where our daily bar has stopped following a name. Main, 2026-12-21 11:32:
+// FERC showed 57.10 from our series bar while the exchange carried 61.50 at the same minute, its top gainer at
+// +10.54 against our +1.80. Rule: the exchange's lastPrice replaces the row price when the two disagree by more
+// than two percent, the exchange agrees with its own percent, and its writeTime is later than this build's fetch.
+// Every row it changes is logged with both numbers and every row it declines is logged with the reason, so a
+// fallback that quietly declines can never hide a stale price. Main, 2026-12-21 11:19.
+const exfb = await (async () => {
+  try {
+    const r = await fetch('https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=1000&SortBy=value&SortDescending=true', { headers: { accept: 'application/json', 'x-egx-bff-request': '1' }, signal: AbortSignal.timeout(20000) })
+    if (!r.ok) return { error: 'http ' + r.status }
+    const j = await r.json()
+    const list = j && j.data && Array.isArray(j.data.data) ? j.data.data : null
+    if (!list || list.length < 100) return { error: 'short read ' + (list ? list.length : 0) }
+    const by = new Map()
+    for (const x of list) { const t = String(x.reuters || '').toUpperCase().replace(/\.CA$/, ''); if (t) by.set(t, x) }
+    return { at: new Date().toISOString(), writeTime: list[0] && list[0].writeTime, by }
+  } catch (e) { return { error: String(e.message || e) } }
+})()
+if (exfb.error) console.log('exchange print fallback not used this run (' + exfb.error + '): the series bar prices every row')
+else if (pc) {
+  const wt = String(exfb.writeTime || '')
+  const wtIso = wt.length === 12 ? new Date(wt.slice(0, 4) + '-' + wt.slice(4, 6) + '-' + wt.slice(6, 8) + 'T' + wt.slice(8, 10) + ':' + wt.slice(10, 12) + ':00+02:00').toISOString() : null
+  const fileAt = mk.updated ? new Date(mk.updated).toISOString() : null
+  const changed = [], declined = []
+  for (const r of mk.rows) {
+    const x = exfb.by.get(r.t)
+    if (!x) continue
+    const theirs = typeof x.lastPrice === 'number' && x.lastPrice > 0 ? x.lastPrice : null
+    if (!theirs || !(r.p > 0)) continue
+    const gap = (r.p / theirs - 1) * 100
+    if (Math.abs(gap) <= 2) continue
+    if (!wtIso || !fileAt || wtIso < fileAt) { declined.push(r.t + ' ' + r.p + ' vs ' + theirs + ' (' + gap.toFixed(2) + '%), the exchange snapshot is not newer than this build'); continue }
+    const self = typeof x.chgPer === 'number' && x.prevClose > 0 ? Math.abs((theirs / x.prevClose - 1) * 100 - x.chgPer) : 0
+    if (self > 0.5) { declined.push(r.t + ' ' + r.p + ' vs ' + theirs + ' (' + gap.toFixed(2) + '%), the exchange disagrees with itself by ' + self.toFixed(2) + ' points'); continue }
+    const before = r.p
+    r.p = theirs
+    r.src = 'exchange print, our series bar disagreed by ' + gap.toFixed(2) + '%'
+    if (r.nt !== 1) { const b = pc.basis ? pc.basis[r.t] : null; r.ch = b > 0 ? +(((r.p / b) - 1) * 100).toFixed(3) : null }
+    changed.push(r.t + ' ' + before + ' -> ' + theirs + ' (' + gap.toFixed(2) + '%)')
+  }
+  console.log('exchange print replaced the series bar on', changed.length, changed.join(' | ') || '(none)')
+  console.log('exchange print declined on', declined.length, declined.join(' | ') || '(none)')
+}
 fs.writeFileSync(new URL('market.json', D), JSON.stringify(mk));
 console.log('lastClose from daily file', withLast, 'from row price', fromRow, 'of', mk.rows.length);
 // profiles
