@@ -509,8 +509,16 @@ for (const [x, why] of heldPct) {
  P.heldReasons[x.t] = 'held, ' + why + ', and the exchange P.C. for the session has not been read: price shown, no percent'
 }
 const pool = rows.filter(x => x.eligible).sort((a, b) => b.ch - a.ch)
-const gainers = pool.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
-const losers = pool.slice(-10).reverse().map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
+// The exchange's board ranks names by value traded as well as by percent, and five names under half a million pounds of
+// turnover took the whole losers list on 2026-12-20 while the exchange's own board opened with RUBX. The floor is an
+// empirical setting, not a published rule: it is the same number the page uses, and it lives here so the published list
+// and the gate rank with one function instead of two that can drift. It applies only when at least eight names clear it,
+// so a quiet session still fills the list. Main, 2026-12-20 15:33 and 2026-12-21 09:30.
+const EXCHANGE_BOARD_TURNOVER_FLOOR = 500000
+const aboveFloor = pool.filter(x => (Number((byT.get(x.t) || {}).val) || 0) >= EXCHANGE_BOARD_TURNOVER_FLOOR)
+const ranked = aboveFloor.length >= 8 ? aboveFloor : pool
+const gainers = ranked.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
+const losers = ranked.slice(-10).reverse().map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
 const held = rows.filter(x => x.held || CA_PENDING[x.t]).map(x => x.t)
 for (const t of Object.keys(BASIS_CONFIRMED)) { const rr = rows.find(x => x.t === t); if (byT.has(t) && rr && !rr.held) console.log('basis confirmed by the exchange print, off the held list: ' + t + ' ' + BASIS_CONFIRMED[t].pc + ' (exchange ' + BASIS_CONFIRMED[t].asOf + ', read ' + BASIS_CONFIRMED[t].readAt + ')') }
 
@@ -518,6 +526,9 @@ if (MODE === 'lists') {
  P.gainers = gainers.map(x => x.t + ' ' + x.ch)
  P.losers = losers.map(x => x.t + ' ' + x.ch)
  P.gainersDetail = gainers; P.losersDetail = losers
+ // The floor is published with the lists so the page ranks with the same number instead of keeping its own copy. A page
+ // that cannot read it ranks on pure percent. Main, 2026-12-21 09:20.
+ P.floor = EXCHANGE_BOARD_TURNOVER_FLOOR; P.floorApplied = aboveFloor.length >= 8; P.floorRanked = ranked.length
  P.held = held
  // Every held name says why it is held. A name dropped without a recorded reason disappears from the page silently, which
  // is how MMAT, the day's biggest gainer, sat out of the gainers list on 2026-12-14 (main, 14:32).
@@ -672,7 +683,7 @@ if (missingPub.length) soft('computed movers missing from the published list: ' 
 const poolSet = new Set(pool.map(x => x.t))
 const hiddenFromPool = rows.filter(x => x.traded && x.basis && x.ch !== null && !poolSet.has(x.t)).map(x => x.t)
 if (hiddenFromPool.length) soft('a stock with a price and a previous close is missing from the movers pool: ' + hiddenFromPool.slice(0, 15).join(' '))
-const topG = pool.slice(0, 10).map(x => x.t), botL = pool.slice(-10).reverse().map(x => x.t)
+const topG = ranked.slice(0, 10).map(x => x.t), botL = ranked.slice(-10).reverse().map(x => x.t)
 const pubG = (P.gainers || []).map(x => String(x).split(' ')[0]), pubL = (P.losers || []).map(x => String(x).split(' ')[0])
 const missG = topG.filter(t => !pubG.includes(t)), extraG = pubG.filter(t => !topG.includes(t))
 const missL = botL.filter(t => !pubL.includes(t)), extraL = pubL.filter(t => !botL.includes(t))
