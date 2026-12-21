@@ -13,6 +13,11 @@ const rd = (u, d) => { try { return JSON.parse(fs.readFileSync(u, 'utf8')) } cat
 const wr = (u, o) => fs.writeFileSync(u, JSON.stringify(o))
 const day = t => new Date(t * 1000 + 72e5).toISOString().slice(0, 10) // Cairo session date
 const UNIV = rd(new URL('universe.json', TOOLS), [])
+// The exchange's OTC order market is a separate book, printed on MarketOtc.aspx with its own open, close and change, and
+// it is not part of the session these lists rank. Its names pass every other test, so on 2026-12-09 they took the top of
+// both lists: ALEX +7.05 as the top gainer and Difco -20.59 as the top loser, in a list the app is compared with Thndr
+// and Telda, neither of which ranks OTC names. They stay in the app as rows with their own prices and are never ranked.
+const OTC = new Set(((rd(new URL('egx-otc.json', TOOLS), { names: [] }).names) || []).map(x => x.t).filter(Boolean))
 // A company can trade under a second ticker. One row per company, the current ticker is the key, the old symbol stays searchable.
 const ALIAS = {
  EGS385S1C012: { to: 'FERC', why: 'Ferchem Misr trades under FERC today, same ISIN EGS385S1C012' },
@@ -99,7 +104,7 @@ function universeLive() {
 }
 
 if (MODE === 'basis') {
- const out = { at: new Date().toISOString(), session, basis: {}, basisSource: {}, basisMissing: {}, ca: [], caUnadjusted: [], caBase: {}, traded: [], noPrev: [], rows: 0 }
+ const out = { at: new Date().toISOString(), session, basis: {}, basisSource: {}, basisMissing: {}, ca: [], caUnadjusted: [], caBase: {}, implausible: [], traded: [], noPrev: [], rows: 0 }
  // The exchange's own market-watch API carries prevClose per instrument, and the exchange's own chgPer is built on exactly
  // that field, so where it answers it is the basis and it outranks everything else, the board print included. It serves
  // only the current session, so the response is snapshotted into prevclose.json and committed with it: a missed evening
@@ -209,7 +214,30 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  if (rebase) {
  const ca = CA[r.t]
  if (ca && ca.factor > 0 && ca.factor < 1) { basis = +(prev * ca.factor).toFixed(4); out.caBase[r.t] = +prev.toFixed(4); if (basisSrc) basisSrc = { ...basisSrc, ca: ca.type } }
- else { out.caUnadjusted.push(r.t); basis = null; basisSrc = null }
+ else {
+  // A row whose series re-based and that has no factor on record used to lose its basis here and leave the ranking. That
+  // was right while the basis was suspect, and it is wrong where the exchange prints a P.C. for the name: the exchange's
+  // own previous close is the arbiter for its own number, and holding the row out keeps the exchange's top gainer off our
+  // list for as long as the adjusted series takes to settle. Themar (EASB) on 2026-12-21: the exchange printed P.C. 4.220
+  // and +10.43 on a 4.660 print while our row sat outside the gainers. Main, 2026-12-21 14:33.
+  // The exchange's own P.C. comes from the live market-watch snapshot first, then from the three names confirmed on a
+  // page on 2026-12-10: a static list cannot answer for a name the exchange is printing today.
+  const api = API && !API.error && API.byT ? API.byT[r.t] : null
+  const apiPc = api && Number(api.prevClose) > 0 ? Number(api.prevClose) : null
+  const conf = BASIS_CONFIRMED[r.t]
+  if (apiPc) {
+   basis = apiPc
+   basisSrc = { kind: 'exchange-print', source: 'egx.com.eg market-watch API, previous close', session, readAt: API.at, rebase: 'the exchange P.C. stands over a detected re-base' }
+   basisSrcSession = session
+   out.caBase[r.t] = +prev.toFixed(4)
+  } else if (conf && conf.pc > 0) {
+   basis = conf.pc
+   const [dd, mm, yy] = String(conf.asOf || '').split('/')
+   basisSrc = { kind: 'exchange-print', source: 'egx.com.eg ' + (conf.page || ''), session: dd && mm && yy ? yy + '-' + mm + '-' + dd : null, readAt: conf.readAt, rebase: 'the exchange P.C. stands over a detected re-base' }
+   basisSrcSession = basisSrc.session
+   out.caBase[r.t] = +prev.toFixed(4)
+  } else { out.caUnadjusted.push(r.t); basis = null; basisSrc = null }
+ }
  out.ca.push(r.t)
  }
  // A usable settled close file is the only basis. A name the settlement stage could not settle carries no basis at all,
@@ -297,6 +325,16 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
   basisSrcSession = basisSrc.session
   delete out.basisMissing[r.t]
  }
+ // The exchange's printed P.C. is the basis wherever we hold one. Where we do not, a step beyond the widest ranked-board
+ // limit is a corporate action or a bad bar, not a move: main market 20 percent, SME 10, D list 5, so 20 cannot fire on an
+ // ordinary move on any ranked board. The row then publishes no percent rather than one built on a stale basis (EASB on
+ // 2026-12-17 read +19.4 where the exchange printed -4.57). OTC is carved out: the exchange prints its change on its own
+ // OTC book and those rows are never ranked. Main, 2026-12-21 09:30.
+ const IMPLAUSIBLE_STEP = 0.20
+ if (basis && !rebase && !(basisSrc && basisSrc.kind === 'exchange-print') && !OTC.has(r.t) && r.p > 0 && Math.abs(r.p / basis - 1) > IMPLAUSIBLE_STEP) {
+  out.implausible.push(r.t + ' p ' + r.p + ' basis ' + basis + ' (' + (basisSrc ? basisSrc.kind : 'none') + ')')
+  basis = null; basisSrc = null
+ }
  // Every published basis carries its kind and the session it belongs to. A number with no record is not published: the
  // page divides by whatever is in this map, so an unsourced entry is a percent nobody can trace.
  if (basis && basisSrc && basisSrc.session) {
@@ -337,6 +375,7 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  universeLive()
  console.log('basis:', out.rows, 'rows,', out.traded.length, 'traded,', out.rows - out.traded.length, 'not traded,', out.ca.length, 'corporate actions,', out.caUnadjusted.length, 'action without a factor,', out.noPrev.length, 'without a previous close')
  if (out.caUnadjusted.length) console.log('held out of the movers, no factor on record:', out.caUnadjusted.join(' '))
+ if (out.implausible.length) console.log('percents withheld, step from the basis beyond 20 percent with no exchange P.C.:', out.implausible.length, out.implausible.slice(0, 20).join(' | '))
  process.exit(0)
 }
 
@@ -404,11 +443,6 @@ const X = rd(new URL('crosscheck.json', DATA), null)
 if (!P) { console.log('movers: prevclose.json missing'); process.exit(MODE === 'gate' ? 1 : 0) }
 const ULIVE = (() => { const j = rd(new URL('universe-live.json', DATA), null); return j ? j.entries : universeLive() })()
 const univ = new Set(ULIVE.filter(x => !x.aliasOf && !x.suspended && !x.index).map(x => x.id))
-// The exchange's OTC order market is a separate book, printed on MarketOtc.aspx with its own open, close and change, and
-// it is not part of the session these lists rank. Its names pass every other test, so on 2026-12-09 they took the top of
-// both lists: ALEX +7.05 as the top gainer and Difco -20.59 as the top loser, in a list the app is compared with Thndr
-// and Telda, neither of which ranks OTC names. They stay in the app as rows with their own prices and are never ranked.
-const OTC = new Set(((rd(new URL('egx-otc.json', TOOLS), { names: [] }).names) || []).map(x => x.t).filter(Boolean))
 // The strongest today-print test we have is the exchange's own market-watch, which returns only instruments that printed
 // this session: presence in it means the name traded today by definition, and absence means it did not. The daily bar
 // comparison stays as the fallback for a tick where that snapshot failed, because a repeated bar is weak evidence on its
