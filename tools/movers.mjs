@@ -745,9 +745,21 @@ if (missingRow.length) soft('universe stocks with no market row: ' + missingRow.
 // and the close are two different numbers by design once the live print has run, and the percent is the difference between
 // them: comparing the two directly marked 71 traded rows as broken and held the first build that ranked after the live
 // print. The anchor for a traded row is the exchange P.C. it was measured against, when the row carries one. Main, 2026-12-22 12:56.
+// The check is scoped to the rows whose number can be checked: a row that carries a percent and sits in the ranked pool. A
+// held row with no percent is out of it, and so is a name the lists never rank. HBCO on 2026-12-22 is both: an SME row held
+// since 2026-12-16 with no percent, whose lastClose is its own close rather than a previous close, and it held the 13:21 build
+// at a gate that could not tell anyone what was wrong, because the message printed the price and the close and not the anchor
+// it had compared them to. Main, 2026-12-22 13:23: scope the check, and print the pair that was actually compared.
+const rankedPool = new Set(pool.map((x) => x.t))
 const closeAnchor = (r) => (r.nt === 1 ? r.p : (Number(r.pcOfficial) > 0 ? Number(r.pcOfficial) : null))
-const closeGap = M.rows.filter((r) => { if (!(typeof r.lastClose === 'number' && r.lastClose > 0 && r.p > 0)) return false; const a = closeAnchor(r); if (a == null) return false; return Math.abs(r.lastClose - a) > Math.max(0.011, a * 0.001) }).map((r) => r.t + ' p ' + r.p + ' lastClose ' + r.lastClose)
-if (closeGap.length) fails.push('rows whose lastClose does not match their own price: ' + closeGap.slice(0, 12).join(' | '))
+const closeGap = M.rows.filter((r) => {
+  if (!(typeof r.lastClose === 'number' && r.lastClose > 0 && r.p > 0)) return false
+  if (r.ch == null || !rankedPool.has(r.t)) return false
+  const a = closeAnchor(r)
+  if (a == null) return false
+  return Math.abs(r.lastClose - a) > Math.max(0.011, a * 0.001)
+}).map((r) => r.t + ' p ' + r.p + ' lastClose ' + r.lastClose + ' anchor ' + closeAnchor(r) + ' ch ' + r.ch)
+if (closeGap.length) fails.push('rows whose lastClose does not match the anchor their percent is computed against: ' + closeGap.slice(0, 12).join(' | '))
 const noTradeLeak = M.rows.filter((r) => r.nt === 1 && ((r.v || 0) > 0 || r.ch != null)).map((r) => r.t)
 if (noTradeLeak.length) fails.push('rows marked no trade that still carry a percent or a volume: ' + noTradeLeak.slice(0, 12).join(' '))
 const noProfile = M.rows.filter(r => { const j = rd(new URL('profile/' + r.t + '.json', DATA), null); return !j || !Object.keys(j).length }).map(r => r.t)
