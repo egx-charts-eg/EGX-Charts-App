@@ -316,7 +316,13 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  // A row the feed keys by its ISIN does not sit under the ticker, so the same lookup falls back to the alias key: the
  // exchange print then wins over the settled close for that name instead of the name keeping the settled number. FCMI
  // carried 8.41 settled against 8.50 printed, +0.36% on the page against the exchange's -0.71%. Main, 2026-12-15 14:57.
- const apiKey = (!API.error && API.byT) ? (API.byT[r.t] && API.byT[r.t].prevClose > 0 ? r.t : (r.alias && API.byT[r.alias] && API.byT[r.alias].prevClose > 0 ? r.alias : null)) : null
+ // The settled archive of the session before outranks the API's prevClose. That field is not reliably the previous close
+ // of the session being computed: on 2026-12-22 the worker's own row for RUBX read p 7.84, ch -7.11, open 8.44, status
+ // END_OF_DAY, so its prevClose 8.44 belongs to the 2026-12-21 session while the session being computed was 2026-12-22.
+ // Taking it as the last word put the whole page a session out. The archive is a completed session we produced ourselves,
+ // so it is the basis where it answers, and the API fills only the names it does not carry. Main, 2026-12-22 10:11.
+ const settledHere = !!(settledUsable && basisSrc && basisSrc.session === settledFile.session)
+ const apiKey = (!API.error && API.byT && !settledHere) ? (API.byT[r.t] && API.byT[r.t].prevClose > 0 ? r.t : (r.alias && API.byT[r.alias] && API.byT[r.alias].prevClose > 0 ? r.alias : null)) : null
  if (apiKey) {
   const ap = API.byT[apiKey].prevClose
   if (basis !== ap) apiApplied.push(r.t + ' (' + apiKey + ') ' + basis + ' -> exchange ' + ap)
