@@ -1,0 +1,1943 @@
+{
+ "session": "2026-12-22",
+ "purpose": "settled close for the 2026-12-22 session, the basis for the next session",
+ "source": "our own settled close: the close map this pipeline wrote for the session (public/data/prevclose.json)",
+ "sourceDateGate": "a name is included only when its settled close for the session is above zero, it is not marked off session, and either the exchange printed it or two sources agree",
+ "writtenBy": "tools/settle-basis.mjs",
+ "count": 293,
+ "rewriteMoves": [],
+ "tiers": {
+  "exchange": 228,
+  "scanner": 65
+ },
+ "sources": {
+  "AALR": "exchange",
+  "ABUK": "exchange",
+  "ACAMD": "exchange",
+  "ACAP": "exchange",
+  "ACFR": "scanner",
+  "ACGC": "exchange",
+  "ACTF": "exchange",
+  "ADCI": "exchange",
+  "ADIB": "exchange",
+  "ADPC": "exchange",
+  "ADRI": "scanner",
+  "AFDI": "exchange",
+  "AFMC": "exchange",
+  "AIDC": "exchange",
+  "AIFI": "exchange",
+  "AIH": "exchange",
+  "AJWA": "exchange",
+  "ALCN": "exchange",
+  "ALEX": "scanner",
+  "ALUM": "exchange",
+  "ALXD": "scanner",
+  "AMER": "exchange",
+  "AMES": "exchange",
+  "AMIA": "exchange",
+  "AMII": "exchange",
+  "AMOC": "exchange",
+  "AMPI": "scanner",
+  "ANCC": "scanner",
+  "APPC": "scanner",
+  "APPF": "scanner",
+  "APSW": "exchange",
+  "ARAB": "exchange",
+  "ARCC": "exchange",
+  "AREH": "exchange",
+  "ASCM": "exchange",
+  "ASPI": "exchange",
+  "ATLC": "exchange",
+  "ATQA": "exchange",
+  "AXPH": "exchange",
+  "BIDI": "scanner",
+  "BIGP": "exchange",
+  "BINV": "exchange",
+  "BIOC": "exchange",
+  "BONY": "exchange",
+  "BQDC": "exchange",
+  "BTFH": "exchange",
+  "CAED": "exchange",
+  "CANA": "exchange",
+  "CCAP": "exchange",
+  "CCRS": "exchange",
+  "CERA": "exchange",
+  "CFGH": "exchange",
+  "CICH": "exchange",
+  "CID": "scanner",
+  "CIEB": "exchange",
+  "CIRA": "exchange",
+  "CLHO": "exchange",
+  "CNFN": "exchange",
+  "COMI": "exchange",
+  "COPR": "exchange",
+  "COSG": "exchange",
+  "CPCI": "exchange",
+  "CPME": "exchange",
+  "CRST": "exchange",
+  "CSAG": "exchange",
+  "DAPH": "exchange",
+  "DCRC": "scanner",
+  "DGTZ": "exchange",
+  "DOMT": "exchange",
+  "DSCW": "exchange",
+  "DTPP": "exchange",
+  "EALR": "exchange",
+  "EASB": "exchange",
+  "EAST": "exchange",
+  "EBSC": "exchange",
+  "EDFM": "exchange",
+  "EEII": "exchange",
+  "EEP": "scanner",
+  "EFAC": "scanner",
+  "EFIC": "exchange",
+  "EFID": "exchange",
+  "EFIH": "exchange",
+  "EGAL": "exchange",
+  "EGAS": "exchange",
+  "EGCH": "exchange",
+  "EGOTH": "scanner",
+  "EGREF": "exchange",
+  "EGS30AJ1C016-EGP": "scanner",
+  "EGS3E071C013-EGP": "scanner",
+  "EGS3I0S1C019": "exchange",
+  "EGS48271C018-EGP": "scanner",
+  "EGS65101C015": "scanner",
+  "EGS65621C012": "scanner",
+  "EGS65861C014": "scanner",
+  "EGS659O1C015": "scanner",
+  "EGS72L31C011": "scanner",
+  "EGTS": "exchange",
+  "EGWA": "scanner",
+  "EHDR": "exchange",
+  "EITP": "scanner",
+  "ELAB": "scanner",
+  "ELEC": "exchange",
+  "ELKA": "exchange",
+  "ELSH": "exchange",
+  "ELWA": "exchange",
+  "EMFD": "exchange",
+  "ENGC": "exchange",
+  "ENPI": "scanner",
+  "EPCO": "exchange",
+  "EPPK": "scanner",
+  "ETEL": "exchange",
+  "ETRS": "exchange",
+  "EXPA": "exchange",
+  "FAIT": "exchange",
+  "FAITA": "exchange",
+  "FERC": "exchange",
+  "FIRE": "scanner",
+  "FNAR": "scanner",
+  "FTNS": "exchange",
+  "FWRY": "exchange",
+  "GBCO": "exchange",
+  "GDWA": "exchange",
+  "GEOS": "scanner",
+  "GGCC": "exchange",
+  "GGRN": "exchange",
+  "GIHD": "exchange",
+  "GOUR": "exchange",
+  "GPIM": "exchange",
+  "GRCA": "exchange",
+  "GROV": "scanner",
+  "GSSC": "exchange",
+  "GTEX": "exchange",
+  "GTHE": "scanner",
+  "GTWL": "exchange",
+  "HBCO": "scanner",
+  "HDBK": "exchange",
+  "HDST": "scanner",
+  "HELI": "exchange",
+  "HRHO": "exchange",
+  "IBCT": "scanner",
+  "ICFC": "exchange",
+  "ICID": "exchange",
+  "ICLE": "scanner",
+  "IDRE": "exchange",
+  "IEEC": "exchange",
+  "IFAP": "exchange",
+  "INEG": "scanner",
+  "INFI": "exchange",
+  "IRAX": "scanner",
+  "IRON": "exchange",
+  "ISMA": "exchange",
+  "ISMQ": "exchange",
+  "ISPH": "exchange",
+  "JUFO": "exchange",
+  "KABO": "exchange",
+  "KNGC": "scanner",
+  "KORA": "exchange",
+  "KRDI": "exchange",
+  "KWIN": "exchange",
+  "KZPC": "exchange",
+  "LCSW": "exchange",
+  "LKGP": "scanner",
+  "LUTS": "exchange",
+  "MAAL": "exchange",
+  "MASR": "exchange",
+  "MBEG": "exchange",
+  "MBSC": "exchange",
+  "MCQE": "exchange",
+  "MCRO": "exchange",
+  "MEGM": "scanner",
+  "MEPA": "exchange",
+  "MFPC": "exchange",
+  "MFSC": "exchange",
+  "MHOT": "exchange",
+  "MICH": "exchange",
+  "MILS": "exchange",
+  "MIPH": "exchange",
+  "MITR": "scanner",
+  "MLIC": "exchange",
+  "MMAT": "exchange",
+  "MMHC": "scanner",
+  "MOED": "exchange",
+  "MOIL": "exchange",
+  "MOIN": "exchange",
+  "MPCI": "exchange",
+  "MPCO": "exchange",
+  "MPRC": "exchange",
+  "MTIE": "exchange",
+  "NAHO": "exchange",
+  "NAMI": "scanner",
+  "NAPR": "exchange",
+  "NARE": "exchange",
+  "NBCC": "scanner",
+  "NBKE": "scanner",
+  "NCCW": "exchange",
+  "NCGC": "scanner",
+  "NFCI": "scanner",
+  "NHPS": "exchange",
+  "NINH": "exchange",
+  "NIPH": "exchange",
+  "NMIN": "scanner",
+  "OBRI": "exchange",
+  "OCAP": "scanner",
+  "OCDI": "exchange",
+  "OCPH": "exchange",
+  "OFH": "exchange",
+  "OIH": "exchange",
+  "OLFI": "exchange",
+  "ORHD": "exchange",
+  "ORWE": "exchange",
+  "PACH": "scanner",
+  "PHAR": "exchange",
+  "PHDC": "exchange",
+  "PHGC": "exchange",
+  "PHTV": "exchange",
+  "PMSC": "scanner",
+  "POCO": "scanner",
+  "POUL": "exchange",
+  "PRCL": "exchange",
+  "PRDC": "exchange",
+  "PRMH": "exchange",
+  "QNBE": "exchange",
+  "RACC": "exchange",
+  "RAYA": "exchange",
+  "RKAZ": "exchange",
+  "RMDA": "exchange",
+  "RMTV": "scanner",
+  "ROTO": "exchange",
+  "RREI": "exchange",
+  "RTVC": "exchange",
+  "RUBX": "exchange",
+  "SAIB": "scanner",
+  "SAUD": "exchange",
+  "SCEM": "exchange",
+  "SCFM": "exchange",
+  "SDTI": "exchange",
+  "SEIG": "exchange",
+  "SIEG": "scanner",
+  "SINA": "scanner",
+  "SIPC": "exchange",
+  "SKPC": "exchange",
+  "SMFR": "exchange",
+  "SMPP": "scanner",
+  "SNFC": "exchange",
+  "SNFI": "scanner",
+  "SPIN": "exchange",
+  "SPMD": "exchange",
+  "SPRK": "scanner",
+  "SUCE": "scanner",
+  "SUGR": "exchange",
+  "SVCE": "exchange",
+  "SWDY": "exchange",
+  "TALM": "exchange",
+  "TANM": "exchange",
+  "TAQA": "exchange",
+  "TMGH": "exchange",
+  "TORA": "scanner",
+  "TWSA": "exchange",
+  "TYCN": "exchange",
+  "UBEE": "exchange",
+  "UEFM": "exchange",
+  "UEGC": "exchange",
+  "UNIP": "exchange",
+  "UNIT": "exchange",
+  "UPMS": "exchange",
+  "UTOP": "exchange",
+  "VALU": "exchange",
+  "VERT": "scanner",
+  "VLMR": "exchange",
+  "VLMRA": "exchange",
+  "WATP": "scanner",
+  "WCDF": "exchange",
+  "WKOL": "exchange",
+  "YAYT": "scanner",
+  "ZEOT": "exchange",
+  "ZMID": "exchange",
+  "CEFM": "exchange",
+  "ECAP": "exchange",
+  "EGBE": "exchange",
+  "EGBKRSK01CV": "exchange",
+  "EGX30ETF": "exchange",
+  "EOSB": "exchange",
+  "GMCI": "exchange",
+  "HALN": "exchange",
+  "KASABF": "exchange",
+  "MENA": "exchange",
+  "MOSC": "exchange",
+  "NEDA": "exchange",
+  "ODIN": "exchange",
+  "ORAS": "exchange",
+  "RAKT": "exchange",
+  "SCTS": "exchange",
+  "TRTO": "exchange"
+ },
+ "closes": {
+  "AALR": 209.14,
+  "ABUK": 69.13,
+  "ACAMD": 1.59,
+  "ACAP": 6.46,
+  "ACFR": 10,
+  "ACGC": 13.21,
+  "ACTF": 1.94,
+  "ADCI": 206.85,
+  "ADIB": 45.66,
+  "ADPC": 2.78,
+  "ADRI": 10.25,
+  "AFDI": 48.1,
+  "AFMC": 121.18,
+  "AIDC": 0.509,
+  "AIFI": 2.76,
+  "AIH": 0.798,
+  "AJWA": 304.4,
+  "ALCN": 29.16,
+  "ALEX": 18.77,
+  "ALUM": 18.91,
+  "ALXD": 5,
+  "AMER": 3.5,
+  "AMES": 32.5,
+  "AMIA": 14.29,
+  "AMII": 8.22,
+  "AMOC": 11.04,
+  "AMPI": 2.78,
+  "ANCC": 10,
+  "APPC": 1.16,
+  "APPF": 100,
+  "APSW": 7.33,
+  "ARAB": 0.297,
+  "ARCC": 56.4,
+  "AREH": 1.05,
+  "ASCM": 48,
+  "ASPI": 0.314,
+  "ATLC": 4.97,
+  "ATQA": 9.1,
+  "AXPH": 1217.56,
+  "BIDI": 2.12,
+  "BIGP": 0.2,
+  "BINV": 48.42,
+  "BIOC": 317.8,
+  "BONY": 3.69,
+  "BQDC": 5.24,
+  "BTFH": 2.05,
+  "CAED": 91.06,
+  "CANA": 30.31,
+  "CCAP": 5.79,
+  "CCRS": 2.23,
+  "CERA": 0.915,
+  "CFGH": 0.102,
+  "CICH": 9.92,
+  "CID": 10,
+  "CIEB": 23.06,
+  "CIRA": 36.12,
+  "CLHO": 12.7,
+  "CNFN": 3.95,
+  "COMI": 127.37,
+  "COPR": 0.434,
+  "COSG": 1.54,
+  "CPCI": 464.02,
+  "CPME": 35.99,
+  "CRST": 0.85,
+  "CSAG": 34.26,
+  "DAPH": 78.29,
+  "DCRC": 55,
+  "DGTZ": 1.78,
+  "DOMT": 22.14,
+  "DSCW": 1.34,
+  "DTPP": 52.1,
+  "EALR": 278.99,
+  "EASB": 4.82,
+  "EAST": 33.53,
+  "EBSC": 1.62,
+  "EDFM": 358.96,
+  "EEII": 1.91,
+  "EEP": 1,
+  "EFAC": 10,
+  "EFIC": 141.52,
+  "EFID": 21.56,
+  "EFIH": 24.25,
+  "EGAL": 278.52,
+  "EGAS": 45.67,
+  "EGCH": 9.57,
+  "EGOTH": 100,
+  "EGREF": 21.82,
+  "EGS30AJ1C016-EGP": 13,
+  "EGS3E071C013-EGP": 84.98,
+  "EGS3I0S1C019": 8.29,
+  "EGS48271C018-EGP": 0.12,
+  "EGS65101C015": 5,
+  "EGS65621C012": 5,
+  "EGS65861C014": 5,
+  "EGS659O1C015": 0.79,
+  "EGS72L31C011": 0.1,
+  "EGTS": 12.71,
+  "EGWA": 5,
+  "EHDR": 1.94,
+  "EITP": 7.65,
+  "ELAB": 0.1,
+  "ELEC": 1.51,
+  "ELKA": 1.36,
+  "ELSH": 10.71,
+  "ELWA": 0.97,
+  "EMFD": 12.03,
+  "ENGC": 35.3,
+  "ENPI": 0.125,
+  "EPCO": 8.35,
+  "EPPK": 9.78,
+  "ETEL": 146.98,
+  "ETRS": 11.53,
+  "EXPA": 13.11,
+  "FAIT": 46.9,
+  "FAITA": 1.02,
+  "FERC": 56.45,
+  "FIRE": 3.95,
+  "FNAR": 9.4,
+  "FTNS": 0.793,
+  "FWRY": 17.89,
+  "GBCO": 18.7,
+  "GDWA": 0.495,
+  "GEOS": 1,
+  "GGCC": 0.503,
+  "GGRN": 0.904,
+  "GIHD": 50.79,
+  "GOUR": 12.65,
+  "GPIM": 1.63,
+  "GRCA": 31.36,
+  "GROV": 1,
+  "GSSC": 229.54,
+  "GTEX": 0.041,
+  "GTHE": 3.4,
+  "GTWL": 41.24,
+  "HBCO": 8.8,
+  "HDBK": 94.39,
+  "HDST": 0.1,
+  "HELI": 6.05,
+  "HRHO": 25.1,
+  "IBCT": 9.95,
+  "ICFC": 28.52,
+  "ICID": 19,
+  "ICLE": 18.91,
+  "IDRE": 38.53,
+  "IEEC": 0.619,
+  "IFAP": 15.87,
+  "INEG": 0.313,
+  "INFI": 141.4,
+  "IRAX": 1250,
+  "IRON": 23.31,
+  "ISMA": 19.45,
+  "ISMQ": 6.38,
+  "ISPH": 9.49,
+  "JUFO": 19.75,
+  "KABO": 7.98,
+  "KNGC": 10,
+  "KORA": 1.68,
+  "KRDI": 0.321,
+  "KWIN": 65.4,
+  "KZPC": 9.46,
+  "LCSW": 31.99,
+  "LKGP": 2.2,
+  "LUTS": 0.509,
+  "MAAL": 5.8,
+  "MASR": 6.1,
+  "MBEG": 5.65,
+  "MBSC": 320,
+  "MCQE": 165.5,
+  "MCRO": 1.2,
+  "MEGM": 12.54,
+  "MEPA": 1.23,
+  "MFPC": 35.27,
+  "MFSC": 32.09,
+  "MHOT": 15.46,
+  "MICH": 40.65,
+  "MILS": 127.7,
+  "MIPH": 750,
+  "MITR": 6,
+  "MLIC": 10.79,
+  "MMAT": 5.83,
+  "MMHC": 10,
+  "MOED": 0.451,
+  "MOIL": 0.675,
+  "MOIN": 25.42,
+  "MPCI": 307.69,
+  "MPCO": 2.19,
+  "MPRC": 29.89,
+  "MTIE": 6.47,
+  "NAHO": 0.125,
+  "NAMI": 5,
+  "NAPR": 41.66,
+  "NARE": 13.13,
+  "NBCC": 5,
+  "NBKE": 34,
+  "NCCW": 5.49,
+  "NCGC": 52,
+  "NFCI": 10,
+  "NHPS": 56,
+  "NINH": 13.24,
+  "NIPH": 219.71,
+  "NMIN": 10,
+  "OBRI": 21.84,
+  "OCAP": 1,
+  "OCDI": 23.08,
+  "OCPH": 178.84,
+  "OFH": 0.647,
+  "OIH": 1.51,
+  "OLFI": 18.84,
+  "ORHD": 10.1,
+  "ORWE": 22.86,
+  "PACH": 85,
+  "PHAR": 94.72,
+  "PHDC": 11.1,
+  "PHGC": 0.077,
+  "PHTV": 335,
+  "PMSC": 10,
+  "POCO": 5,
+  "POUL": 6.1,
+  "PRCL": 17.05,
+  "PRDC": 6.44,
+  "PRMH": 2.05,
+  "QNBE": 56.5,
+  "RACC": 8.08,
+  "RAYA": 5.82,
+  "RKAZ": 3.59,
+  "RMDA": 4.88,
+  "RMTV": 100,
+  "ROTO": 29.94,
+  "RREI": 2.5,
+  "RTVC": 2.96,
+  "RUBX": 7.61,
+  "SAIB": 3.03,
+  "SAUD": 23,
+  "SCEM": 82.55,
+  "SCFM": 184.08,
+  "SDTI": 85.18,
+  "SEIG": 207.09,
+  "SIEG": 10,
+  "SINA": 15,
+  "SIPC": 4.25,
+  "SKPC": 14.42,
+  "SMFR": 208.39,
+  "SMPP": 90.11,
+  "SNFC": 12.3,
+  "SNFI": 8.63,
+  "SPIN": 14.71,
+  "SPMD": 0.307,
+  "SPRK": 10,
+  "SUCE": 120,
+  "SUGR": 56.83,
+  "SVCE": 8.5,
+  "SWDY": 110.61,
+  "TALM": 19.51,
+  "TANM": 6.03,
+  "TAQA": 12.95,
+  "TMGH": 84.37,
+  "TORA": 55.17,
+  "TWSA": 8.09,
+  "TYCN": 12.28,
+  "UBEE": 14.52,
+  "UEFM": 428.28,
+  "UEGC": 1.4,
+  "UNIP": 0.31,
+  "UNIT": 16.88,
+  "UPMS": 9,
+  "UTOP": 81.41,
+  "VALU": 8.52,
+  "VERT": 3.7,
+  "VLMR": 0.629,
+  "VLMRA": 24.2,
+  "WATP": 35.02,
+  "WCDF": 495.2,
+  "WKOL": 159.58,
+  "YAYT": 10,
+  "ZEOT": 13.24,
+  "ZMID": 6.12,
+  "CEFM": 113.8,
+  "ECAP": 26.32,
+  "EGBE": 0.493,
+  "EGBKRSK01CV": 104.33,
+  "EGX30ETF": 57.94,
+  "EOSB": 1.61,
+  "GMCI": 1.54,
+  "HALN": 19.16,
+  "KASABF": 7.35,
+  "MENA": 6.2,
+  "MOSC": 272.91,
+  "NEDA": 2.46,
+  "ODIN": 1.97,
+  "ORAS": 712.21,
+  "RAKT": 22.35,
+  "SCTS": 478.51,
+  "TRTO": 0.06
+ },
+ "bothNumbers": {
+  "AALR": {
+   "ours": 209,
+   "exchange": 209.14,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ABUK": {
+   "ours": 69.13,
+   "exchange": 69.13,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ACAMD": {
+   "ours": 1.6,
+   "exchange": 1.59,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ACAP": {
+   "ours": 6.48,
+   "exchange": 6.46,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ACGC": {
+   "ours": 13.23,
+   "exchange": 13.21,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ACTF": {
+   "ours": 1.94,
+   "exchange": 1.94,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ADCI": {
+   "ours": 210,
+   "exchange": 206.85,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ADIB": {
+   "ours": 45.79,
+   "exchange": 45.66,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ADPC": {
+   "ours": 2.78,
+   "exchange": 2.78,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "AFDI": {
+   "ours": 47.6,
+   "exchange": 48.1,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "AFMC": {
+   "ours": 121.11,
+   "exchange": 121.18,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "AIDC": {
+   "ours": 0.505,
+   "exchange": 0.509,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "AIFI": {
+   "ours": 2.77,
+   "exchange": 2.76,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "AIH": {
+   "ours": 0.797,
+   "exchange": 0.798,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "AJWA": {
+   "ours": 305,
+   "exchange": 304.4,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ALCN": {
+   "ours": 29.12,
+   "exchange": 29.16,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ALUM": {
+   "ours": 18.85,
+   "exchange": 18.91,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "AMER": {
+   "ours": 3.51,
+   "exchange": 3.5,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "AMES": {
+   "ours": 32.58,
+   "exchange": 32.5,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "AMIA": {
+   "ours": 14.28,
+   "exchange": 14.29,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "AMII": {
+   "ours": 8.22,
+   "exchange": 8.22,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "AMOC": {
+   "ours": 11.01,
+   "exchange": 11.04,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "APSW": {
+   "ours": 7.38,
+   "exchange": 7.33,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ARAB": {
+   "ours": 0.299,
+   "exchange": 0.297,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ARCC": {
+   "ours": 56.3,
+   "exchange": 56.4,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "AREH": {
+   "ours": 1.04,
+   "exchange": 1.05,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ASCM": {
+   "ours": 48,
+   "exchange": 48,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ASPI": {
+   "ours": 0.313,
+   "exchange": 0.314,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ATLC": {
+   "ours": 4.97,
+   "exchange": 4.97,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ATQA": {
+   "ours": 9.11,
+   "exchange": 9.1,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "AXPH": {
+   "ours": 1218,
+   "exchange": 1217.56,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "BINV": {
+   "ours": 48.3,
+   "exchange": 48.42,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "BIOC": {
+   "ours": 322.01,
+   "exchange": 317.8,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "BONY": {
+   "ours": 3.69,
+   "exchange": 3.69,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "BQDC": {
+   "ours": 5.25,
+   "exchange": 5.24,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "BTFH": {
+   "ours": 2.06,
+   "exchange": 2.05,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CAED": {
+   "ours": 91.69,
+   "exchange": 91.06,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CANA": {
+   "ours": 30.41,
+   "exchange": 30.31,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CCAP": {
+   "ours": 5.79,
+   "exchange": 5.79,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CCRS": {
+   "ours": 2.23,
+   "exchange": 2.23,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CEFM": {
+   "ours": null,
+   "exchange": 113.8,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CERA": {
+   "ours": 0.914,
+   "exchange": 0.915,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CFGH": {
+   "ours": 0.101,
+   "exchange": 0.102,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CICH": {
+   "ours": 9.82,
+   "exchange": 9.92,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CIEB": {
+   "ours": 23.09,
+   "exchange": 23.06,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CIRA": {
+   "ours": 36.11,
+   "exchange": 36.12,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CLHO": {
+   "ours": 12.7,
+   "exchange": 12.7,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CNFN": {
+   "ours": 3.97,
+   "exchange": 3.95,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "COMI": {
+   "ours": 127.8,
+   "exchange": 127.37,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "COPR": {
+   "ours": 0.44,
+   "exchange": 0.434,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "COSG": {
+   "ours": 1.51,
+   "exchange": 1.54,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CPCI": {
+   "ours": 464,
+   "exchange": 464.02,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CPME": {
+   "ours": 35.99,
+   "exchange": 35.99,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CRST": {
+   "ours": 0.874,
+   "exchange": 0.85,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "CSAG": {
+   "ours": 34.5,
+   "exchange": 34.26,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "DAPH": {
+   "ours": 78,
+   "exchange": 78.29,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "DGTZ": {
+   "ours": 1.7,
+   "exchange": 1.78,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "DOMT": {
+   "ours": 21.83,
+   "exchange": 22.14,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "DSCW": {
+   "ours": 1.35,
+   "exchange": 1.34,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "DTPP": {
+   "ours": 52.04,
+   "exchange": 52.1,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EALR": {
+   "ours": 281.99,
+   "exchange": 278.99,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EASB": {
+   "ours": 4.82,
+   "exchange": 4.82,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EAST": {
+   "ours": 33.5,
+   "exchange": 33.53,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EBSC": {
+   "ours": 1.62,
+   "exchange": 1.62,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ECAP": {
+   "ours": null,
+   "exchange": 26.32,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EDFM": {
+   "ours": 360.85,
+   "exchange": 358.96,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EEII": {
+   "ours": 1.92,
+   "exchange": 1.91,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EFIC": {
+   "ours": 141.89,
+   "exchange": 141.52,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EFID": {
+   "ours": 21.57,
+   "exchange": 21.56,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EFIH": {
+   "ours": 24.28,
+   "exchange": 24.25,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EGAL": {
+   "ours": 278.99,
+   "exchange": 278.52,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EGAS": {
+   "ours": 45.8,
+   "exchange": 45.67,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EGBE": {
+   "ours": null,
+   "exchange": 0.493,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EGBKRSK01CV": {
+   "ours": null,
+   "exchange": 104.33,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EGCH": {
+   "ours": 9.55,
+   "exchange": 9.57,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EGREF": {
+   "ours": 21.83,
+   "exchange": 21.82,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EGS3I0S1C019": {
+   "ours": 8.29,
+   "exchange": 8.29,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EGTS": {
+   "ours": 12.7,
+   "exchange": 12.71,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EGX30ETF": {
+   "ours": null,
+   "exchange": 57.94,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EHDR": {
+   "ours": 1.95,
+   "exchange": 1.94,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ELEC": {
+   "ours": 1.51,
+   "exchange": 1.51,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ELKA": {
+   "ours": 1.37,
+   "exchange": 1.36,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ELSH": {
+   "ours": 10.78,
+   "exchange": 10.71,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ELWA": {
+   "ours": 0.995,
+   "exchange": 0.97,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EMFD": {
+   "ours": 12.02,
+   "exchange": 12.03,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ENGC": {
+   "ours": 35.21,
+   "exchange": 35.3,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EOSB": {
+   "ours": null,
+   "exchange": 1.61,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EPCO": {
+   "ours": 8.26,
+   "exchange": 8.35,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ETEL": {
+   "ours": 146.25,
+   "exchange": 146.98,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ETRS": {
+   "ours": 11.52,
+   "exchange": 11.53,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "EXPA": {
+   "ours": 13.12,
+   "exchange": 13.11,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "FAIT": {
+   "ours": 46.8,
+   "exchange": 46.9,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "FAITA": {
+   "ours": 1.02,
+   "exchange": 1.02,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "FERC": {
+   "ours": 56.35,
+   "exchange": 56.45,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "FWRY": {
+   "ours": 17.9,
+   "exchange": 17.89,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "GBCO": {
+   "ours": 18.6,
+   "exchange": 18.7,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "GDWA": {
+   "ours": 0.494,
+   "exchange": 0.495,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "GGCC": {
+   "ours": 0.502,
+   "exchange": 0.503,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "GGRN": {
+   "ours": 0.901,
+   "exchange": 0.904,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "GIHD": {
+   "ours": 50.7,
+   "exchange": 50.79,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "GMCI": {
+   "ours": null,
+   "exchange": 1.54,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "GOUR": {
+   "ours": 12.65,
+   "exchange": 12.65,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "GPIM": {
+   "ours": 1.63,
+   "exchange": 1.63,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "GRCA": {
+   "ours": 31.47,
+   "exchange": 31.36,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "GSSC": {
+   "ours": 230,
+   "exchange": 229.54,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "GTEX": {
+   "ours": 0.04,
+   "exchange": 0.041,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "GTWL": {
+   "ours": 41.33,
+   "exchange": 41.24,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "HALN": {
+   "ours": null,
+   "exchange": 19.16,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "HDBK": {
+   "ours": 94.47,
+   "exchange": 94.39,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "HELI": {
+   "ours": 6.04,
+   "exchange": 6.05,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "HRHO": {
+   "ours": 25.02,
+   "exchange": 25.1,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ICFC": {
+   "ours": 28.59,
+   "exchange": 28.52,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ICID": {
+   "ours": 18.65,
+   "exchange": 19,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "IDRE": {
+   "ours": 38.88,
+   "exchange": 38.53,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "IEEC": {
+   "ours": 0.62,
+   "exchange": 0.619,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "IFAP": {
+   "ours": 15.85,
+   "exchange": 15.87,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "INFI": {
+   "ours": 141.81,
+   "exchange": 141.4,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "IRON": {
+   "ours": 23.3,
+   "exchange": 23.31,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ISMA": {
+   "ours": 19.47,
+   "exchange": 19.45,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ISMQ": {
+   "ours": 6.39,
+   "exchange": 6.38,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ISPH": {
+   "ours": 9.45,
+   "exchange": 9.49,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "JUFO": {
+   "ours": 19.79,
+   "exchange": 19.75,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "KABO": {
+   "ours": 7.9,
+   "exchange": 7.98,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "KASABF": {
+   "ours": null,
+   "exchange": 7.35,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "KORA": {
+   "ours": 1.68,
+   "exchange": 1.68,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "KRDI": {
+   "ours": 0.321,
+   "exchange": 0.321,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "KWIN": {
+   "ours": 65.4,
+   "exchange": 65.4,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "KZPC": {
+   "ours": 9.45,
+   "exchange": 9.46,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "LCSW": {
+   "ours": 31.84,
+   "exchange": 31.99,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "LUTS": {
+   "ours": 0.51,
+   "exchange": 0.509,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MAAL": {
+   "ours": 5.8,
+   "exchange": 5.8,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MASR": {
+   "ours": 6.04,
+   "exchange": 6.1,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MBEG": {
+   "ours": 5.68,
+   "exchange": 5.65,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MBSC": {
+   "ours": 322,
+   "exchange": 320,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MCQE": {
+   "ours": 165.7,
+   "exchange": 165.5,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MCRO": {
+   "ours": 1.2,
+   "exchange": 1.2,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MENA": {
+   "ours": null,
+   "exchange": 6.2,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MEPA": {
+   "ours": 1.24,
+   "exchange": 1.23,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MFPC": {
+   "ours": 35.29,
+   "exchange": 35.27,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MFSC": {
+   "ours": 32.07,
+   "exchange": 32.09,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MHOT": {
+   "ours": 15.4,
+   "exchange": 15.46,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MICH": {
+   "ours": 40.6,
+   "exchange": 40.65,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MILS": {
+   "ours": 127.32,
+   "exchange": 127.7,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MIPH": {
+   "ours": 750,
+   "exchange": 750,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MLIC": {
+   "ours": 10.78,
+   "exchange": 10.79,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MMAT": {
+   "ours": 5.83,
+   "exchange": 5.83,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MOED": {
+   "ours": 0.45,
+   "exchange": 0.451,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MOIL": {
+   "ours": 0.674,
+   "exchange": 0.675,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MOIN": {
+   "ours": 25.5,
+   "exchange": 25.42,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MOSC": {
+   "ours": null,
+   "exchange": 272.91,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MPCI": {
+   "ours": 308.97,
+   "exchange": 307.69,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MPCO": {
+   "ours": 2.18,
+   "exchange": 2.19,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MPRC": {
+   "ours": 29.99,
+   "exchange": 29.89,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "MTIE": {
+   "ours": 6.5,
+   "exchange": 6.47,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "NAHO": {
+   "ours": 0.124,
+   "exchange": 0.125,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "NAPR": {
+   "ours": 41.73,
+   "exchange": 41.66,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "NARE": {
+   "ours": 13.05,
+   "exchange": 13.13,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "NCCW": {
+   "ours": 5.51,
+   "exchange": 5.49,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "NEDA": {
+   "ours": null,
+   "exchange": 2.46,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "NHPS": {
+   "ours": 55.87,
+   "exchange": 56,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "NINH": {
+   "ours": 13.29,
+   "exchange": 13.24,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "NIPH": {
+   "ours": 220.6,
+   "exchange": 219.71,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "OBRI": {
+   "ours": 21.99,
+   "exchange": 21.84,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "OCDI": {
+   "ours": 23.07,
+   "exchange": 23.08,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "OCPH": {
+   "ours": 178.52,
+   "exchange": 178.84,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ODIN": {
+   "ours": null,
+   "exchange": 1.97,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "OFH": {
+   "ours": 0.648,
+   "exchange": 0.647,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "OIH": {
+   "ours": 1.51,
+   "exchange": 1.51,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "OLFI": {
+   "ours": 18.86,
+   "exchange": 18.84,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ORAS": {
+   "ours": null,
+   "exchange": 712.21,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ORHD": {
+   "ours": 10.09,
+   "exchange": 10.1,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ORWE": {
+   "ours": 22.74,
+   "exchange": 22.86,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "PHAR": {
+   "ours": 94.9,
+   "exchange": 94.72,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "PHDC": {
+   "ours": 11.11,
+   "exchange": 11.1,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "PHGC": {
+   "ours": 0.078,
+   "exchange": 0.077,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "PHTV": {
+   "ours": 335,
+   "exchange": 335,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "POUL": {
+   "ours": 6.11,
+   "exchange": 6.1,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "PRCL": {
+   "ours": 17.28,
+   "exchange": 17.05,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "PRDC": {
+   "ours": 6.37,
+   "exchange": 6.44,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "PRMH": {
+   "ours": 2.04,
+   "exchange": 2.05,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "QNBE": {
+   "ours": 56.5,
+   "exchange": 56.5,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "RACC": {
+   "ours": 8.08,
+   "exchange": 8.08,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "RAKT": {
+   "ours": null,
+   "exchange": 22.35,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "RAYA": {
+   "ours": 5.85,
+   "exchange": 5.82,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "RMDA": {
+   "ours": 4.89,
+   "exchange": 4.88,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ROTO": {
+   "ours": 29.95,
+   "exchange": 29.94,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "RREI": {
+   "ours": 2.5,
+   "exchange": 2.5,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "RTVC": {
+   "ours": 2.82,
+   "exchange": 2.96,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "RUBX": {
+   "ours": 7.6,
+   "exchange": 7.61,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "SAUD": {
+   "ours": 23,
+   "exchange": 23,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "SCEM": {
+   "ours": 82.95,
+   "exchange": 82.55,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "SCFM": {
+   "ours": 183.2,
+   "exchange": 184.08,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "SCTS": {
+   "ours": null,
+   "exchange": 478.51,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "SDTI": {
+   "ours": 85.8,
+   "exchange": 85.18,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "SEIG": {
+   "ours": 206,
+   "exchange": 207.09,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "SIPC": {
+   "ours": 4.23,
+   "exchange": 4.25,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "SKPC": {
+   "ours": 14.44,
+   "exchange": 14.42,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "SMFR": {
+   "ours": 207.5,
+   "exchange": 208.39,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "SNFC": {
+   "ours": 12.26,
+   "exchange": 12.3,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "SPIN": {
+   "ours": 14.75,
+   "exchange": 14.71,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "SPMD": {
+   "ours": 0.308,
+   "exchange": 0.307,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "SUGR": {
+   "ours": 57.2,
+   "exchange": 56.83,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "SVCE": {
+   "ours": 8.5,
+   "exchange": 8.5,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "SWDY": {
+   "ours": 110.99,
+   "exchange": 110.61,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "TALM": {
+   "ours": 19.53,
+   "exchange": 19.51,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "TANM": {
+   "ours": 6.01,
+   "exchange": 6.03,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "TAQA": {
+   "ours": 12.96,
+   "exchange": 12.95,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "TMGH": {
+   "ours": 84.49,
+   "exchange": 84.37,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "TRTO": {
+   "ours": null,
+   "exchange": 0.06,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "TWSA": {
+   "ours": 8.07,
+   "exchange": 8.09,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "TYCN": {
+   "ours": 12.4,
+   "exchange": 12.28,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "UBEE": {
+   "ours": 14.63,
+   "exchange": 14.52,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "UEFM": {
+   "ours": 428,
+   "exchange": 428.28,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "UEGC": {
+   "ours": 1.4,
+   "exchange": 1.4,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "UNIP": {
+   "ours": 0.31,
+   "exchange": 0.31,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "UNIT": {
+   "ours": 16.7,
+   "exchange": 16.88,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "VALU": {
+   "ours": 8.55,
+   "exchange": 8.52,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "VLMR": {
+   "ours": 0.627,
+   "exchange": 0.629,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "VLMRA": {
+   "ours": 24.25,
+   "exchange": 24.2,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "WCDF": {
+   "ours": 491,
+   "exchange": 495.2,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "WKOL": {
+   "ours": 159.52,
+   "exchange": 159.58,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ZEOT": {
+   "ours": 13.3,
+   "exchange": 13.24,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  },
+  "ZMID": {
+   "ours": 6.13,
+   "exchange": 6.12,
+   "session": "2026-12-22",
+   "readAt": "2026-12-22T12:30:01.950Z"
+  }
+ }
+}
