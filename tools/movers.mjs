@@ -346,6 +346,22 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  if (!prev) out.noPrev.push(r.t)
  if (traded) out.traded.push(r.t)
  }
+ // The close map for the session this file settles. settle-basis.mjs archives it as the next session's basis and refuses
+ // to run without it, and that refusal is why nothing ever rolled: tools/settled-basis.json was still session 2026-12-09 on
+ // the morning of 2026-12-22, so every run fell back to an older archive and divided by it (RUBX 8.44 where its 2026-12-21
+ // close was 7.84). The exchange's own closePrice is used where it answers for the session, otherwise the row's own printed
+ // close; a name with no close this session stays absent so the reader holds it instead of dividing by something stale.
+ const closeMap = {}
+ const closeSrc = {}
+ for (const r of M.rows) {
+  if (typeof r.lastDate === 'string' && r.lastDate !== session) continue
+  const ex = API.byT && API.byT[r.t] ? API.byT[r.t].closePrice : null
+  const c = typeof ex === 'number' && ex > 0 ? ex : (typeof r.lastClose === 'number' && r.lastClose > 0 ? r.lastClose : (r.ch != null && r.p > 0 ? r.p : null))
+  if (!c) continue
+  closeMap[r.t] = c
+  closeSrc[r.t] = typeof ex === 'number' && ex > 0 ? 'exchange' : 'row-close'
+ }
+ if (Object.keys(closeMap).length > 100) { out.close = closeMap; out.closeSource = closeSrc }
  out.rows = M.rows.length
  // The snapshot is kept so a later session can be audited against what the exchange printed, since the endpoint cannot be
  // asked for a past session.
