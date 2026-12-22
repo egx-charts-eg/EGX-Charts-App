@@ -321,6 +321,16 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  // END_OF_DAY, so its prevClose 8.44 belongs to the 2026-12-21 session while the session being computed was 2026-12-22.
  // Taking it as the last word put the whole page a session out. The archive is a completed session we produced ourselves,
  // so it is the basis where it answers, and the API fills only the names it does not carry. Main, 2026-12-22 10:11.
+ // An exchange print keeps its name. The published file records, per ticker, which source the previous close came from,
+ // and the board read writes exchange-print for every name it printed a P.C. for. The basis step re-derives provenance
+ // from our own maps on every run, so a name that dropped out of the board's top five came back recorded as our own
+ // settled close even though the number was the exchange's, and the vendor-disagreement hold then took it out of the
+ // lists for the rest of the session: EGTS held with no percent all afternoon on 2026-12-22 on a basis the exchange had
+ // printed at 12:43. When the value is unchanged, the record stays the exchange print. Main, 2026-12-22 15:05.
+ if (basis && pubSrc && pubSrc.kind === 'exchange-print' && pubBasis > 0 && Math.abs(pubBasis - basis) < 0.0005 && pubSrc.session && pubSrc.session < session && !(basisSrc && basisSrc.kind === 'exchange-print')) {
+  basisSrc = { kind: 'exchange-print', source: pubSrc.source || 'the exchange P.C. printed on the board read', session: pubSrc.session, readAt: pubSrc.readAt, tier: pubSrc.tier }
+  basisSrcSession = pubSrc.session
+ }
  const settledHere = !!(settledUsable && basisSrc && basisSrc.session === settledFile.session)
  const apiKey = (!API.error && API.byT && !settledHere) ? (API.byT[r.t] && API.byT[r.t].prevClose > 0 ? r.t : (r.alias && API.byT[r.alias] && API.byT[r.alias].prevClose > 0 ? r.alias : null)) : null
  if (apiKey) {
