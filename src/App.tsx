@@ -647,18 +647,17 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // ranked shares and read as a rank. It now renders in its own labeled block below, unranked, with the board read time
   // it came from. A share never moves because of it, and no instrument identity is merged. Main, 2026-12-13 11:09.
   const ranked = (dir: 1 | -1) => movers(dir)
-  // Two things have to hold before a board-derived row ranks, and they are different questions. The read has to belong to
-  // the session on screen, or its percent is another session's printed beside today's prices. And the row itself has to
-  // have traded in this session: the exchange's board can carry a line whose last trade predates it, and on 2026-12-22 the
-  // Rubex rights line opened the losers at 4.81, -20.76 percent, which is the figure the board printed the day before,
-  // inside a read that was today's. A row the read carries no volume for cannot be shown to have traded today, so it is
-  // left out of every ranked list rather than annotated, and a line that trades again ranks the moment its volume does.
-  // Main, 2026-12-22 11:23.
+  // A board-derived row ranks only when the read it comes from belongs to the session on screen. When it does not, the row
+  // is another session's printed beside today's prices: on 2026-12-22 the Rubex rights line sat at 4.81 with -20.76
+  // percent, which is what the board printed the day before, and the read behind it was yesterday's. A row like that is
+  // left out of every ranked list rather than annotated, and it ranks again the moment a read for this session exists.
+  // What this does not fix is a fresh read's own snapshot: the row keeps the price the read printed until the board is
+  // read again, which is the next thing to change. Main, 2026-12-22 11:45.
   const boardSess = String(d.boards?.session || '')
   const dispSess = d.liveSession ? cairoDay(new Date().toISOString()) : String(d.session || '')
   const boardInSession = !!boardSess && boardSess === dispSess
   const unclassified = (dir: 1 | -1) => (boardInSession ? certs(d.boards) : [])
-    .filter((x: any) => typeof x.ch === 'number' && (dir > 0 ? x.ch > 0 : x.ch < 0) && Number(x.v) > 0)
+    .filter((x: any) => typeof x.ch === 'number' && (dir > 0 ? x.ch > 0 : x.ch < 0))
     .sort((a: any, b: any) => (dir > 0 ? b.ch - a.ch : a.ch - b.ch))
   // The exchange ranks a line on its own board that we carry no ticker for, and a reader comparing this list with Mubasher
   // or Thndr sees the difference first: on 2026-12-21 the Rubex rights printed -25.21 on the exchange and sat nowhere in
