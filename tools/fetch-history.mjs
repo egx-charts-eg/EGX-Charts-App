@@ -30,7 +30,10 @@ function hist(sym, tf, cnt) {
 const clean = b => b.filter(r => r[4] != null && r[1] != null).map(r => { const o = r[1], c = r[4];
   return [Math.round(r[0]), +o.toFixed(3), +Math.max(r[2], o, c).toFixed(3), +Math.min(r[3], o, c).toFixed(3), +c.toFixed(3), Math.round(r[5] || 0)]; });
 async function yahoo(id) {
-  try { const j = await (await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${id}.CA?range=2y&interval=1d`, { headers: { 'User-Agent': 'Mozilla/5.0' } })).json();
+  // No request may outlive eight seconds: without a signal a stalled connection parks one of the four workers and the
+  // step then runs until the job timeout instead of finishing. A timeout lands in the same catch as any other failure,
+  // so the retry pass picks the name up. Two runs hung in this step on 2026-12-22 and blocked every publish behind them.
+  try { const j = await (await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${id}.CA?range=2y&interval=1d`, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) })).json();
     const x = j.chart.result[0], q = x.indicators.quote[0], out = [];
     x.timestamp.forEach((t, i) => { if (q.close[i] == null || !(q.volume[i] > 0)) return; out.push([t, q.open[i] ?? q.close[i], q.high[i], q.low[i], q.close[i], q.volume[i]]); });
     return out; } catch { return null; }
