@@ -630,6 +630,13 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
       const printed = String(e.name)
       if (out.some(x => x.printed === printed)) continue
       const under = flat(printed.replace(/^Subscription Rights (Of|of)\s+/i, ''))
+      // When the exchange ranks a line that is the same instrument as a rights row we carry, the row we carry goes in its
+      // place: it has the chart, the series and our own live print, and one instrument must not show two sets of numbers.
+      // QALA's rights line is the case on 2026-12-22: the exchange printed it first in its gainers and it rendered nowhere,
+      // because our row for it exists (a certificate, so out of the share ranking) and the board line had no ticker to
+      // attach to, so the guard below dropped it as a duplicate of a row we already had. Main, 2026-12-22 13:52.
+      const mineCert = d.rows.find(r => /_r\d*$/i.test(String(r.t)) && (flat(String(r.en || '')).startsWith(under.slice(0, 18)) || under.startsWith(flat(String(r.en || '')).slice(0, 18))))
+      if (mineCert) { out.push({ ...(mineCert as any), untracked: true, printed } as any); continue }
       if (ourNames.some(n => under.includes(n))) continue
       // The tag follows the printed name, never an assumption: a row the board reader could not tie to a ticker is not
       // necessarily a certificate. Novida for Investment and Technology is a share on the NILEX board whose name our map
@@ -784,4 +791,4 @@ function Trades({ d, t, lang, trades, setTrades, open }: { d: Data; t: Record<st
       <button className="btn" onClick={e => { e.stopPropagation(); setTrades(a => a.filter((_, j) => j !== i)) }}>✕</button></div> })}
     {!!trades.length && <div className="lbl"><b>{t.pl}</b><b className={tot >= 0 ? 'up' : 'dn'} dir="ltr">{fmt(tot)} {t.egp}</b></div>}
     <p className="note">{lang === 'ar' ? 'محفوظ على جهازك فقط.' : 'Saved on this device only.'}</p></div>
-  }
+    }
