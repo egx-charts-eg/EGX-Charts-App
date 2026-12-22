@@ -442,7 +442,7 @@ const cairoDay = (s?: string) => { const t = Date.parse(s || ''); return isFinit
 // A feed row carries the delayed feed's price, and the only honest time to print beside it is the feed's own. A chip
 // counting minutes since the snapshot labelled fifteen-minute-old prices as a minute old, so the row carries no
 // relative age at all: the section prints the feed's own price time, and it is the same time for every row in the list.
-const FeedNote = ({ lang, rows, at, delayed, boardAt, live }: { lang: string; rows: Row[]; at?: string; delayed: string; boardAt?: string; live?: boolean; }) => {
+const FeedNote = ({ lang, rows, at, delayed, boardAt, live, closed }: { lang: string; rows: Row[]; at?: string; delayed: string; boardAt?: string; live?: boolean; closed?: boolean; }) => {
   const ms = rows.reduce((m, r) => Math.max(m, Number(r.asOf) || 0), 0)
   const d0 = ms ? new Date(ms) : (at && isFinite(Date.parse(at)) ? new Date(at) : null)
   // The list has to say which day its prices belong to, not only what time they were read. A read from an earlier
@@ -501,7 +501,11 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt, live }: { lang: string; ro
   // A board read taken before the close is not evidence the closes are in, so it cannot carry the sentence on its own.
   const btMins = boardAt && isFinite(Date.parse(boardAt)) ? (() => { const q = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(boardAt)); const g = (k: string) => +q.find(x => x.type === k)!.value; return g('hour') * 60 + g('minute') })() : null
   const boardSettled = btMins != null && btMins >= 870
-  const closeFresh = allSettled || (!partSettled && (boardSettled || (!!d0 && (Date.now() - d0.getTime()) < 20 * 60 * 1000)))
+  // The file says whether the session it carries is closed, and that flag outranks every inference made here: after the
+  // close on 2026-12-22 the page told him the session close had not been published yet while the file it was reading said
+  // snapshotClosed and the prices beside it were the exchange's own. A sentence that denies a close we hold is worse than
+  // no sentence at all. Main, 2026-12-22 15:05.
+  const closeFresh = !!closed || allSettled || (!partSettled && (boardSettled || (!!d0 && (Date.now() - d0.getTime()) < 20 * 60 * 1000)))
   // Main, 2026-12-21 15:20: a sentence counting how much of the set is settled reads to him as the app admitting it is
   // broken, the same class as the file-price tag he stripped this afternoon. The read time stays; the count goes. A row
   // with no exchange close after the close does not rank, rather than ranking on a feed print with a warning above it.
@@ -689,7 +693,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
         it. This reverses the 10:34 order that put the movers first. Main, 2026-12-16 14:59. */}
     <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
     <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
-    <FeedNote lang={lang} rows={list} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined}  /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
+    <FeedNote lang={lang} rows={list} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} closed={!!(d as unknown as { snapshotClosed?: boolean }).snapshotClosed} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined}  /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
     <NewsList lang={lang} limit={6} more={() => go('opp', 'news')} />
     <div className="qa">{qa.map(([, l, f]) => <button key={l} onClick={f}><span>{l}</span></button>)}</div>
     <Sec title={h.pulse} action={t.sectors} onAction={() => go('market', 'sectors')} />
@@ -745,7 +749,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
         <button className={'ib sq' + (onlyFav ? ' on' : '')} onClick={() => setOnlyFav(!onlyFav)} aria-label={h.favOnly}>{onlyFav ? '★' : '☆'}</button></div>
       <div className="chips">{(['liquid', 'gainers', 'losers', 'az'] as const).map(k => <button key={k} className={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{t[k]}</button>)}</div>
       <div className="chips"><button className={!sec ? 'on' : ''} onClick={() => setSec('')}>{t.all}</button>{secs.map(s => <button key={s} className={sec === s ? 'on' : ''} onClick={() => setSec(s)}>{secLabel(s, lang)}</button>)}</div>
-      <FeedNote lang={lang} rows={rows} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} boardAt={d.boards && rows.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined}  />
+      <FeedNote lang={lang} rows={rows} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} closed={!!(d as unknown as { snapshotClosed?: boolean }).snapshotClosed} boardAt={d.boards && rows.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined}  />
       <div className="card flush">{onlyFav && !rows.length && !tail.length ? <p className="empty">{t.nofav}</p> : <>{rows.slice(0, lim).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}{!!tail.length && <div className="row"><div className="n"><small className="mut">{lang === 'ar' ? 'قيد المراجعة وغير مصنّفة' : 'Held, not ranked'}</small></div></div>}{tail.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</>}</div>
       {rows.length > lim && <button className="btn wide" onClick={() => setLim(lim + 60)}>{lang === 'ar' ? 'عرض المزيد' : 'Show more'} ({rows.length - lim})</button>}</>}</>
 }
