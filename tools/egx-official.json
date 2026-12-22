@@ -1,6 +1,6 @@
 {
  "session": "2026-12-22",
- "fetchedAt": "2026-12-22T12:07:37Z",
+ "fetchedAt": "2026-12-22T12:35:02Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -18,38 +18,38 @@
  "main": {
   "gainers": [
    {
+    "untracked": true,
+    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+    "close": 0.718,
+    "chg": 14.33
+   },
+   {
     "t": "COSG",
     "name": "Cairo Oils & Soap",
     "pc": 1.35,
-    "close": 1.51,
-    "chg": 11.85
-   },
-   {
-    "untracked": true,
-    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.69,
-    "chg": 9.87
+    "close": 1.54,
+    "chg": 14.07
    },
    {
     "t": "SUGR",
     "name": "Delta Sugar",
     "pc": 53,
-    "close": 57.02,
-    "chg": 7.58
+    "close": 56.83,
+    "chg": 7.23
    },
    {
     "t": "TANM",
     "name": "Tanmiya for Real Estate Investment",
     "pc": 5.68,
-    "close": 6.05,
-    "chg": 6.51
+    "close": 6.03,
+    "chg": 6.16
    },
    {
     "t": "KABO",
     "name": "El Nasr Clothes & Textiles (Kabo)",
     "pc": 7.54,
-    "close": 8,
-    "chg": 6.1
+    "close": 7.98,
+    "chg": 5.84
    }
   ],
   "losers": [
@@ -57,35 +57,35 @@
     "t": "CRST",
     "name": "Creast Mark For Contracting And Real Estate Development",
     "pc": 0.926,
-    "close": 0.874,
-    "chg": -5.62
+    "close": 0.85,
+    "chg": -8.21
    },
    {
     "untracked": true,
     "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "close": 4.56,
-    "chg": -5.2
+    "close": 4.57,
+    "chg": -4.99
+   },
+   {
+    "t": "RUBX",
+    "name": "Rubex International for Plastic and Acrylic Manufacturing",
+    "pc": 7.84,
+    "close": 7.61,
+    "chg": -2.93
+   },
+   {
+    "t": "NIPH",
+    "name": "El-Nile Co. For Pharmaceuticals And Chemical Industries",
+    "pc": 224.9,
+    "close": 219.71,
+    "chg": -2.31
    },
    {
     "t": "CIRA",
     "name": "Cairo For Investment And Real Estate Developments-CIRA Edu",
     "pc": 36.95,
-    "close": 36.09,
-    "chg": -2.33
-   },
-   {
-    "t": "MICH",
-    "name": "Misr Chemical Industries",
-    "pc": 41.49,
-    "close": 40.6,
-    "chg": -2.15
-   },
-   {
-    "t": "EGREF",
-    "name": "Egyptians Real Estate Fund Certificates",
-    "pc": 22.23,
-    "close": 21.83,
-    "chg": -1.8
+    "close": 36.12,
+    "chg": -2.25
    }
   ]
  },
@@ -94,8 +94,8 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.49,
-   "close": 3.59,
-   "chg": 2.87
+   "close": 3.58,
+   "chg": 2.58
   },
   {
    "t": "IBCT",
@@ -108,15 +108,15 @@
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.2,
-   "close": 0.2,
-   "chg": 0
+   "close": 0.198,
+   "chg": -1
   },
   {
    "t": "UTOP",
    "name": "UTOPIA",
    "pc": 77.46,
-   "close": 81.41,
-   "chg": 5.1
+   "close": 81.47,
+   "chg": 5.18
   },
   {
    "t": "AMPI",
@@ -129,15 +129,15 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 9.61,
-   "close": 9.46,
-   "chg": -1.56
+   "close": 9.47,
+   "chg": -1.46
   },
   {
    "t": "FIRE",
    "name": "First Investment Company And Real Estate Development",
    "pc": 3.94,
-   "close": 3.77,
-   "chg": -4.31
+   "close": 3.78,
+   "chg": -4.06
   },
   {
    "t": "INEG",
@@ -157,8 +157,8 @@
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.28,
-   "close": 10.21,
-   "chg": -0.68
+   "close": 10.16,
+   "chg": -1.17
   },
   {
    "t": "UPMS",
@@ -178,8 +178,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.38,
-   "close": 8.92,
-   "chg": 6.44
+   "close": 8.8,
+   "chg": 5.01
   }
  ],
  "pending": [
@@ -187,16 +187,16 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.628,
-   "close": 0.69,
-   "chg": 9.87,
+   "close": 0.718,
+   "chg": 14.33,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 4.81,
-   "close": 4.56,
-   "chg": -5.2,
+   "close": 4.57,
+   "chg": -4.99,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
