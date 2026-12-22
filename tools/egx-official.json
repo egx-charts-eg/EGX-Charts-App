@@ -1,6 +1,6 @@
 {
  "session": "2026-12-22",
- "fetchedAt": "2026-12-22T09:12:47Z",
+ "fetchedAt": "2026-12-22T10:43:29Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,78 +13,79 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 3
+  "untracked": 2
  },
  "main": {
   "gainers": [
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.666,
-    "chg": 6.05
+    "close": 0.713,
+    "chg": 13.54
+   },
+   {
+    "t": "COSG",
+    "name": "Cairo Oils & Soap",
+    "pc": 1.35,
+    "close": 1.5,
+    "chg": 11.11
    },
    {
     "t": "KABO",
     "name": "El Nasr Clothes & Textiles (Kabo)",
     "pc": 7.54,
-    "close": 7.95,
-    "chg": 5.44
+    "close": 8,
+    "chg": 6.1
    },
    {
-    "t": "EASB",
-    "name": "Egyptian Arabian(Themar)Comp. For Securities&Bonds Brok. EAC",
-    "pc": 4.66,
-    "close": 4.9,
-    "chg": 5.15
+    "t": "TANM",
+    "name": "Tanmiya for Real Estate Investment",
+    "pc": 5.68,
+    "close": 5.97,
+    "chg": 5.11
    },
    {
-    "t": "TWSA",
-    "name": "TAWASOA For Factoring",
-    "pc": 8,
-    "close": 8.37,
-    "chg": 4.63
-   },
-   {
-    "untracked": true,
-    "name": "Naeem Real Estate Holding Group",
-    "close": 13.26,
-    "chg": 4.08
+    "t": "EGTS",
+    "name": "Egyptian for Tourism Resorts",
+    "pc": 12.02,
+    "close": 12.63,
+    "chg": 5.07
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "close": 4.55,
-    "chg": -5.41
+    "close": 4.54,
+    "chg": -5.61
    },
    {
-    "t": "SUGR",
-    "name": "Delta Sugar",
-    "pc": 53,
-    "close": 51.54,
-    "chg": -2.75
-   },
-   {
-    "t": "PHGC",
-    "name": "Premium HealthCare Group",
-    "pc": 0.078,
-    "close": 0.076,
-    "chg": -2.56
+    "t": "LCSW",
+    "name": "Lecico Egypt",
+    "pc": 32.27,
+    "close": 31.66,
+    "chg": -1.89
    },
    {
     "t": "UEFM",
     "name": "Upper Egypt Flour Mills",
     "pc": 436.76,
-    "close": 430.76,
-    "chg": -1.37
+    "close": 430.65,
+    "chg": -1.4
    },
    {
     "t": "CIRA",
     "name": "Cairo For Investment And Real Estate Developments-CIRA Edu",
     "pc": 36.95,
-    "close": 36.5,
-    "chg": -1.22
+    "close": 36.49,
+    "chg": -1.24
+   },
+   {
+    "t": "ORAS",
+    "name": "Orascom Construction PLC",
+    "pc": 717.99,
+    "close": 710.22,
+    "chg": -1.08
    }
   ]
  },
@@ -93,8 +94,8 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.49,
-   "close": 3.59,
-   "chg": 2.87
+   "close": 3.62,
+   "chg": 3.72
   },
   {
    "t": "IBCT",
@@ -104,17 +105,17 @@
    "chg": 0
   },
   {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.313,
-   "close": 0.313,
-   "chg": 0
-  },
-  {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.2,
    "close": 0.2,
+   "chg": 0
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 77.46,
+   "close": 77.46,
    "chg": 0
   },
   {
@@ -139,18 +140,25 @@
    "chg": 0
   },
   {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.28,
-   "close": 10.2,
-   "chg": -0.78
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.313,
+   "close": 0.313,
+   "chg": 0
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.78,
-   "close": 3.6,
-   "chg": -4.76
+   "close": 3.61,
+   "chg": -4.5
+  },
+  {
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.28,
+   "close": 10.2,
+   "chg": -0.78
   },
   {
    "t": "UPMS",
@@ -160,25 +168,18 @@
    "chg": 0
   },
   {
-   "t": "HBCO",
-   "name": "Heibco for commercial investments & real estate development",
-   "pc": 8.38,
-   "close": 9.06,
-   "chg": 8.11
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 77.46,
-   "close": 77.46,
-   "chg": 0
-  },
-  {
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.793,
    "close": 0.793,
    "chg": 0
+  },
+  {
+   "t": "HBCO",
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 8.38,
+   "close": 8.99,
+   "chg": 7.28
   }
  ],
  "pending": [
@@ -186,24 +187,16 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.628,
-   "close": 0.666,
-   "chg": 6.05,
+   "close": 0.713,
+   "chg": 13.54,
    "reason": "a rights or subscription line, not the share itself"
-  },
-  {
-   "name": "Naeem Real Estate Holding Group",
-   "board": "main",
-   "pc": 12.74,
-   "close": 13.26,
-   "chg": 4.08,
-   "reason": "no ticker: its P.C. 12.740 matches no ticker in our previous-close map"
   },
   {
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 4.81,
-   "close": 4.55,
-   "chg": -5.41,
+   "close": 4.54,
+   "chg": -5.61,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
