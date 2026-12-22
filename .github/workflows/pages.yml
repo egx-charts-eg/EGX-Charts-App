@@ -110,10 +110,6 @@ jobs:
       - name: EGX official boards (P.C., close, percent and board per symbol, two lists)
         timeout-minutes: 3
         run: node tools/boards.mjs
-      - name: Movers lists (our own ranking of the whole market, on the post-board closes)
-        run: node tools/movers.mjs lists
-      - name: Movers gate (blocks the publish when the lists do not hold up)
-        run: node tools/movers.mjs gate
       - name: Settled basis for the next session (the file the pre-open run reads)
         run: node tools/settle-basis.mjs
       - name: Own performance (week, month, year) and sanity-filtered ratios
@@ -133,6 +129,16 @@ jobs:
         # today's bar in every history file it priced.
         timeout-minutes: 10
         run: node tools/liveprint.mjs
+      # The lists are built here, after the live print, and not before it. Until 2026-12-22 they were ranked at step 18 and
+      # tools/liveprint.mjs then rewrote every row's session price at step 25, so the published lists were a photograph
+      # taken before the last thing that moves the prices: on that day the file carried KABO 5.172 and SUGR -0.377 while
+      # the lists said 5.438 and -2.755, which is why the card never matched the apps he compares against. Ranked after the
+      # last write, the list and the rows are the same numbers. The gate moves with them so it judges the lists it ships.
+      # Main, 2026-12-22 12:24.
+      - name: Movers lists (our own ranking of the whole market, on the post-board closes)
+        run: node tools/movers.mjs lists
+      - name: Movers gate (blocks the publish when the lists do not hold up)
+        run: node tools/movers.mjs gate
       - run: npm run build
         env:
           VITE_API_BASE: ${{ vars.VITE_API_BASE }}
