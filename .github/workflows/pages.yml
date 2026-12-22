@@ -84,6 +84,16 @@ jobs:
       - name: Platform equality (publishes only when our rankings and universe equal TradingView and Thndr)
         timeout-minutes: 4
         run: node tools/platform-equal.mjs
+      - name: Read the exchange's two boards (writes tools/egx-official.json)
+        # The board file was a hand-committed input until 2026-12-22. Nothing in this workflow wrote it, boards.mjs only
+        # reads it, and when it belonged to another session the whole overlay was skipped in silence: the gate then
+        # reported a missing name in the movers pool and eight series gaps, and the publish never happened. A morning
+        # without a committed read cost the session. The reader takes the session from the page itself, so the file
+        # always says which session it is, and this step failing is the signal, not a quiet skip. Main, 2026-12-22 11:16.
+        timeout-minutes: 8
+        run: |
+          npx playwright install --with-deps chromium
+          node tools/egx-read.mjs
       - name: EGX official boards (P.C., close, percent and board per symbol, two lists)
         timeout-minutes: 3
         run: node tools/boards.mjs
@@ -147,7 +157,7 @@ jobs:
         run: |
           git config user.name egx-charts-eg
           git config user.email g9mqqm@mail.instinct.com
-          git add tools/settled-basis.json public/data
+          git add tools/settled-basis.json tools/egx-official.json public/data
           for f in tools/settled-basis.*.json; do [ -e "$f" ] && git add "$f"; done
           if git diff --cached --quiet; then echo "no data change to commit"; exit 0; fi
           git commit -m "data: settled basis and session data from the $(date -u +%Y-%m-%d) run"
