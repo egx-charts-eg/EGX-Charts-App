@@ -739,7 +739,14 @@ if (missingRow.length) soft('universe stocks with no market row: ' + missingRow.
 // beside it, and a series value that moved under a settled row does the same. The gate only compared a row to its own
 // percent before, so this class was invisible: it put SAIB at the top of the losers list and left RKAZ carrying 3.96
 // beside a 3.86 price. Both checks block.
-const closeGap = M.rows.filter((r) => typeof r.lastClose === 'number' && r.lastClose > 0 && r.p > 0 && Math.abs(r.lastClose - r.p) > Math.max(0.011, r.p * 0.001)).map((r) => r.t + ' p ' + r.p + ' lastClose ' + r.lastClose)
+// The close field beside a row is the anchor it falls back on, so it has to be the row's own close: a board close that
+// never replaced the series value leaves a row whose lastClose cannot reproduce the number beside it, and that is how
+// SAIB reached the top of the losers and how RKAZ carried 3.96 beside a 3.86 price. For a name that did trade, the price
+// and the close are two different numbers by design once the live print has run, and the percent is the difference between
+// them: comparing the two directly marked 71 traded rows as broken and held the first build that ranked after the live
+// print. The anchor for a traded row is the exchange P.C. it was measured against, when the row carries one. Main, 2026-12-22 12:56.
+const closeAnchor = (r) => (r.nt === 1 ? r.p : (Number(r.pcOfficial) > 0 ? Number(r.pcOfficial) : null))
+const closeGap = M.rows.filter((r) => { if (!(typeof r.lastClose === 'number' && r.lastClose > 0 && r.p > 0)) return false; const a = closeAnchor(r); if (a == null) return false; return Math.abs(r.lastClose - a) > Math.max(0.011, a * 0.001) }).map((r) => r.t + ' p ' + r.p + ' lastClose ' + r.lastClose)
 if (closeGap.length) fails.push('rows whose lastClose does not match their own price: ' + closeGap.slice(0, 12).join(' | '))
 const noTradeLeak = M.rows.filter((r) => r.nt === 1 && ((r.v || 0) > 0 || r.ch != null)).map((r) => r.t)
 if (noTradeLeak.length) fails.push('rows marked no trade that still carry a percent or a volume: ' + noTradeLeak.slice(0, 12).join(' '))
