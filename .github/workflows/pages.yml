@@ -41,8 +41,15 @@ jobs:
           node tools/fetch-worker-market.mjs
           node tools/fetch-relay.mjs
       - name: Daily and 15m history (free chart feed)
-        timeout-minutes: 8
-        run: node tools/fetch-history.mjs
+ id: history
+ continue-on-error: true
+ timeout-minutes: 8
+ run: node tools/fetch-history.mjs
+- name: History fell back to the last good series
+ if: steps.history.outcome == 'failure'
+ run: |
+   echo "### History unavailable: charts keep the last good series" >> "$GITHUB_STEP_SUMMARY"
+   echo "fetch-history.mjs failed, most likely the chart host throttling us. Prices, breadth and basis are unaffected by this step." >> "$GITHUB_STEP_SUMMARY"
       - name: Finalise the session bar (two identical reads of the delayed feed)
         if: github.event.schedule != '17,47 7-12 * * 0-4'
         timeout-minutes: 14
