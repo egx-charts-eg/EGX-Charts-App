@@ -108,13 +108,6 @@ export default {
       return json({ events: JSON.parse(ob), at: new Date().toISOString() })
     }
     if (url.pathname !== '/api/market') return new Response('not found', { status: 404 });
-    // Overlay held, 2026-12-23. The page puts the feed's price on every row and recomputes the percent in the browser
-    // against the basis in prevclose.json, and the pipeline has not rolled that basis: today's price divided by Monday's
-    // close put CRST at -6.05 in the losers while the exchange had it up on the day. No build can deploy a fix while the
-    // gate holds the publish, so the honest state is the last published close with its own percents rather than today's
-    // prices divided by a basis we cannot confirm. Set OVERLAY_OFF to empty rows for the session; revert this commit to
-    // bring the live prices back. Main's instruction, 2026-12-23 10:31.
-    if (env.OVERLAY_OFF !== '0') return json({ updated: new Date().toISOString(), delayed: true, liveCount: 0, indices: [], rows: [] });
     const cached = await env.KV.get('market'); const ttl = +env.CACHE_SECONDS || 5;
     if (cached) { const c = JSON.parse(cached); if (Date.now() - Date.parse(c.updated) < ttl * 1000) return json(c); }
     if ((env.DATA_PROVIDER || 'delayed') === 'combined') {
