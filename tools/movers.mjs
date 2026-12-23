@@ -331,6 +331,19 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
   basisSrc = { kind: 'exchange-print', source: pubSrc.source || 'the exchange P.C. printed on the board read', session: pubSrc.session, readAt: pubSrc.readAt, tier: pubSrc.tier }
   basisSrcSession = pubSrc.session
  }
+ // The exchange's own print keeps its name even when our settled archive supplied the number. The hold that takes a name
+ // out of the lists fires on a disagreement between our basis and the outside source, and an exchange print settles that
+ // disagreement by rule; when the two numbers are the same the record has to say so. EGTS on 2026-12-22: basis 12.02 from
+ // our archive, the exchange's prevClose 12.02, recorded settled, so the vendor disagreement held it with no percent all
+ // afternoon on a number the exchange itself had printed. Main, 2026-12-23.
+ if (basis > 0 && !(basisSrc && basisSrc.kind === 'exchange-print') && API.byT && !API.error) {
+  const apRow = API.byT[r.t] || (r.alias && API.byT[r.alias])
+  const apv = apRow && Number(apRow.prevClose)
+  if (apv > 0 && Math.abs(apv - basis) < 0.0005) {
+   basisSrc = { kind: 'exchange-print', source: 'beta.egx.com.eg market-watch prevClose, equal to the basis we hold (' + ((basisSrc && basisSrc.kind) || 'none') + ')', session: (basisSrc && basisSrc.session) || null, readAt: API.at }
+   basisSrcSession = basisSrc.session
+  }
+ }
  const settledHere = !!(settledUsable && basisSrc && basisSrc.session === settledFile.session)
  const apiKey = (!API.error && API.byT && !settledHere) ? (API.byT[r.t] && API.byT[r.t].prevClose > 0 ? r.t : (r.alias && API.byT[r.alias] && API.byT[r.alias].prevClose > 0 ? r.alias : null)) : null
  if (apiKey) {
