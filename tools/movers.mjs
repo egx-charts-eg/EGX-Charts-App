@@ -681,12 +681,25 @@ if (MODE === 'lists') {
  // comparing the stale one. The stamp follows the published basis here, at the single point where the row and the file
  // are written together. Main, 2026-12-23.
 for (const mr of M.rows) {
+  // A no-trade mark beside a real volume is the mark that is wrong, not the volume: a name that traded today has a print
+  // and a volume, and a row carrying both while marked as not traded is a contradiction the gate reads correctly. The
+  // evidence of trading wins, because the volume is what the exchange published and the flag is our own derivation of it.
+  // Main, 2026-12-23 15:01: do not clear the percent to make the pair agree.
+  if (mr.nt === 1 && ((mr.v || 0) > 0 || (mr.lastDate && P.session && mr.lastDate === P.session))) { mr.nt = 0; mr.ntCleared = true }
   const b = P.basis && P.basis[mr.t]
-  if (typeof b !== 'number' || !(b > 0)) continue
-  mr.pcOfficial = b
-  // The row's own close is the same number. Left alone it kept a stale print (RUBX 7.84 beside a 7.61 basis), and the
-  // app divides the live price by this field, so a second close in the row is a second percent on the page.
-  if (mr.lastClose !== b) { mr.lastClose = b; mr.closeFixed = true }
+  if (typeof b === 'number' && b > 0) {
+    mr.pcOfficial = b
+    // The row's own close is the same number. Left alone it kept a stale print (RUBX 7.84 beside a 7.61 basis), and the
+    // app divides the live price by this field, so a second close in the row is a second percent on the page.
+    if (mr.lastClose !== b) { mr.lastClose = b; mr.closeFixed = true }
+  } else if (mr.lastClose > 0) {
+    // No published basis for this name, so there is nothing to reconcile a percent toward. The row gets one previous
+    // close and no percent: a percent against an anchor from another session is the defect the gate exists to catch, and
+    // a row with lastClose 3.78 beside a P.C. stamp of 3.76 (FIRE, RKAZ, VERT on 2026-12-23) is the same lie in a
+    // smaller place. Main, 2026-12-23 15:01.
+    mr.pcOfficial = mr.lastClose
+    if (mr.ch != null) { delete mr.ch; mr.noBasisNoPercent = true }
+  }
 }
  wr(new URL('market.json', DATA), M)
  wr(new URL('prevclose.json', DATA), P)
