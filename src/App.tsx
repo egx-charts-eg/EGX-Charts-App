@@ -573,7 +573,13 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // numbers computed from a handful of rows would read as the session's breadth. The card says there are no prints yet
   // instead. Main, 2026-12-14 10:06.
   const noPrints = ndN > 0 && ndN * 2 > uni.length
-  const up = tr.filter(r => r.ch > 0.0001).length, dn = tr.filter(r => r.ch < -0.0001).length, fl = uni.length - up - dn
+  // ثابت counts a print, not a gap. A flat name is one that traded and closed exactly where it opened the session against
+  // its basis; a row with no percent did not print a change and a row that did not trade has nothing to count, so neither is
+  // flat and the three no longer add to the universe. On 2026-12-22 the old rule read 92 unchanged against 16 names that
+  // actually closed flat, and it counted EGTS as unchanged with two and a half million shares traded and no percent at all.
+  // Main, 2026-12-23.
+  const up = tr.filter(r => r.ch > 0.0001).length, dn = tr.filter(r => r.ch < -0.0001).length
+  const fl = tr.filter(r => typeof r.ch === 'number' && Math.abs(r.ch) <= 0.0001).length
   // Turnover is the sum of the rows on screen, and the rows carry the feed's own traded value while the session is open:
   // on 2026-12-20 the page read 1.55B against the exchange's 1,867,817,918 because the overlay took the feed's price and
   // volume but kept the file's value, so the total was a thirty-minute-old sum. The feed's value is now taken with its
