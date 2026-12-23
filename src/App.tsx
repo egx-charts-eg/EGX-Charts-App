@@ -195,7 +195,14 @@ export default function App() {
           // The row's own close counts only when it belongs to the published session. A name that did not trade in that
           // session carries an older close (SAIB carries 2026-11-18), and using it against a live price would invent a
           // 19.76 percent move on a stock that has not traded, so that case falls back to the close map.
+          // When the feed is a session ahead, the divisor is that session's own close, not the basis of the session the
+          // file carries. On 2026-12-23 the file was still 22 December and the live feed carried today's prices: dividing
+          // today's price by the 21st's close put CRST at -6.05 in the losers while it was up 1.99 on the day, and COSG at
+          // +15.56 while it was up 0.65. The row's own published price is the 22nd's close, so that is the divisor until a
+          // build publishes the rolled session. Main, 2026-12-23 10:30.
           const lc = Number(r.lastClose)
+          const own = Number(r.p)
+          if (own > 0 && (!sess || !r.lastDate || r.lastDate === sess)) return { v: own, ok: true }
           if (lc > 0 && (!sess || !r.lastDate || r.lastDate === sess)) return { v: lc, ok: true }
           const c = CL[r.t]
           if (c > 0 && !OFF.has(r.t)) return { v: c, ok: true }
