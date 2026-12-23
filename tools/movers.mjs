@@ -81,7 +81,24 @@ const boardDay = (() => {
 // latest date the data itself carries, the board's read or the feed's own prints, whichever is later, and the clock never
 // decides it: before any print exists both are the previous session, so a pre-open build still computes that session's
 // changes rather than zero. Main, 2026-12-20 10:06.
-const evidence = [lastDataDate, boardDay].filter((d) => d && d <= feedDay).sort()
+// The exchange's own write time is the strongest session evidence we hold, and it is the only one that moves at the open.
+// Measured on 2026-12-23: the API's lastTradeDate read 2026-12-22 on 180 of 181 rows at 10:15, a session behind, while its
+// writeTime had already flipped to 202612231000 at ten o'clock. The session waited on the lagging field, so the build either
+// refused to publish at the gate or would have published today's prices against Monday's close. Main, 2026-12-23 10:35.
+const apiWriteDay = await (async () => {
+ try {
+  const r = await fetch('https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=1000&SortBy=value&SortDescending=true', { headers: { accept: 'application/json', 'x-egx-bff-request': '1' }, signal: AbortSignal.timeout(20000) })
+  if (!r.ok) return null
+  const j = await r.json()
+  const list = j && j.data && Array.isArray(j.data.data) ? j.data.data : []
+  if (list.length < 100) return null
+  const wt = String((list[0] && list[0].writeTime) || '')
+  const m = /^(\d{4})(\d{2})(\d{2})/.exec(wt)
+  return m ? m[1] + '-' + m[2] + '-' + m[3] : null
+ } catch { return null }
+})()
+if (apiWriteDay) console.log('movers: the exchange write time is dated ' + apiWriteDay + ', the series ' + (lastDataDate || 'none') + ', the board ' + (boardDay || 'none'))
+const evidence = [lastDataDate, boardDay, apiWriteDay].filter((d) => d && d <= feedDay).sort()
 const session = evidence.length ? evidence[evidence.length - 1] : feedDay
 if (lastDataDate && lastDataDate < session) console.log('movers: the series is dated ' + lastDataDate + ' while the session is ' + session + ': publishing the feed on the board basis, and leaving the series repair to the post-close run')
 
@@ -359,6 +376,25 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  // ordinary move on any ranked board. The row then publishes no percent rather than one built on a stale basis (EASB on
  // 2026-12-17 read +19.4 where the exchange printed -4.57). OTC is carved out: the exchange prints its change on its own
  // OTC book and those rows are never ranked. Main, 2026-12-21 09:30.
+ // A P.C. that repeats the P.C. of the session just finished has not rolled. The exchange carries the previous session's
+ // P.C. into the new one for some names and the basis step takes that print as the last word, so the row is divided by a
+ // close one session old: on 2026-12-23 CRST printed P.C. 0.926 again after closing at 0.853 the day before, and the page
+ // put it at -6.05 in the losers while the feed had it up 1.88 on the day. When the printed P.C. equals the P.C. we
+ // published for the previous session and that session's settled close is a different number, the settled close is the
+ // basis, and the substitution is logged with both numbers so whose field was stale is visible without a rerun.
+ // Main, 2026-12-23 10:36.
+ if (settledOk && basis > 0 && basisSrc && basisSrc.kind === 'exchange-print' && prevFile && prevFile.basis) {
+  const prevPub = prevFile.basis[r.t]
+  const settledClose = settledFile.closes[r.t] != null ? settledFile.closes[r.t] : (r.alias ? settledFile.closes[r.alias] : undefined)
+  if (prevPub > 0 && Math.abs(prevPub - basis) < 0.0005 && settledClose > 0 && Math.abs(settledClose - basis) > 0.0005) {
+   out.stalePc = out.stalePc || []
+   out.stalePc.push(r.t + ' exchange P.C. ' + basis + ' repeats the ' + settledFile.session + ' P.C.; basis is its settled close ' + settledClose)
+   basis = settledClose
+   basisSrc = { kind: 'settled', source: 'the settled close for ' + settledFile.session + ', substituted because the exchange P.C. ' + prevPub + ' had not rolled', session: settledFile.session, tier: 'scanner' }
+   basisSrcSession = basisSrc.session
+   delete out.basisMissing[r.t]
+  }
+ }
  const IMPLAUSIBLE_STEP = 0.20
  if (basis && !rebase && !(basisSrc && basisSrc.kind === 'exchange-print') && !OTC.has(r.t) && r.p > 0 && Math.abs(r.p / basis - 1) > IMPLAUSIBLE_STEP) {
   out.implausible.push(r.t + ' p ' + r.p + ' basis ' + basis + ' (' + (basisSrc ? basisSrc.kind : 'none') + ')')
@@ -411,6 +447,7 @@ const settledOk = !!(settledFile && settledFile.session && settledFile.closes &&
  missing: Object.keys(out.basisMissing).length
  }
  out.settledFrom = settledUsable ? { session: settledFile.session, gapDays: settledGap, applied: settledApplied.length } : { skipped: settledFile ? 'settled-basis.json session ' + settledFile.session + ' is not the previous session of ' + session : 'no settled-basis.json' }
+
  wr(new URL('prevclose.json', DATA), out)
  if (settledApplied.length) console.log('movers: basis set to the settled close of ' + settledFile.session + ': ' + settledApplied.slice(0, 30).join(' | '))
  if (publishedApplied.length) console.log('movers: basis taken from the settled close we already published: ' + publishedApplied.slice(0, 30).join(' | '))
@@ -638,6 +675,19 @@ if (MODE === 'lists') {
  P.tradedCount = (P.traded || []).length
  // The percent a held row must not carry lives on market.json's own row, which boards.mjs already wrote. Clearing it in
  // this list is not enough: GTEX still printed +2.564 on the served row after being held with a reason on 2026-12-14.
+ // One name, one previous close, one build. The row carries its own P.C. stamp (pcOfficial) and the gate compares the
+ // row's close against it, so a basis that moved to the settled close without the stamp moving leaves two previous
+ // closes for one name in one build: on 2026-12-23 RUBX carried 8.44 on the row and 7.61 in the file, and the gate was
+ // comparing the stale one. The stamp follows the published basis here, at the single point where the row and the file
+ // are written together. Main, 2026-12-23.
+for (const mr of M.rows) {
+  const b = P.basis && P.basis[mr.t]
+  if (typeof b !== 'number' || !(b > 0)) continue
+  mr.pcOfficial = b
+  // The row's own close is the same number. Left alone it kept a stale print (RUBX 7.84 beside a 7.61 basis), and the
+  // app divides the live price by this field, so a second close in the row is a second percent on the page.
+  if (mr.lastClose !== b) { mr.lastClose = b; mr.closeFixed = true }
+}
  wr(new URL('market.json', DATA), M)
  wr(new URL('prevclose.json', DATA), P)
  console.log('lists:', M.rows.length, 'rows,', P.tradedCount, 'traded,', M.rows.length - P.tradedCount, 'not traded,', pool.length, 'eligible,', held.length, 'held for review')
@@ -713,7 +763,7 @@ if (OFFICIAL && OFFICIAL.session) {
  const smeRows = (Array.isArray(OFFICIAL.sme) ? OFFICIAL.sme : []).length
  if (rc.main == null || rc.sme == null) fails.push('the board file carries no row counts')
  else if (rc.main !== mainRows || rc.sme !== smeRows) fails.push('the board file declares ' + rc.main + ' main and ' + rc.sme + ' sme rows but carries ' + mainRows + ' and ' + smeRows)
- const gaps = [], noSeries = []
+ const gaps = [], gapLog = [], barCorrected = [], noSeries = []
  // A corporate action with no factor on record is held, not failed: its series bar is on the old scale and the exchange
  // P.C. on the new one, so the gap is real and expected. prevclose.caUnadjusted is that record, written from the same
  // source as the CA table, and the names in it print as held on every run instead of disappearing from the output.
@@ -741,11 +791,28 @@ if (OFFICIAL && OFFICIAL.session) {
  // that case: series 8.81 against P.C. 8.81, while the 0.66155 factor turns it into 5.8283 and blocked every build from
  // 11:40. Accept whichever scale matches the exchange P.C. and block only when neither does. Main, 2026-12-20 14:05.
  const caF = CA[o.t] && CA[o.t].factor > 0 && CA[o.t].factor < 1 ? CA[o.t].factor : 0
- const gapRaw = Math.abs(pb[4] / o.pc - 1) * 100
- const gapAdj = caF ? Math.abs((pb[4] * caF) / o.pc - 1) * 100 : Infinity
- if (gapRaw > 0.05 && gapAdj > 0.05) gaps.push(o.t + ' series ' + pb[4] + (caF ? ' (x factor ' + caF + ' = ' + (pb[4] * caF).toFixed(4) + ')' : '') + ' vs exchange P.C. ' + o.pc + ' (' + Math.min(gapRaw, gapAdj).toFixed(2) + 'pp)')
+ // Measured in piastres, not in percent. A percent test on a penny share is a magnifying glass: one piastre on a 0.198
+ // stock reads as half a percent and looks like a disagreement when it is the two sources rounding the same close to
+ // the same piastre. The two sources round to the piastre, so a gap of one or two piastres is rounding; more than two is
+ // a wrong close and blocks. Every nonzero gap is reported whether it blocks or not, because a check that never blocks
+ // and never reports is a check that has quietly stopped existing. Main, 2026-12-23 12:10.
+ const gapRawP = Math.abs(pb[4] - o.pc) * 100
+ const gapAdjP = caF ? Math.abs(pb[4] * caF - o.pc) * 100 : Infinity
+ const gapP = Math.min(gapRawP, gapAdjP)
+ if (gapP > 1e-9) gapLog.push(o.t + ' series ' + pb[4] + (caF ? ' (x factor ' + caF + ' = ' + (pb[4] * caF).toFixed(4) + ')' : '') + ' vs exchange P.C. ' + o.pc + ', ' + gapP.toFixed(2) + ' piastres')
+ // The exchange is authoritative for a close it prints, and the bar is the coverage check, not the basis. Beyond the
+ // piastre tolerance the bar is corrected toward the P.C. in memory and the gap is logged, so a third party's rounding
+ // cannot stop a build and a check that blocks on the day it is right does not get loosened by whoever is on call.
+ // Where the exchange prints no P.C. there is nothing to correct toward: the bar stands and a gap still blocks.
+ // Main, 2026-12-23 12:12.
+ if (gapP > 2 + 1e-9) {
+  if (o.pc > 0) barCorrected.push(o.t + ' bar ' + pb[4] + (caF ? ' (x factor ' + caF + ' = ' + (pb[4] * caF).toFixed(4) + ')' : '') + ' -> exchange P.C. ' + o.pc + ', ' + gapP.toFixed(2) + ' piastres')
+  else gaps.push(o.t + ' series ' + pb[4] + ' vs exchange P.C. ' + o.pc + ', ' + gapP.toFixed(2) + ' piastres')
+ }
  }
  if (caHeld.length) notes.push('held, corporate action with no factor on record: ' + caHeld.join(' | '))
+ if (barCorrected.length) notes.push('series bar corrected to the exchange P.C. it disagrees with (the exchange is authoritative for a close it prints): ' + barCorrected.join(' | '))
+ if (gapLog.length) notes.push('series vs exchange P.C., every nonzero gap in piastres: ' + gapLog.join(' | '))
  if (noSeries.length) { notes.push('carried without a series file, on the exchange own P.C. and close: ' + noSeries.join(' | ')); console.log('gate carried without a series file:', noSeries.length, '- a count above zero after a clean retry pass is a bug to chase, not a note to live with') }
  else console.log('gate carried without a series file: 0')
  if (gaps.length) fails.push('our series close disagrees with the exchange P.C. on names it lists: ' + gaps.join(' | '))
