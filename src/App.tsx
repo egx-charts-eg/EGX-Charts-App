@@ -246,7 +246,15 @@ export default function App() {
       try {
         if (Date.now() - lastOfficial > officialMs) {
           lastOfficial = Date.now()
-          const o = await J(OFFICIAL, '?v=' + Date.now())
+          // The board file is the one thing this page fetches from outside its own origin, and when that fetch missed the
+          // certificate block went with it: on 2026-12-22 the exchange's ranked rights line vanished from the gainers for one
+          // reader while another saw it, with nothing said either way. The last good copy is kept and used when the fetch
+          // fails, and the board's own read time is already on screen, so an old read reads as old instead of the block
+          // going missing. Main, 2026-12-23.
+          let o: { session?: string; readAt?: string; fetchedAt?: string; main?: unknown; sme?: unknown } | null = null
+          try { o = await J(OFFICIAL, '?v=' + Date.now()) } catch { o = null }
+          if (o) { try { localStorage.setItem(OFFICIAL_CACHE, JSON.stringify(o)) } catch { /* storage unavailable */ } }
+          else { try { o = JSON.parse(localStorage.getItem(OFFICIAL_CACHE) || 'null') } catch { o = null } }
           officialMs = o && String(o.session || '') === cairoDay(new Date().toISOString()) ? OFFICIAL_MS_LIVE : OFFICIAL_MS
           const ob = boardsFromOfficial(o)
           if (ob) {
@@ -415,6 +423,8 @@ const IdxCard = ({ i, lang }: { i: RIdx; lang: string }) => {
 // same-session read without waiting for a new bundle. The page keeps the read time and the session on screen, and when
 // the file is missing or older than the session it already has, it keeps the last published lists with their own label.
 const OFFICIAL = 'https://raw.githubusercontent.com/egx-charts-eg/EGX-Charts-App/main/tools/egx-official.json'
+// The last board read this browser saw, kept so a missed fetch cannot empty the certificate block.
+const OFFICIAL_CACHE = 'egx.official.lastGood'
 const OFFICIAL_MS = 25 * 60 * 1000
 const OFFICIAL_MS_LIVE = 60 * 1000
 let lastOfficial = 0
