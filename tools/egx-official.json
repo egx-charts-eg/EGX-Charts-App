@@ -1,6 +1,6 @@
 {
- "session": "2026-12-22",
- "fetchedAt": "2026-12-22T12:47:13Z",
+ "session": "2026-12-23",
+ "fetchedAt": "2026-12-23T12:37:34Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -12,80 +12,79 @@
   "main": 10,
   "gainers": 5,
   "losers": 5,
-  "sme": 13,
-  "untracked": 2
+  "sme": 14,
+  "untracked": 4
  },
  "main": {
   "gainers": [
    {
-    "t": "COSG",
-    "name": "Cairo Oils & Soap",
-    "pc": 1.35,
-    "close": 1.55,
-    "chg": 14.81
+    "t": "AREH",
+    "name": "Egyptian Real Estate Group",
+    "pc": 1.05,
+    "close": 1.13,
+    "chg": 7.62
    },
    {
-    "untracked": true,
-    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.718,
-    "chg": 14.33
+    "t": "BONY",
+    "name": "Bonyan for Development and Trade",
+    "pc": 3.69,
+    "close": 3.95,
+    "chg": 7.05
    },
    {
-    "t": "TANM",
-    "name": "Tanmiya for Real Estate Investment",
-    "pc": 5.68,
-    "close": 6.09,
-    "chg": 7.22
+    "t": "MEPA",
+    "name": "Medical Packaging Company",
+    "pc": 1.23,
+    "close": 1.3,
+    "chg": 5.69
    },
    {
-    "t": "SUGR",
-    "name": "Delta Sugar",
-    "pc": 53,
-    "close": 56.63,
-    "chg": 6.85
+    "t": "OFH",
+    "name": "O B Financial Holding",
+    "pc": 0.64,
+    "close": 0.676,
+    "chg": 5.63
    },
    {
-    "t": "KABO",
-    "name": "El Nasr Clothes & Textiles (Kabo)",
-    "pc": 7.54,
-    "close": 7.98,
-    "chg": 5.84
+    "t": "SPIN",
+    "name": "Alexandria Spinning & Weaving (SPINALEX)",
+    "pc": 14.71,
+    "close": 15.46,
+    "chg": 5.1
    }
   ],
   "losers": [
    {
-    "t": "CRST",
-    "name": "Creast Mark For Contracting And Real Estate Development",
-    "pc": 0.926,
-    "close": 0.853,
-    "chg": -7.88
+    "untracked": true,
+    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
+    "close": 4.04,
+    "chg": -11.6
    },
    {
     "untracked": true,
-    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "close": 4.57,
-    "chg": -4.99
+    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+    "close": 0.658,
+    "chg": -8.36
+   },
+   {
+    "untracked": true,
+    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+    "close": 19.79,
+    "chg": -6.16
    },
    {
     "t": "RUBX",
     "name": "Rubex International for Plastic and Acrylic Manufacturing",
-    "pc": 7.84,
-    "close": 7.61,
-    "chg": -2.93
+    "pc": 7.61,
+    "close": 7.17,
+    "chg": -5.78
    },
    {
-    "t": "NIPH",
-    "name": "El-Nile Co. For Pharmaceuticals And Chemical Industries",
-    "pc": 224.9,
-    "close": 219.25,
-    "chg": -2.51
-   },
-   {
-    "t": "CIRA",
-    "name": "Cairo For Investment And Real Estate Developments-CIRA Edu",
-    "pc": 36.95,
-    "close": 36.12,
-    "chg": -2.25
+    "t": "RTVC",
+    "name": "Remco for Touristic Villages Construction",
+    "pc": 2.96,
+    "close": 2.82,
+    "chg": -4.73
    }
   ]
  },
@@ -93,9 +92,9 @@
   {
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
-   "pc": 3.49,
-   "close": 3.58,
-   "chg": 2.58
+   "pc": 3.58,
+   "close": 3.47,
+   "chg": -3.07
   },
   {
    "t": "IBCT",
@@ -105,18 +104,24 @@
    "chg": 0
   },
   {
+   "untracked": true,
+   "name": "MISR INTERCONTINENTAL FOR GRANITE & MARBLE (EGY-STON)",
+   "close": 5.51,
+   "chg": 0
+  },
+  {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
-   "pc": 0.2,
+   "pc": 0.198,
    "close": 0.198,
-   "chg": -1
+   "chg": 0
   },
   {
    "t": "UTOP",
    "name": "UTOPIA",
-   "pc": 77.46,
+   "pc": 81.47,
    "close": 81.47,
-   "chg": 5.18
+   "chg": 0
   },
   {
    "t": "AMPI",
@@ -128,37 +133,37 @@
   {
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
-   "pc": 9.61,
-   "close": 9.47,
-   "chg": -1.46
+   "pc": 9.47,
+   "close": 8.88,
+   "chg": -6.23
   },
   {
    "t": "FIRE",
    "name": "First Investment Company And Real Estate Development",
-   "pc": 3.94,
-   "close": 3.78,
-   "chg": -4.06
+   "pc": 3.78,
+   "close": 3.76,
+   "chg": -0.53
   },
   {
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.313,
-   "close": 0.312,
-   "chg": -0.32
+   "pc": 0.312,
+   "close": 0.308,
+   "chg": -1.28
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
-   "pc": 3.78,
-   "close": 3.63,
-   "chg": -3.97
+   "pc": 3.63,
+   "close": 3.72,
+   "chg": 2.48
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
-   "pc": 10.28,
-   "close": 10.16,
-   "chg": -1.17
+   "pc": 10.16,
+   "close": 10.31,
+   "chg": 1.48
   },
   {
    "t": "UPMS",
@@ -171,33 +176,49 @@
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.793,
-   "close": 0.793,
-   "chg": 0
+   "close": 0.8,
+   "chg": 0.88
   },
   {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
-   "pc": 8.38,
-   "close": 8.8,
-   "chg": 5.01
+   "pc": 8.8,
+   "close": 8.59,
+   "chg": -2.39
   }
  ],
  "pending": [
   {
-   "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+   "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
-   "pc": 0.628,
-   "close": 0.718,
-   "chg": 14.33,
+   "pc": 4.57,
+   "close": 4.04,
+   "chg": -11.6,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
-   "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
+   "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
-   "pc": 4.81,
-   "close": 4.57,
-   "chg": -4.99,
+   "pc": 0.718,
+   "close": 0.658,
+   "chg": -8.36,
    "reason": "a rights or subscription line, not the share itself"
+  },
+  {
+   "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+   "board": "main",
+   "pc": 21.09,
+   "close": 19.79,
+   "chg": -6.16,
+   "reason": "a rights or subscription line, not the share itself"
+  },
+  {
+   "name": "MISR INTERCONTINENTAL FOR GRANITE & MARBLE (EGY-STON)",
+   "board": "sme",
+   "pc": 5.51,
+   "close": 5.51,
+   "chg": 0,
+   "reason": "no ticker: its P.C. 5.510 matches no ticker in our previous-close map"
   }
  ]
 }
