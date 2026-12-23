@@ -206,7 +206,12 @@ try {
     r.sessionPrintSrc = 'exchange'
     r.lastDate = session
     r.nt = 0
-    if (pcv > 0) { if (r.lastClose > 0 && Math.abs(r.lastClose - pcv) > 0.0005) { rediv++; redivList.push(r.t + ' series ' + r.lastClose + ' -> exchange ' + pcv) } r.lastClose = pcv; r.ch = +(((r.p / pcv) - 1) * 100).toFixed(3) } else { r.ch = null }
+    // One basis per name per build. The published basis is what every list on the page ranks with, so the row's percent is
+    // computed from it and not from a second fetch of the same field: on 2026-12-22 CFGH carried basis 0.103 in prevclose.json
+    // while the feed's prevClose read 0.102, so the row printed -0.98 and the losers ranked it at -1.94, one name with two
+    // percentages on one page. The exchange's own prevClose is used only where we published no basis. Main, 2026-12-23.
+    const div = (prevClose[r.t] > 0) ? prevClose[r.t] : pcv
+    if (div > 0) { if (r.lastClose > 0 && Math.abs(r.lastClose - div) > 0.0005) { rediv++; redivList.push(r.t + ' series ' + r.lastClose + ' -> basis ' + div) } r.lastClose = div; r.ch = +(((r.p / div) - 1) * 100).toFixed(3) } else { r.ch = null }
     if (pcv > 0) exPc.set(r.t, pcv)
     if (Number(x.volume) > 0) r.v = Number(x.volume)
     if (Number(x.value) > 0) r.val = Number(x.value)
