@@ -682,6 +682,27 @@ prev.basisUnverified = basisUnverified;
 // page published the bar's open-to-close range as the session move: -4.99 percent on 51 shares, and it was about to go
 // out as the top loser. Main, 2026-12-24 14:14: a repeated OHLC across two or more sessions is a stale bar, the row keeps
 // its price, carries a reason, and stays out of both lists.
+// A percent that is the bar's own open-to-close range, with the basis equal to the bar's own open, is not a session move.
+// ELNA: open 41.28, high 41.28, low 39.22, last 39.22, basis 41.2799, so -4.99 percent is that single bar's range printed as
+// the day's change, on 51 shares. The bar test below compares tuples and depends on the series as the build sees it; this
+// test reads only the row, so it holds whatever the history step wrote. Main, 2026-12-24 14:14 and 15:19.
+const openRangeBars = [];
+const TICKB = (p) => (p < 5 ? 0.001 : p < 50 ? 0.01 : 0.1);
+for (const r of market.rows) {
+ if (tradedOnBoard.has(r.t)) continue;
+ const o = r.o, h = r.h, l = r.l, p = r.p, b = prev.basis && prev.basis[r.t];
+ if (![o, h, l, p, b].every((v) => typeof v === 'number' && v > 0)) continue;
+ if (Math.abs(b - o) > TICKB(o) + 1e-9) continue;
+ if (Math.abs(h - o) > 1e-9 || Math.abs(l - p) > 1e-9) continue;
+ if (Math.abs(p - o) < 1e-9) continue;
+ openRangeBars.push(`${r.t} basis ${b} equals its own open ${o}, high ${h} and low ${l}, so the percent is the bar range`);
+ r.staleBar = true;
+ if (r.ch !== null) r.ch = null;
+ if (!noPercent.includes(r.t)) noPercent.push(r.t);
+ pipelineHeld[r.t] = `held, the percent would be the bar own range and not a session move: open ${o}, high ${h}, low ${l}, last ${p}, and the previous close ${b} is the same as the open. Price shown, no percent`;
+}
+if (openRangeBars.length) console.log('boards: no percent, the percent would be the bar own open-to-close range: ' + openRangeBars.join(' | '));
+prev.openRangeBars = openRangeBars;
 const staleBars = [];
 for (const r of market.rows) {
  let bars = null;
