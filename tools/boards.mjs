@@ -849,8 +849,12 @@ const boardLastSession = (boardState && boardState.lastSuccessSession) || (offCa
 const boardAgeMs = Date.parse(String(boardLastAt || ''));
 const boardAgeMin = Number.isFinite(boardAgeMs) ? Math.round((Date.now() - boardAgeMs) / 60000) : null;
 const boardOk = boardState ? boardState.ok !== false : true;
+// A read that is merely old is a warning too: with the live attempt out of the build (main, 2026-12-24 13:07) nothing
+// here fails when nobody runs the reader, so the age itself is the signal the page needs.
+const boardStale = boardAgeMin != null && boardAgeMin > 30;
 prev.boardRead = {
  ok: boardOk,
+ stale: boardStale,
  attemptedAt: (boardState && boardState.attemptedAt) || null,
  failedAt: (boardState && boardState.failedAt) || null,
  lastSuccessAt: boardLastAt,
@@ -859,7 +863,7 @@ prev.boardRead = {
  error: (boardState && boardState.error) || null,
  note: boardOk ? 'the board read for this build succeeded' : 'the latest board read failed; the lists carry the last successful read, not a fresh one',
 };
-if (!boardOk) console.log(`boards: WARNING the board read failed at ${prev.boardRead.attemptedAt || '?'} (${prev.boardRead.error || 'no detail'}); the lists carry the last successful read of ${boardLastAt || '?'}, ${boardAgeMin == null ? '?' : boardAgeMin} minutes old. The page is not held by this: prices, breadth and the basis are unaffected.`);
+if (!boardOk || boardStale) console.log(`boards: WARNING ${boardOk ? 'the board file is stale' : 'the board read failed at'} ${prev.boardRead.attemptedAt || '?'} (${prev.boardRead.error || 'no detail'}); the lists carry the last successful read of ${boardLastAt || '?'}, ${boardAgeMin == null ? '?' : boardAgeMin} minutes old. The page is not held by this: prices, breadth and the basis are unaffected.`);
 else console.log(`boards: board read ok, the lists carry the read of ${boardLastAt || '?'} (${boardAgeMin == null ? '?' : boardAgeMin} minutes old)`);
 wr('prevclose.json', prev);
 
