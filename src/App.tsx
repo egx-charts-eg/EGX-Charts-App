@@ -757,7 +757,13 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
         it. This reverses the 10:34 order that put the movers first. Main, 2026-12-16 14:59. */}
     <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
     <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
-    <FeedNote lang={lang} rows={list} nextSession={d.nextSession} dataAt={d.updated} barsStarted={(d as unknown as { barsStarted?: number }).barsStarted} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} closed={!!(d as unknown as { snapshotClosed?: boolean }).snapshotClosed} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined}  /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
+    <FeedNote lang={lang} rows={list} nextSession={d.nextSession} dataAt={d.updated} barsStarted={(d as unknown as { barsStarted?: number }).barsStarted} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} closed={!!(d as unknown as { snapshotClosed?: boolean }).snapshotClosed} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined}  />{/* A ranking of the gap to yesterday's close is not a session's movers. While no bar has started, the block says so
+      instead of ranking: same rule as the held rows, show what is true rather than the nearest number. Main, 2026-12-24 10:12. */}
+    {marketOpen() && (d as unknown as { barsStarted?: number }).barsStarted === 0 && mv !== 'liq'
+      ? <p className="note px">{lang === 'ar'
+          ? 'الجلسة لم تبدأ بعد، فمفيش ترتيب لسه: النسب اللي كانت هتظهر هي فرق السعر عن إغلاق الجلسة السابقة، مش حركة. أول ترتيب حقيقي يظهر بعد ما أول صفقة تتطبع ويخلص البناء اللي بعدها.'
+          : 'The session has not started, so there is no ranking yet: the percentages would be the gap to the previous close, not a move. The first real ranking appears after the first trade prints and the next build finishes.'}</p>
+      : <div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>}
     <NewsList lang={lang} limit={6} more={() => go('opp', 'news')} />
     <div className="qa">{qa.map(([, l, f]) => <button key={l} onClick={f}><span>{l}</span></button>)}</div>
     <Sec title={h.pulse} action={t.sectors} onAction={() => go('market', 'sectors')} />
