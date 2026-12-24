@@ -15,7 +15,7 @@ type Scan = { asOf: number; picks: Pick[]; excluded: { t: string; why: string[] 
 type BoardEntry = string | { t?: string; name?: string; close?: number; chg?: number; untracked?: boolean; vol?: number }
 type BoardList = { gainers: BoardEntry[]; losers: BoardEntry[] }
 type Boards = { session?: string; fetchedAt?: string; main?: BoardList; sme?: BoardList; readAt?: string; partial?: boolean; rowCount?: { main?: number; sme?: number; gainers?: number; losers?: number }; fromOfficial?: boolean }
-type Data = { updated: string; delayed?: boolean; rows: Row[]; indices: Idx[]; boards?: Boards | null; held?: string[]; liveSession?: boolean; floor?: number; session?: string }
+type Data = { updated: string; delayed?: boolean; rows: Row[]; indices: Idx[]; boards?: Boards | null; held?: string[]; liveSession?: boolean; floor?: number; session?: string; nextSession?: string }
 
 const T: Record<string, Record<string, string>> = {
   ar: { home: 'الرئيسية', market: 'السوق', opp: 'الفرص', more: 'المزيد', fav: 'المفضلة', indices: 'المؤشرات', breadth: 'اتساع السوق', up: 'صاعد', flat: 'ثابت', down: 'هابط', turnover: 'قيمة التداول', gainers: 'الأكثر ارتفاعا', losers: 'الأكثر انخفاضا', mainMkt: 'السوق الرئيسي', smeBoard: 'سوق الشركات الصغيرة والمتوسطة', liquid: 'الأكثر سيولة', az: 'أ-ي', search: 'ابحث بالاسم أو الرمز', all: 'الكل', sectors: 'القطاعات', price: 'السعر', vol: 'الحجم', value: 'القيمة', mcap: 'القيمة السوقية', hi: 'أعلى', lo: 'أدنى', open: 'الافتتاح', theme: 'المظهر', lang: 'اللغة', auto: 'تلقائي', dark: 'داكن', light: 'فاتح', delayed: 'الأسعار متأخرة حوالي 15 دقيقة. ليست نصيحة استثمارية. تأكد من السعر في تطبيق شركة الوساطة قبل التداول.', delayedN: 'الأسعار متأخرة حوالي {n} دقيقة. ليست نصيحة استثمارية. تأكد من السعر في تطبيق شركة الوساطة قبل التداول.', staleData: 'الصفحة غير محدّثة: البيانات عمرها {n} دقيقة.', updated: 'آخر تحديث', soon: 'قريبا', nofav: 'ما فيش أسهم في المفضلة. اضغط النجمة جنب أي سهم.', egp: 'ج.م', close: 'إغلاق', tools: 'الأدوات', oppSoon: 'سكانر الفرص قيد البناء. هيظهر هنا مع سعر الدخول ووقف الخسارة والهدف، ومعلّم إنه إشارة سعرية مش ضمان.', chart: 'الشارت', chartNo: 'مفيش بيانات تاريخية لهذا السهم', daily: 'شارت يومي', lastBar: 'آخر شمعة',  scoreNote: 'فلتر سعري قائم على قواعد على الشموع اليومية المؤكدة. الدرجة من 100 مجرد تجميع لشروط فنية، مش توقع ومش ضمان. اختبارات سابقة ما أثبتتش ميزة تنبؤية.', asOf: 'بيانات حتى', entry: 'دخول', stop: 'وقف الخسارة', tgt: 'هدف', risk: 'المخاطرة', excl: 'مستبعد', exclN: 'أسهم مستبعدة', trades: 'الصفقات المفتوحة', addTrade: 'إضافة صفقة', qty: 'الكمية', buy: 'سعر الشراء', pl: 'الربح/الخسارة', del: 'حذف', noTrades: 'ما فيش صفقات. أضف صفقة من تفاصيل السهم.', analysis: 'تحليل فني', aboveSma50: 'فوق متوسط 50', sma50AboveSma200: 'متوسط 50 فوق 200', rsiHealthy: 'RSI صحي', near20dHigh: 'قرب أعلى 20 يوم', volumeUp: 'حجم أعلى من المعتاد', near52wHigh: 'قرب أعلى سنة', illiquid: 'سيولة ضعيفة', lowScore: 'درجة أقل من 60', wideStop: 'وقف الخسارة بعيد', stale: 'بيانات قديمة', short: 'تاريخ قصير', mismatch: 'سعر لا يطابق', noScan: 'السهم غير مدرج في الفرص الحالية', basis: 'المستويات محسوبة من إغلاق', nowP: 'السعر الآن', extended: 'مرتفع بالفعل (بعيد عن نقطة الدخول)', rulesNote: 'هذه المستويات تُحسب كل يوم من آخر إغلاق مؤكد بقاعدة بسيطة (ATR)، وهي مختلفة عن سجل التوصيات في موقع الشارتس. قد يختلف السهم بين الاثنين.', addBtn: 'أضف صفقة' , alerts: 'التنبيهات', alertAbove: 'ينبهني لما السعر يعدّي', alertBelow: 'ينبهني لما السعر ينزل عن', addAlert: 'أضف تنبيه', fired: 'اتفعّل', noAlerts: 'ما فيش تنبيهات.', alertNote: 'التنبيهات بتشتغل والتطبيق مفتوح. الإشعار وهو مقفول محتاج سيرفر (مرحلة الحسابات).', zoneBelow: 'السعر تحت منطقة الدخول', zoneIn: 'السعر جوه منطقة الدخول', zoneAbove: 'السعر فوق منطقة الدخول', livePrice: 'السعر الحالي', history: 'سجل التحليلات', noHist: 'ما فيش تحليلات لسه. افتح أي سهم وهيتسجل هنا.', clearHist: 'مسح السجل', ai: 'تحليل بالذكاء الاصطناعي', aiOff: 'غير مفعّل لسه: محتاج مفتاح Gemini على السيرفر. التحليل بالذكاء الاصطناعي رأي آلي مش نصيحة استثمارية.', aiBtn: 'حلّل السهم', tabAll: 'الكل', tabIn: 'جوه منطقة الدخول', tabWait: 'بره المنطقة (انتظار)', sectorsTab: 'القطاعات', investorsTab: 'المستثمرين', newsTab: 'الأخبار', setupsTab: 'فرص اليوم', tmrwTab: 'أفكار الغد', scanTab: 'الفلتر السعري', indicesTab: 'المؤشرات', stocksTab: 'الأسهم', avgCh: 'متوسط التغير', cnt: 'عدد الأسهم', topOpp: 'أفضل الفرص', seeAll: 'عرض الكل',loading: 'جاري التحميل...', err: 'تعذر تحميل البيانات' },
@@ -276,6 +276,23 @@ export default function App() {
           }
         }
       } catch { /* keep the last published lists */ }
+      // Which session the page is serving, before that session's first build has run. settled-basis.json carries the closes
+      // of the last completed session, so when its session is behind today the page is serving the session after it: on the
+      // morning of 24 December the page must read session 24 with the 23rd's closes, not read the 23rd until a build lands
+      // at ten past. The label only; the basis arithmetic and the lists are untouched. Main, 2026-12-23 16:04.
+      try {
+        if (Date.now() - lastSettled > SETTLED_MS) {
+          lastSettled = Date.now()
+          const st = await J(SETTLED, '?v=' + Date.now()) as { session?: string } | null
+          const ss = st && String(st.session || '')
+          const today = cairoDay(new Date().toISOString())
+          if (ss && ss < today) {
+            const nx = new Date(Date.parse(ss + 'T12:00:00Z'))
+            do { nx.setUTCDate(nx.getUTCDate() + 1) } while ([5, 6].includes(nx.getUTCDay()))
+            d = { ...d, nextSession: new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC' }).format(nx) }
+          }
+        }
+      } catch { /* no label rather than a wrong one */ }
       // One sector per stock, from the profile taxonomy, so the market row, the filter chip, the stock page
       // and the English label all say the same thing. The feed's own sector column is only a fallback.
       try {
@@ -312,7 +329,10 @@ export default function App() {
   // newest trade date in the list is the evidence: while the market runs and no row carries today, the header says so.
   const todayD = cairoDay(new Date().toISOString())
   const newestD = (data?.rows || []).reduce((a, r) => (typeof r.lastDate === 'string' && r.lastDate > a ? r.lastDate : a), '')
-  const listStale = isOpen && !data?.liveSession && !!newestD && newestD !== todayD
+  // A page that knows which session it is serving is not stale in the banner sense: the note already says the closes are the
+  // previous session's, and a banner saying it is showing yesterday while the label says session 24 is the page arguing with
+  // itself. The banner is for a page that cannot tell what session it is on. Main, 2026-12-23 16:04.
+  const listStale = isOpen && !data?.liveSession && !!newestD && newestD !== todayD && !data?.nextSession
   // The age of the data is the age of its newest price, not of the file that carried it: the feed's own updated stamp
   // moves on every fetch while the prices underneath can be older, and the footer printed "1 minute" beside eight
   // minute old prices on 2026-12-14 (main, 15:15). Falls back to the file's updated time when no row carries a stamp.
@@ -430,6 +450,10 @@ const IdxCard = ({ i, lang }: { i: RIdx; lang: string }) => {
 // same-session read without waiting for a new bundle. The page keeps the read time and the session on screen, and when
 // the file is missing or older than the session it already has, it keeps the last published lists with their own label.
 const OFFICIAL = 'https://raw.githubusercontent.com/egx-charts-eg/EGX-Charts-App/main/tools/egx-official.json'
+// The basis the next session will divide by, written by tools/settle-basis.mjs. It is the only place that says which
+// session the page is serving before the first build of that session has run, so the label is read from it and nothing
+// else is: not the basis arithmetic, not which rows are in which list. Main, 2026-12-23 16:04.
+const SETTLED = 'https://raw.githubusercontent.com/egx-charts-eg/EGX-Charts-App/main/tools/settled-basis.json'
 // The last board read this browser saw, kept so a missed fetch cannot empty the certificate block.
 const OFFICIAL_CACHE = 'egx.official.lastGood'
 const OFFICIAL_MS = 25 * 60 * 1000
@@ -437,6 +461,8 @@ const OFFICIAL_MS_LIVE = 60 * 1000
 let lastOfficial = 0
 // How often to re-read the board file: every minute while the file is on today's session, so an open tab follows the
 // exchange within a minute of a publish, and every 25 minutes otherwise, when there is nothing new to pick up.
+let lastSettled = 0
+const SETTLED_MS = 30 * 60 * 1000
 let officialMs = OFFICIAL_MS
 const boardsFromOfficial = (o: any): Boards | null => {
   if (!o || !o.session) return null
@@ -459,7 +485,7 @@ const cairoDay = (s?: string) => { const t = Date.parse(s || ''); return isFinit
 // A feed row carries the delayed feed's price, and the only honest time to print beside it is the feed's own. A chip
 // counting minutes since the snapshot labelled fifteen-minute-old prices as a minute old, so the row carries no
 // relative age at all: the section prints the feed's own price time, and it is the same time for every row in the list.
-const FeedNote = ({ lang, rows, at, delayed, boardAt, live, closed }: { lang: string; rows: Row[]; at?: string; delayed: string; boardAt?: string; live?: boolean; closed?: boolean; }) => {
+const FeedNote = ({ lang, rows, at, delayed, boardAt, live, closed, nextSession }: { lang: string; rows: Row[]; at?: string; delayed: string; boardAt?: string; live?: boolean; closed?: boolean; nextSession?: string }) => {
   const ms = rows.reduce((m, r) => Math.max(m, Number(r.asOf) || 0), 0)
   const d0 = ms ? new Date(ms) : (at && isFinite(Date.parse(at)) ? new Date(at) : null)
   // The list has to say which day its prices belong to, not only what time they were read. A read from an earlier
@@ -544,7 +570,12 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt, live, closed }: { lang: st
   // tag: it tells him the number he is about to read is second class. The floor is gone, so the sentence goes with it.
   const floorNote = ''
   const tail = (staleNow ? staleNote : (openNow ? delayText : closedNote)) + floorNote
-  return <p className="note px">{staleNow ? (lang === 'ar' ? 'من آخر قراءة مؤكدة' : 'From the last verified read') : (lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed')}{showSession ? (dayLabel ? (lang === 'ar' ? ` · بيانات حتى ${dayLabel}` : ` · data as of ${dayLabel}`) : '') : (tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : '')}{!staleNow && openNow && !live && olderN > 0 ? (lang === 'ar' ? ` · ${olderN} سهم على جلسة أقدم` : ` · ${olderN} names on an earlier session`) : ''}{bt ? (lang === 'ar' ? ` · وحقوق الاكتتاب من قراءة البورصة حتى ${bt}` : ` · rights lines from the exchange read at ${bt}`) : ''} · {tail}</p>
+  // The session the page is serving, named before that session has produced a single print. On the morning of a session the
+  // file still holds the previous close, so the note says which session this is and whose closes are on screen; without it
+  // the page reads as the previous session until the first build of the day lands. Main, 2026-12-23 16:04.
+  const nsDay = nextSession ? new Date(nextSession + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }) : ''
+  const nsLabel = nsDay ? (lang === 'ar' ? `جلسة ${nsDay} · الأسعار هي إغلاق الجلسة السابقة` : `Session ${nsDay} · prices are the previous session closes`) + ' · ' : ''
+  return <p className="note px">{nsLabel}{staleNow ? (lang === 'ar' ? 'من آخر قراءة مؤكدة' : 'From the last verified read') : (lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed')}{showSession ? (dayLabel ? (lang === 'ar' ? ` · بيانات حتى ${dayLabel}` : ` · data as of ${dayLabel}`) : '') : (tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : '')}{!staleNow && openNow && !live && olderN > 0 ? (lang === 'ar' ? ` · ${olderN} سهم على جلسة أقدم` : ` · ${olderN} names on an earlier session`) : ''}{bt ? (lang === 'ar' ? ` · وقوائم البورصة حتى ${bt}` : ` · exchange board read at ${bt}`) : ''} · {tail}</p>
 }
 // One session, one board price. The stock page used to take its price from the published market snapshot and its read
 // time from the board block inside prevclose.json, while the lists on Home took both from the board file the app fetches
@@ -716,7 +747,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
         it. This reverses the 10:34 order that put the movers first. Main, 2026-12-16 14:59. */}
     <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
     <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
-    <FeedNote lang={lang} rows={list} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} closed={!!(d as unknown as { snapshotClosed?: boolean }).snapshotClosed} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined}  /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
+    <FeedNote lang={lang} rows={list} nextSession={d.nextSession} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} closed={!!(d as unknown as { snapshotClosed?: boolean }).snapshotClosed} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined}  /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
     <NewsList lang={lang} limit={6} more={() => go('opp', 'news')} />
     <div className="qa">{qa.map(([, l, f]) => <button key={l} onClick={f}><span>{l}</span></button>)}</div>
     <Sec title={h.pulse} action={t.sectors} onAction={() => go('market', 'sectors')} />
@@ -772,7 +803,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
         <button className={'ib sq' + (onlyFav ? ' on' : '')} onClick={() => setOnlyFav(!onlyFav)} aria-label={h.favOnly}>{onlyFav ? '★' : '☆'}</button></div>
       <div className="chips">{(['liquid', 'gainers', 'losers', 'az'] as const).map(k => <button key={k} className={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{t[k]}</button>)}</div>
       <div className="chips"><button className={!sec ? 'on' : ''} onClick={() => setSec('')}>{t.all}</button>{secs.map(s => <button key={s} className={sec === s ? 'on' : ''} onClick={() => setSec(s)}>{secLabel(s, lang)}</button>)}</div>
-      <FeedNote lang={lang} rows={rows} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} closed={!!(d as unknown as { snapshotClosed?: boolean }).snapshotClosed} boardAt={d.boards && rows.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined}  />
+      <FeedNote lang={lang} rows={rows} nextSession={d.nextSession} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} closed={!!(d as unknown as { snapshotClosed?: boolean }).snapshotClosed} boardAt={d.boards && rows.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined}  />
       <div className="card flush">{onlyFav && !rows.length && !tail.length ? <p className="empty">{t.nofav}</p> : <>{rows.slice(0, lim).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}{!!tail.length && <div className="row"><div className="n"><small className="mut">{lang === 'ar' ? 'قيد المراجعة وغير مصنّفة' : 'Held, not ranked'}</small></div></div>}{tail.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</>}</div>
       {rows.length > lim && <button className="btn wide" onClick={() => setLim(lim + 60)}>{lang === 'ar' ? 'عرض المزيد' : 'Show more'} ({rows.length - lim})</button>}</>}</>
 }
