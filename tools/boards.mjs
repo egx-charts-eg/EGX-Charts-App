@@ -687,18 +687,27 @@ for (const r of market.rows) {
  let bars = null;
  try { bars = JSON.parse(fs.readFileSync(new URL(`h/${r.t}.json`, D), 'utf8')); } catch { continue; }
  if (!Array.isArray(bars) || bars.length < 2) continue;
- const recent = bars.filter((b) => Array.isArray(b) && b.length >= 5 && b[4] > 0 && cairoDay(b[0]) <= session).slice(-12);
- if (!recent.length || cairoDay(recent[recent.length - 1][0]) !== session) continue;
- const last = recent[recent.length - 1];
- const key = [last[1], last[2], last[3], last[4]].join('|');
- const prior = recent.slice(0, -1).filter((b) => [b[1], b[2], b[3], b[4]].join('|') === key).map((b) => cairoDay(b[0]));
- if (!prior.length) continue;
+ // The bar for today is written after this step, so the row's own open, high, low and last price is the tuple to test:
+ // that is the same four numbers the percent is built from. The series bar is the fallback for a row without them.
+ const rowTuple = [r.o, r.h, r.l, r.p].every((v) => typeof v === 'number' && v > 0) ? [r.o, r.h, r.l, r.p].map((v) => String(v)) : null;
+ const priorBars = bars.filter((b) => Array.isArray(b) && b.length >= 5 && b[4] > 0 && cairoDay(b[0]) < session).slice(-12);
+ let key = rowTuple ? rowTuple.join('|') : null;
+ let prior = key ? priorBars.filter((b) => [b[1], b[2], b[3], b[4]].join('|') === key).map((b) => cairoDay(b[0])) : [];
+ if (!prior.length) {
+  const recent = bars.filter((b) => Array.isArray(b) && b.length >= 5 && b[4] > 0 && cairoDay(b[0]) <= session).slice(-12);
+  if (!recent.length || cairoDay(recent[recent.length - 1][0]) !== session) continue;
+  const last = recent[recent.length - 1];
+  key = [last[1], last[2], last[3], last[4]].join('|');
+  prior = recent.slice(0, -1).filter((b) => [b[1], b[2], b[3], b[4]].join('|') === key).map((b) => cairoDay(b[0]));
+  if (!prior.length) continue;
+ }
  const first = prior[prior.length - 1];
- staleBars.push(`${r.t} O ${last[1]} H ${last[2]} L ${last[3]} C ${last[4]} today, the same as ${first}`);
+ const shown = key.split('|');
+ staleBars.push(`${r.t} O ${shown[0]} H ${shown[1]} L ${shown[2]} C ${shown[3]} today, the same as ${first}`);
  r.staleBar = true;
  if (r.ch !== null) r.ch = null;
  if (!noPercent.includes(r.t)) noPercent.push(r.t);
- pipelineHeld[r.t] = `held, the daily bar repeats: today bar is open ${last[1]}, high ${last[2]}, low ${last[3]}, close ${last[4]}, the same as ${first}, so a percent here would be that bar own range and not a session move: price shown, no percent`;
+ pipelineHeld[r.t] = `held, the daily bar repeats: today is open ${shown[0]}, high ${shown[1]}, low ${shown[2]}, close ${shown[3]}, the same as ${first}, so a percent here would be that bar own range and not a session move: price shown, no percent`;
 }
 prev.staleBars = staleBars;
 if (staleBars.length) console.log('boards: no percent, the daily bar repeats the same OHLC on two sessions: ' + staleBars.join(' | '));
