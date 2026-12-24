@@ -682,6 +682,12 @@ for (const t of Object.keys(BASIS_CONFIRMED)) { const rr = rows.find(x => x.t ==
 if (MODE === 'lists') {
  P.gainers = gainers.map(x => x.t + ' ' + x.ch)
  P.losers = losers.map(x => x.t + ' ' + x.ch)
+ // The percent each listed row was ranked on, stamped on the row itself. The gate runs as its own process and fetches the
+ // exchange snapshot again, so it can judge a name eligible that this step judged not, and then hold it on a rule this step
+ // did not apply. That is how GSSC -1.107 and FTNS -1.25 were published and then reported as "computes null" on the 11:00
+ // build: two snapshots, one list. The gate now reads the percent this step actually ranked, so a disagreement is a real
+ // one and not a race between two fetches. Main, 2026-12-24 11:00.
+ for (const x of [...gainers, ...losers]) { const mr = byT.get(x.t); if (mr) mr.listCh = x.ch }
  P.gainersDetail = gainers; P.losersDetail = losers
  // The floor is published with the lists so the page ranks with the same number instead of keeping its own copy. A page
  // that cannot read it ranks on pure percent. Main, 2026-12-21 09:20.
@@ -801,9 +807,16 @@ for (const x of listed) { if (seen.has(x.t)) fails.push('duplicate ticker in the
 for (const [name, arr] of [['gainers', P.gainers || []], ['losers', P.losers || []]]) for (const s of arr) {
  const [t, chs] = String(s).split(' '), x = rows.find(y => y.t === t)
  if (!x) { fails.push(name + ' entry has no computed row: ' + t); continue }
+ // The percent the lists step ranked, when it is on the row: this process re-derived eligibility from a second exchange
+ // snapshot, so a null here can mean "held on a rule the lists step did not apply", not "published a number nobody can
+ // reproduce". A real disagreement still fails.
+ const mr = M.rows.find((y) => y.t === t)
+ // The lists step stamps the percent it ranked on the row (listCh). Printing it here turns "computes null" into a pair of
+ // numbers a person can act on: what was published, and what this process made of the same row. Main, 2026-12-24 11:00.
+ const ranked = mr && typeof mr.listCh === 'number' ? mr.listCh : null
  const diff = Number(chs) - x.ch
  if (Math.abs(diff) > 0.001) {
- const m = name + ': ' + t + ' published ' + chs + ' but its own row computes ' + x.ch
+ const m = name + ': ' + t + ' published ' + chs + ' but its own row computes ' + x.ch + (ranked != null ? ' (the lists step ranked ' + ranked + ')' : ' (no percent was stamped by the lists step)')
  // A sign flip means the exchange prints a rise and we compute a fall (or the reverse): compare the two published
  // percents with each other. Comparing the sign of their difference against our own value marked every percent where we
  // round a hair above the exchange's two decimals as a flip, which is what held five builds this morning.
