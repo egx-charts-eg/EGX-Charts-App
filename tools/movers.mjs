@@ -601,7 +601,13 @@ if (boardBased.length) {
 // carries no percent until the exchange's own P.C. is read for it. The gap must be a whole tick or less AND the percent
 // it produces large: a name that simply closed unchanged prints 0.00 and is not touched. Main, 2026-12-14 14:33.
 const TICK = (p) => (p < 5 ? 0.001 : p < 50 ? 0.01 : 0.1)
-const pendingPc = rows.filter(x => x.eligible && x.basis > 0 && x.p > 0 && Math.abs(x.p - x.basis) < TICK(x.basis) + 1e-9 && Math.abs(x.ch || 0) >= 1 && !(P.basisSource && P.basisSource[x.t] && P.basisSource[x.t].kind === 'exchange-print'))
+// The two holds below are RANKING decisions, not audit checks: they decide whether a row may carry a percent at all, and they
+// read the exchange's live snapshot to do it. In gate mode the row already carries the decision the lists step made, and
+// re-deriving it from a later fetch is how RAKT -1.611 was published and then reported as "computes null" on 2026-12-24: the
+// price moved between the two fetches and the audit held a row the ranker had approved. The audit compares, it does not decide.
+// Main, 2026-12-24 11:47.
+const AUDIT = MODE === 'gate'
+const pendingPc = AUDIT ? [] : rows.filter(x => x.eligible && x.basis > 0 && x.p > 0 && Math.abs(x.p - x.basis) < TICK(x.basis) + 1e-9 && Math.abs(x.ch || 0) >= 1 && !(P.basisSource && P.basisSource[x.t] && P.basisSource[x.t].kind === 'exchange-print'))
 for (const x of pendingPc) {
  x.ch = null; x.eligible = false
  // The row the app renders is market.json's own row, not this list entry: clearing the percent here only is how GTEX
@@ -623,7 +629,7 @@ for (const x of rows) {
  const vch = +(((x.p / v) - 1) * 100).toFixed(3)
  if ((x.ch > 0 && vch < 0) || (x.ch < 0 && vch > 0)) heldPct.push([x, 'our percent ' + x.ch + ' against the vendor ' + vch + ' flips the sign'])
 }
-for (let pass = 0; pass < 4; pass++) {
+for (let pass = 0; !AUDIT && pass < 4; pass++) {
  const now = rows.filter(x => x.eligible).sort((a, b) => b.ch - a.ch)
  const listed = [...now.slice(0, 10), ...now.slice(-10)]
  let moved = false
@@ -687,7 +693,7 @@ if (MODE === 'lists') {
  // did not apply. That is how GSSC -1.107 and FTNS -1.25 were published and then reported as "computes null" on the 11:00
  // build: two snapshots, one list. The gate now reads the percent this step actually ranked, so a disagreement is a real
  // one and not a race between two fetches. Main, 2026-12-24 11:00.
- for (const x of [...gainers, ...losers]) { const mr = byT.get(x.t); if (mr) mr.listCh = x.ch }
+ for (const x of [...gainers, ...losers]) { const mr = byT.get(x.t); if (mr) { mr.listCh = x.ch; mr.listP = x.p; mr.listEligible = x.eligible } }
  P.gainersDetail = gainers; P.losersDetail = losers
  // The floor is published with the lists so the page ranks with the same number instead of keeping its own copy. A page
  // that cannot read it ranks on pure percent. Main, 2026-12-21 09:20.
@@ -816,6 +822,13 @@ for (const [name, arr] of [['gainers', P.gainers || []], ['losers', P.losers || 
  const ranked = mr && typeof mr.listCh === 'number' ? mr.listCh : null
  const diff = Number(chs) - x.ch
  if (Math.abs(diff) > 0.001) {
+ // The audit's own row can carry no percent for a row the ranker approved: that is the ranker's decision, recorded on the
+ // row, and the audit reports it rather than overturning it. A percent that does not reproduce is still a failure.
+ const decided = mr && typeof mr.listEligible === 'boolean' ? mr.listEligible : null
+ if (x.ch == null && decided === true && ranked != null && Math.abs(Number(chs) - ranked) < 1e-9) {
+  notes.push(name + ': ' + t + ' published ' + chs + ' as the ranking step decided; this audit could not reproduce it from a later fetch (price ' + x.p + ', basis ' + x.basis + '), so the ranker stands and the audit says so')
+  continue
+ }
  const m = name + ': ' + t + ' published ' + chs + ' but its own row computes ' + x.ch + (ranked != null ? ' (the lists step ranked ' + ranked + ')' : ' (no percent was stamped by the lists step)') + ' [gate: price ' + x.p + ', basis ' + x.basis + ', basis record ' + ((P.basisSource && P.basisSource[t] && P.basisSource[t].kind) || 'none') + ', eligible ' + x.eligible + ', no print ' + (x.noPrint || 'no') + ', file basis ' + (P.basis && P.basis[t]) + ']'
  // A sign flip means the exchange prints a rise and we compute a fall (or the reverse): compare the two published
  // percents with each other. Comparing the sign of their difference against our own value marked every percent where we
