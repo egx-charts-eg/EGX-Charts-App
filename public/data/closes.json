@@ -3,19 +3,19 @@
  "note": "Settled closes: every row close in prevclose.json for this session, plus the exchange prints this pass read",
  "closes": {
   "ORAS": {
-   "close": 716.01,
+   "close": 716.25,
    "session": "2026-12-24"
   },
   "COMI": {
-   "close": 128.51,
+   "close": 128.52,
    "session": "2026-12-24"
   },
   "CRST": {
-   "close": 0.813,
+   "close": 0.81,
    "session": "2026-12-24"
   },
   "ARAB": {
-   "close": 0.29,
+   "close": 0.289,
    "session": "2026-12-24"
   },
   "CCAP": {
@@ -23,31 +23,31 @@
    "session": "2026-12-24"
   },
   "COSG": {
-   "close": 1.66,
+   "close": 1.64,
    "session": "2026-12-24"
   },
   "ETEL": {
-   "close": 146.3,
+   "close": 146.69,
    "session": "2026-12-24"
   },
   "HRHO": {
-   "close": 25.35,
+   "close": 25.3,
    "session": "2026-12-24"
   },
   "BTFH": {
-   "close": 2.06,
+   "close": 2.05,
    "session": "2026-12-24"
   },
   "BONY": {
-   "close": 3.91,
+   "close": 3.95,
    "session": "2026-12-24"
   },
   "HDBK": {
-   "close": 98.49,
+   "close": 98.47,
    "session": "2026-12-24"
   },
   "TMGH": {
-   "close": 85.01,
+   "close": 85.12,
    "session": "2026-12-24"
   },
   "CIEB": {
@@ -55,11 +55,11 @@
    "session": "2026-12-24"
   },
   "EGTS": {
-   "close": 12.6,
+   "close": 12.68,
    "session": "2026-12-24"
   },
   "GBCO": {
-   "close": 18.77,
+   "close": 18.75,
    "session": "2026-12-24"
   },
   "AREH": {
@@ -71,7 +71,7 @@
    "session": "2026-12-24"
   },
   "ZMID": {
-   "close": 6.26,
+   "close": 6.28,
    "session": "2026-12-24"
   },
   "BQDC": {
@@ -83,15 +83,15 @@
    "session": "2026-12-24"
   },
   "MPCO": {
-   "close": 2.17,
+   "close": 2.16,
    "session": "2026-12-24"
   },
   "AMER": {
-   "close": 3.71,
+   "close": 3.8,
    "session": "2026-12-24"
   },
   "MPCI": {
-   "close": 301.8,
+   "close": 302.59,
    "session": "2026-12-24"
   },
   "KABO": {
@@ -99,51 +99,51 @@
    "session": "2026-12-24"
   },
   "ACAMD": {
-   "close": 1.61,
+   "close": 1.6,
    "session": "2026-12-24"
   },
   "INFI": {
-   "close": 141.5,
+   "close": 141.4,
    "session": "2026-12-24"
   },
   "ATQA": {
-   "close": 9.67,
+   "close": 9.63,
    "session": "2026-12-24"
   },
   "MLIC": {
-   "close": 11.24,
+   "close": 11.25,
    "session": "2026-12-24"
   },
   "AIH": {
-   "close": 0.794,
+   "close": 0.796,
    "session": "2026-12-24"
   },
   "ZEOT": {
-   "close": 13.14,
+   "close": 13.24,
    "session": "2026-12-24"
   },
   "KORA": {
-   "close": 1.66,
+   "close": 1.67,
    "session": "2026-12-24"
   },
   "NIPH": {
-   "close": 218.7,
+   "close": 218.61,
    "session": "2026-12-24"
   },
   "HELI": {
-   "close": 6.19,
+   "close": 6.2,
    "session": "2026-12-24"
   },
   "MFPC": {
-   "close": 36.05,
+   "close": 35.98,
    "session": "2026-12-24"
   },
   "POUL": {
-   "close": 6.32,
+   "close": 6.33,
    "session": "2026-12-24"
   },
   "OFH": {
-   "close": 0.677,
+   "close": 0.678,
    "session": "2026-12-24"
   },
   "UEGC": {
@@ -151,19 +151,19 @@
    "session": "2026-12-24"
   },
   "AMOC": {
-   "close": 11.02,
+   "close": 11,
    "session": "2026-12-24"
   },
   "OCDI": {
-   "close": 23.19,
+   "close": 23.18,
    "session": "2026-12-24"
   },
   "MCRO": {
-   "close": 1.21,
+   "close": 1.22,
    "session": "2026-12-24"
   },
   "ARCC": {
-   "close": 55.5,
+   "close": 55.55,
    "session": "2026-12-24"
   },
   "EAST": {
@@ -171,31 +171,31 @@
    "session": "2026-12-24"
   },
   "COPR": {
-   "close": 0.443,
+   "close": 0.444,
    "session": "2026-12-24"
   },
   "KRDI": {
-   "close": 0.325,
+   "close": 0.326,
    "session": "2026-12-24"
   },
   "SAUD": {
-   "close": 23.01,
+   "close": 23.02,
    "session": "2026-12-24"
   },
   "ORHD": {
-   "close": 10.08,
+   "close": 10.07,
    "session": "2026-12-24"
   },
   "MEPA": {
-   "close": 1.32,
+   "close": 1.33,
    "session": "2026-12-24"
   },
   "RUBX": {
-   "close": 7.11,
+   "close": 7.19,
    "session": "2026-12-24"
   },
   "SUGR": {
-   "close": 56.01,
+   "close": 56.48,
    "session": "2026-12-24"
   },
   "AMES": {
@@ -203,19 +203,19 @@
    "session": "2026-12-24"
   },
   "ISMQ": {
-   "close": 6.56,
+   "close": 6.59,
    "session": "2026-12-24"
   },
   "CPME": {
-   "close": 36.12,
+   "close": 36.13,
    "session": "2026-12-24"
   },
   "CANA": {
-   "close": 30.05,
+   "close": 30.07,
    "session": "2026-12-24"
   },
   "EGAL": {
-   "close": 275.75,
+   "close": 276.5,
    "session": "2026-12-24"
   },
   "GTWL": {
@@ -223,39 +223,39 @@
    "session": "2026-12-24"
   },
   "MBEG": {
-   "close": 5.7,
+   "close": 5.69,
    "session": "2026-12-24"
   },
   "ISPH": {
-   "close": 9.46,
+   "close": 9.45,
    "session": "2026-12-24"
   },
   "AMII": {
-   "close": 8.28,
+   "close": 8.3,
    "session": "2026-12-24"
   },
   "BIOC": {
-   "close": 317.49,
+   "close": 318,
    "session": "2026-12-24"
   },
   "ABUK": {
-   "close": 71.1,
+   "close": 70.85,
    "session": "2026-12-24"
   },
   "LUTS": {
-   "close": 0.502,
+   "close": 0.503,
    "session": "2026-12-24"
   },
   "PRCL": {
-   "close": 17.33,
+   "close": 17.24,
    "session": "2026-12-24"
   },
   "LCSW": {
-   "close": 30.35,
+   "close": 30.56,
    "session": "2026-12-24"
   },
   "AIDC": {
-   "close": 0.517,
+   "close": 0.52,
    "session": "2026-12-24"
   },
   "PHDC": {
@@ -263,23 +263,23 @@
    "session": "2026-12-24"
   },
   "EMFD": {
-   "close": 11.9,
+   "close": 11.92,
    "session": "2026-12-24"
   },
   "SDTI": {
-   "close": 85.5,
+   "close": 85.6,
    "session": "2026-12-24"
   },
   "EGREF": {
-   "close": 22.26,
+   "close": 22.06,
    "session": "2026-12-24"
   },
   "EGCH": {
-   "close": 9.79,
+   "close": 9.71,
    "session": "2026-12-24"
   },
   "GGCC": {
-   "close": 0.486,
+   "close": 0.487,
    "session": "2026-12-24"
   },
   "RMDA": {
@@ -287,51 +287,51 @@
    "session": "2026-12-24"
   },
   "MASR": {
-   "close": 6.05,
+   "close": 6.06,
    "session": "2026-12-24"
   },
   "AMIA": {
-   "close": 14.2,
+   "close": 14.24,
    "session": "2026-12-24"
   },
   "MAAL": {
-   "close": 5.84,
+   "close": 5.83,
    "session": "2026-12-24"
   },
   "TANM": {
-   "close": 5.93,
+   "close": 5.89,
    "session": "2026-12-24"
   },
   "AJWA": {
-   "close": 304,
+   "close": 305,
    "session": "2026-12-24"
   },
   "SVCE": {
-   "close": 8.43,
+   "close": 8.41,
    "session": "2026-12-24"
   },
   "IEEC": {
-   "close": 0.62,
+   "close": 0.624,
    "session": "2026-12-24"
   },
   "PHAR": {
-   "close": 94,
+   "close": 94.31,
    "session": "2026-12-24"
   },
   "HALN": {
-   "close": 19.03,
+   "close": 19.02,
    "session": "2026-12-24"
   },
   "JUFO": {
-   "close": 20.13,
+   "close": 20.1,
    "session": "2026-12-24"
   },
   "ORWE": {
-   "close": 23.26,
+   "close": 23.28,
    "session": "2026-12-24"
   },
   "CLHO": {
-   "close": 12.8,
+   "close": 12.79,
    "session": "2026-12-24"
   },
   "ELKA": {
@@ -343,11 +343,11 @@
    "session": "2026-12-24"
   },
   "CCRS": {
-   "close": 2.25,
+   "close": 2.21,
    "session": "2026-12-24"
   },
   "ELSH": {
-   "close": 10.9,
+   "close": 10.76,
    "session": "2026-12-24"
   },
   "SNFC": {
@@ -355,51 +355,51 @@
    "session": "2026-12-24"
   },
   "MTIE": {
-   "close": 6.47,
+   "close": 6.48,
    "session": "2026-12-24"
   },
   "FWRY": {
-   "close": 17.89,
+   "close": 18,
    "session": "2026-12-24"
   },
   "TWSA": {
-   "close": 8.48,
+   "close": 8.47,
    "session": "2026-12-24"
   },
   "RAYA": {
-   "close": 5.92,
+   "close": 5.95,
    "session": "2026-12-24"
   },
   "SWDY": {
-   "close": 110.7,
+   "close": 111,
    "session": "2026-12-24"
   },
   "GIHD": {
-   "close": 50.51,
+   "close": 50.79,
    "session": "2026-12-24"
   },
   "ECAP": {
-   "close": 26.7,
+   "close": 26.9,
    "session": "2026-12-24"
   },
   "ETRS": {
-   "close": 11.42,
+   "close": 11.44,
    "session": "2026-12-24"
   },
   "ADIB": {
-   "close": 45.66,
+   "close": 45.67,
    "session": "2026-12-24"
   },
   "SKPC": {
-   "close": 14.52,
+   "close": 14.51,
    "session": "2026-12-24"
   },
   "MBSC": {
-   "close": 319.37,
+   "close": 318.51,
    "session": "2026-12-24"
   },
   "NCCW": {
-   "close": 5.41,
+   "close": 5.42,
    "session": "2026-12-24"
   },
   "EGBE": {
@@ -419,11 +419,11 @@
    "session": "2026-12-24"
   },
   "EFID": {
-   "close": 21.67,
+   "close": 21.69,
    "session": "2026-12-24"
   },
   "ICFC": {
-   "close": 28.81,
+   "close": 28.96,
    "session": "2026-12-24"
   },
   "EHDR": {
@@ -431,23 +431,23 @@
    "session": "2026-12-24"
   },
   "SCEM": {
-   "close": 81.66,
+   "close": 81.9,
    "session": "2026-12-24"
   },
   "ASPI": {
-   "close": 0.314,
+   "close": 0.313,
    "session": "2026-12-24"
   },
   "MOSC": {
-   "close": 272,
+   "close": 273,
    "session": "2026-12-24"
   },
   "TAQA": {
-   "close": 12.96,
+   "close": 12.99,
    "session": "2026-12-24"
   },
   "MOED": {
-   "close": 0.452,
+   "close": 0.45,
    "session": "2026-12-24"
   },
   "CIRA": {
@@ -467,27 +467,27 @@
    "session": "2026-12-24"
   },
   "SPIN": {
-   "close": 15.2,
+   "close": 15.32,
    "session": "2026-12-24"
   },
   "ASCM": {
-   "close": 47.99,
+   "close": 47.95,
    "session": "2026-12-24"
   },
   "KZPC": {
-   "close": 9.63,
+   "close": 9.6,
    "session": "2026-12-24"
   },
   "GDWA": {
-   "close": 0.496,
+   "close": 0.498,
    "session": "2026-12-24"
   },
   "DTPP": {
-   "close": 52.1,
+   "close": 52.4,
    "session": "2026-12-24"
   },
   "DAPH": {
-   "close": 77.91,
+   "close": 77.65,
    "session": "2026-12-24"
   },
   "TYCN": {
@@ -495,39 +495,39 @@
    "session": "2026-12-24"
   },
   "MOIN": {
-   "close": 27,
+   "close": 26.94,
    "session": "2026-12-24"
   },
   "ROTO": {
-   "close": 30.19,
+   "close": 30.02,
    "session": "2026-12-24"
   },
   "TALM": {
-   "close": 19.5,
+   "close": 19.55,
    "session": "2026-12-24"
   },
   "MENA": {
-   "close": 6.28,
+   "close": 6.47,
    "session": "2026-12-24"
   },
   "AIFI": {
-   "close": 2.73,
+   "close": 2.74,
    "session": "2026-12-24"
   },
   "MCQE": {
-   "close": 165,
+   "close": 165.3,
    "session": "2026-12-24"
   },
   "GPIM": {
-   "close": 1.62,
+   "close": 1.63,
    "session": "2026-12-24"
   },
   "EBSC": {
-   "close": 1.56,
+   "close": 1.58,
    "session": "2026-12-24"
   },
   "FERC": {
-   "close": 55.7,
+   "close": 56.8,
    "session": "2026-12-24"
   },
   "ACGC": {
@@ -535,7 +535,7 @@
    "session": "2026-12-24"
   },
   "VLMRA": {
-   "close": 24.4,
+   "close": 24.37,
    "session": "2026-12-24"
   },
   "MOIL": {
@@ -543,11 +543,11 @@
    "session": "2026-12-24"
   },
   "IFAP": {
-   "close": 16.05,
+   "close": 16.1,
    "session": "2026-12-24"
   },
   "NINH": {
-   "close": 13.23,
+   "close": 13.3,
    "session": "2026-12-24"
   },
   "INEG": {
@@ -555,11 +555,11 @@
    "session": "2026-12-24"
   },
   "MMAT": {
-   "close": 6.2,
+   "close": 6.3,
    "session": "2026-12-24"
   },
   "EASB": {
-   "close": 4.74,
+   "close": 4.69,
    "session": "2026-12-24"
   },
   "EEII": {
@@ -567,19 +567,19 @@
    "session": "2026-12-24"
   },
   "EXPA": {
-   "close": 13.32,
+   "close": 13.22,
    "session": "2026-12-24"
   },
   "UNIP": {
-   "close": 0.309,
+   "close": 0.31,
    "session": "2026-12-24"
   },
   "ISMA": {
-   "close": 19.7,
+   "close": 19.75,
    "session": "2026-12-24"
   },
   "EGS3I0S1C019": {
-   "close": 8.36,
+   "close": 8.37,
    "session": "2026-12-24"
   },
   "SPMD": {
@@ -587,39 +587,39 @@
    "session": "2026-12-24"
   },
   "ENGC": {
-   "close": 34.5,
+   "close": 34.67,
    "session": "2026-12-24"
   },
   "AFMC": {
-   "close": 120.96,
+   "close": 119.85,
    "session": "2026-12-24"
   },
   "MHOT": {
-   "close": 15.33,
+   "close": 15.4,
    "session": "2026-12-24"
   },
   "GGRN": {
-   "close": 0.885,
+   "close": 0.901,
    "session": "2026-12-24"
   },
   "GOUR": {
-   "close": 12.85,
+   "close": 12.89,
    "session": "2026-12-24"
   },
   "ADPC": {
-   "close": 2.91,
+   "close": 2.9,
    "session": "2026-12-24"
   },
   "VALU": {
-   "close": 8.54,
+   "close": 8.56,
    "session": "2026-12-24"
   },
   "OBRI": {
-   "close": 22.2,
+   "close": 22.29,
    "session": "2026-12-24"
   },
   "GRCA": {
-   "close": 30.46,
+   "close": 30.6,
    "session": "2026-12-24"
   },
   "ATLC": {
@@ -631,39 +631,39 @@
    "session": "2026-12-24"
   },
   "NHPS": {
-   "close": 55.98,
+   "close": 56,
    "session": "2026-12-24"
   },
   "VLMR": {
-   "close": 0.627,
+   "close": 0.623,
    "session": "2026-12-24"
   },
   "MILS": {
-   "close": 125.81,
+   "close": 124,
    "session": "2026-12-24"
   },
   "MPRC": {
-   "close": 29.98,
+   "close": 30.4,
    "session": "2026-12-24"
   },
   "CERA": {
-   "close": 0.915,
+   "close": 0.919,
    "session": "2026-12-24"
   },
   "ALCN": {
-   "close": 29.15,
+   "close": 29.3,
    "session": "2026-12-24"
   },
   "RACC": {
-   "close": 8.2,
+   "close": 8.15,
    "session": "2026-12-24"
   },
   "IRON": {
-   "close": 23.2,
+   "close": 23.3,
    "session": "2026-12-24"
   },
   "EPCO": {
-   "close": 8.36,
+   "close": 8.42,
    "session": "2026-12-24"
   },
   "FAITA": {
@@ -671,23 +671,23 @@
    "session": "2026-12-24"
   },
   "EFIC": {
-   "close": 142,
+   "close": 141.65,
    "session": "2026-12-24"
   },
   "MICH": {
-   "close": 41.37,
+   "close": 41.03,
    "session": "2026-12-24"
   },
   "ACAP": {
-   "close": 6.54,
+   "close": 6.6,
    "session": "2026-12-24"
   },
   "QNBE": {
-   "close": 56.39,
+   "close": 56.55,
    "session": "2026-12-24"
   },
   "CNFN": {
-   "close": 3.87,
+   "close": 3.93,
    "session": "2026-12-24"
   },
   "BINV": {
@@ -699,23 +699,23 @@
    "session": "2026-12-24"
   },
   "DOMT": {
-   "close": 21.95,
+   "close": 22,
    "session": "2026-12-24"
   },
   "KWIN": {
-   "close": 64.02,
+   "close": 64.9,
    "session": "2026-12-24"
   },
   "EGAS": {
-   "close": 45.9,
+   "close": 45.5,
    "session": "2026-12-24"
   },
   "CSAG": {
-   "close": 34.89,
+   "close": 34.88,
    "session": "2026-12-24"
   },
   "RREI": {
-   "close": 2.58,
+   "close": 2.59,
    "session": "2026-12-24"
   },
   "HBCO": {
@@ -723,51 +723,51 @@
    "session": "2026-12-24"
   },
   "SCTS": {
-   "close": 482,
+   "close": 480.99,
    "session": "2026-12-24"
   },
   "PHTV": {
-   "close": 335,
+   "close": 337,
    "session": "2026-12-24"
   },
   "AALR": {
-   "close": 209,
+   "close": 207.51,
    "session": "2026-12-24"
   },
   "UEFM": {
-   "close": 416.5,
+   "close": 416.99,
    "session": "2026-12-24"
   },
   "APSW": {
-   "close": 7.61,
+   "close": 7.62,
    "session": "2026-12-24"
   },
   "OCPH": {
-   "close": 174.01,
+   "close": 176.95,
    "session": "2026-12-24"
   },
   "WKOL": {
-   "close": 158.6,
+   "close": 158.03,
    "session": "2026-12-24"
   },
   "CAED": {
-   "close": 90.72,
+   "close": 90.53,
    "session": "2026-12-24"
   },
   "CPCI": {
-   "close": 466,
+   "close": 465.85,
    "session": "2026-12-24"
   },
   "OLFI": {
-   "close": 18.88,
+   "close": 18.9,
    "session": "2026-12-24"
   },
   "NARE": {
-   "close": 12.93,
+   "close": 12.9,
    "session": "2026-12-24"
   },
   "PRMH": {
-   "close": 2.02,
+   "close": 2.03,
    "session": "2026-12-24"
   },
   "SUCE": {
@@ -775,23 +775,23 @@
    "session": "2026-12-24"
   },
   "AXPH": {
-   "close": 1218,
+   "close": 1213.51,
    "session": "2026-12-24"
   },
   "IDRE": {
-   "close": 38.59,
+   "close": 38.7,
    "session": "2026-12-24"
   },
   "SMFR": {
-   "close": 208.83,
+   "close": 207.35,
    "session": "2026-12-24"
   },
   "AFDI": {
-   "close": 47.53,
+   "close": 47.94,
    "session": "2026-12-24"
   },
   "GMCI": {
-   "close": 1.56,
+   "close": 1.49,
    "session": "2026-12-24"
   },
   "CICH": {
@@ -799,7 +799,7 @@
    "session": "2026-12-24"
   },
   "ALUM": {
-   "close": 18.94,
+   "close": 18.99,
    "session": "2026-12-24"
   },
   "AMPI": {
@@ -807,7 +807,7 @@
    "session": "2026-12-24"
   },
   "FAIT": {
-   "close": 46.65,
+   "close": 46.67,
    "session": "2026-12-24"
   },
   "PHGC": {
@@ -815,11 +815,11 @@
    "session": "2026-12-24"
   },
   "EALR": {
-   "close": 279.02,
+   "close": 280,
    "session": "2026-12-24"
   },
   "UNIT": {
-   "close": 16.6,
+   "close": 16.56,
    "session": "2026-12-24"
   },
   "FTNS": {
@@ -827,15 +827,15 @@
    "session": "2026-12-24"
   },
   "NAPR": {
-   "close": 40.5,
+   "close": 41.43,
    "session": "2026-12-24"
   },
   "ELWA": {
-   "close": 0.97,
+   "close": 0.96,
    "session": "2026-12-24"
   },
   "MFSC": {
-   "close": 32.37,
+   "close": 32,
    "session": "2026-12-24"
   },
   "ADCI": {
@@ -843,19 +843,19 @@
    "session": "2026-12-24"
   },
   "WCDF": {
-   "close": 487.51,
+   "close": 487,
    "session": "2026-12-24"
   },
   "ICID": {
-   "close": 18.77,
+   "close": 18.78,
    "session": "2026-12-24"
   },
   "SEIG": {
-   "close": 205.51,
+   "close": 205.6,
    "session": "2026-12-24"
   },
   "SCFM": {
-   "close": 183.69,
+   "close": 184,
    "session": "2026-12-24"
   },
   "NEDA": {
@@ -875,11 +875,11 @@
    "session": "2026-12-24"
   },
   "FIRE": {
-   "close": 3.8,
+   "close": 3.77,
    "session": "2026-12-24"
   },
   "CEFM": {
-   "close": 113.11,
+   "close": 115,
    "session": "2026-12-24"
   },
   "RKAZ": {
@@ -899,15 +899,15 @@
    "session": "2026-12-24"
   },
   "NAHO": {
-   "close": 0.126,
+   "close": 0.124,
    "session": "2026-12-24"
   },
   "UTOP": {
-   "close": 81.19,
+   "close": 78.26,
    "session": "2026-12-24"
   },
   "UBEE": {
-   "close": 14.53,
+   "close": 14.26,
    "session": "2026-12-24"
   },
   "IBCT": {
@@ -915,7 +915,7 @@
    "session": "2026-12-24"
   },
   "UPMS": {
-   "close": 8.71,
+   "close": 9,
    "session": "2026-12-24"
   },
   "RAKT": {
@@ -927,11 +927,11 @@
    "session": "2026-12-24"
   },
   "EDFM": {
-   "close": 353.55,
+   "close": 353.25,
    "session": "2026-12-24"
   },
   "BIGP": {
-   "close": 0.2,
+   "close": 0.199,
    "session": "2026-12-24"
   },
   "CFGH": {
@@ -1063,7 +1063,7 @@
    "session": "2026-12-24"
   },
   "FCMI": {
-   "close": 8.38,
+   "close": 8.43,
    "session": "2026-12-24"
   },
   "ACFR": {
@@ -1195,7 +1195,7 @@
    "session": "2026-12-24"
   },
   "GTWL_r1": {
-   "close": 19.5,
+   "close": 19.49,
    "session": "2026-12-24"
   },
   "CCAP_r2": {
