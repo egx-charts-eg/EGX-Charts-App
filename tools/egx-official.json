@@ -1,6 +1,6 @@
 {
  "session": "2026-12-24",
- "fetchedAt": "2026-12-24T08:52:20Z",
+ "fetchedAt": "2026-12-24T09:45:11Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -12,8 +12,8 @@
   "main": 10,
   "gainers": 5,
   "losers": 5,
-  "sme": 12,
-  "untracked": 5
+  "sme": 13,
+  "untracked": 3
  },
  "main": {
   "gainers": [
@@ -27,62 +27,64 @@
     "t": "MOIN",
     "name": "Mohandes Insurance",
     "pc": 25.07,
-    "close": 26.83,
-    "chg": 7.02
+    "close": 27.59,
+    "chg": 10.05
    },
    {
-    "t": "MMAT",
-    "name": "Marsa Marsa Alam For Tourism Development",
-    "pc": 6.12,
-    "close": 6.33,
-    "chg": 3.43
+    "t": "AMER",
+    "name": "Amer Group Holding",
+    "pc": 3.53,
+    "close": 3.7,
+    "chg": 4.82
    },
    {
-    "untracked": true,
-    "name": "El Ezz Porcelain (Gemma)",
-    "close": 27.42,
-    "chg": 3.28
+    "t": "RREI",
+    "name": "Arab Real Estate Investment CO.-ALICO",
+    "pc": 2.49,
+    "close": 2.58,
+    "chg": 3.61
    },
    {
-    "t": "KABO",
-    "name": "El Nasr Clothes & Textiles (Kabo)",
-    "pc": 8.33,
-    "close": 8.6,
-    "chg": 3.24
+    "t": "EBSC",
+    "name": "Osool ESB Securities Brokerage",
+    "pc": 1.55,
+    "close": 1.6,
+    "chg": 3.23
    }
   ],
   "losers": [
    {
     "untracked": true,
-    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "close": 0.625,
-    "chg": -5.02
+    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+    "close": 18.94,
+    "chg": -4.3
    },
    {
     "untracked": true,
-    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
-    "close": 19.24,
-    "chg": -2.78
-   },
-   {
-    "t": "BONY",
-    "name": "Bonyan for Development and Trade",
-    "pc": 3.98,
-    "close": 3.92,
-    "chg": -1.51
+    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
+    "close": 3.9,
+    "chg": -3.47
    },
    {
     "t": "CRST",
     "name": "Creast Mark For Contracting And Real Estate Development",
     "pc": 0.84,
-    "close": 0.828,
-    "chg": -1.43
+    "close": 0.813,
+    "chg": -3.21
    },
    {
-    "untracked": true,
-    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "close": 3.99,
-    "chg": -1.24
+    "t": "GTWL",
+    "name": "Golden Textiles & Clothes Wool",
+    "pc": 40,
+    "close": 38.73,
+    "chg": -3.18
+   },
+   {
+    "t": "ELWA",
+    "name": "El Wadi For International and Investement Development",
+    "pc": 0.961,
+    "close": 0.931,
+    "chg": -3.12
    }
   ]
  },
@@ -91,8 +93,8 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.47,
-   "close": 3.47,
-   "chg": 0
+   "close": 3.61,
+   "chg": 4.03
   },
   {
    "t": "IBCT",
@@ -126,15 +128,22 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 8.88,
-   "close": 8.88,
+   "close": 9.13,
+   "chg": 2.82
+  },
+  {
+   "t": "FIRE",
+   "name": "First Investment Company And Real Estate Development",
+   "pc": 3.76,
+   "close": 3.76,
    "chg": 0
   },
   {
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.308,
-   "close": 0.322,
-   "chg": 4.55
+   "close": 0.335,
+   "chg": 8.77
   },
   {
    "t": "VERT",
@@ -147,8 +156,8 @@
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.31,
-   "close": 10.31,
-   "chg": 0
+   "close": 10.3,
+   "chg": -0.1
   },
   {
    "t": "UPMS",
@@ -168,8 +177,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.59,
-   "close": 8.48,
-   "chg": -1.28
+   "close": 8.41,
+   "chg": -2.1
   }
  ],
  "pending": [
@@ -182,35 +191,19 @@
    "reason": "no ticker: its P.C. 2.530 matches no ticker in our previous-close map"
   },
   {
-   "name": "El Ezz Porcelain (Gemma)",
-   "board": "main",
-   "pc": 26.55,
-   "close": 27.42,
-   "chg": 3.28,
-   "reason": "no ticker: its P.C. 26.550 matches no ticker in our previous-close map"
-  },
-  {
-   "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-   "board": "main",
-   "pc": 0.658,
-   "close": 0.625,
-   "chg": -5.02,
-   "reason": "a rights or subscription line, not the share itself"
-  },
-  {
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 19.79,
-   "close": 19.24,
-   "chg": -2.78,
+   "close": 18.94,
+   "chg": -4.3,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 4.04,
-   "close": 3.99,
-   "chg": -1.24,
+   "close": 3.9,
+   "chg": -3.47,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
