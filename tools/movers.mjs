@@ -760,15 +760,25 @@ for (const mr of M.rows) {
  // reads as a bug, or worse as a flat name: SAIB was the session's biggest gainer at +19.76 on the exchange and the page
  // showed it as unchanged because its basis equalled its price and nothing said why. The count is printed every build so
  // the silent ones are a number main can read, not something to go looking for, and a silent row fails the build.
- const noPct = [], silent = []
+ const noPct = [], silent = [], byClass = []
  for (const mr of M.rows) {
   if ((mr.v || 0) <= 0 || typeof mr.ch === 'number') continue
-  const why = P.heldReasons && P.heldReasons[mr.t]
+  // A row whose class already explains it is not silent: the page tags an OTC line and a rights or certificate line, and
+  // neither is ranked. Everything else has to say why in words.
+  if (mr.cls === 'otc' || mr.cls === 'cert') { byClass.push(mr.t); continue }
+  let why = P.heldReasons && P.heldReasons[mr.t]
+  // The market step clears a percent of its own when the feed carries no bar for the session and marks the row
+  // staleCh/unconfirmedCh. That was the third place a row lost its percent with nothing said: 18 rows on 2026-12-24,
+  // SAIB among them, all reading "series, no session bar (flat)".
+  if (!why && (mr.staleCh || mr.unconfirmedCh || /no session bar/i.test(String(mr.src || '')))) {
+   why = 'held, the feed carried no print for this session, so no percent can be computed: price shown'
+   P.heldReasons = { ...(P.heldReasons || {}), [mr.t]: why }
+  }
   if (why) noPct.push(mr.t); else silent.push(mr.t)
  }
  P.noPercentWithReason = Object.fromEntries(noPct.map((t) => [t, P.heldReasons[t]]))
  P.silentNoPercent = silent
- console.log(`lists: no percent: ${noPct.length + silent.length} traded rows, ${noPct.length} say why, ${silent.length} silent` + (silent.length ? ': ' + silent.join(' ') : ''))
+ console.log(`lists: no percent: ${noPct.length + silent.length + byClass.length} traded rows, ${noPct.length} say why, ${byClass.length} by class (OTC/cert), ${silent.length} silent` + (silent.length ? ': ' + silent.join(' ') : ''))
  if (silent.length) { console.error('lists: FAIL traded rows carry no percent and no reason: ' + silent.join(' ')); process.exit(1) }
  wr(new URL('market.json', DATA), M)
  wr(new URL('prevclose.json', DATA), P)
