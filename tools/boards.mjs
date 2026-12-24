@@ -804,7 +804,14 @@ if (priceHeld.length) console.log('boards: held with no price at all: ' + priceH
 if (heldRows.length) console.log('boards: held, price only and no percent, until the previous close is settled: ' + heldRows.join(' '));
 // The app shows a percent by recomputing it from the previous close, so a row we hold has to be named for it as well:
 // this is the list of tickers the app renders with a price and a dash, never a percent.
-prev.noPercent = noPercent;
+// A name in this list is withheld by the page, so a name that carries a percent must not be in it. SAIB was: the stale-bar
+// rule put it there in one build and the next build exempted it and gave its percent back, but the list still carried it,
+// and the page went on hiding the session's top gainer while the file's own gainers list had it first. Main, 2026-12-24
+// 15:22. The list is pruned against the rows as they finally stand, and anything pruned is printed.
+const pctRows = new Set(market.rows.filter((r) => typeof r.ch === 'number').map((r) => r.t));
+const prunedNoPct = noPercent.filter((t) => pctRows.has(t));
+prev.noPercent = noPercent.filter((t) => !pctRows.has(t));
+if (prunedNoPct.length) console.log('boards: removed from the withheld list, the row carries a percent again: ' + prunedNoPct.join(' '));
 if (zeroUnconfirmed.length) console.log('boards: price only, no percent, a zero our own series cannot corroborate: ' + zeroUnconfirmed.join(' | '));
 
 // The close map holds the last close of the session for every name and nothing else. It is the number the app shows as
