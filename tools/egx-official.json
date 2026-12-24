@@ -1,6 +1,6 @@
 {
  "session": "2026-12-24",
- "fetchedAt": "2026-12-24T11:28:33Z",
+ "fetchedAt": "2026-12-24T11:52:19Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -28,64 +28,64 @@
     "t": "MOIN",
     "name": "Mohandes Insurance",
     "pc": 25.07,
-    "close": 26.81,
-    "chg": 6.94
+    "close": 26.85,
+    "chg": 7.1
    },
    {
     "t": "AMER",
     "name": "Amer Group Holding",
     "pc": 3.53,
-    "close": 3.76,
-    "chg": 6.52
+    "close": 3.77,
+    "chg": 6.8
+   },
+   {
+    "t": "SUGR",
+    "name": "Delta Sugar",
+    "pc": 56.5,
+    "close": 58.88,
+    "chg": 4.21
    },
    {
     "t": "ICFC",
     "name": "International Company For Fertilizers & Chemicals",
     "pc": 28.1,
-    "close": 29.39,
-    "chg": 4.59
-   },
-   {
-    "t": "RREI",
-    "name": "Arab Real Estate Investment CO.-ALICO",
-    "pc": 2.49,
-    "close": 2.59,
-    "chg": 4.02
+    "close": 29.17,
+    "chg": 3.81
    }
   ],
   "losers": [
    {
     "untracked": true,
     "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "close": 3.84,
-    "chg": -4.95
+    "close": 3.85,
+    "chg": -4.7
    },
    {
     "t": "CRST",
     "name": "Creast Mark For Contracting And Real Estate Development",
     "pc": 0.84,
-    "close": 0.808,
-    "chg": -3.81
+    "close": 0.811,
+    "chg": -3.45
    },
    {
-    "t": "CLHO",
-    "name": "Cleopatra Hospital Company",
-    "pc": 12.89,
-    "close": 12.64,
+    "t": "SPIN",
+    "name": "Alexandria Spinning & Weaving (SPINALEX)",
+    "pc": 15.46,
+    "close": 15.16,
     "chg": -1.94
-   },
-   {
-    "t": "ISMA",
-    "name": "Ismailia Misr Poultry",
-    "pc": 19.85,
-    "close": 19.49,
-    "chg": -1.81
    },
    {
     "t": "ZEOT",
     "name": "Extracted Oils",
     "pc": 13.45,
     "close": 13.21,
+    "chg": -1.78
+   },
+   {
+    "t": "CLHO",
+    "name": "Cleopatra Hospital Company",
+    "pc": 12.89,
+    "close": 12.66,
     "chg": -1.78
    }
   ]
@@ -95,8 +95,8 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.47,
-   "close": 3.6,
-   "chg": 3.75
+   "close": 3.59,
+   "chg": 3.46
   },
   {
    "t": "IBCT",
@@ -109,15 +109,15 @@
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.198,
-   "close": 0.2,
-   "chg": 1.01
+   "close": 0.199,
+   "chg": 0.51
   },
   {
    "t": "UTOP",
    "name": "UTOPIA",
    "pc": 81.47,
-   "close": 80.2,
-   "chg": -1.56
+   "close": 79.47,
+   "chg": -2.45
   },
   {
    "t": "AMPI",
@@ -130,8 +130,8 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 8.88,
-   "close": 9.22,
-   "chg": 3.83
+   "close": 9.2,
+   "chg": 3.6
   },
   {
    "t": "FIRE",
@@ -144,22 +144,22 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.308,
-   "close": 0.329,
-   "chg": 6.82
+   "close": 0.33,
+   "chg": 7.14
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.72,
-   "close": 3.69,
-   "chg": -0.81
+   "close": 3.76,
+   "chg": 1.08
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.31,
-   "close": 10.26,
-   "chg": -0.48
+   "close": 10.27,
+   "chg": -0.39
   },
   {
    "t": "UPMS",
@@ -179,8 +179,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.59,
-   "close": 8.49,
-   "chg": -1.16
+   "close": 8.52,
+   "chg": -0.81
   }
  ],
  "pending": [
@@ -188,8 +188,8 @@
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 4.04,
-   "close": 3.84,
-   "chg": -4.95,
+   "close": 3.85,
+   "chg": -4.7,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
