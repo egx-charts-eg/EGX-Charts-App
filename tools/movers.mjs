@@ -557,7 +557,18 @@ const rows = M.rows.map(r => {
  // The anchor is derived from the row's own percent, not from lastClose: lastClose is the field that was overwritten by
  // the other map, so trusting it keeps the defect. p / (1 + ch/100) is the number the percent actually divides by.
  const rowAnchor = r.ch != null && r.p > 0 ? +((r.p / (1 + r.ch / 100))).toFixed(4) : null
- const basis = rowAnchor || P.basis[r.t] || null, traded = tradedSet.has(r.t), ca = !!CA[r.t]
+ // Main, 2026-12-24 13:13: a row that says it traded, traded. The traded set is built from another read, and when the two
+ // disagree the row's own print fields win - but only when they name this session and carry a real size, so a row that
+ // inherited yesterday's volume cannot pass. SAIB is the case: volume 368,341 and lastDate 2026-12-24 on the row, absent
+ // from the traded set, so the ranker dropped the session's biggest gainer while the page, which ranks on the row's
+ // percent, showed it first.
+ const rowPrintToday = (() => {
+  if (!(typeof r.p === 'number' && r.p > 0) || r.nt === 1) return false
+  if (/no session bar/i.test(String(r.src || ''))) return false
+  if (!(typeof r.lastDate === 'string' && r.lastDate === session)) return false
+  return (r.v > 0) || (r.val > 0)
+ })()
+ const basis = rowAnchor || P.basis[r.t] || null, traded = tradedSet.has(r.t) || rowPrintToday, ca = !!CA[r.t]
  const ch = basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
  const xx = X && X.rows && X.rows[r.t]
  const conf = BASIS_CONFIRMED[r.t]
@@ -580,6 +591,13 @@ const rows = M.rows.map(r => {
 // rest on the board file (main, 2026-12-24 09:14). A board read from another session is a cross-check that lags, never a
 // basis: those names keep their price, lose their percent and say why, so the site still publishes while no board number is
 // ever printed as current. In the 09:40 build this was AMPI UTOP IBCT UPMS BIGP.
+// The published traded set follows the rows that decided they traded: a name in the lists that the set does not carry is
+// a name the next read would drop again. Main, 2026-12-24 13:13: say how the set is derived and what still reads it.
+const tradedOnRow = rows.filter(x => x.traded && !tradedSet.has(x.t)).map(x => x.t)
+if (tradedOnRow.length) {
+ P.traded = [...(P.traded || []), ...tradedOnRow]
+ console.log('lists: traded on the row own print fields, not in the traded set: ' + tradedOnRow.join(' '))
+}
 const prevSessOf = (s) => { const d = new Date(String(s) + 'T00:00:00Z'); if (Number.isNaN(d.getTime())) return null; do { d.setUTCDate(d.getUTCDate() - 1) } while (d.getUTCDay() === 5 || d.getUTCDay() === 6); return d.toISOString().slice(0, 10) }
 const PREV_SESS = prevSessOf(P.session)
 const boardBased = Object.entries(P.basisSource || {}).filter(([, v]) => v && /board read/i.test(String(v.source || '')) && v.session && PREV_SESS && v.session !== PREV_SESS).map(([t]) => t)
