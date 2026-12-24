@@ -816,7 +816,7 @@ for (const [name, arr] of [['gainers', P.gainers || []], ['losers', P.losers || 
  const ranked = mr && typeof mr.listCh === 'number' ? mr.listCh : null
  const diff = Number(chs) - x.ch
  if (Math.abs(diff) > 0.001) {
- const m = name + ': ' + t + ' published ' + chs + ' but its own row computes ' + x.ch + (ranked != null ? ' (the lists step ranked ' + ranked + ')' : ' (no percent was stamped by the lists step)')
+ const m = name + ': ' + t + ' published ' + chs + ' but its own row computes ' + x.ch + (ranked != null ? ' (the lists step ranked ' + ranked + ')' : ' (no percent was stamped by the lists step)') + ' [gate: price ' + x.p + ', basis ' + x.basis + ', basis record ' + ((P.basisSource && P.basisSource[t] && P.basisSource[t].kind) || 'none') + ', eligible ' + x.eligible + ', no print ' + (x.noPrint || 'no') + ', file basis ' + (P.basis && P.basis[t]) + ']'
  // A sign flip means the exchange prints a rise and we compute a fall (or the reverse): compare the two published
  // percents with each other. Comparing the sign of their difference against our own value marked every percent where we
  // round a hair above the exchange's two decimals as a flip, which is what held five builds this morning.
