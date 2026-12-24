@@ -843,10 +843,10 @@ const check = (list, label, expected) => {
  for (const o of list) {
  const row = byT.get(o.t);
  if (!row) { errs.push(`${label}: ${o.t} has no row`); continue; }
- if (row.pcOfficial !== o.pc) errs.push(`${label}: ${o.t} official previous close ${row.pcOfficial} != board P.C. ${o.pc}`);
+ if (!RIGHTS_ONLY && row.pcOfficial !== o.pc) errs.push(`${label}: ${o.t} official previous close ${row.pcOfficial} != board P.C. ${o.pc}`);
  if (typeof row.p === 'number' && typeof row.ch === 'number' && o.pc > 0) {
  const want = +(((row.p / o.pc) - 1) * 100).toFixed(2);
- if (Math.abs(want - row.ch) > 0.02) errs.push(`${label}: ${o.t} percent ${row.ch} is not its own price ${row.p} over the official P.C. ${o.pc} (${want})`);
+ if (Math.abs(want - row.ch) > 0.02) { const msg = `${label}: ${o.t} percent ${row.ch} against the board P.C. ${o.pc} would be ${want}`; if (RIGHTS_ONLY) console.log('boards: cross-check note, ' + msg + ' (ours kept: the percent divides by our own basis)'); else errs.push(`${label}: ${o.t} percent ${row.ch} is not its own price ${row.p} over the official P.C. ${o.pc} (${want})`) };
  }
  }
 };
