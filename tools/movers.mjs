@@ -753,9 +753,23 @@ for (const mr of M.rows) {
     // a row with lastClose 3.78 beside a P.C. stamp of 3.76 (FIRE, RKAZ, VERT on 2026-12-23) is the same lie in a
     // smaller place. Main, 2026-12-23 15:01.
     mr.pcOfficial = mr.lastClose
-    if (mr.ch != null) { delete mr.ch; mr.noBasisNoPercent = true }
+    if (mr.ch != null) { delete mr.ch; mr.noBasisNoPercent = true; P.heldReasons = P.heldReasons || {}; if (!P.heldReasons[mr.t]) P.heldReasons[mr.t] = 'held, no previous close for this name, so no percent is published: price shown' }
   }
 }
+ // Main, 2026-12-24 12:15: no row may publish without a percent and without a reason. A dash with nothing beside it
+ // reads as a bug, or worse as a flat name: SAIB was the session's biggest gainer at +19.76 on the exchange and the page
+ // showed it as unchanged because its basis equalled its price and nothing said why. The count is printed every build so
+ // the silent ones are a number main can read, not something to go looking for, and a silent row fails the build.
+ const noPct = [], silent = []
+ for (const mr of M.rows) {
+  if ((mr.v || 0) <= 0 || typeof mr.ch === 'number') continue
+  const why = P.heldReasons && P.heldReasons[mr.t]
+  if (why) noPct.push(mr.t); else silent.push(mr.t)
+ }
+ P.noPercentWithReason = Object.fromEntries(noPct.map((t) => [t, P.heldReasons[t]]))
+ P.silentNoPercent = silent
+ console.log(`lists: no percent: ${noPct.length + silent.length} traded rows, ${noPct.length} say why, ${silent.length} silent` + (silent.length ? ': ' + silent.join(' ') : ''))
+ if (silent.length) { console.error('lists: FAIL traded rows carry no percent and no reason: ' + silent.join(' ')); process.exit(1) }
  wr(new URL('market.json', DATA), M)
  wr(new URL('prevclose.json', DATA), P)
  console.log('lists:', M.rows.length, 'rows,', P.tradedCount, 'traded,', M.rows.length - P.tradedCount, 'not traded,', pool.length, 'eligible,', held.length, 'held for review')
