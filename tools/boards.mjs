@@ -851,7 +851,9 @@ const boardAgeMin = Number.isFinite(boardAgeMs) ? Math.round((Date.now() - board
 const boardOk = boardState ? boardState.ok !== false : true;
 // A read that is merely old is a warning too: with the live attempt out of the build (main, 2026-12-24 13:07) nothing
 // here fails when nobody runs the reader, so the age itself is the signal the page needs.
-const boardStale = boardAgeMin != null && boardAgeMin > 30;
+// Forty, not thirty: the read cadence is twenty-five minutes, so a build that straddles a read was raising this for no
+// reason. A warning that fires when nothing is wrong is a warning people learn to ignore. Main, 2026-12-24 13:43.
+const boardStale = boardAgeMin != null && boardAgeMin > 40;
 prev.boardRead = {
  ok: boardOk,
  stale: boardStale,
