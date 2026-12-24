@@ -7,7 +7,7 @@ name: Close publish
 # of margin for the runner queue, which today was 2 to 4 minutes.
 on:
   schedule:
-    - cron: '31 12 * * 0-4'   # 14:31 Cairo in winter time, right after the 14:30 close
+    - cron: '50 11 * * 0-4'   # 13:50 Cairo in winter time: the scheduled trigger on this repo has been firing 50 to 66 minutes late, so this lands the numbers by about 14:35. The 14:35 dispatch from the task agent is the primary mechanism; this is the fallback. Main, 2026-12-24 14:52.
   workflow_dispatch:
 permissions:
   contents: write
