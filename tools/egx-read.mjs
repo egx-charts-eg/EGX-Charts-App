@@ -8,6 +8,16 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, 'egx-official.json');
+// The read's own state, published next to the data so a green build cannot hide a failed read. The board file is only
+// written when both boards were read, so on its own it cannot say whether the latest attempt worked: on 2026-12-24 two
+// builds ran, both reported step 18 green and then step 19 "Board read failed", and the served board file sat unchanged
+// for seventy-four minutes with nothing on the page saying so. Main, 2026-12-24 13:03: a rights failure must never stop
+// the page, and must never be invisible either.
+const STATE = path.join(HERE, '..', 'public', 'data', 'board-read.json');
+const writeState = (o) => { try { fs.mkdirSync(path.dirname(STATE), { recursive: true }); fs.writeFileSync(STATE, JSON.stringify(o, null, 2)) } catch (e) { console.log('reader: state file not written: ' + String(e.message || e).slice(0, 120)) } };
+const standing = () => { try { const d = JSON.parse(fs.readFileSync(OUT, 'utf8')); return { fetchedAt: d.fetchedAt || null, session: d.session || null } } catch { return { fetchedAt: null, session: null } } };
+const ageMin = (t) => { const ms = Date.parse(String(t || '')); return Number.isFinite(ms) ? Math.round((Date.now() - ms) / 60000) : null };
+const attemptedAt = new Date().toISOString();
 const PAGES = [
   { board: 'main', url: 'https://www.egx.com.eg/en/Top_GL.aspx' },
   { board: 'sme', url: 'https://www.egx.com.eg/en/NILEX.aspx' },
@@ -196,6 +206,7 @@ for (let attempt = 1; attempt <= 3; attempt++) {
     fs.writeFileSync(tmp, JSON.stringify(out, null, 2));
     fs.renameSync(tmp, OUT);
     const unmapped = [...boards.main.gainers, ...boards.main.losers, ...boards.sme].filter((r) => !r.t && !r.rights).map((r) => r.name);
+    writeState({ ok: true, attemptedAt, finishedAt: out.fetchedAt, session: out.session, sessionAssumed: out.sessionAssumed, fetchedAt: out.fetchedAt, ageMinutes: 0, error: null });
     console.log(`reader: session ${out.session}${out.sessionAssumed ? ' (ASSUMED, the page printed no date)' : ' (printed on the page)'}, read at ${out.fetchedAt}, main ${boards.main.gainers.length} gainers + ${boards.main.losers.length} losers, sme ${boards.sme.length} rows`);
     if (unmapped.length) console.log('reader: rows with no ticker mapped (left out of the lists, named here): ' + unmapped.join(' | '));
     process.exit(0);
@@ -205,5 +216,7 @@ for (let attempt = 1; attempt <= 3; attempt++) {
     if (attempt < 3) await new Promise((r) => setTimeout(r, 20000 * attempt));
   }
 }
+const st = standing();
+writeState({ ok: false, attemptedAt, failedAt: new Date().toISOString(), session: st.session, fetchedAt: st.fetchedAt, lastSuccessAt: st.fetchedAt, lastSuccessSession: st.session, ageMinutes: ageMin(st.fetchedAt), error: String(lastErr && lastErr.message || lastErr).slice(0, 300) });
 console.error('reader: FAIL both boards could not be read after three attempts, tools/egx-official.json left untouched: ' + String(lastErr && lastErr.message || lastErr).slice(0, 300));
 process.exit(1);
