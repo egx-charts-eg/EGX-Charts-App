@@ -787,6 +787,13 @@ for (const mr of M.rows) {
  const staleReasons = Object.keys(P.heldReasons || {}).filter(t => withPct.has(t))
  for (const t of staleReasons) delete P.heldReasons[t]
  if (staleReasons.length) console.log('lists: reason removed, the row carries a percent again: ' + staleReasons.join(' '))
+ // The withheld list is pruned here, at the last writer, not in boards: boards prunes it against the rows as they stand
+ // there, and this step recomputes every percent afterwards, so a row boards withheld and this step gave a percent back
+ // stayed in the list and the page kept hiding it. That is SAIB on 2026-12-24: first in the file's gainers at 19.763 and
+ // still in noPercent, so the page showed no gainer at the top.
+ const pctNow = new Set(M.rows.filter(r => typeof r.ch === 'number').map(r => r.t))
+ const prunedNow = (P.noPercent || []).filter(t => pctNow.has(t))
+ if (prunedNow.length) { P.noPercent = (P.noPercent || []).filter(t => !pctNow.has(t)); console.log('lists: removed from the withheld list, the row carries a percent again: ' + prunedNow.join(' ')) }
  const stale = M.rows.filter(r => r.staleBar && (r.v || 0) > 0).map(r => r.t)
  console.log(`lists: stale bars: ${stale.length} rows carry the same open, high, low and close on two or more sessions and do not rank` + (stale.length ? ': ' + stale.slice(0, 20).join(' ') : ''))
  const noPct = [], silent = [], byClass = []
