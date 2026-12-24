@@ -612,7 +612,7 @@ for (const r of market.rows) {
  // row marked no trade is a claim the feed cannot support and the movers gate refuses it. Main, 2026-12-14 14:15.
  if (r.nt === 1) { if (r.ch !== null) { r.ch = null; chFixed.push(r.t + ' no trade') } if (r.v) { r.v = 0; r.val = 0; chFixed.push(r.t + ' no trade, volume cleared') } continue }
  const b = prev.basis && prev.basis[r.t]
- if (!(b > 0) || !(r.p > 0)) { if (r.ch !== null) { r.ch = null; chFixed.push(r.t + ' no basis') } continue }
+ if (!(b > 0) || !(r.p > 0)) { if (r.ch !== null) { r.ch = null; chFixed.push(r.t + ' no basis') } pipelineHeld[r.t] = 'held, no previous close for this session, so no percent is published: price shown'; continue }
  const ch = +(((r.p / b) - 1) * 100).toFixed(3)
  if (r.ch !== ch) { chFixed.push(r.t + ' ' + r.ch + ' -> ' + ch); r.ch = ch }
 }
@@ -623,6 +623,10 @@ if (chFixed.length) console.log('boards: percent recomputed as the row own price
 // file and the page now carry the same rule: a repeated bar keeps its price, carries no percent, no volume, and is marked
 // no trade. Main, 2026-12-20 15:29.
 const barRepeats = [];
+// Every path below that takes a percent away records why on the row. A row that loses its percent without a reason is a
+// row the page draws as a dash with nothing beside it, which reads as a bug or as a flat name: SAIB, the session's
+// biggest gainer at +19.76 on the exchange, sat like that all morning on 2026-12-24. Main, 12:15.
+const pipelineHeld = {};
 for (const r of market.rows) {
  if (r.nt === 1) continue;
  let bars = null;
@@ -634,6 +638,7 @@ for (const r of market.rows) {
  if (!pb) continue;
  if (tb[1] === pb[1] && tb[2] === pb[2] && tb[3] === pb[3] && tb[4] === pb[4]) {
   if (r.ch !== null) barRepeats.push(`${r.t} ${r.ch}`);
+  pipelineHeld[r.t] = 'held, the session bar repeats the previous bar, so today carries no print and no percent: price shown'
   r.ch = null; r.nt = 1; r.v = 0; r.val = 0;
  }
 }
@@ -662,6 +667,7 @@ for (const r of market.rows) {
  basisUnverified.push(`${r.t} previous close ${prev.basis[r.t]} comes from the bar of ${lastDay}, ${gapDays} days before the session, so no percent is published until the exchange confirms it`);
  r.ch = null;
  noPercent.push(r.t);
+ pipelineHeld[r.t] = `held, the previous close ${prev.basis[r.t]} comes from the bar of ${lastDay}, ${gapDays} days before the session: price shown, no percent until the exchange confirms it`;
 }
 prev.basisUnverified = basisUnverified;
 if (basisUnverified.length) console.log('boards: price only, no percent, until the exchange confirms the previous close: ' + basisUnverified.join(' | '));
@@ -681,6 +687,7 @@ for (const r of market.rows) {
  zeroUnconfirmed.push(`${r.t} price ${r.p} equals its basis ${prev.basis[r.t]} and the board carries no P.C. for it`);
  r.ch = null;
  noPercent.push(r.t);
+ pipelineHeld[r.t] = `held, the price ${r.p} equals the previous close ${prev.basis[r.t]} and no settled source corroborates the zero: price shown, no percent`;
 }
 prev.zeroUnconfirmed = zeroUnconfirmed;
 // A hold list that main can see and edit. A name whose previous close two sources dispute, or that has no verifiable
@@ -725,7 +732,7 @@ for (const t of Object.keys(basisMissing)) {
  if (!heldRows.includes(t)) heldRows.push(t)
  missingHeld[t] = r.held
 }
-prev.heldReasons = heldRows.length ? Object.fromEntries(heldRows.map((t) => [t, (HOLDS && HOLDS.holds && HOLDS.holds[t]) || missingHeld[t]])) : {}
+prev.heldReasons = { ...pipelineHeld, ...(heldRows.length ? Object.fromEntries(heldRows.map((t) => [t, (HOLDS && HOLDS.holds && HOLDS.holds[t]) || missingHeld[t]])) : {}) }
 prev.priceHeld = priceHeld
 if (priceHeld.length) console.log('boards: held with no price at all: ' + priceHeld.join(' '));
 if (heldRows.length) console.log('boards: held, price only and no percent, until the previous close is settled: ' + heldRows.join(' '));
