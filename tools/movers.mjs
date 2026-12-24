@@ -722,7 +722,21 @@ const boardPublish = !!(P.boards && P.boards.session && P.boards.session === P.s
 // direction (the grace window after the open, or a board read that has printed before the price side has caught up),
 // the two sides cannot be compared at all, so the comparison is recorded with both sessions named and not judged.
 const boardDiffers = !!(P.boards && P.boards.session && P.boards.session !== P.session)
-const soft = (m) => (boardPublish || boardDiffers ? notes : fails).push(m)
+// A board read that boards.mjs skipped is on record as P.boardRead: the overlay was skipped on purpose, nothing from that
+// file was applied or published, and its session is one behind this build's. That is a lagging cross-check, never a fault
+// in the page, and it must not be able to hold the site: on 2026-12-24 the roll build died here, on two advisory lines,
+// because a session-24 build cannot have a session-24 board read before the market opens. Main, 2026-12-24 09:14: the
+// exchange is out as a price source, so a gate that only publishes when the exchange's own file matches is the exchange
+// still holding the app hostage. Two conditions keep the cross-check real, and both block when they fail:
+//   1. our own basis has to be this build's own previous session; a stale basis excuses nothing;
+//   2. no published figure may come from the board file: a basis record that names a board read blocks outright.
+const boardSkipped = !(P.boards && P.boards.session) && !!(P.boardRead && P.boardRead.session)
+const prevSessionOf = (s) => { const d = new Date(String(s) + 'T00:00:00Z'); if (Number.isNaN(d.getTime())) return null; do { d.setUTCDate(d.getUTCDate() - 1) } while (d.getUTCDay() === 5 || d.getUTCDay() === 6); return d.toISOString().slice(0, 10) }
+const basisSession = (P.basisFrom && P.basisFrom.session) || null
+const boardInBasis = Object.entries(P.basisSource || {}).filter(([, v]) => v && /board read/i.test(String(v.source || ''))).map(([t]) => t)
+const basisCurrent = !!(basisSession && P.session && basisSession === prevSessionOf(P.session) && !boardInBasis.length)
+const boardLagging = boardSkipped && !!(P.boardRead.session !== P.session) && basisCurrent
+const soft = (m) => (boardPublish || boardDiffers || boardLagging ? notes : fails).push(m)
 const out = { at: new Date().toISOString(), checks: {}, fails, notes, gainers: P.gainers || [], losers: P.losers || [], counts: { rows: M.rows.length, traded: (P.traded || []).length, notTraded: M.rows.length - (P.traded || []).length, eligible: pool.length, gainers: gainers.length, losers: losers.length, held: held.length } }
 const listed = [...gainers, ...losers]
 const pub = new Set([...(P.gainers || []), ...(P.losers || [])].map(s => String(s).split(' ')[0]))
@@ -899,7 +913,11 @@ console.log('losers:', (P.losers || []).join(' | '))
 // What the gate actually read, in one line: three builds were held this morning by five rounding differences of 0.004
 // points, and the state behind that decision was only visible in a log nobody can read.
 notes.push('gate read: data session ' + P.session + ', boards session ' + ((P.boards && P.boards.session) || 'none') + ', published ' + (P.gainers || []).length + ' gainers and ' + (P.losers || []).length + ' losers, ' + pool.length + ' eligible')
-if (notes.length) { console.log('NOTES (' + (boardPublish ? 'board-sourced publish, the exchange is the arbiter' : 'advisory') + '):'); for (const n of notes) console.log(' ~ ' + n) }
+if (boardSkipped) {
+ if (boardLagging) notes.push('the board read is on record as session ' + P.boardRead.session + ', this build is ' + P.session + ', nothing from that file is applied or published, and our own basis is ' + basisSession + ', which is this session\'s previous session: a lagging cross-check, judged as a note, not as a blocker (main, 2026-12-24 09:14)')
+ else if (P.boardRead.session !== P.session) notes.push('the board read is on record as session ' + P.boardRead.session + ', this build is ' + P.session + ', and it does NOT excuse the checks: the basis is ' + (basisSession || 'missing') + ' where this session needs ' + (prevSessionOf(P.session) || 'unknown') + (boardInBasis.length ? ', and ' + boardInBasis.length + ' names take their basis from a board read: ' + boardInBasis.slice(0, 10).join(' ') : '') + ', so every advisory line above is a blocker')
+}
+if (notes.length) { console.log('NOTES (' + (boardPublish ? 'board-sourced publish, the exchange is the arbiter' : boardLagging ? 'advisory: our own basis is current and the board read is a lagging cross-check' : 'advisory') + '):'); for (const n of notes) console.log(' ~ ' + n) }
 // The step log is not readable without admin rights on this repository, but a workflow annotation is. Every failure is
 // emitted as one, so the reason a build refused to publish is visible from the run itself and not only from its exit code.
 if (fails.length) {
