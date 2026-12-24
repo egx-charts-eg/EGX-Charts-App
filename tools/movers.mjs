@@ -569,7 +569,9 @@ const rows = M.rows.map(r => {
   return (r.v > 0) || (r.val > 0)
  })()
  const basis = rowAnchor || P.basis[r.t] || null, traded = tradedSet.has(r.t) || rowPrintToday, ca = !!CA[r.t]
- const ch = basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
+ // A stale bar produces no percent here either: boards.mjs marks the row, and this step recomputes every percent from the
+ // basis, so the mark has to be honoured at both ends or the row ranks again on the number boards just withheld.
+ const ch = !r.staleBar && basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
  const xx = X && X.rows && X.rows[r.t]
  const conf = BASIS_CONFIRMED[r.t]
  // A basis the exchange itself printed this session settles the disagreement, so the name is not held: the print outranks
@@ -785,6 +787,8 @@ for (const mr of M.rows) {
  const staleReasons = Object.keys(P.heldReasons || {}).filter(t => withPct.has(t))
  for (const t of staleReasons) delete P.heldReasons[t]
  if (staleReasons.length) console.log('lists: reason removed, the row carries a percent again: ' + staleReasons.join(' '))
+ const stale = M.rows.filter(r => r.staleBar && (r.v || 0) > 0).map(r => r.t)
+ console.log(`lists: stale bars: ${stale.length} rows carry the same open, high, low and close on two or more sessions and do not rank` + (stale.length ? ': ' + stale.slice(0, 20).join(' ') : ''))
  const noPct = [], silent = [], byClass = []
  for (const mr of M.rows) {
   if ((mr.v || 0) <= 0 || typeof mr.ch === 'number') continue
