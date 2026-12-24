@@ -778,6 +778,13 @@ for (const mr of M.rows) {
  // reads as a bug, or worse as a flat name: SAIB was the session's biggest gainer at +19.76 on the exchange and the page
  // showed it as unchanged because its basis equalled its price and nothing said why. The count is printed every build so
  // the silent ones are a number main can read, not something to go looking for, and a silent row fails the build.
+ // A reason belongs to a row that has no percent. When a later rule gives the percent back - the board exception did
+ // exactly that for SAIB on 2026-12-24 - the reason it carried from the earlier rule is left behind, and a reader finds a
+ // held row with a percent. Main, 2026-12-24 13:13: the row's own print decides, so the reason goes with the hold.
+ const withPct = new Set(M.rows.filter(r => typeof r.ch === 'number').map(r => r.t))
+ const staleReasons = Object.keys(P.heldReasons || {}).filter(t => withPct.has(t))
+ for (const t of staleReasons) delete P.heldReasons[t]
+ if (staleReasons.length) console.log('lists: reason removed, the row carries a percent again: ' + staleReasons.join(' '))
  const noPct = [], silent = [], byClass = []
  for (const mr of M.rows) {
   if ((mr.v || 0) <= 0 || typeof mr.ch === 'number') continue
