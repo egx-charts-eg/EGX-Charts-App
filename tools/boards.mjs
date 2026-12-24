@@ -687,6 +687,10 @@ for (const r of market.rows) {
  let bars = null;
  try { bars = JSON.parse(fs.readFileSync(new URL(`h/${r.t}.json`, D), 'utf8')); } catch { continue; }
  if (!Array.isArray(bars) || bars.length < 2) continue;
+ // A name the exchange's own board lists this session with a close different from its P.C. printed a real move: the board
+ // is not a price source here, it only says this row must not be withheld. Without this the rule took SAIB, the day's
+ // top gainer at +19.76, off the page because its row tuple happened to match a bar from 17 December.
+ if (tradedOnBoard.has(r.t)) continue;
  // The bar for today is written after this step, so the row's own open, high, low and last price is the tuple to test:
  // that is the same four numbers the percent is built from. The series bar is the fallback for a row without them.
  const rowTuple = [r.o, r.h, r.l, r.p].every((v) => typeof v === 'number' && v > 0) ? [r.o, r.h, r.l, r.p].map((v) => String(v)) : null;
