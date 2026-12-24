@@ -317,6 +317,12 @@ const lastSessionFile = clock < '10:30' && off.session < today && daysOld >= 1 &
 // the overlay is skipped and said so, boards stay null, the lists stay our own ranking, and everything else publishes.
 // A board file for this session, or for today, is applied exactly as before.
 const STALE = off.session !== buildSession && off.session !== today;
+// The exchange is out as a price source. Its boards are read for one thing only: the rights and certificate lines, which the
+// delayed source does not carry. A board read must never write a basis, a close or a percent into a share row, even when it is
+// this session's read, because that puts the exchange back in charge of a number the page publishes. Main, 2026-12-24 10:43:
+// everything from the delayed source, the exchange read narrowed to rights. The count is printed on every build so the answer
+// to "did any basis come off the board" is a line in the log and not a claim.
+const RIGHTS_ONLY = true
 if (STALE) console.log(`boards: the board file is from session ${off.session}, the build is for ${buildSession} (today ${today}, ${clock} Cairo); overlay skipped, boards left null, nothing from that file is applied or published`);
 // The read is on record even though nothing from it is applied. A board read that is one session behind is a cross-check
 // that lags, and the gate has to be able to tell it apart from a board read that never happened: the first is no reason
@@ -363,7 +369,7 @@ const changed = [];
 const settledPrice = [];
 for (const o of flat) {
  if (!o.t) continue;
- if (typeof o.pc === 'number' && off.session === buildSession && !off.sessionAssumed && prev.basis[o.t] !== o.pc) {
+ if (!RIGHTS_ONLY && typeof o.pc === 'number' && off.session === buildSession && !off.sessionAssumed && prev.basis[o.t] !== o.pc) {
  changed.push(`${o.t} basis ${prev.basis[o.t]} -> ${o.pc}`);
  prev.basis[o.t] = o.pc;
  // The value is now the exchange's own P.C., so the record beside it has to say so and carry the read time. Replacing the
@@ -371,7 +377,7 @@ for (const o of flat) {
  // the wrong provenance on 2026-12-14 (main, 14:32: the read time goes with it).
  if (!prev.basisSource) prev.basisSource = {};
  prev.basisSource[o.t] = { kind: 'exchange-print', source: 'the exchange P.C. printed on the board read of ' + off.session, session: (prev.basisSource[o.t] && prev.basisSource[o.t].session) || (settledFile && settledFile.session) || null, readAt: off.fetchedAt || null, gapDays: 0 };
- } else if (typeof o.pc === 'number' && off.session === buildSession && !off.sessionAssumed && prev.basis[o.t] === o.pc) {
+ } else if (!RIGHTS_ONLY && typeof o.pc === 'number' && off.session === buildSession && !off.sessionAssumed && prev.basis[o.t] === o.pc) {
  // The value already equals the printed P.C. but the record beside it may still name the series or the settlement stage.
  // The number did not change, so the reason it is right did: the print is what agrees with it, and that is what is recorded.
  const cur = prev.basisSource && prev.basisSource[o.t];
@@ -391,6 +397,7 @@ for (const o of flat) {
  // and the value stay the live feed's, because the board is a snapshot of the moment the file was read and the feed is
  // not. Copying the board's close into the price froze every listed name at that moment: GTWL read 52.13 while the
  // exchange was at 51.52, and the percent beside it was the board's, not the row's.
+ if (RIGHTS_ONLY) { applied++; continue; }
  row.board = o.board;
  row.official = true;
  row.officialSrc = o.board === 'main' ? 'egx Top_GL' : 'egx NILEX';
@@ -412,6 +419,9 @@ for (const o of flat) {
  applied++;
 }
 if (settledPrice.length) console.log('boards: price set to the exchange close: ' + settledPrice.slice(0, 30).join(' | '));
+// The line main asked for on every build: the names whose published basis came off a board read. It has to be zero.
+{ const fromBoard = Object.entries(prev.basisSource || {}).filter(([, v]) => v && String(v.source || '').includes('board read of ' + off.session)).map(([t]) => t)
+  console.log('boards: names whose basis came from a board read this session: ' + fromBoard.length + (fromBoard.length ? ' -> ' + fromBoard.slice(0, 20).join(' ') : '')) }
 prev.settledFromBoard = settledPrice;
 
 // The no-trade state belongs in the data, not only in the view: a row that did not trade today carries no percent,
@@ -578,7 +588,9 @@ prev.egxOfficial = {
 // is logged rather than resolved in silence. A name carrying a corporate action keeps the adjusted basis, because the
 // print is not adjusted and dividing by it would publish the action as a price move. Main, 2026-12-14 14:05.
 const pcAligned = []
-{
+// Rights only: this second pass also wrote the exchange's printed P.C. into the basis map, which is the same thing the first
+// pass was just stopped from doing. A board row may not set a basis, so this whole block is skipped while RIGHTS_ONLY holds.
+if (!RIGHTS_ONLY) {
  const byRow = new Map(market.rows.map((r) => [r.t, r]))
  for (const o of flat) {
   if (!o.t || !(o.pc > 0) || !boardOf[o.t]) continue
