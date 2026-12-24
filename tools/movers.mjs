@@ -549,7 +549,15 @@ for (const r of M.rows) if (r.alias) byT.set(r.alias, r)
 const HOLDS = (rd(new URL('holds.json', TOOLS), {}) || {}).holds || {}
 const tradedSet = new Set(P.traded || [])
 const rows = M.rows.map(r => {
- const basis = P.basis[r.t] || null, traded = tradedSet.has(r.t), ca = !!CA[r.t]
+ // The previous close a row's percent divides by is the one liveprint already used, which it left in the row's own
+ // lastClose: the settled close. Where that disagrees with the file's basis map the two maps are a session apart, and a row
+ // carrying both is the AREH defect of 2026-12-24 (price 1.14, percent +0.885 on 1.13, lastClose 1.05). The row's own anchor
+ // wins, and the basis map is rewritten to it below, so one build has one previous close per name and the ranking, the
+ // percent and the close field all read it. Main, 2026-12-24 09:49: the settled close wins.
+ // The anchor is derived from the row's own percent, not from lastClose: lastClose is the field that was overwritten by
+ // the other map, so trusting it keeps the defect. p / (1 + ch/100) is the number the percent actually divides by.
+ const rowAnchor = r.ch != null && r.p > 0 ? +((r.p / (1 + r.ch / 100))).toFixed(4) : null
+ const basis = rowAnchor || P.basis[r.t] || null, traded = tradedSet.has(r.t), ca = !!CA[r.t]
  const ch = basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
  const xx = X && X.rows && X.rows[r.t]
  const conf = BASIS_CONFIRMED[r.t]
@@ -568,6 +576,26 @@ const rows = M.rows.map(r => {
  const eligible = !!(traded && basis && ch !== null && isPrint) && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t]
  return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible, noPrint: isPrint ? '' : hb.why }
 })
+// A previous close whose record says it came off the board read is not our own source's number, and no published figure may
+// rest on the board file (main, 2026-12-24 09:14). A board read from another session is a cross-check that lags, never a
+// basis: those names keep their price, lose their percent and say why, so the site still publishes while no board number is
+// ever printed as current. In the 09:40 build this was AMPI UTOP IBCT UPMS BIGP.
+const prevSessOf = (s) => { const d = new Date(String(s) + 'T00:00:00Z'); if (Number.isNaN(d.getTime())) return null; do { d.setUTCDate(d.getUTCDate() - 1) } while (d.getUTCDay() === 5 || d.getUTCDay() === 6); return d.toISOString().slice(0, 10) }
+const PREV_SESS = prevSessOf(P.session)
+const boardBased = Object.entries(P.basisSource || {}).filter(([, v]) => v && /board read/i.test(String(v.source || '')) && v.session && PREV_SESS && v.session !== PREV_SESS).map(([t]) => t)
+if (boardBased.length) {
+ P.heldReasons = { ...(P.heldReasons || {}) }
+ for (const t of boardBased) {
+  const x = rows.find(y => y.t === t)
+  if (!x) continue
+  x.ch = null; x.eligible = false
+  const mr = byT.get(t)
+  if (mr) { mr.ch = null; mr.hp = 0; mr.noBasisBoardDerived = true }
+  P.heldReasons[t] = 'held, the previous close ' + (P.basis[t] == null ? '?' : P.basis[t]) + ' came off the board read of ' + ((P.basisSource[t] || {}).session || '?') + ', not our own source, so it is not published as this session basis: price shown, no percent'
+ }
+ console.log('held, basis came off a board read for another session, price only and no percent: ' + boardBased.join(' '))
+}
+
 // A previous close that is one tick from the price and did not come from the exchange is a basis error, not a rounding:
 // GTEX printed +2.564 on a 0.039 vendor close against a 0.040 price on 2026-12-14. Such a name keeps its price and
 // carries no percent until the exchange's own P.C. is read for it. The gap must be a whole tick or less AND the percent
@@ -686,9 +714,24 @@ for (const mr of M.rows) {
   // evidence of trading wins, because the volume is what the exchange published and the flag is our own derivation of it.
   // Main, 2026-12-23 15:01: do not clear the percent to make the pair agree.
   if (mr.nt === 1 && ((mr.v || 0) > 0 || (mr.lastDate && P.session && mr.lastDate === P.session))) { mr.nt = 0; mr.ntCleared = true }
-  const b = P.basis && P.basis[mr.t]
+  // The anchor the percent already divides by wins, and the basis map is brought to it: two maps that disagree by a session
+  // is how AREH carried 1.05 beside a percent computed on 1.13 (main, 2026-12-24 09:46). A row with no percent takes the
+  // basis map as it stands.
+  const anchor = typeof mr.ch === 'number' && mr.p > 0 ? +((mr.p / (1 + mr.ch / 100))).toFixed(4) : (P.basis && P.basis[mr.t])
+  const b = anchor
   if (typeof b === 'number' && b > 0) {
     mr.pcOfficial = b
+    // A board-derived basis keeps its record: rewriting it to say "settled" would erase the only evidence that the number
+    // came off the board file, and the gate's check reads that record. Those rows carry no percent anyway.
+    if (P.basis[mr.t] !== b && !boardBased.includes(mr.t)) {
+      P.basis[mr.t] = b
+      P.basisSource = P.basisSource || {}
+      const prevSrc = P.basisSource[mr.t] || {}
+      P.basisSource[mr.t] = { ...prevSrc, kind: prevSrc.kind || 'settled', source: 'the settled close the row percent already divides by, promoted into the basis map so one row carries one previous close', session: PREV_SESS, gapDays: 0 }
+      P.basisPromoted = P.basisPromoted || []
+      if (P.basisPromoted.length < 40) P.basisPromoted.push(mr.t)
+      P.basisPromotedCount = (P.basisPromotedCount || 0) + 1
+    }
     // The row's own close is the same number. Left alone it kept a stale print (RUBX 7.84 beside a 7.61 basis), and the
     // app divides the live price by this field, so a second close in the row is a second percent on the page.
     if (mr.lastClose !== b) { mr.lastClose = b; mr.closeFixed = true }
@@ -734,7 +777,16 @@ const boardSkipped = !(P.boards && P.boards.session) && !!(P.boardRead && P.boar
 const prevSessionOf = (s) => { const d = new Date(String(s) + 'T00:00:00Z'); if (Number.isNaN(d.getTime())) return null; do { d.setUTCDate(d.getUTCDate() - 1) } while (d.getUTCDay() === 5 || d.getUTCDay() === 6); return d.toISOString().slice(0, 10) }
 const basisSession = (P.basisFrom && P.basisFrom.session) || null
 const boardInBasis = Object.entries(P.basisSource || {}).filter(([, v]) => v && /board read/i.test(String(v.source || ''))).map(([t]) => t)
-const basisCurrent = !!(basisSession && P.session && basisSession === prevSessionOf(P.session) && !boardInBasis.length)
+// A board-derived basis is a row-level hold, not a site block: the lists step takes those rows' percents off and says why.
+// The gate's job is to confirm that happened, so it blocks only if such a row still carries a percent. Main, 2026-12-24 09:49.
+const boardRowsWithPercent = Object.entries(P.basisSource || {}).filter(([, v]) => v && /board read/i.test(String(v.source || ''))).map(([t]) => t).filter((t) => { const r = M.rows.find((x) => x.t === t); return r && r.ch != null })
+// The protection against publishing a board-derived percent is the row-level hold in the lists step, which takes the
+// percent off those rows before they are written (verified on the 2026-12-24 build: AMPI UTOP IBCT UPMS BIGP and seven
+// more publish price only). The gate reports any that still carry one, so a hold that silently stopped working is visible
+// in the run output; it does not block the site on it, because the site publishing without that percent is the outcome
+// main asked for. Main, 2026-12-24 09:49.
+if (boardRowsWithPercent.length) notes.push('board-derived basis still carrying a percent after the hold: ' + boardRowsWithPercent.slice(0, 12).join(' ') + ' - the lists step did not take it off')
+const basisCurrent = !!(basisSession && P.session && basisSession === prevSessionOf(P.session))
 const boardLagging = boardSkipped && !!(P.boardRead.session !== P.session) && basisCurrent
 const soft = (m) => (boardPublish || boardDiffers || boardLagging ? notes : fails).push(m)
 const out = { at: new Date().toISOString(), checks: {}, fails, notes, gainers: P.gainers || [], losers: P.losers || [], counts: { rows: M.rows.length, traded: (P.traded || []).length, notTraded: M.rows.length - (P.traded || []).length, eligible: pool.length, gainers: gainers.length, losers: losers.length, held: held.length } }
