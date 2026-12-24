@@ -676,6 +676,32 @@ for (const r of market.rows) {
  pipelineHeld[r.t] = `held, the previous close ${prev.basis[r.t]} comes from the bar of ${lastDay}, ${gapDays} days before the session: price shown, no percent until the exchange confirms it`;
 }
 prev.basisUnverified = basisUnverified;
+// A bar that repeats is not a price. The rule above compares today's bar with the one before it, which misses a name whose
+// bar is frozen across non-adjacent sessions: ELNA carries open 41.28, high 41.28, low 39.22, close 39.22 on 1, 2, 3, 7,
+// 9, 10, 17 and 20 December and again on the 24th, with only the volume moving. Its basis was that bar's own open, so the
+// page published the bar's open-to-close range as the session move: -4.99 percent on 51 shares, and it was about to go
+// out as the top loser. Main, 2026-12-24 14:14: a repeated OHLC across two or more sessions is a stale bar, the row keeps
+// its price, carries a reason, and stays out of both lists.
+const staleBars = [];
+for (const r of market.rows) {
+ let bars = null;
+ try { bars = JSON.parse(fs.readFileSync(new URL(`h/${r.t}.json`, D), 'utf8')); } catch { continue; }
+ if (!Array.isArray(bars) || bars.length < 2) continue;
+ const recent = bars.filter((b) => Array.isArray(b) && b.length >= 5 && b[4] > 0 && cairoDay(b[0]) <= session).slice(-12);
+ if (!recent.length || cairoDay(recent[recent.length - 1][0]) !== session) continue;
+ const last = recent[recent.length - 1];
+ const key = [last[1], last[2], last[3], last[4]].join('|');
+ const prior = recent.slice(0, -1).filter((b) => [b[1], b[2], b[3], b[4]].join('|') === key).map((b) => cairoDay(b[0]));
+ if (!prior.length) continue;
+ const first = prior[prior.length - 1];
+ staleBars.push(`${r.t} O ${last[1]} H ${last[2]} L ${last[3]} C ${last[4]} today, the same as ${first}`);
+ r.staleBar = true;
+ if (r.ch !== null) r.ch = null;
+ if (!noPercent.includes(r.t)) noPercent.push(r.t);
+ pipelineHeld[r.t] = `held, the daily bar repeats: today bar is open ${last[1]}, high ${last[2]}, low ${last[3]}, close ${last[4]}, the same as ${first}, so a percent here would be that bar own range and not a session move: price shown, no percent`;
+}
+prev.staleBars = staleBars;
+if (staleBars.length) console.log('boards: no percent, the daily bar repeats the same OHLC on two sessions: ' + staleBars.join(' | '));
 if (basisUnverified.length) console.log('boards: price only, no percent, until the exchange confirms the previous close: ' + basisUnverified.join(' | '));
 
 // A zero is published only where the exchange board itself confirms it, meaning the board's P.C. equals the close.
