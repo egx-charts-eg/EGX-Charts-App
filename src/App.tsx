@@ -486,11 +486,13 @@ const cairoDay = (s?: string) => { const t = Date.parse(s || ''); return isFinit
 // counting minutes since the snapshot labelled fifteen-minute-old prices as a minute old, so the row carries no
 // relative age at all: the section prints the feed's own price time, and it is the same time for every row in the list.
 const FeedNote = ({ lang, rows, at, delayed, boardAt, live, closed, nextSession, dataAt, barsStarted }: { lang: string; rows: Row[]; at?: string; delayed: string; boardAt?: string; live?: boolean; closed?: boolean; nextSession?: string; dataAt?: string; barsStarted?: number }) => {
-  const ms = rows.reduce((m, r) => Math.max(m, Number(r.asOf) || 0), 0)
   // The stamp describes the data, not the read. livePrintAt is when we read the feed, and a page that prints it claims to
   // be fresher than the file it is showing: on 2026-12-24 the note said 10:11 while the file was built at 09:56. The order is
   // the rows' own price time, then the file's updated time, and the read time only when neither exists. Main, 2026-12-24 10:12.
-  const d0 = ms ? new Date(ms) : (dataAt && isFinite(Date.parse(dataAt)) ? new Date(dataAt) : (at && isFinite(Date.parse(at)) ? new Date(at) : null))
+  // The stamp is the file's own assembly time. Not livePrintAt, which is when we read the feed, and not the rows' asOf,
+  // which for an overlay-priced row is the moment our client saw the price change: both are receive clocks, and a receive
+  // clock on the page claims the prices are fresher than they are. Main, 2026-12-24 10:12 and 10:43.
+  const d0 = (dataAt && isFinite(Date.parse(dataAt)) ? new Date(dataAt) : (at && isFinite(Date.parse(at)) ? new Date(at) : null))
   // The list has to say which day its prices belong to, not only what time they were read. A read from an earlier
   // session printed as "prices as of 20:51" reads as today, and while a session is running the delay sentence then
   // claims a fifteen-minute lag on prices that are days old. Main, 2026-12-13 00:54: the date goes beside the time
@@ -565,8 +567,11 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt, live, closed, nextSession,
   // One number for the age of the prices, computed from the same read the line names. The fixed fifteen-minute sentence
   // beside a stamp of 10:48 was two answers to one question, and the search view's footer already computed the real age.
   // Main, 2026-12-16 10:50.
-  const ageMin = d0 ? Math.max(0, Math.round((Date.now() - d0.getTime()) / 60000)) : null
-  const delayText = ageMin == null ? delayed : delayed.replace(/\d+/, String(Math.max(1, ageMin)))
+  // The delay we print is the source's declared one, never a number computed from our own receive time. TradingView declares
+  // 900 seconds; that is declared, not measured, and the page says so rather than dressing an arrival clock as a lag. When
+  // the transport changes this constant changes with it. Main, 2026-12-24 10:43: if we cannot measure it, we do not claim it.
+  const DECLARED_DELAY_MIN = 15
+  const delayText = delayed.replace(/\d+/, String(DECLARED_DELAY_MIN))
   // A missing floor is a different list, not a quieter one: say so rather than let a percent-only ranking look like the
   // one he sees every other day. Main, 2026-12-21 09:20.
   // Main, 2026-12-21 16:05: a sentence about the file carrying no turnover floor is the same class as the file-price
