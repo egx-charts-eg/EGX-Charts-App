@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T12:43:00Z",
+ "generatedAt": "2026-12-24T10:42:00Z",
  "purpose": "Names that print a price and no percent because their previous close is disputed between two sources, or that have no verifiable record at all. Main's rule of 2026-12-10 15:21: no price or close is published on one source's word; disagreement holds the name with every value and source recorded. A name on this list is never ranked.",
  "holds": {
   "EGSA": {
@@ -58,18 +58,6 @@
    "values": {
     "exchangeIntradayVolume": 0,
     "lastTradeDate": "2026-10-07"
-   },
-   "sources": [
-    "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03",
-    "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
-   ],
-   "release": "a session in which the exchange prints a trade for the name, with a previous close from the same series"
-  },
-  "SAIB": {
-   "kind": "noPercent",
-   "reason": "no print today and no corporate action in 2026: the exchange IntraDay page shows 0.00 volume for Societe Arabe Internationale De Banque and the exchange discloses nothing for 2026",
-   "values": {
-    "exchangeIntradayVolume": 0
    },
    "sources": [
     "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03",
@@ -218,6 +206,21 @@
      "egx.com.eg Top_GL read 2026-12-17T12:23Z: RUBX absent from the top five, board still on the new scale",
      "prevclose.json 2026-12-17: basis 8.62, basisSource exchange-print, ca 1"
     ]
+   }
+  },
+  "2026-12-24": {
+   "SAIB": {
+    "isin": "EGS60142C014",
+    "exchangeClose": "3.03",
+    "asOf": "24/12/2026",
+    "previousClose": "2.530",
+    "percent": "+19.76",
+    "volume": 368341,
+    "note": "held on 2026-12-10 because the exchange showed no print and no corporate action for the name; on 2026-12-24 the exchange printed a trade (volume 368,341) and a close of 3.030 against a previous close of 2.530, +19.76, so the holds own release condition is met. The basis 2.530 comes from the exchange market-watch prevClose stamped writeTime 202612241216 for the 2026-12-23 session, and the row carries that value as its last close",
+    "readAt": "2026-12-24T10:31Z",
+    "releasedFrom": "hold on a name with no print (2026-12-10 16:03)",
+    "releasedBy": "main, 2026-12-24 12:41: its own release condition is met on the days facts",
+    "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS60142C014"
    }
   }
  }
