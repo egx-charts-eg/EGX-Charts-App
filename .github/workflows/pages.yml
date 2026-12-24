@@ -85,8 +85,16 @@ jobs:
       - name: Platform equality (publishes only when our rankings and universe equal TradingView and Thndr)
         timeout-minutes: 4
         run: node tools/platform-equal.mjs
-      - name: Read the exchange's two boards (writes tools/egx-official.json)
+      - name: Board read runs on its own schedule (the build consumes the committed file)
         id: boardread
+        # Main, 2026-12-24 13:07: take the board read out of the build. The read only feeds the rights rows, and this step
+        # is where runs sit and die: on 2026-12-24 two builds froze here for over eight minutes each, three runs were
+        # cancelled by concurrency behind them, and the release committed at 12:42 had still not published at 13:07. A
+        # build that never touches the exchange cannot be held by it, and it is eight minutes shorter. The read still
+        # happens, in the scheduled slots and through tools/egx-read.mjs, and it publishes public/data/board-read.json so
+        # a stale board is visible in the served data and in the page rather than hidden in a step name.
+        run: |
+          echo "board read is not part of the build: tools/egx-official.json is read as committed" 
         # The board file was a hand-committed input until 2026-12-22. Nothing in this workflow wrote it, boards.mjs only
         # reads it, and when it belonged to another session the whole overlay was skipped in silence: the gate then
         # reported a missing name in the movers pool and eight series gaps, and the publish never happened. A morning
@@ -96,11 +104,6 @@ jobs:
         # resets this runner the same way it reset the sandbox, and a third-party host must not be able to stop the page
         # showing today's prices. The run continues on the last board file it has, and the step below says so in the run
         # summary and in an annotation that names the session the lists come from. Main, 2026-12-22 12:24.
-        continue-on-error: true
-        timeout-minutes: 8
-        run: |
-          npx playwright install --with-deps chromium
-          node tools/egx-read.mjs
       - name: "Board read failed: the lists are from the last published board file"
         if: steps.boardread.outcome == 'failure'
         run: |
