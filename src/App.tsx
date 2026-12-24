@@ -485,9 +485,12 @@ const cairoDay = (s?: string) => { const t = Date.parse(s || ''); return isFinit
 // A feed row carries the delayed feed's price, and the only honest time to print beside it is the feed's own. A chip
 // counting minutes since the snapshot labelled fifteen-minute-old prices as a minute old, so the row carries no
 // relative age at all: the section prints the feed's own price time, and it is the same time for every row in the list.
-const FeedNote = ({ lang, rows, at, delayed, boardAt, live, closed, nextSession }: { lang: string; rows: Row[]; at?: string; delayed: string; boardAt?: string; live?: boolean; closed?: boolean; nextSession?: string }) => {
+const FeedNote = ({ lang, rows, at, delayed, boardAt, live, closed, nextSession, dataAt, barsStarted }: { lang: string; rows: Row[]; at?: string; delayed: string; boardAt?: string; live?: boolean; closed?: boolean; nextSession?: string; dataAt?: string; barsStarted?: number }) => {
   const ms = rows.reduce((m, r) => Math.max(m, Number(r.asOf) || 0), 0)
-  const d0 = ms ? new Date(ms) : (at && isFinite(Date.parse(at)) ? new Date(at) : null)
+  // The stamp describes the data, not the read. livePrintAt is when we read the feed, and a page that prints it claims to
+  // be fresher than the file it is showing: on 2026-12-24 the note said 10:11 while the file was built at 09:56. The order is
+  // the rows' own price time, then the file's updated time, and the read time only when neither exists. Main, 2026-12-24 10:12.
+  const d0 = ms ? new Date(ms) : (dataAt && isFinite(Date.parse(dataAt)) ? new Date(dataAt) : (at && isFinite(Date.parse(at)) ? new Date(at) : null))
   // The list has to say which day its prices belong to, not only what time they were read. A read from an earlier
   // session printed as "prices as of 20:51" reads as today, and while a session is running the delay sentence then
   // claims a fifteen-minute lag on prices that are days old. Main, 2026-12-13 00:54: the date goes beside the time
@@ -569,7 +572,14 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt, live, closed, nextSession 
   // Main, 2026-12-21 16:05: a sentence about the file carrying no turnover floor is the same class as the file-price
   // tag: it tells him the number he is about to read is second class. The floor is gone, so the sentence goes with it.
   const floorNote = ''
-  const tail = (staleNow ? staleNote : (openNow ? delayText : closedNote)) + floorNote
+  // No session bar has started, so every percent on the page is the gap between the price and the previous close, not a move.
+  // Saying "delayed about 1 minute" beside a ranking of that gap is the page claiming a session it does not have. Main,
+  // 2026-12-24 10:12: say plainly that the session has not started.
+  const notStarted = openNow && barsStarted === 0
+  const notStartedNote = lang === 'ar'
+    ? 'الجلسة لم تبدأ بعد: النسب المعروضة هي فرق السعر عن إغلاق الجلسة السابقة، مش حركة. ليست نصيحة استثمارية.'
+    : 'The session has not started: the percentages are the gap to the previous close, not a move. Not investment advice.'
+  const tail = (notStarted ? notStartedNote : (staleNow ? staleNote : (openNow ? delayText : closedNote))) + floorNote
   // The session the page is serving, named before that session has produced a single print. On the morning of a session the
   // file still holds the previous close, so the note says which session this is and whose closes are on screen; without it
   // the page reads as the previous session until the first build of the day lands. Main, 2026-12-23 16:04.
@@ -747,7 +757,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
         it. This reverses the 10:34 order that put the movers first. Main, 2026-12-16 14:59. */}
     <Sec title={h.movers} action={h.all} onAction={() => go('market', mv === 'gain' ? 'gainers' : mv === 'lose' ? 'losers' : 'liquid')} />
     <div className="seg">{([['gain', h.gain], ['lose', h.lose], ['liq', h.liq]] as const).map(([k, l]) => <button key={k} className={mv === k ? 'on' : ''} onClick={() => setMv(k)}>{l}</button>)}</div>
-    <FeedNote lang={lang} rows={list} nextSession={d.nextSession} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} closed={!!(d as unknown as { snapshotClosed?: boolean }).snapshotClosed} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined}  /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
+    <FeedNote lang={lang} rows={list} nextSession={d.nextSession} dataAt={d.updated} barsStarted={(d as unknown as { barsStarted?: number }).barsStarted} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} closed={!!(d as unknown as { snapshotClosed?: boolean }).snapshotClosed} boardAt={d.boards && (extra.length > 0 || list.some(r => boardFor(d.boards, r.t))) ? (d.boards.readAt || d.boards.fetchedAt) : undefined}  /><div className="card flush">{list.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} vol />)}</div>
     <NewsList lang={lang} limit={6} more={() => go('opp', 'news')} />
     <div className="qa">{qa.map(([, l, f]) => <button key={l} onClick={f}><span>{l}</span></button>)}</div>
     <Sec title={h.pulse} action={t.sectors} onAction={() => go('market', 'sectors')} />
@@ -803,7 +813,7 @@ function Market({ sub, d, t, h, lang, favs, toggle, open }: { d: Data; t: Record
         <button className={'ib sq' + (onlyFav ? ' on' : '')} onClick={() => setOnlyFav(!onlyFav)} aria-label={h.favOnly}>{onlyFav ? '★' : '☆'}</button></div>
       <div className="chips">{(['liquid', 'gainers', 'losers', 'az'] as const).map(k => <button key={k} className={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{t[k]}</button>)}</div>
       <div className="chips"><button className={!sec ? 'on' : ''} onClick={() => setSec('')}>{t.all}</button>{secs.map(s => <button key={s} className={sec === s ? 'on' : ''} onClick={() => setSec(s)}>{secLabel(s, lang)}</button>)}</div>
-      <FeedNote lang={lang} rows={rows} nextSession={d.nextSession} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} closed={!!(d as unknown as { snapshotClosed?: boolean }).snapshotClosed} boardAt={d.boards && rows.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined}  />
+      <FeedNote lang={lang} rows={rows} nextSession={d.nextSession} dataAt={d.updated} barsStarted={(d as unknown as { barsStarted?: number }).barsStarted} at={liveAtOf(d)} delayed={t.delayed} live={d.liveSession} closed={!!(d as unknown as { snapshotClosed?: boolean }).snapshotClosed} boardAt={d.boards && rows.some(r => boardFor(d.boards, r.t)) ? (d.boards.readAt || d.boards.fetchedAt) : undefined}  />
       <div className="card flush">{onlyFav && !rows.length && !tail.length ? <p className="empty">{t.nofav}</p> : <>{rows.slice(0, lim).map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}{!!tail.length && <div className="row"><div className="n"><small className="mut">{lang === 'ar' ? 'قيد المراجعة وغير مصنّفة' : 'Held, not ranked'}</small></div></div>}{tail.map(r => <RowItem key={r.t} r={r} lang={lang} open={open} fav={favs.includes(r.t)} toggle={() => toggle(r.t)} />)}</>}</div>
       {rows.length > lim && <button className="btn wide" onClick={() => setLim(lim + 60)}>{lang === 'ar' ? 'عرض المزيد' : 'Show more'} ({rows.length - lim})</button>}</>}</>
 }
