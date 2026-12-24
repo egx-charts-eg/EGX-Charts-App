@@ -531,10 +531,20 @@ const univ = new Set(ULIVE.filter(x => !x.aliasOf && !x.suspended && !x.index).m
 // own: a name that genuinely traded and printed the same four numbers as the day before would be withheld by the bar test
 // alone. Main, 2026-12-20 12:36.
 let exPrinted = null
+let curMap = new Map()
 try {
   const ex = await (await fetch('https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=1000&SortBy=value&SortDescending=true', { headers: { Accept: 'application/json', 'x-egx-bff-request': '1' }, signal: AbortSignal.timeout(15000) })).json()
   const list = (ex && ex.data && ex.data.data) || []
   if (list.length >= 50) { exPrinted = new Set(list.map(x => String(x.reuters || '').replace(/\.CA$/i, '')).filter(Boolean)); console.log('today-print test: exchange snapshot names', exPrinted.size) }
+  // The instrument's own currency, from the exchange's snapshot, not from our assumption. The page printed every row in
+  // Egyptian pounds, including the ten the exchange lists in dollars: SAIB is US Dollar ($) and the page showed 3.03 EGP.
+  // Main, 2026-12-24 18:30: the percent and the ranking may be right and the currency label wrong - fix the label, no
+  // conversion anywhere. currShort is what the exchange itself prints (L.E, US$) and currShortA is its Arabic form.
+  if (list.length) {
+    curMap = new Map(list.map(x => [String(x.reuters || '').replace(/\.CA$/i, ''), { short: x.currShort || '', ar: x.currShortA || '', name: x.curr || '' }]).filter(([t, v]) => t && v.short))
+    const usd = [...curMap.entries()].filter(([, v]) => /dollar/i.test(v.name)).map(([t]) => t)
+    console.log('currencies from the exchange snapshot: ' + curMap.size + ' names, of which ' + usd.length + ' are not in Egyptian pounds' + (usd.length ? ': ' + usd.join(' ') : ''))
+  }
   else console.log('today-print test: exchange snapshot returned', list.length, 'rows, falling back to the bar comparison')
 } catch (e) { console.log('today-print test: exchange snapshot failed, falling back to the bar comparison:', String(e.message || e)) }
 // A row can declare the symbol it used to trade under. The row is the row for both keys, so a universe entry that still
@@ -794,6 +804,18 @@ for (const mr of M.rows) {
  const pctNow = new Set(M.rows.filter(r => typeof r.ch === 'number').map(r => r.t))
  const prunedNow = (P.noPercent || []).filter(t => pctNow.has(t))
  if (prunedNow.length) { P.noPercent = (P.noPercent || []).filter(t => !pctNow.has(t)); console.log('lists: removed from the withheld list, the row carries a percent again: ' + prunedNow.join(' ')) }
+ // The currency the exchange prints for each instrument, on the row and in the file. Absent means the snapshot did not
+ // carry the name, and the page then shows nothing rather than assuming pounds.
+ if (curMap.size) {
+  for (const mr of M.rows) {
+   const c = curMap.get(mr.t)
+   if (!c) continue
+   if (mr.cur !== c.short) mr.cur = c.short
+   if (mr.curAr !== c.ar) mr.curAr = c.ar
+  }
+  P.currencies = Object.fromEntries([...curMap.entries()].map(([t, v]) => [t, { short: v.short, ar: v.ar }]))
+  P.currenciesAt = new Date().toISOString()
+ }
  const stale = M.rows.filter(r => r.staleBar && (r.v || 0) > 0).map(r => r.t)
  console.log(`lists: stale bars: ${stale.length} rows carry the same open, high, low and close on two or more sessions and do not rank` + (stale.length ? ': ' + stale.slice(0, 20).join(' ') : ''))
  const noPct = [], silent = [], byClass = []
