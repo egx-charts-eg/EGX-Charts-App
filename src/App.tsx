@@ -178,6 +178,7 @@ export default function App() {
         // Rows the pipeline holds with a price and no percent (no verified previous close, or a zero our own series
         // cannot corroborate). The app recomputes every percent from the previous close, so it has to be told.
         NO_PCT = new Set(Array.isArray(pc.noPercent) ? pc.noPercent : [])
+        HELD_WHY = (pc.heldReasons && typeof pc.heldReasons === 'object') ? pc.heldReasons as Record<string, string> : {}
         // The basis stage publishes a basis only together with the kind of source and the session it came from, and this
         // map is that record. One definition of a usable basis, held in the file: the page accepts a divisor only when the
         // record is there, so a number with no source cannot produce a percent. Main, 2026-12-10 17:26.
@@ -408,6 +409,10 @@ const isCert = (t: string) => CLS.get(t) === 'cert'
 // list with a tag, never ranked, because a percent we cannot stand behind must not decide the top or bottom of a list.
 let HELD: Set<string> = new Set()
 let NO_PCT: Set<string> = new Set()
+// Why a row carries no percent, in the pipeline's own words (prevclose.json heldReasons). A row with a price and a dash
+// and no reason reads as a bug or as a flat name: SAIB was the session's biggest gainer at +19.76 on the exchange and the
+// page showed it as unchanged. Main, 2026-12-24 12:15: a reason nobody sees is the same as no reason.
+let HELD_WHY: Record<string, string> = {}
 // No percent is drawn until the previous-close file has been read. The bundle ships a baseline market.json, so the first
 // paint carries the feed's own change column and a held row would flash a percent and then lose it, which is the failure
 // class this page exists to avoid. Main, 2026-12-10 17:43.
@@ -419,7 +424,7 @@ function RowItem({ r, lang, open, fav, toggle, vol }: { r: Row; lang: string; op
   return <div className="row" role="button" tabIndex={0} onClick={() => open(r)} onKeyDown={e => e.key === 'Enter' && open(r)}>
     {toggle && <button className={'star' + (fav ? ' on' : '')} aria-label="favorite" onClick={e => { e.stopPropagation(); toggle() }}>{fav ? '★' : '☆'}</button>}
     <div className="n"><b>{isin ? nm(r, lang) : r.t}{r.nt === 1 && <em className="catag">{lang === 'ar' ? 'لم يتداول اليوم' : 'No trades today'}</em>}{r.ca === 1 && <em className="catag">{lang === 'ar' ? 'إجراء مؤسسي' : 'Corporate action'}</em>}{isOtc(r.t) && <em className="catag">OTC</em>}{(HELD.has(r.t) || NO_PCT.has(r.t)) && <em className="catag">{lang === 'ar' ? 'قيد المراجعة' : 'Under review'}</em>}</b>{!isin && <span>{nm(r, lang)}</span>}{toggle && secKey(r) && <small>{secName(secKey(r), lang)}</small>}{vol && (r.v || 0) > 0 && <small className="mut" dir="ltr">{lang === 'ar' ? 'الحجم ' : 'Vol '}{r.v.toLocaleString('en-US')}</small>}</div>
-    <div className="p">{r.noData ? <b>—<small> {lang === 'ar' ? 'لا بيانات' : 'no data'}</small></b> : <b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b>}{PCT_READY && r.nt !== 1 && !r.noData && r.hp !== 0 && r.nd !== 1 && <Pill n={r.ch} />}{(r as any).cls === 'cert' && !r.noData && <em className="catag">{lang === 'ar' ? 'حق اكتتاب' : 'Rights'}</em>}{r.nd === 1 && !r.noData && <em className="catag">{lang === 'ar' ? 'آخر جلسة' : 'Last session'}</em>}{r.nt === 1 && !r.noData && r.lastDate && <small className="mut">{lang === 'ar' ? 'آخر تداول ' : 'last traded '}{new Date(r.lastDate + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}</small>}{r.src === 'live' && <small className="up">● LIVE</small>}</div></div>
+    <div className="p">{r.noData ? <b>—<small> {lang === 'ar' ? 'لا بيانات' : 'no data'}</small></b> : <b>{fmtP(r.p)}<small> {lang === 'ar' ? 'ج.م' : 'EGP'}</small></b>}{PCT_READY && r.nt !== 1 && !r.noData && r.hp !== 0 && r.nd !== 1 && <Pill n={r.ch} />}{PCT_READY && r.ch == null && r.nt !== 1 && !r.noData && <em className="catag" title={HELD_WHY[r.t] || (lang === 'ar' ? 'بدون نسبة: الإغلاق السابق غير مؤكد' : 'no percent: previous close unconfirmed')}>{lang === 'ar' ? 'بدون نسبة' : 'no %'}</em>}{(r as any).cls === 'cert' && !r.noData && <em className="catag">{lang === 'ar' ? 'حق اكتتاب' : 'Rights'}</em>}{r.nd === 1 && !r.noData && <em className="catag">{lang === 'ar' ? 'آخر جلسة' : 'Last session'}</em>}{r.nt === 1 && !r.noData && r.lastDate && <small className="mut">{lang === 'ar' ? 'آخر تداول ' : 'last traded '}{new Date(r.lastDate + 'T00:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })}</small>}{r.src === 'live' && <small className="up">● LIVE</small>}</div></div>
 }
 type RIdx = { symbol: string; nameAr: string; value: number; change: number; changePercent: number; dataStatus?: string; dataTimestamp?: string }
 // The relay overview carries each index's own provider status and timestamp. An index the provider stopped updating keeps
