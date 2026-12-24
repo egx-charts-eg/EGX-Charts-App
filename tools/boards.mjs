@@ -263,6 +263,12 @@ const rd = (f, d) => { try { return JSON.parse(fs.readFileSync(new URL(f, D), 'u
 const wr = (f, o) => fs.writeFileSync(new URL(f, D), JSON.stringify(o));
 
 const offCache = (() => { try { return JSON.parse(fs.readFileSync(new URL('./egx-official.json', import.meta.url), 'utf8')); } catch { return null; } })();
+// The board read's own state, written by tools/egx-read.mjs on success and on failure. The board file alone cannot say
+// whether the latest read worked: it is only written when both boards were read, so a failed attempt leaves the previous
+// file in place and looks identical to a quiet session. Main, 2026-12-24 13:03: a rights failure must never stop the
+// page and must never be invisible either - the served file says whether the read failed, when it last succeeded and how
+// old that file is, the build prints a warning rather than failing, and the page says it is the last successful read.
+const boardState = (() => { try { return JSON.parse(fs.readFileSync(new URL('../public/data/board-read.json', import.meta.url), 'utf8')); } catch { return null; } })();
 const off = offCache || OFFICIAL;
 const market = rd('market.json', { rows: [] });
 // A row the feed keys by its ISIN takes the ticker the exchange lists it under, and the ISIN stays on the row as an
@@ -837,6 +843,24 @@ prev._fields = {
  closeOffSession: 'traded rows whose close entry is not the session own print. Empty on a clean build; a non-empty list names a row whose close came from another session, and that row would seed the wrong basis tomorrow.',
 };
 
+// The read state, in the served file rather than in a step name.
+const boardLastAt = (boardState && boardState.lastSuccessAt) || (offCache && offCache.fetchedAt) || null;
+const boardLastSession = (boardState && boardState.lastSuccessSession) || (offCache && offCache.session) || null;
+const boardAgeMs = Date.parse(String(boardLastAt || ''));
+const boardAgeMin = Number.isFinite(boardAgeMs) ? Math.round((Date.now() - boardAgeMs) / 60000) : null;
+const boardOk = boardState ? boardState.ok !== false : true;
+prev.boardRead = {
+ ok: boardOk,
+ attemptedAt: (boardState && boardState.attemptedAt) || null,
+ failedAt: (boardState && boardState.failedAt) || null,
+ lastSuccessAt: boardLastAt,
+ lastSuccessSession: boardLastSession,
+ ageMinutes: boardAgeMin,
+ error: (boardState && boardState.error) || null,
+ note: boardOk ? 'the board read for this build succeeded' : 'the latest board read failed; the lists carry the last successful read, not a fresh one',
+};
+if (!boardOk) console.log(`boards: WARNING the board read failed at ${prev.boardRead.attemptedAt || '?'} (${prev.boardRead.error || 'no detail'}); the lists carry the last successful read of ${boardLastAt || '?'}, ${boardAgeMin == null ? '?' : boardAgeMin} minutes old. The page is not held by this: prices, breadth and the basis are unaffected.`);
+else console.log(`boards: board read ok, the lists carry the read of ${boardLastAt || '?'} (${boardAgeMin == null ? '?' : boardAgeMin} minutes old)`);
 wr('prevclose.json', prev);
 
 // gate
