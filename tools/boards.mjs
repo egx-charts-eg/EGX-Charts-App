@@ -318,6 +318,11 @@ const lastSessionFile = clock < '10:30' && off.session < today && daysOld >= 1 &
 // A board file for this session, or for today, is applied exactly as before.
 const STALE = off.session !== buildSession && off.session !== today;
 if (STALE) console.log(`boards: the board file is from session ${off.session}, the build is for ${buildSession} (today ${today}, ${clock} Cairo); overlay skipped, boards left null, nothing from that file is applied or published`);
+// The read is on record even though nothing from it is applied. A board read that is one session behind is a cross-check
+// that lags, and the gate has to be able to tell it apart from a board read that never happened: the first is no reason
+// to hold the site, the second is the reader's own failure. This record publishes no price, no percent and no list entry,
+// and it carries applied 0 so nothing downstream can mistake it for an overlay. Main, 2026-12-24 09:14.
+if (STALE) prev.boardRead = { session: off.session, fetchedAt: off.fetchedAt || null, buildSession, applied: 0, stale: true };
 const session = off.session;
 // A board read taken after the session close is the settled record of that session: the exchange has printed its closing
 // prices, so its printed close is the row's price and the delayed feed's last print is not. During the session the board is
