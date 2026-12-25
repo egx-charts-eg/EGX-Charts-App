@@ -838,6 +838,19 @@ for (const mr of M.rows) {
  P.silentNoPercent = silent
  console.log(`lists: no percent: ${noPct.length + silent.length + byClass.length} traded rows, ${noPct.length} say why, ${byClass.length} by class (OTC/cert), ${silent.length} silent` + (silent.length ? ': ' + silent.join(' ') : ''))
  if (silent.length) { console.error('lists: FAIL traded rows carry no percent and no reason: ' + silent.join(' ')); process.exit(1) }
+ // THE BREADTH CARD IS ONE SET. The three counts and the total come from the same names: every row that traded this
+ // session and carries a percent we can check. A traded row with no percent is counted beside the card, never inside the
+ // total, so the three always add up to the number under them. The card read 123 + 26 + 57 = 206 against a total of 276
+ // because the three were counted over the traded rows with a percent while the total counted every row with a basis.
+ // Main, 2026-12-25 09:00: pick one universe, say which it is, and print the three plus the total on every build.
+ const tradedB = M.rows.filter(r => r.nt !== 1 && !r.noData && r.nd !== 1 && (r.v || 0) > 0)
+ const pctB = tradedB.filter(r => typeof r.ch === 'number' && isFinite(r.ch))
+ const bUp = pctB.filter(r => r.ch > 0.0001).length
+ const bDn = pctB.filter(r => r.ch < -0.0001).length
+ const bFl = pctB.filter(r => Math.abs(r.ch) <= 0.0001).length
+ const bNoPct = tradedB.length - pctB.length
+ P.breadth = { universe: 'traded-with-percent', total: pctB.length, up: bUp, flat: bFl, down: bDn, tradedNoPercent: bNoPct, at: new Date().toISOString() }
+ console.log('breadth: universe traded-with-percent, total ' + pctB.length + ', up ' + bUp + ', flat ' + bFl + ', down ' + bDn + ', traded with no percent ' + bNoPct + (bUp + bFl + bDn === pctB.length ? '' : ' (DOES NOT ADD UP)'))
  wr(new URL('market.json', DATA), M)
  wr(new URL('prevclose.json', DATA), P)
  console.log('lists:', M.rows.length, 'rows,', P.tradedCount, 'traded,', M.rows.length - P.tradedCount, 'not traded,', pool.length, 'eligible,', held.length, 'held for review')
