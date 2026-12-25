@@ -233,6 +233,17 @@ try {
     }
     if (unconfirmed) console.log('percents removed on main-market rows the exchange does not carry:', unconfirmed)
   }
+  // A row cannot carry a print day later than the exchange's own write day. On 2026-12-25 (a Friday with no trading) the
+  // worker feed reported prints dated the 25th while the exchange had only written up to the 24th, so 64 rows were stamped
+  // with a day the exchange never wrote and SAIB's +19.763 was left out of the gainers. The exchange's write day is the
+  // ceiling and the file's own session stamp follows it: a print cannot be newer than the exchange that prints it.
+  // Main, 2026-12-25 13:17: the rule is the print's day, not the session's.
+  if (m.snapshotDay) {
+    let capped = 0
+    for (const r of m.rows || []) if (r && String(r.lastDate || '') > m.snapshotDay) { r.lastDate = m.snapshotDay; capped++ }
+    if (String(m.livePrintSession || '') > m.snapshotDay) { m.livePrintSession = m.snapshotDay }
+    if (capped) console.log('rows capped to the exchange write day ' + m.snapshotDay + ':', capped)
+  }
   console.log('rows taken from the exchange session record:', mapped, '| divisors corrected from the series to the exchange:', rediv, redivList.slice(0, 20).join(' | '))
 } catch (e) {
   console.log('exchange snapshot certificate rows skipped:', String(e.message || e))
