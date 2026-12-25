@@ -209,7 +209,7 @@ try {
     // with the closed day: SAIB's +19.763 carried lastDate 2026-12-25 and the ranker dropped the session's biggest gainer
     // out of the gainers list. Main, 2026-12-25 12:50: a row dated a day the exchange never wrote cannot rank.
     const wm = /^(\d{4})(\d{2})(\d{2})/.exec(String(x.writeTime || ''))
-    r.lastDate = wm ? wm[1] + '-' + wm[2] + '-' + wm[3] : session    r.nt = 0
+    r.lastDate = session    r.nt = 0
     if (pcv > 0) { if (r.lastClose > 0 && Math.abs(r.lastClose - pcv) > 0.0005) { rediv++; redivList.push(r.t + ' series ' + r.lastClose + ' -> exchange ' + pcv) } r.lastClose = pcv; r.ch = +(((r.p / pcv) - 1) * 100).toFixed(3) } else { r.ch = null }
     if (pcv > 0) exPc.set(r.t, pcv)
     if (Number(x.volume) > 0) r.v = Number(x.volume)
