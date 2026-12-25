@@ -1072,14 +1072,20 @@ const closeGap = M.rows.filter((r) => {
 if (closeGap.length) fails.push('rows whose lastClose does not match the anchor their percent is computed against: ' + closeGap.slice(0, 12).join(' | '))
 const noTradeLeak = M.rows.filter((r) => r.nt === 1 && ((r.v || 0) > 0 || r.ch != null)).map((r) => r.t)
 if (noTradeLeak.length) fails.push('rows marked no trade that still carry a percent or a volume: ' + noTradeLeak.slice(0, 12).join(' '))
-const noProfile = M.rows.filter(r => { const j = rd(new URL('profile/' + r.t + '.json', DATA), null); return !j || !Object.keys(j).length }).map(r => r.t)
+// A company profile belongs to a share. A rights or certificate line has none and never will, so it is not a missing
+// profile: GTWL_r1, CCAP_r2 and DEIN_r1 were reported as stocks with an empty profile on every build.
+const noProfile = M.rows.filter(r => r.cls !== 'cert' && r.cls !== 'nilex').filter(r => { const j = rd(new URL('profile/' + r.t + '.json', DATA), null); return !j || !Object.keys(j).length }).map(r => r.t)
 if (noProfile.length) soft('stocks with an empty or missing profile file: ' + noProfile.slice(0, 12).join(' '))
 if (!X || !X.rows) notes.push('crosscheck.json missing: source agreement was not verified on this run')
 else { const dis = listed.filter(x => { const xx = X.rows[x.t]; return xx && xx.basisStatus === 'disagree' }).map(x => x.t); if (dis.length) notes.push('published with a source disagreement on record (our number kept, audit trail in crosscheck.json): ' + dis.join(' ')) }
 const missingPub = listed.filter(x => !pub.has(x.t)).map(x => x.t)
 if (missingPub.length) soft('computed movers missing from the published list: ' + missingPub.join(' '))
 const poolSet = new Set(pool.map(x => x.t))
-const hiddenFromPool = rows.filter(x => x.traded && x.basis && x.ch !== null && !poolSet.has(x.t)).map(x => x.t)
+// A rights or certificate line is excluded from the pool by class, on purpose, so it is not a stock hidden from the
+// ranking: GTWL_r1 and CCAP_r2 carry a price, a basis, a percent and real turnover and were reported as hidden stocks on
+// every build whose board was not published that day. Main retired the untracked-board-line tier patch for exactly this
+// class of row. Same for the SME board, which ranks on its own board and never in this pool.
+const hiddenFromPool = rows.filter(x => x.traded && x.basis && x.ch !== null && !poolSet.has(x.t) && !isCert(x.t) && !isNilex(x.t)).map(x => x.t)
 if (hiddenFromPool.length) soft('a stock with a price and a previous close is missing from the movers pool: ' + hiddenFromPool.slice(0, 15).join(' '))
 const topG = ranked.slice(0, 10).map(x => x.t), botL = ranked.slice(-10).reverse().map(x => x.t)
 const pubG = (P.gainers || []).map(x => String(x).split(' ')[0]), pubL = (P.losers || []).map(x => String(x).split(' ')[0])
