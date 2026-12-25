@@ -590,7 +590,13 @@ const rows = M.rows.map(r => {
  const basis = rowAnchor || P.basis[r.t] || null, traded = tradedSet.has(r.t) || rowPrintToday, ca = !!CA[r.t]
  // A stale bar produces no percent here either: boards.mjs marks the row, and this step recomputes every percent from the
  // basis, so the mark has to be honoured at both ends or the row ranks again on the number boards just withheld.
- const ch = !r.staleBar && basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
+ // GATE MODE DOES NOT RE-DERIVE A PERCENT THE LISTS STEP WITHHELD. market.json records the decision (a null percent and
+ // hp 0 with a reason in prevclose.heldReasons); the audit ranks on that record, so it cannot invent a percent for a held
+ // row and then report the published lists as wrong. MISR on 2026-12-25 is exactly that: withheld by the one-tick
+ // pending-P.C. rule, ranked again here, and the gate failed a build whose lists were right. Main's rule: the audit
+ // compares against the record, it does not decide.
+ const chHeld = AUDIT && (r.ch == null || r.hp === 0)
+ const ch = !chHeld && !r.staleBar && basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
  const xx = X && X.rows && X.rows[r.t]
  const conf = BASIS_CONFIRMED[r.t]
  // A basis the exchange itself printed this session settles the disagreement, so the name is not held: the print outranks
