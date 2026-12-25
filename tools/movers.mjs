@@ -595,7 +595,7 @@ const rows = M.rows.map(r => {
  // row and then report the published lists as wrong. MISR on 2026-12-25 is exactly that: withheld by the one-tick
  // pending-P.C. rule, ranked again here, and the gate failed a build whose lists were right. Main's rule: the audit
  // compares against the record, it does not decide.
- const chHeld = AUDIT && (r.ch == null || r.hp === 0)
+ const chHeld = MODE === 'gate' && (r.ch == null || r.hp === 0)
  const ch = !chHeld && !r.staleBar && basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
  const xx = X && X.rows && X.rows[r.t]
  const conf = BASIS_CONFIRMED[r.t]
