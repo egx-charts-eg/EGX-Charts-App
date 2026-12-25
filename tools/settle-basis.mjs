@@ -89,13 +89,20 @@ for (const t of [...barNames].sort()) {
   for (let k = bars.length - 1; k >= 0; k--) {
     const b = bars[k]
     if (!Array.isArray(b) || b.length < 6) continue
+    // The finalised bar of a session is stamped at Cairo midnight of the next day (22:00Z), so a Cairo-day test alone
+    // skips it and settles from the raw bar underneath it. A bar counts for the session when either its Cairo day or its
+    // UTC day is the session.
     const day = dayOf(b[0] * 1000)
-    if (day > session) continue
-    if (day === session && b[4] > 0) {
+    const utcDay = new Date(b[0] * 1000).toISOString().slice(0, 10)
+    if (day > session && utcDay > session) continue
+    if ((day === session || utcDay === session) && b[4] > 0) {
       // A bar that repeats the previous session's open, high, low and close is not a session's print, it is a frozen
       // series. ELNA's last four bars are all 41.28 / 41.28 / 39.22 / 39.22, so its "close" is a level the stock has not
       // printed, and settling a basis from it would open the next session with a five percent move that never happened.
-      const pv = bars[k - 1]
+      // Compare with the previous bar on a DIFFERENT day: a session can carry two bars (the raw one and the finalised one),
+      // and the finalised bar beside the raw one is not a frozen series.
+      let pv = null
+      for (let j = k - 1; j >= 0; j--) { const q = bars[j]; if (!Array.isArray(q) || q.length < 6) continue; if (new Date(q[0] * 1000).toISOString().slice(0, 10) === utcDay) continue; pv = q; break }
       if (Array.isArray(pv) && pv.length >= 5 && b[1] === pv[1] && b[2] === pv[2] && b[3] === pv[3] && b[4] === pv[4]) frozenBar.add(t)
       barClose.set(t, +b[4]); if ((b[5] || 0) > 0) tradedBar.add(t)
     }
