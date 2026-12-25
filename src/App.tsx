@@ -638,8 +638,11 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // against. A name with no previous close has no change to count, up, down or flat, so it is not in the total. Up and down
   // are the names that traded today and moved; grey is every other name in the universe, traded unchanged or not traded.
   // The three always add up to the total.
-  const known = d.rows.some(r => r.hp !== undefined)
-  const uni = known ? d.rows.filter(r => r.hp === 1) : d.rows
+  // ONE UNIVERSE: every name we carry that traded this session. The three counts and the total come from this one set, so
+  // they add up by construction, and a traded row with no percent is counted beside the card rather than inside the total.
+  // The card read 123 + 26 + 57 = 206 against a total of 276 because the three were counted over the traded rows that had
+  // a percent while the total counted every row with a basis. Main, 2026-12-25 09:00: pick one universe, say which it is.
+  const uni = d.rows
   const tr = uni.filter(r => r.nt !== 1 && !r.noData && r.nd !== 1 && (r.v || 0) > 0)
   const ndN = uni.filter(r => r.nd === 1).length
   // When almost every name in the list is still on the previous session's close, there is no split to show: three
@@ -651,8 +654,10 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // flat and the three no longer add to the universe. On 2026-12-22 the old rule read 92 unchanged against 16 names that
   // actually closed flat, and it counted EGTS as unchanged with two and a half million shares traded and no percent at all.
   // Main, 2026-12-23.
-  const up = tr.filter(r => r.ch > 0.0001).length, dn = tr.filter(r => r.ch < -0.0001).length
-  const fl = tr.filter(r => typeof r.ch === 'number' && Math.abs(r.ch) <= 0.0001).length
+  const bc = tr.filter(r => typeof r.ch === 'number' && isFinite(r.ch))
+  const up = bc.filter(r => r.ch > 0.0001).length, dn = bc.filter(r => r.ch < -0.0001).length
+  const fl = bc.filter(r => Math.abs(r.ch) <= 0.0001).length
+  const bTotal = bc.length, bNoPct = tr.length - bc.length
   // Turnover is the sum of the rows on screen, and the rows carry the feed's own traded value while the session is open:
   // on 2026-12-20 the page read 1.55B against the exchange's 1,867,817,918 because the overlay took the feed's price and
   // volume but kept the file's value, so the total was a thirty-minute-old sum. The feed's value is now taken with its
@@ -786,7 +791,7 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
       <div className="bar"><i style={{ flex: noPrints ? 0 : up, background: 'var(--up)' }} /><i style={{ flex: noPrints ? 1 : fl, background: '#94a3b8' }} /><i style={{ flex: noPrints ? 0 : dn, background: 'var(--dn)' }} /></div>
       <div className="trio"><span className="up">{t.up} {PCT_READY && !noPrints ? up : '—'}</span><span className="mut">{t.flat} {PCT_READY && !noPrints ? fl : '—'}</span><span className="dn">{t.down} {PCT_READY && !noPrints ? dn : '—'}</span></div>
       {/* The breadth card counts the session's names and nothing else. A line under it reporting how many rows were still on the last session read as a count of the page's own shortfall beside the market's numbers, so it is gone; so is the line that said there were no prints yet, which marked the three counts above as second class. The read time above the card stays, because it is a fact about the prices. Main, 2026-12-22 10:36. */}
-      <p className="note" style={{ margin: '6px 0 0' }}>{lang === 'ar' ? `من إجمالي ${uni.length} سهم` : `of ${uni.length} stocks`}</p></div>
+      <p className="note" style={{ margin: '6px 0 0' }}>{lang === 'ar' ? `من إجمالي ${bTotal} سهم تم تداوله اليوم` + (bNoPct > 0 ? ` (و${bNoPct} من غير نسبة)` : '') : `of ${bTotal} stocks that traded today` + (bNoPct > 0 ? ` (and ${bNoPct} with no percent)` : '')}</p></div>
     {su && su.length > 0 && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{su.filter(b => by0[b.symbol]).slice(0, 5).map(b => { const r = by0[b.symbol]; return <div className="row" key={b.symbol} onClick={() => open(r)}><div className="n"><b>{b.symbol}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{b.grade || ''}</b>{b.entryLow != null && <small className="mut" dir="ltr">{fmt(b.entryLow)} - {fmt(b.entryHigh || 0)}</small>}</div></div> })}</div></>}
     {su === null && scan && <><Sec title={h.topOpp} action={h.all} onAction={() => go('opp')} /><div className="card flush">{scan.picks.filter(p => by0[p.t]).slice(0, 5).map(p => { const r = by0[p.t]; return <div className="row" key={p.t} onClick={() => open(r)}><div className="n"><b>{p.t}</b><span>{nm(r, lang)}</span></div><div className="p"><b className="sc">{p.score}<small>/100</small></b><small className="mut" dir="ltr">{fmt(p.entryLo)} - {fmt(p.entryHi)}</small></div></div> })}</div><p className="note px">{t.scoreNote}</p></>}
     {extra.length > 0 && <>
