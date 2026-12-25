@@ -204,12 +204,14 @@ try {
     r.src = 'exchange snapshot'
     r.exchangeAt = stamp(x.writeTime)
     r.sessionPrintSrc = 'exchange'
-    // The row is stamped with the day the exchange wrote its print, not the wall clock. On 2026-12-25 (a Friday with no
-    // trading) the snapshot still listed the 24th's instruments with writeTime 202612241535, and every row was stamped
-    // with the closed day: SAIB's +19.763 carried lastDate 2026-12-25 and the ranker dropped the session's biggest gainer
-    // out of the gainers list. Main, 2026-12-25 12:50: a row dated a day the exchange never wrote cannot rank.
+    // THE ROW IS STAMPED WITH THE DAY ITS PRINT WAS WRITTEN, NEVER THE WALL CLOCK. On 2026-12-25 (a Friday with no trading)
+    // the snapshot still listed the 24th's instruments with writeTime 202612241535, every row was stamped with the closed
+    // day, and SAIB's +19.763 carried lastDate 2026-12-25 so the ranker dropped the session's biggest gainer. The rule is
+    // the print's day, not the session's: in a live session a row that has not traded yet would otherwise take today's date
+    // from the clock and an old print would rank as if it were today's. Main, 2026-12-25 13:17.
     const wm = /^(\d{4})(\d{2})(\d{2})/.exec(String(x.writeTime || ''))
-    r.lastDate = session    r.nt = 0
+    r.lastDate = wm ? wm[1] + '-' + wm[2] + '-' + wm[3] : session
+    r.nt = 0
     if (pcv > 0) { if (r.lastClose > 0 && Math.abs(r.lastClose - pcv) > 0.0005) { rediv++; redivList.push(r.t + ' series ' + r.lastClose + ' -> exchange ' + pcv) } r.lastClose = pcv; r.ch = +(((r.p / pcv) - 1) * 100).toFixed(3) } else { r.ch = null }
     if (pcv > 0) exPc.set(r.t, pcv)
     if (Number(x.volume) > 0) r.v = Number(x.volume)
