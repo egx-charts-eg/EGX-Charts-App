@@ -532,7 +532,16 @@ const univ = new Set(ULIVE.filter(x => !x.aliasOf && !x.suspended && !x.index).m
 // alone. Main, 2026-12-20 12:36.
 let exPrinted = null
 let curMap = new Map()
-try {
+// GATE MODE READS THE RECORD, NOT A NEW FETCH. The lists step writes this same snapshot into prevclose.json as currencies,
+// and a gate that fetches it again audits the published lists against a market that has moved: on 2026-12-25 07:39Z the
+// exchange rolled its P.C. between the two steps and the gate reported list errors (missing FIRE FTNS MISR APSW BINV
+// UBEE, extra WKOL MENA FCMI MILS EGBE HALN) that were really two different markets. The audit compares against the
+// record; it never re-derives the pool from a later fetch.
+if (MODE === 'gate' && P && P.currencies && Object.keys(P.currencies).length) {
+  curMap = new Map(Object.entries(P.currencies).map(([t, v]) => [t, { short: (v && v.short) || '', ar: (v && v.ar) || '', name: '' }]))
+  exPrinted = new Set([...curMap.keys()])
+  console.log('today-print test: gate mode, the snapshot recorded in prevclose.json: ' + exPrinted.size + ' names, no second fetch')
+} else try {
   const ex = await (await fetch('https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=1000&SortBy=value&SortDescending=true', { headers: { Accept: 'application/json', 'x-egx-bff-request': '1' }, signal: AbortSignal.timeout(15000) })).json()
   const list = (ex && ex.data && ex.data.data) || []
   if (list.length >= 50) { exPrinted = new Set(list.map(x => String(x.reuters || '').replace(/\.CA$/i, '')).filter(Boolean)); console.log('today-print test: exchange snapshot names', exPrinted.size) }
