@@ -595,7 +595,12 @@ const rows = M.rows.map(r => {
  // row and then report the published lists as wrong. MISR on 2026-12-25 is exactly that: withheld by the one-tick
  // pending-P.C. rule, ranked again here, and the gate failed a build whose lists were right. Main's rule: the audit
  // compares against the record, it does not decide.
- const chHeld = MODE === 'gate' && (r.ch == null || r.hp === 0)
+ // A row with no percent of its own and no size is not a print, and it does not rank on a percent this step derives from
+ // its basis. ENPI on 2026-12-25 is the case: published as the 4th gainer at +4 while its own row carried p 0.13, no
+ // percent, no volume and no reason, so the page printed a gainer with no percent beside it. The row that says it traded,
+ // traded (SAIB, 2026-12-24); the row that says it did not, did not.
+ const rowNoPrint = r.ch == null && !((r.v || 0) > 0 || (r.val || 0) > 0)
+ const chHeld = (MODE === 'gate' && (r.ch == null || r.hp === 0)) || rowNoPrint
  const ch = !chHeld && !r.staleBar && basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
  const xx = X && X.rows && X.rows[r.t]
  const conf = BASIS_CONFIRMED[r.t]
