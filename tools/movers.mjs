@@ -99,7 +99,14 @@ const apiWriteDay = await (async () => {
 })()
 if (apiWriteDay) console.log('movers: the exchange write time is dated ' + apiWriteDay + ', the series ' + (lastDataDate || 'none') + ', the board ' + (boardDay || 'none'))
 const evidence = [lastDataDate, boardDay, apiWriteDay].filter((d) => d && d <= feedDay).sort()
-const session = evidence.length ? evidence[evidence.length - 1] : feedDay
+// THE EXCHANGE'S OWN WRITE DAY IS THE CEILING. A feed bar dated today is not a session when the exchange has not written
+// today: on 2026-12-25 (a Friday with no trading) the feed stamped a bar for the 25th while the exchange writeTime was
+// still 202612241535, and the build rolled the session onto a day that never happened, publishing small moves off the
+// 24th's close and setting up a basis for the 27th taken from a session that never traded. The session rolls on the
+// exchange's writeTime, never on the feed's bar date. Main, 2026-12-25 12:25.
+const latest = evidence.length ? evidence[evidence.length - 1] : feedDay
+const session = apiWriteDay && latest > apiWriteDay ? apiWriteDay : latest
+if (session !== latest) console.log('movers: the feed carries a bar dated ' + latest + ' but the exchange has only written up to ' + apiWriteDay + ', so the session is ' + session + ' (a closed day is not a session)')
 if (lastDataDate && lastDataDate < session) console.log('movers: the series is dated ' + lastDataDate + ' while the session is ' + session + ': publishing the feed on the board basis, and leaving the series repair to the post-close run')
 
 // ---- universe reconciled with the market feed, so a real ticker can never sit outside it
@@ -869,6 +876,9 @@ for (const mr of M.rows) {
  const bDn = pctB.filter(r => r.ch < -0.0001).length
  const bFl = pctB.filter(r => Math.abs(r.ch) <= 0.0001).length
  const bNoPct = tradedB.length - pctB.length
+ // The session record is corrected to the session this build settled, every build, so a day that never traded cannot stay
+ // in the file and seed the next basis. Main, 2026-12-25 12:25.
+ if (P.session !== session) { console.log('movers: the session record said ' + P.session + ', this build settles ' + session + ' (the exchange has written up to ' + (apiWriteDay || 'unknown') + ')'); P.session = session }
  P.breadth = { universe: 'traded-with-percent', total: pctB.length, up: bUp, flat: bFl, down: bDn, tradedNoPercent: bNoPct, at: new Date().toISOString() }
  console.log('breadth: universe traded-with-percent, total ' + pctB.length + ', up ' + bUp + ', flat ' + bFl + ', down ' + bDn + ', traded with no percent ' + bNoPct + (bUp + bFl + bDn === pctB.length ? '' : ' (DOES NOT ADD UP)'))
  wr(new URL('market.json', DATA), M)
