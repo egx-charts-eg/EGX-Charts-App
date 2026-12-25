@@ -69,6 +69,68 @@ for (const t of Object.keys(PC.close).sort()) {
 // the settled close: the exchange printed it, and its own chgPer is built on the prevClose beside it. Our own number is
 // kept beside it, so the feed's error can be counted per session instead of being overwritten and forgotten. Main,
 // 2026-12-09 10:12 and 2026-12-14 15:26.
+// THE SETTLED CLOSE IS THE SESSION'S OWN BAR CLOSE, NOT THE ROW PRICE AT THE MOMENT THE BUILD RAN. Our daily bar for the
+// session is the last print of that session and it is ours, from the series the app charts; the row price is whatever the
+// feed carried when the step happened to run, and a row that did not print is not a close at all. On 2026-12-24 AREH
+// settled at 1.13 while our own bar for the 23rd closed 1.14, and AREH was absent from this file; the piastre came from
+// the exchange market-watch close, which is out as a price source. Main, 2026-12-24 15:25 and 2026-12-25 09:00: settle
+// from the session bar, keep the exchange number beside ours as a cross-check, and never let it become the basis.
+const HB = new URL('h/', DATA)
+const barClose = new Map()
+const tradedBar = new Set()
+const frozenBar = new Set()
+const dayOf = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms))
+const barNames = new Set(Object.keys(PC.close))
+try { const MM = rd(new URL('market.json', DATA), null); if (MM && Array.isArray(MM.rows)) for (const r0 of MM.rows) if (r0 && r0.t) barNames.add(r0.t) } catch {}
+for (const t of [...barNames].sort()) {
+  let bars = null
+  try { bars = JSON.parse(fs.readFileSync(new URL(t + '.json', HB), 'utf8')) } catch { continue }
+  if (!Array.isArray(bars) || !bars.length) continue
+  for (let k = bars.length - 1; k >= 0; k--) {
+    const b = bars[k]
+    if (!Array.isArray(b) || b.length < 6) continue
+    const day = dayOf(b[0] * 1000)
+    if (day > session) continue
+    if (day === session && b[4] > 0) {
+      // A bar that repeats the previous session's open, high, low and close is not a session's print, it is a frozen
+      // series. ELNA's last four bars are all 41.28 / 41.28 / 39.22 / 39.22, so its "close" is a level the stock has not
+      // printed, and settling a basis from it would open the next session with a five percent move that never happened.
+      const pv = bars[k - 1]
+      if (Array.isArray(pv) && pv.length >= 5 && b[1] === pv[1] && b[2] === pv[2] && b[3] === pv[3] && b[4] === pv[4]) frozenBar.add(t)
+      barClose.set(t, +b[4]); if ((b[5] || 0) > 0) tradedBar.add(t)
+    }
+    break
+  }
+}
+const closeMapPrior = new Map(Object.entries(closes))
+const barGap = []
+let barFixed = 0
+for (const [t, v] of barClose) {
+  if (off.has(t)) continue
+  const ours = closeMapPrior.has(t) ? closeMapPrior.get(t) : null
+  if (ours != null && Math.abs(ours - v) > 0.0005) barGap.push(t + ' close-map ' + ours + ' bar ' + v)
+  if (ours !== v) barFixed++
+  closes[t] = v
+  sources[t] = 'session-bar'
+}
+if (barClose.size) console.log('settle-basis: ' + barClose.size + ' closes taken from the session bar, ' + barFixed + ' of them replaced the close map, ' + barGap.length + ' of those disagreed with it' + (barGap.length ? ': ' + barGap.slice(0, 15).join(' | ') : ''))
+// A frozen bar settles a name only when the exchange's own print confirms that number. The exchange decides nothing here
+// except whether to hold: it never supplies the basis. When it disagrees there is no number we can confirm, so the name is
+// held with the reason rather than given a basis we cannot stand behind. Main, 2026-12-24 15:25.
+const exApiClose = (PC.egxApi && PC.egxApi.close) ? PC.egxApi.close : {}
+const frozenHeld = []
+for (const t of frozenBar) {
+  const ex = exApiClose[t]
+  const bc = barClose.get(t)
+  const confirmed = typeof ex === 'number' && ex > 0 && Math.abs(ex - bc) <= 0.0005
+  if (!confirmed) { delete closes[t]; delete sources[t]; frozenHeld.push(t + ' bar ' + bc + ' exchange ' + (typeof ex === 'number' ? ex : 'none')) }
+}
+if (frozenHeld.length) console.log('settle-basis: held, the session bar is frozen and the exchange does not confirm it: ' + frozenHeld.length + ' ' + frozenHeld.slice(0, 15).join(' | '))
+// Every name that traded this session has to be in the file with a source. A name with a session bar and no settled close
+// is the hole this count exists to show: it is printed on every build and recorded in the file, so a dropped name is a
+// number on the record instead of a name nobody notices missing. Main, 2026-12-25 09:00.
+const unsettled = [...tradedBar].filter((t) => !Object.prototype.hasOwnProperty.call(closes, t)).sort()
+console.log('settle-basis: breadth of the settle: ' + tradedBar.size + ' names traded on ' + session + ', ' + (tradedBar.size - unsettled.length) + ' settled, ' + unsettled.length + ' with no settled basis' + (unsettled.length ? ': ' + unsettled.slice(0, 25).join(' ') : ''))
 const apiClose = (PC.egxApi && PC.egxApi.close) ? PC.egxApi.close : {}
 const apiAt = (PC.egxApi && PC.egxApi.at) || null
 const bothNumbers = {}
@@ -81,8 +143,6 @@ for (const t of Object.keys(apiClose).sort()) {
  const ours = Object.prototype.hasOwnProperty.call(closes, t) ? closes[t] : null
  if (ours != null && Math.abs(ours - v) > 0.0005) apiGap.push(t + ' ours ' + ours + ' exchange ' + v + ' (' + (((v - ours) / ours) * 100).toFixed(3) + '%)')
  bothNumbers[t] = { ours, exchange: v, session, readAt: apiAt }
- closes[t] = v
- sources[t] = 'exchange'
  fromApi++
 }
 if (fromApi) console.log('settle-basis: ' + fromApi + ' closes taken from the exchange market-watch snapshot, ' + apiGap.length + ' of them differ from our own close' + (apiGap.length ? ': ' + apiGap.slice(0, 15).join(' | ') : ''))
@@ -132,6 +192,8 @@ const out = {
   count,
   rewriteMoves,
   tiers: { exchange: tierA.length, scanner: tierB.length },
+  unsettled,
+  unsettledReasons: frozenHeld,
   sources,
   closes,
   // Both numbers on every settled name where the exchange answered: ours from the close map, the exchange's from its own
