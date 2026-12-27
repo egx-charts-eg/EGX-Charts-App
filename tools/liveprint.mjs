@@ -269,6 +269,9 @@ try {
 let filledPct = 0
 for (const r of m.rows || []) {
   if (!r || r.held || r.ch != null) continue
+  // A frozen bar is not a session print, so this fill must not give it a percent either: DGTZ carried -4.49 on its
+  // own row from exactly this block after the guard above had cleared it. Main, 2026-12-27 12:07.
+  if (r.staleBar) continue
   if (!(r.p > 0) || !(r.lastClose > 0)) continue
   if (r.src !== 'series, session bar') continue
   r.ch = +(((r.p / r.lastClose) - 1) * 100).toFixed(3)
