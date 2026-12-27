@@ -1,0 +1,196 @@
+name: Refresh data and deploy
+on:
+  schedule:
+    - cron: '*/10 7-12 * * 0-4'   # in-session refresh (Sun-Thu, UTC window covers the Cairo session in winter and summer time)
+    - cron: '2 8 * * 0-4'          # the open slot: 10:02 Cairo in winter time, two minutes after the exchange opens, so the first print of the session lands without waiting for the 10:17 refresh. Main, 2026-12-23 14:33.
+    - cron: '25 13 * * 0-4'        # after the close
+    - cron: '40 16 * * 0-4'   # evening re-run so Opportunities picks up the day's verified close
+  workflow_dispatch:
+  push:
+    branches: [main]
+    # A data commit is not a code change. The app reads the committed data files at runtime, so a commit that only
+    # touches the data must not rebuild the bundle: it would queue a full pipeline behind a read for no reason.
+    paths-ignore:
+      - 'public/data/**'
+      - 'tools/egx-official.json'
+      - 'tools/settled-basis.json'
+      - 'tools/settled-basis.*.json'
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment2.outputs.page_url || steps.deployment.outputs.page_url }}
+    steps:
+      # The disclosures scan, the news list, the picks scan, the setups and the swing record do not feed the published numbers,
+      # so they run after the deploy instead of in front of it. Measured on the 12:48 run: 26s of disclosures sat in front of
+      # the publish. The data commit runs last so their files are committed too. Main, 2026-12-17 15:40.
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Fetch prices and relay snapshot
+        run: |
+          node tools/fetch-market.mjs
+          node tools/fetch-worker-market.mjs
+          node tools/fetch-relay.mjs
+      - name: Daily and 15m history (free chart feed)
+        id: history
+        continue-on-error: true
+        timeout-minutes: 8
+        run: node tools/fetch-history.mjs
+      - name: History fell back to the last good series
+        if: steps.history.outcome == 'failure'
+        run: |
+          echo "### History unavailable: charts keep the last good series" >> "$GITHUB_STEP_SUMMARY"
+          echo "fetch-history.mjs failed, most likely the chart host throttling us. Prices, breadth and basis are unaffected by this step." >> "$GITHUB_STEP_SUMMARY"
+      - name: Finalise the session bar (two identical reads of the delayed feed)
+        if: github.event.schedule != '*/10 7-12 * * 0-4'
+        timeout-minutes: 14
+        continue-on-error: true
+        run: node tools/settle.mjs
+      - name: Settle the session bar to the exchange close
+        continue-on-error: true
+        run: node tools/settle-official.mjs
+      - name: Previous close and corporate-action basis
+        run: node tools/movers.mjs basis
+      - name: Source agreement (two independent sources on the same basis)
+        continue-on-error: true
+        run: node tools/movers.mjs check
+      - name: Second source for single-source rows (evening build only)
+        if: github.event.schedule == '40 16 * * 0-4'
+        continue-on-error: true
+        run: node tools/movers.mjs sa
+      - name: No-history instruments (registry check)
+        timeout-minutes: 2
+        continue-on-error: true
+        run: node tools/nohist.mjs
+      - name: Last close per stock and company profiles
+        timeout-minutes: 3
+        continue-on-error: true
+        run: node tools/enrich.mjs
+      - name: One sector per stock from the profile taxonomy
+        continue-on-error: true
+        run: node tools/sectors.mjs
+      - name: Conform to the trusted platforms (their close and change, their lists)
+        timeout-minutes: 4
+        run: node tools/conform.mjs
+      - name: Platform equality (publishes only when our rankings and universe equal TradingView and Thndr)
+        timeout-minutes: 4
+        run: node tools/platform-equal.mjs
+      - name: Board read runs on its own schedule (the build consumes the committed file)
+        id: boardread
+        # Main, 2026-12-24 13:07: take the board read out of the build. The read only feeds the rights rows, and this step
+        # is where runs sit and die: on 2026-12-24 two builds froze here for over eight minutes each, three runs were
+        # cancelled by concurrency behind them, and the release committed at 12:42 had still not published at 13:07. A
+        # build that never touches the exchange cannot be held by it, and it is eight minutes shorter. The read still
+        # happens, in the scheduled slots and through tools/egx-read.mjs, and it publishes public/data/board-read.json so
+        # a stale board is visible in the served data and in the page rather than hidden in a step name.
+        run: |
+          echo "board read is not part of the build: tools/egx-official.json is read as committed" 
+        # The board file was a hand-committed input until 2026-12-22. Nothing in this workflow wrote it, boards.mjs only
+        # reads it, and when it belonged to another session the whole overlay was skipped in silence: the gate then
+        # reported a missing name in the movers pool and eight series gaps, and the publish never happened. A morning
+        # without a committed read cost the session. The reader takes the session from the page itself, so the file
+        # always says which session it is, and this step failing is the signal, not a quiet skip. Main, 2026-12-22 11:16.
+        # Not fatal, and loud instead: the first run that carried it (890, 10:18Z) failed here, because the exchange
+        # resets this runner the same way it reset the sandbox, and a third-party host must not be able to stop the page
+        # showing today's prices. The run continues on the last board file it has, and the step below says so in the run
+        # summary and in an annotation that names the session the lists come from. Main, 2026-12-22 12:24.
+      - name: "Board read failed: the lists are from the last published board file"
+        if: steps.boardread.outcome == 'failure'
+        run: |
+          S=$(node -e "try{process.stdout.write(String(require('./tools/egx-official.json').session||'unknown'))}catch(e){process.stdout.write('unknown')}")
+          echo "### Board read failed: the movers carry the board rows from the read of $S" >> "$GITHUB_STEP_SUMMARY"
+          echo "The exchange's pages could not be read from this runner, so the lists keep the last published board file, whose read is $S. Prices, breadth and the basis are unaffected by this step." >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::the board read failed; the movers carry the board rows from the read of $S"
+      - name: EGX official boards (P.C., close, percent and board per symbol, two lists)
+        timeout-minutes: 3
+        run: node tools/boards.mjs
+      - name: Settled basis for the next session (the file the pre-open run reads)
+        run: node tools/settle-basis.mjs
+      - name: Own performance (week, month, year) and sanity-filtered ratios
+        timeout-minutes: 2
+        continue-on-error: true
+        run: node tools/metrics.mjs
+      - name: Self-check (charts, prices, movers)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node tools/audit.mjs
+      - name: Names from universe.json
+        run: node tools/names.mjs
+      - name: Live print (the session price when the series bars are unfinalised)
+        # No continue-on-error: this step carries the gate that refuses to publish a row whose percent does not
+        # reproduce from its own price and its own settled close, so a failure here must stop the deploy rather than
+        # ship the file anyway. Main, 2026-12-16 12:57. The timeout is raised because the step now also rewrites
+        # today's bar in every history file it priced.
+        timeout-minutes: 10
+        run: node tools/liveprint.mjs
+      # The lists are built here, after the live print, and not before it. Until 2026-12-22 they were ranked at step 18 and
+      # tools/liveprint.mjs then rewrote every row's session price at step 25, so the published lists were a photograph
+      # taken before the last thing that moves the prices: on that day the file carried KABO 5.172 and SUGR -0.377 while
+      # the lists said 5.438 and -2.755, which is why the card never matched the apps he compares against. Ranked after the
+      # last write, the list and the rows are the same numbers. The gate moves with them so it judges the lists it ships.
+      # Main, 2026-12-22 12:24.
+      - name: Movers lists (our own ranking of the whole market, on the post-board closes)
+        run: node tools/movers.mjs lists
+      - name: Movers gate (blocks the publish when the lists do not hold up)
+        run: node tools/movers.mjs gate
+      # The page read the board file and the settled basis from raw.githubusercontent.com, and the boot awaits them: on
+      # 2026-12-27 at the close the page sat on Â«Ø¬Ø§Ø±Ù ØªØ­ÙÙÙ Ø¨ÙØ§ÙØ§Øª Ø§ÙØ³ÙÙÂ» with every served file answering 200, because a
+      # stalled request to that host is not a rejection and nothing caught it. Both files are copied into the artifact and
+      # the app reads them from its own origin, so no third-party host can hold the page. Main, 2026-12-27 14:40.
+      - name: Board file and settled basis on our own origin
+        run: |
+          mkdir -p public/data
+          cp tools/egx-official.json public/data/official.json
+          cp tools/settled-basis.json public/data/settled-basis.json
+      - run: npm run build
+        env:
+          VITE_API_BASE: ${{ vars.VITE_API_BASE }}
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before deploy retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - id: deployment2
+        name: Retry deploy once (Pages artifact glitch)
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - name: EGX disclosures (official, own scan of public EGX pages)
+        timeout-minutes: 4
+        continue-on-error: true
+        run: node tools/fetch-egx-disclosures.mjs
+      - name: News (EGX disclosure text and publisher summaries)
+        timeout-minutes: 4
+        continue-on-error: true
+        run: node tools/fetch-news.mjs
+      - name: Picks scan
+        run: node tools/scan.mjs
+      - name: Own setups and tomorrow ideas
+        continue-on-error: true
+        run: node tools/build-setups.mjs
+      - name: Swing record behind the golden zone (bars, margins, second feed)
+        timeout-minutes: 3
+        continue-on-error: true
+        run: node tools/swing.mjs
+      - name: Commit the settled basis and the session data this run produced
+        continue-on-error: true
+        run: |
+          git config user.name egx-charts-eg
+          git config user.email g9mqqm@mail.instinct.com
+          git add tools/settled-basis.json tools/egx-official.json public/data
+          for f in tools/settled-basis.*.json; do [ -e "$f" ] && git add "$f"; done
+          if git diff --cached --quiet; then echo "no data change to commit"; exit 0; fi
+          git commit -m "data: settled basis and session data from the $(date -u +%Y-%m-%d) run"
+          for i in 1 2 3; do git pull --rebase --autostash && git push && break || sleep 10; done
