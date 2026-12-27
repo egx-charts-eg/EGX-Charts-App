@@ -540,7 +540,12 @@ const X = rd(new URL('crosscheck.json', DATA), null)
 // place a board number sets a basis, and it reaches only the names the board prints.
 const BOARD = (() => { const o = rd(new URL('./egx-official.json', import.meta.url), null); return o && o.session === session ? o : null })()
 const boardPc = new Map()
-if (BOARD) for (const o of [...(((BOARD.main || {}).gainers) || []), ...(((BOARD.main || {}).losers) || []), ...(Array.isArray(BOARD.sme) ? BOARD.sme : [])]) if (o && o.t && Number(o.pc) > 0) boardPc.set(String(o.t), Number(o.pc))
+if (BOARD) for (const o of [...(((BOARD.main || {}).gainers) || []), ...(((BOARD.main || {}).losers) || []), ...(Array.isArray(BOARD.sme) ? BOARD.sme : [])]) if (o && o.t && Number(o.pc) > 0) boardPc.set(String(o.t), { pc: Number(o.pc), close: Number(o.close) > 0 ? Number(o.close) : null, chg: typeof o.chg === 'number' ? o.chg : null })
+// A printed P.C. is only usable as a row's basis when the row's own price is on the same scale as the board's close for the
+// same session. ELNA's row carries 39.22 while the exchange's close for it is 13.57: dividing one by the other would put a
+// +189 percent gainer on the page, which is worse than the hold it replaces. A board row that far from our price is a
+// different instrument or a different scale, and that name stays held and says why. Main, 2026-12-27 14:45.
+const boardUsable = (r) => { const o = boardPc.get(r.t); if (!o || !(o.pc > 0) || !(r.p > 0)) return null; if (o.close != null && Math.abs(r.p / o.close - 1) > 0.05) return null; return o }
 if (!P) { console.log('movers: prevclose.json missing'); process.exit(MODE === 'gate' ? 1 : 0) }
 const ULIVE = (() => { const j = rd(new URL('universe-live.json', DATA), null); return j ? j.entries : universeLive() })()
 const univ = new Set(ULIVE.filter(x => !x.aliasOf && !x.suspended && !x.index).map(x => x.id))
@@ -632,8 +637,8 @@ const rows = M.rows.map(r => {
  })()
  // Where the board prints this session's P.C. for the name, that is the basis, ahead of the row's own anchor: the anchor
  // is derived from a percent computed off the basis we are trying to replace, so trusting it keeps the wrong number.
- const bp = boardPc.get(r.t)
- const basis = (bp > 0 ? bp : (rowAnchor || P.basis[r.t] || null)), traded = tradedSet.has(r.t) || rowPrintToday, ca = !!CA[r.t]
+ const bu = boardUsable(r)
+ const basis = (bu ? bu.pc : (rowAnchor || P.basis[r.t] || null)), traded = tradedSet.has(r.t) || rowPrintToday, ca = !!CA[r.t]
  // A stale bar produces no percent here either: boards.mjs marks the row, and this step recomputes every percent from the
  // basis, so the mark has to be honoured at both ends or the row ranks again on the number boards just withheld.
  // GATE MODE DOES NOT RE-DERIVE A PERCENT THE LISTS STEP WITHHELD. market.json records the decision (a null percent and
@@ -678,7 +683,10 @@ const rows = M.rows.map(r => {
 if (boardPc.size) {
  let adopted = 0
  const list = []
- for (const [t, pc] of boardPc) {
+ for (const [t, bo] of boardPc) {
+  const pc = bo.pc
+  const rowHere = M.rows.find(z => z.t === t)
+  if (!rowHere || !boardUsable(rowHere)) continue
   const cur = P.basisSource && P.basisSource[t]
   if (cur && cur.kind === 'exchange-print' && Math.abs(Number((P.basis || {})[t]) - pc) < 1e-9) continue
   const was = (P.basis || {})[t]
