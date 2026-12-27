@@ -1,0 +1,196 @@
+{
+ "session": "2026-12-27",
+ "fetchedAt": "2026-12-27T12:30:13Z",
+ "readBy": "cloud browser, egx.com.eg",
+ "sources": {
+  "main": "https://www.egx.com.eg/en/Top_GL.aspx",
+  "sme": "https://www.egx.com.eg/en/NILEX.aspx"
+ },
+ "note": "Main board: the exchange publishes its top five gainers and top five losers on Top_GL.aspx. SME board: NILEX.aspx carries the whole board. Every value is read from those pages; nothing is computed. A board row whose ticker we do not carry is published with the printed name from the exchange and is not linked to a stock page; the reason it has no ticker is recorded under pending.",
+ "partial": false,
+ "rowCount": {
+  "main": 10,
+  "gainers": 5,
+  "losers": 5,
+  "sme": 13,
+  "untracked": 1
+ },
+ "main": {
+  "gainers": [
+   {
+    "t": "ICID",
+    "name": "International Co For Investment & Development",
+    "pc": 18.75,
+    "close": 21.65,
+    "chg": 15.47
+   },
+   {
+    "t": "COSG",
+    "name": "Cairo Oils & Soap",
+    "pc": 1.62,
+    "close": 1.74,
+    "chg": 7.41
+   },
+   {
+    "t": "DOMT",
+    "name": "Arabian Food Industries DOMTY",
+    "pc": 21.97,
+    "close": 23.55,
+    "chg": 7.19
+   },
+   {
+    "t": "KABO",
+    "name": "El Nasr Clothes & Textiles (Kabo)",
+    "pc": 8.58,
+    "close": 9.09,
+    "chg": 5.94
+   },
+   {
+    "t": "OLFI",
+    "name": "Obour Land For Food Industries",
+    "pc": 18.86,
+    "close": 19.85,
+    "chg": 5.25
+   }
+  ],
+  "losers": [
+   {
+    "untracked": true,
+    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
+    "close": 3.5,
+    "chg": -9.79
+   },
+   {
+    "t": "RTVC",
+    "name": "Remco for Touristic Villages Construction",
+    "pc": 2.68,
+    "close": 2.55,
+    "chg": -4.85
+   },
+   {
+    "t": "RUBX",
+    "name": "Rubex International for Plastic and Acrylic Manufacturing",
+    "pc": 7.17,
+    "close": 6.97,
+    "chg": -2.79
+   },
+   {
+    "t": "SUGR",
+    "name": "Delta Sugar",
+    "pc": 58.5,
+    "close": 57.07,
+    "chg": -2.44
+   },
+   {
+    "t": "ATQA",
+    "name": "Misr National Steel - Ataqa",
+    "pc": 9.52,
+    "close": 9.3,
+    "chg": -2.31
+   }
+  ]
+ },
+ "sme": [
+  {
+   "t": "RKAZ",
+   "name": "REKAZ Financial Holding",
+   "pc": 3.48,
+   "close": 3.55,
+   "chg": 2.01
+  },
+  {
+   "t": "IBCT",
+   "name": "International Business Corporation For Trading and Agencies",
+   "pc": 10.25,
+   "close": 10.23,
+   "chg": -0.2
+  },
+  {
+   "t": "BIGP",
+   "name": "Barbary Investment Group ( BIG)",
+   "pc": 0.2,
+   "close": 0.2,
+   "chg": 0
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 79.48,
+   "close": 79.48,
+   "chg": 0
+  },
+  {
+   "t": "AMPI",
+   "name": "Novida for Investment and Technology",
+   "pc": 2.86,
+   "close": 2.85,
+   "chg": -0.35
+  },
+  {
+   "t": "FNAR",
+   "name": "Al Fanar Contracting Construction Trade Import And Export Co",
+   "pc": 9.19,
+   "close": 9.2,
+   "chg": 0.11
+  },
+  {
+   "t": "FIRE",
+   "name": "First Investment Company And Real Estate Development",
+   "pc": 3.76,
+   "close": 3.92,
+   "chg": 4.26
+  },
+  {
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.33,
+   "close": 0.322,
+   "chg": -2.42
+  },
+  {
+   "t": "VERT",
+   "name": "Vertika for Industry & Trade",
+   "pc": 3.74,
+   "close": 3.74,
+   "chg": 0
+  },
+  {
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.23,
+   "close": 10.32,
+   "chg": 0.88
+  },
+  {
+   "t": "UPMS",
+   "name": "Union Pharmacist Company For Medical Services and Investment",
+   "pc": 9,
+   "close": 9,
+   "chg": 0
+  },
+  {
+   "t": "FTNS",
+   "name": "Fitness Prime",
+   "pc": 0.8,
+   "close": 0.781,
+   "chg": -2.38
+  },
+  {
+   "t": "HBCO",
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 8.37,
+   "close": 8.43,
+   "chg": 0.72
+  }
+ ],
+ "pending": [
+  {
+   "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
+   "board": "main",
+   "pc": 3.88,
+   "close": 3.5,
+   "chg": -9.79,
+   "reason": "a rights or subscription line, not the share itself"
+  }
+ ]
+}
