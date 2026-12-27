@@ -3,6 +3,7 @@ on:
   schedule:
     - cron: '*/10 7-12 * * 0-4'   # in-session refresh (Sun-Thu, UTC window covers the Cairo session in winter and summer time)
     - cron: '2 8 * * 0-4'          # the open slot: 10:02 Cairo in winter time, two minutes after the exchange opens, so the first print of the session lands without waiting for the 10:17 refresh. Main, 2026-12-23 14:33.
+ - cron: '30 6 * * 0-4' # 08:30 Cairo, before the open, so the page is rebuilt and ready before 09:00. Main, 2026-12-27 19:13.
     - cron: '25 13 * * 0-4'        # after the close
     - cron: '40 16 * * 0-4'   # evening re-run so Opportunities picks up the day's verified close
   workflow_dispatch:
@@ -19,6 +20,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+ actions: write
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -33,6 +35,14 @@ jobs:
       # so they run after the deploy instead of in front of it. Measured on the 12:48 run: 26s of disclosures sat in front of
       # the publish. The data commit runs last so their files are committed too. Main, 2026-12-17 15:40.
       - uses: actions/checkout@v4
+ - name: Re-dispatch when the served data is stale
+   if: github.event_name == 'schedule'
+   env:
+     GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+   run: |
+     AGE=$(curl -s "https://egx-charts-eg.github.io/EGX-Charts-App/data/market.json?x=$RANDOM" | python3 -c "import sys,json,datetime;d=json.load(sys.stdin);t=datetime.datetime.fromisoformat(d['updated'].replace('Z','+00:00'));print(int((datetime.datetime.now(datetime.timezone.utc)-t).total_seconds()/60))")
+     echo "served data age: ${AGE} minutes"
+     if [ "$AGE" -gt 90 ]; then gh workflow run pages.yml; echo "::warning::the served data was ${AGE} minutes old, so a fresh run was dispatched"; fi
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
@@ -144,7 +154,7 @@ jobs:
       - name: Movers gate (blocks the publish when the lists do not hold up)
         run: node tools/movers.mjs gate
       # The page read the board file and the settled basis from raw.githubusercontent.com, and the boot awaits them: on
-      # 2026-12-27 at the close the page sat on «جارٍ تحميل بيانات السوق» with every served file answering 200, because a
+      # 2026-12-27 at the close the page sat on Â«Ø¬Ø§Ø±Ù ØªØ­ÙÙÙ Ø¨ÙØ§ÙØ§Øª Ø§ÙØ³ÙÙÂ» with every served file answering 200, because a
       # stalled request to that host is not a rejection and nothing caught it. Both files are copied into the artifact and
       # the app reads them from its own origin, so no third-party host can hold the page. Main, 2026-12-27 14:40.
       - name: Board file and settled basis on our own origin
