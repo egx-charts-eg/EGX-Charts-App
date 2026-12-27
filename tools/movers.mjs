@@ -569,6 +569,30 @@ if (MODE === 'gate' && P && P.currencies && Object.keys(P.currencies).length) {
 // stored under the ISIN, and the gate reported a universe stock with no market row for a name that trades every day.
 // Main asked for a decision on it on 2026-12-20 14:40.
 const byT = new Map(M.rows.map(r => [r.t, r]))
+// This runs before the rows are ranked: the price a row shows is decided here, and every later step in this mode
+// (the percent, the pool, the lists, the breadth) reads it. Placed after the ranking it changed a price the published
+// list had already ranked, and the gate failed the build on CFGH (2026-12-27 10:28).
+ // A row with no print this session still has to show the close we know. SAIB carried 2.53, its 18 November close,
+ // while the feed's own price for it was 3.03, the previous session's close: the page showed a two-month-old price
+ // beside a basis of 3.03. Where the row carries no percent, the feed's price agrees with the basis we publish, and
+ // the row still shows a different price, the price becomes the feed's and the row keeps no percent. Keyed on the
+ // basis, not on a series date, because the row's dates are rewritten by later steps. Main, 2026-12-27 09:55: any
+ // name in that state, not SAIB alone.
+ let repricedFromSeries = 0
+ const repricedList = []
+ for (const r of M.rows) {
+  if (typeof r.ch === 'number') continue
+  const fp = Number(r.feedP), b = Number((P.basis || {})[r.t])
+  if (!(fp > 0) || !(b > 0) || Math.abs(fp - b) > 0.005) continue
+  if (Number(r.p) === fp) continue
+  r.p = +fp.toFixed(4)
+  const bs = P.basisSource && P.basisSource[r.t] ? P.basisSource[r.t].session : null
+  if (bs) r.lastDate = bs
+  r.pricedFromBasis = bs || 'basis'
+  repricedFromSeries++
+  repricedList.push(r.t + ' ' + fp + ' (' + (bs || 'basis') + ')')
+ }
+ if (repricedFromSeries) console.log('rows priced at the previous close, no print this session: ' + repricedFromSeries + ' | ' + repricedList.slice(0, 20).join(' | '))
 for (const r of M.rows) if (r.alias) byT.set(r.alias, r)
 // A name tools/holds.json holds publishes no percent, so it cannot sit in a ranked list either: HBCO sat in the losers at
 // the exchange board's -7.1 while its own row read +4.118 on the session's last trade. Main, 2026-12-17 09:33.
@@ -874,27 +898,6 @@ for (const mr of M.rows) {
  // total, so the three always add up to the number under them. The card read 123 + 26 + 57 = 206 against a total of 276
  // because the three were counted over the traded rows with a percent while the total counted every row with a basis.
  // Main, 2026-12-25 09:00: pick one universe, say which it is, and print the three plus the total on every build.
- // A row with no print this session still has to show the close we know. SAIB carried 2.53, its 18 November close,
- // while the feed's own price for it was 3.03, the previous session's close: the page showed a two-month-old price
- // beside a basis of 3.03. Where the row carries no percent, the feed's price agrees with the basis we publish, and
- // the row still shows a different price, the price becomes the feed's and the row keeps no percent. Keyed on the
- // basis, not on a series date, because the row's dates are rewritten by later steps. Main, 2026-12-27 09:55: any
- // name in that state, not SAIB alone.
- let repricedFromSeries = 0
- const repricedList = []
- for (const r of M.rows) {
-  if (typeof r.ch === 'number') continue
-  const fp = Number(r.feedP), b = Number((P.basis || {})[r.t])
-  if (!(fp > 0) || !(b > 0) || Math.abs(fp - b) > 0.005) continue
-  if (Number(r.p) === fp) continue
-  r.p = +fp.toFixed(4)
-  const bs = P.basisSource && P.basisSource[r.t] ? P.basisSource[r.t].session : null
-  if (bs) r.lastDate = bs
-  r.pricedFromBasis = bs || 'basis'
-  repricedFromSeries++
-  repricedList.push(r.t + ' ' + fp + ' (' + (bs || 'basis') + ')')
- }
- if (repricedFromSeries) console.log('rows priced at the previous close, no print this session: ' + repricedFromSeries + ' | ' + repricedList.slice(0, 20).join(' | '))
  const tradedB = M.rows.filter(r => r.nt !== 1 && !r.noData && r.nd !== 1 && (r.v || 0) > 0)
  const pctB = tradedB.filter(r => typeof r.ch === 'number' && isFinite(r.ch))
  const bUp = pctB.filter(r => r.ch > 0.0001).length
