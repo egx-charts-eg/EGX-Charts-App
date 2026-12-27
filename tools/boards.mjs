@@ -403,7 +403,11 @@ for (const o of flat) {
  // and the value stay the live feed's, because the board is a snapshot of the moment the file was read and the feed is
  // not. Copying the board's close into the price froze every listed name at that moment: GTWL read 52.13 while the
  // exchange was at 51.52, and the percent beside it was the board's, not the row's.
- if (RIGHTS_ONLY) { applied++; continue; }
+ // The board is not a price source (main, 2026-12-24), but it is the only thing that says which board a name trades on.
+ // Skipping that too left every NILEX name carrying cls 'share', and the main lists ranked them: INEG -3.03 and FTNS -2.5
+ // sat in our losers while the exchange's main board does not carry them at all. Identity only - which board, never a P.C.,
+ // a close or a percent. Main, 2026-12-27 15:33: every name on the NILEX board leaves the main list.
+ if (RIGHTS_ONLY) { row.board = o.board; row.officialSrc = o.board === 'main' ? 'egx Top_GL' : 'egx NILEX'; applied++; continue }
  row.board = o.board;
  row.official = true;
  row.officialSrc = o.board === 'main' ? 'egx Top_GL' : 'egx NILEX';
