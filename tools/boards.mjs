@@ -714,6 +714,12 @@ for (const r of market.rows) {
  if (tradedOnBoard.has(r.t)) continue;
  // The bar for today is written after this step, so the row's own open, high, low and last price is the tuple to test:
  // that is the same four numbers the percent is built from. The series bar is the fallback for a row without them.
+ // A name the feed is printing today at a price away from its basis has a real move, and the repeated tuple is then a
+ // coincidence of numbers rather than a frozen bar. On 2026-12-27 twenty-eight rows were withheld this way while the
+ // feed carried their prints (ALEX 18.30 against a basis of 18.77), so the day's real losers never ranked. The case
+ // this guard exists for is a name with no print at all. Main, 2026-12-27 10:39.
+ const sb = prev.basis && prev.basis[r.t]
+ if ((r.v || 0) > 0 && r.lastDate === session && typeof sb === 'number' && sb > 0 && Math.abs(r.p - sb) > 0.005) continue
  const rowTuple = [r.o, r.h, r.l, r.p].every((v) => typeof v === 'number' && v > 0) ? [r.o, r.h, r.l, r.p].map((v) => String(v)) : null;
  const priorBars = bars.filter((b) => Array.isArray(b) && b.length >= 5 && b[4] > 0 && cairoDay(b[0]) < session).slice(-12);
  let key = rowTuple ? rowTuple.join('|') : null;
