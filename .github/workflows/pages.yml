@@ -143,6 +143,15 @@ jobs:
         run: node tools/movers.mjs lists
       - name: Movers gate (blocks the publish when the lists do not hold up)
         run: node tools/movers.mjs gate
+      # The page read the board file and the settled basis from raw.githubusercontent.com, and the boot awaits them: on
+      # 2026-12-27 at the close the page sat on «جارٍ تحميل بيانات السوق» with every served file answering 200, because a
+      # stalled request to that host is not a rejection and nothing caught it. Both files are copied into the artifact and
+      # the app reads them from its own origin, so no third-party host can hold the page. Main, 2026-12-27 14:40.
+      - name: Board file and settled basis on our own origin
+        run: |
+          mkdir -p public/data
+          cp tools/egx-official.json public/data/official.json
+          cp tools/settled-basis.json public/data/settled-basis.json
       - run: npm run build
         env:
           VITE_API_BASE: ${{ vars.VITE_API_BASE }}
