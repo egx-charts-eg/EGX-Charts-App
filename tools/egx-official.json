@@ -1,6 +1,6 @@
 {
- "session": "2026-12-24",
- "fetchedAt": "2026-12-24T12:31:29Z",
+ "session": "2026-12-27",
+ "fetchedAt": "2026-12-27T11:29:57Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,80 +13,79 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 1
+  "untracked": 2
  },
  "main": {
   "gainers": [
    {
-    "t": "SAIB",
-    "name": "Societe Arabe Internationale De Banque S.A.E.",
-    "pc": 2.53,
-    "close": 3.03,
-    "chg": 19.76
+    "t": "ICID",
+    "name": "International Co For Investment & Development",
+    "pc": 18.75,
+    "close": 20.99,
+    "chg": 11.95
    },
    {
-    "t": "MOIN",
-    "name": "Mohandes Insurance",
-    "pc": 25.07,
-    "close": 26.84,
-    "chg": 7.06
+    "t": "DOMT",
+    "name": "Arabian Food Industries DOMTY",
+    "pc": 21.97,
+    "close": 23.94,
+    "chg": 8.97
    },
    {
-    "t": "AMER",
-    "name": "Amer Group Holding",
-    "pc": 3.53,
-    "close": 3.75,
-    "chg": 6.23
+    "untracked": true,
+    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+    "close": 0.729,
+    "chg": 8.32
    },
    {
-    "t": "ICFC",
-    "name": "International Company For Fertilizers & Chemicals",
-    "pc": 28.1,
-    "close": 29.12,
-    "chg": 3.63
+    "t": "COSG",
+    "name": "Cairo Oils & Soap",
+    "pc": 1.62,
+    "close": 1.72,
+    "chg": 6.17
    },
    {
-    "t": "RREI",
-    "name": "Arab Real Estate Investment CO.-ALICO",
-    "pc": 2.49,
-    "close": 2.58,
-    "chg": 3.61
+    "t": "NINH",
+    "name": "Nozha International Hospital",
+    "pc": 13.2,
+    "close": 13.8,
+    "chg": 4.55
    }
   ],
   "losers": [
    {
-    "t": "RTVC",
-    "name": "Remco for Touristic Villages Construction",
-    "pc": 2.82,
-    "close": 2.68,
-    "chg": -4.96
-   },
-   {
     "untracked": true,
     "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "close": 3.88,
-    "chg": -3.96
+    "close": 3.63,
+    "chg": -6.44
    },
    {
-    "t": "ZEOT",
-    "name": "Extracted Oils",
-    "pc": 13.45,
-    "close": 13.07,
-    "chg": -2.83
+    "t": "RTVC",
+    "name": "Remco for Touristic Villages Construction",
+    "pc": 2.68,
+    "close": 2.55,
+    "chg": -4.85
    },
    {
-    "t": "CRST",
-    "name": "Creast Mark For Contracting And Real Estate Development",
-    "pc": 0.84,
-    "close": 0.818,
-    "chg": -2.62
+    "t": "ICFC",
+    "name": "International Company For Fertilizers & Chemicals",
+    "pc": 29.12,
+    "close": 28.54,
+    "chg": -1.99
    },
    {
-    "t": "SPIN",
-    "name": "Alexandria Spinning & Weaving (SPINALEX)",
-    "pc": 15.46,
-    "close": 15.09,
-    "chg": -2.39
+    "t": "CPME",
+    "name": "Catalyst Partners Middle East –CPME",
+    "pc": 36.11,
+    "close": 35.4,
+    "chg": -1.97
+   },
+   {
+    "t": "MOIN",
+    "name": "Mohandes Insurance",
+    "pc": 26.93,
+    "close": 26.41,
+    "chg": -1.93
    }
   ]
  },
@@ -94,72 +93,65 @@
   {
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
-   "pc": 3.47,
-   "close": 3.48,
-   "chg": 0.29
+   "pc": 3.48,
+   "close": 3.56,
+   "chg": 2.3
   },
   {
    "t": "IBCT",
    "name": "International Business Corporation For Trading and Agencies",
    "pc": 10.25,
-   "close": 10.25,
-   "chg": 0
+   "close": 10.23,
+   "chg": -0.2
+  },
+  {
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.33,
+   "close": 0.327,
+   "chg": -0.91
   },
   {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
-   "pc": 0.198,
+   "pc": 0.2,
    "close": 0.2,
-   "chg": 1.01
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 81.47,
-   "close": 79.48,
-   "chg": -2.44
+   "chg": 0
   },
   {
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
-   "pc": 2.81,
+   "pc": 2.86,
    "close": 2.86,
-   "chg": 1.78
+   "chg": 0
   },
   {
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
-   "pc": 8.88,
-   "close": 9.19,
-   "chg": 3.49
+   "pc": 9.19,
+   "close": 9.16,
+   "chg": -0.33
   },
   {
    "t": "FIRE",
    "name": "First Investment Company And Real Estate Development",
    "pc": 3.76,
-   "close": 3.76,
-   "chg": 0
-  },
-  {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.308,
-   "close": 0.33,
-   "chg": 7.14
-  },
-  {
-   "t": "VERT",
-   "name": "Vertika for Industry & Trade",
-   "pc": 3.72,
-   "close": 3.74,
-   "chg": 0.54
+   "close": 3.87,
+   "chg": 2.93
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
-   "pc": 10.31,
-   "close": 10.23,
-   "chg": -0.78
+   "pc": 10.23,
+   "close": 10.29,
+   "chg": 0.59
+  },
+  {
+   "t": "VERT",
+   "name": "Vertika for Industry & Trade",
+   "pc": 3.74,
+   "close": 3.71,
+   "chg": -0.8
   },
   {
    "t": "UPMS",
@@ -169,27 +161,42 @@
    "chg": 0
   },
   {
+   "t": "HBCO",
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 8.37,
+   "close": 8.54,
+   "chg": 2.03
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 79.48,
+   "close": 79.48,
+   "chg": 0
+  },
+  {
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.8,
    "close": 0.8,
    "chg": 0
-  },
-  {
-   "t": "HBCO",
-   "name": "Heibco for commercial investments & real estate development",
-   "pc": 8.59,
-   "close": 8.37,
-   "chg": -2.56
   }
  ],
  "pending": [
   {
+   "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+   "board": "main",
+   "pc": 0.673,
+   "close": 0.729,
+   "chg": 8.32,
+   "reason": "a rights or subscription line, not the share itself"
+  },
+  {
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
-   "pc": 4.04,
-   "close": 3.88,
-   "chg": -3.96,
+   "pc": 3.88,
+   "close": 3.63,
+   "chg": -6.44,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
