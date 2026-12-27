@@ -651,7 +651,11 @@ const rows = M.rows.map(r => {
  const hb = (() => { try { const bars = JSON.parse(fs.readFileSync(new URL('h/' + r.t + '.json', DATA), 'utf8')); if (!Array.isArray(bars) || !bars.length) return { moved: true, why: '' }; const tb = bars.find(b => day(b[0]) === session); if (!tb) return { moved: false, why: 'no bar dated today' }; const pb = [...bars].reverse().find(b => day(b[0]) < session); if (!pb) return { moved: true, why: '' }; const same = tb[1] === pb[1] && tb[2] === pb[2] && tb[3] === pb[3] && tb[4] === pb[4]; return { moved: !same, why: same ? 'bar repeats ' + day(pb[0]) + ': open ' + tb[1] + ' high ' + tb[2] + ' low ' + tb[3] + ' close ' + tb[4] : '' } } catch { return { moved: true, why: '' } } })()
  const printedByFeed = r.sessionPrintSrc === 'worker' || r.sessionPrintSrc === 'exchange' || r.src === 'exchange snapshot' || (exPrinted ? exPrinted.has(r.t) : false)
  const isPrint = printedByFeed || hb.moved
- const eligible = !!(traded && basis && ch !== null && isPrint) && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t]
+ // A frozen bar is not a move, so the name does not rank at all. The hold takes the percent off, but the feed's own
+ // price still produced one here and DGTZ ranked as the second loser at -4.49 on a bar unchanged since 21 December
+ // while the exchange's own board did not list it. Main, 2026-12-27 10:57: the guard has to reach the ranking, not
+ // only the percent.
+ const eligible = !!(traded && basis && ch !== null && isPrint) && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t] && !r.staleBar
  return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible, noPrint: isPrint ? '' : hb.why }
 })
 // A previous close whose record says it came off the board read is not our own source's number, and no published figure may
