@@ -86,6 +86,10 @@ try {
     // published 113 against lastClose 115.01 while its percent was already computed from the settled 107.30. Main,
     // 2026-12-16 10:52: one price per name per build.
     if (b > 0) { r.ch = +(((r.p / b) - 1) * 100).toFixed(3); r.lastClose = b; pct++ } else { r.ch = null; r.feedCh = x.ch }
+    // A frozen bar is not a session print: the row shows its price and carries no percent, whatever the feed says.
+    // On 2026-12-27 DGTZ ELNA RAKT RTVC showed -4.99 to -4.49 on their own rows while their bars were unchanged since
+    // 21 December. Main, 2026-12-27 12:07.
+    if (r.staleBar) { r.ch = null; r.frozenBar = 1 }
     priced++
     done.push(r.t)
   }
