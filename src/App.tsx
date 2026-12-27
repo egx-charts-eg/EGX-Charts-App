@@ -360,7 +360,11 @@ export default function App() {
         {tab === 'opp' && <Opps sub={sub} d={data} t={t} lang={lang} open={openStock} favs={favs} toggle={toggle} />}
         {tab === 'more' && <More d={data} t={t} h={h} lang={lang} sub={sub} setSub={setSub} theme={theme} setTheme={setTheme} setLang={setLang} fs={fs} setFs={setFs} trades={trades} setTrades={setTrades} alerts={alerts} setAlerts={setAlerts} hist={hist} open={openStock} />}
         {/* The delay label is never conditional: the source is delayed and the page says so, whatever flag the feed sends (main, 2026-12-14 12:46). */}
-        <p className="foot">{(t.delayedN || t.delayed).replace('{n}', String(Math.max(1, Math.round(ageMin)))) + (isOpen && ageMin > 15 ? ' ' + (t.staleData || '').replace('{n}', String(Math.round(ageMin))) : '') + ' · '} {(lang === 'ar' ? 'تحديث ملف البيانات' : 'Data file updated')}: {new Date(data.updated).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo' })}</p>
+        {/* One stamp for the page, and it is never a number of minutes the page cannot stand behind. While the market is open the
+            delay sentence is the source's own; once it is closed the footer stops claiming minutes, because a closed session has
+            no delay to report and the sentence read "delayed about 1 minute" over a file that was 22 minutes old (main, 2026-12-27
+            15:18). The session and the file's own update time are checkable; the delay claim was not. */}
+        <p className="foot">{isOpen ? (t.delayedN || t.delayed).replace('{n}', String(Math.max(1, Math.round(ageMin)))) + (ageMin > 15 ? ' ' + (t.staleData || '').replace('{n}', String(Math.round(ageMin))) : '') + ' · ' : (lang === 'ar' ? `الجلسة مقفولة · البيانات حتى جلسة ${newestD}. ليست نصيحة استثمارية. تأكد من السعر في تطبيق شركة الوساطة قبل التداول. · ` : `Session closed: data as of the ${newestD} session. Not investment advice. Check the price on your broker before trading. · `)} {(lang === 'ar' ? 'تحديث ملف البيانات' : 'Data file updated')}: {new Date(data.updated).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: 'Africa/Cairo' })}</p>
       </>}
     </div>
     <nav className="tabs">{tabs.map(([k, i, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)}><NavIco k={i} /><span>{l}</span></button>)}</nav>
