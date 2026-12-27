@@ -641,6 +641,76 @@ if (boardPc.size) {
  }
  if (adopted) console.log('basis set to the exchange P.C. for ' + adopted + ' board names: ' + list.join(' | '))
 }
+// A rights or certificate line the exchange prints is ranked like any other row (main, 2026-12-27 15:35: the exchange is
+// the allowed source for rights only). The board carries the line with no ticker, and our feed does not carry it at all, so
+// the row is built from the board itself: the share it belongs to is found by the longest common name prefix, the suffix on
+// the printed name (-2) becomes the _r2 the exchange uses for it (RUBX_r2.CA in market-watch, prevClose 3.88, last 3.50),
+// and the percent is the exchange's printed one because there is no series of ours to compute it from.
+const boardRights = []
+if (BOARD) {
+ const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+ for (const o of [...(((BOARD.main || {}).gainers) || []), ...(((BOARD.main || {}).losers) || [])]) {
+  if (!o || o.t || !o.name || !(Number(o.close) > 0) || !(Number(o.pc) > 0)) continue
+  if (!/rights|subscription|اكتتاب/i.test(String(o.name))) continue
+  const nm = norm(o.name).replace(/^rights of /, '')
+  const suf = /-(\d+)$/.exec(String(o.name))
+  const common = (a, b) => { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i }
+  let base = null, best = 0
+  for (const r of M.rows) { const rn = norm(r.en); if (!rn || rn.length < 8) continue; const c = common(rn, nm); if (c >= 12 && c > best) { best = c; base = r } }
+  if (!base) { console.log('rights line with no share of ours to attach to: ' + o.name); continue }
+  const t = base.t + '_r' + (suf ? suf[1] : '1')
+  let row = byT.get(t)
+  if (!row) { row = { t, en: String(o.name), ar: String(o.name), cls: 'cert', v: 0, val: 0 }; M.rows.push(row); byT.set(t, row) }
+  row.p = Number(o.close); row.basis = Number(o.pc); row.ch = +(((Number(o.close) / Number(o.pc)) - 1) * 100).toFixed(3)
+  row.lastDate = session; row.boardOnly = 1; row.pricedFromBoardClose = 1; row.hp = 1; row.cur = row.cur || 'L.E'
+  boardRights.push(t + ' ' + row.ch)
+ }
+ if (boardRights.length) console.log('rights rows ranked on the exchange print: ' + boardRights.join(' | '))
+}
+// A price under one pound carries a tick of 0.001, and our delayed feed quotes two decimals: ARAB 0.283 arrives as 0.28, and
+// 0.28 over a previous close of 0.289 is -3.11 percent where the exchange prints -2.08, which put it fourth in the losers and
+// pushed SUGR out of the top five. EGXHub prints three decimals for every name, so its price replaces ours for the names it
+// covers, within the three conditions main set on 2026-12-27 15:42: fresh (15 minutes at most), agreeing with our own quote
+// to within one percent, and the percent stays ours - its price over our previous close, never its percent.
+const HUB = (() => { try { return JSON.parse(fs.readFileSync(new URL('hub-prices.json', DATA), 'utf8')) } catch { return null } })()
+const HUB_AGE = HUB && HUB.at ? (Date.now() - Date.parse(HUB.at)) / 60000 : null
+const HUB_FRESH = !!(HUB && HUB.prices && HUB_AGE != null && HUB_AGE <= 15)
+let hubPriced = 0
+const hubOut = []
+for (const r of M.rows) {
+ // The verdict is this run's, never last run's: the flags travel with the row into market.json, and a name that was outside
+ // the tolerance once would stay out of every list after it.
+ delete r.hubMismatch; delete r.hubNoPrice
+ if (!(typeof r.p === 'number' && r.p > 0 && r.p < 1)) continue
+ const hp = HUB && HUB.prices ? HUB.prices[r.t] : null
+ if (!(hp > 0) || !HUB_FRESH) { r.hubNoPrice = 1; continue }
+ // The tolerance is the rounding itself (up to half a cent on a two-decimal quote) plus one percent: a sub-pound name can
+ // differ by 1.8 percent from rounding alone, so a flat one-percent test would throw away exactly the names this exists for.
+ const tol = 0.005 + 0.01 * r.p
+ if (Math.abs(hp - r.p) > tol) { r.hubMismatch = 1; hubOut.push(r.t + ' hub ' + hp + ' vs ours ' + r.p); continue }
+ // The price is not the whole row: the percent is our price over the previous close, and on a sub-pound name a basis that is
+ // one percent off moves the row by a whole percent - ARAB read -3.11 against the exchange's -2.08 on 2026-12-27 because our
+ // previous close was 0.2921 where the exchange printed 0.289. The hub prints a percent, so its own previous close can be
+ // recovered (price over one plus its percent) and checked against ours; when the two disagree by more than one percent the
+ // percent cannot be confirmed and the name does not rank.
+ const hpc = HUB.pcts && HUB.pcts[r.t]
+ if (typeof hpc === 'number' && hpc > -99) {
+  const hpPrev = hp / (1 + hpc / 100)
+  const ourPrev = Number(r.basis) > 0 ? Number(r.basis) : (Number(P.basis && P.basis[r.t]) > 0 ? Number(P.basis[r.t]) : null)
+  if (ourPrev > 0 && Math.abs(hpPrev / ourPrev - 1) > 0.01) { r.hubMismatch = 1; hubOut.push(r.t + ' basis ' + ourPrev + ' vs the hub implied ' + hpPrev.toFixed(4)); continue }
+ }
+ if (hp !== r.p) {
+  // The percent has to move with the price, or the row says one number and its percent another (ARAB read 0.283 with the
+  // feed's -3.114, which is 0.28 over 0.289). The previous close comes from the row's own basis when it has one, and
+  // otherwise from the feed's own pair - its price over its percent - which is the same divisor the feed used.
+  const oldP = r.p
+  const pc = Number(r.basis) > 0 ? Number(r.basis) : (Number(P.basis && P.basis[r.t]) > 0 ? Number(P.basis[r.t]) : (typeof r.ch === 'number' && r.ch > -99 ? oldP / (1 + r.ch / 100) : null))
+  r.p = hp
+  if (pc > 0) r.ch = +(((hp / pc) - 1) * 100).toFixed(3)
+  hubPriced++
+ }
+}
+if (hubPriced || hubOut.length) console.log('hub prices: ' + hubPriced + ' rows at three decimals' + (hubOut.length ? ' | outside one percent, out of the ranking: ' + hubOut.slice(0, 10).join(', ') : '') + (HUB_FRESH ? '' : ' | hub file not fresh, sub-pound names do not rank'))
 const rows = M.rows.map(r => {
  // The previous close a row's percent divides by is the one liveprint already used, which it left in the row's own
  // lastClose: the settled close. Where that disagrees with the file's basis map the two maps are a session apart, and a row
@@ -664,7 +734,7 @@ const rows = M.rows.map(r => {
  // Where the board prints this session's P.C. for the name, that is the basis, ahead of the row's own anchor: the anchor
  // is derived from a percent computed off the basis we are trying to replace, so trusting it keeps the wrong number.
  const bu = boardUsable(r)
- const basis = (bu ? bu.pc : (rowAnchor || P.basis[r.t] || null)), traded = tradedSet.has(r.t) || rowPrintToday, ca = !!CA[r.t]
+  const basis = (bu ? bu.pc : (rowAnchor || P.basis[r.t] || null)), traded = tradedSet.has(r.t) || rowPrintToday || !!r.boardOnly, ca = !!CA[r.t]
  // A stale bar produces no percent here either: boards.mjs marks the row, and this step recomputes every percent from the
  // basis, so the mark has to be honoured at both ends or the row ranks again on the number boards just withheld.
  // GATE MODE DOES NOT RE-DERIVE A PERCENT THE LISTS STEP WITHHELD. market.json records the decision (a null percent and
@@ -814,7 +884,11 @@ const isNilex = (t) => { const r = byT.get(t); return !!(r && r.cls === 'nilex')
 // exchange-print basis and would have topped the gainers on 1,175 pounds of turnover once the floor came down. The
 // Rubex rights row on top of the losers is the board's row and is untouched by this. Main, 2026-12-21 15:38.
 const isCert = (t) => { const r = byT.get(t); return !!(r && r.cls === 'cert') }
-const pool = rows.filter(x => x.eligible && !isNilex(x.t) && !isCert(x.t)).sort((a, b) => b.ch - a.ch)
+// A certificate ranks only when the board printed its percent this session (boardOnly); one with a series of ours still never
+// enters the main ranking. A name whose price we cannot state at the exchange's precision does not rank either: it stays in
+// the app. Main, 2026-12-27 15:42.
+const boardCert = (t) => { const r = byT.get(t); return !!(r && r.cls === 'cert' && r.boardOnly) }
+const pool = rows.filter(x => { const b = byT.get(x.t) || {}; return x.eligible && !isNilex(x.t) && (!isCert(x.t) || boardCert(x.t)) && !b.hubNoPrice && !b.hubMismatch }).sort((a, b) => b.ch - a.ch)
 // The exchange's board ranks names by value traded as well as by percent, and five names under half a million pounds of
 // turnover took the whole losers list on 2026-12-20 while the exchange's own board opened with RUBX. The floor is an
 // empirical setting, not a published rule: it is the same number the page uses, and it lives here so the published list
@@ -1021,7 +1095,10 @@ const listed = [...gainers, ...losers]
 const pub = new Set([...(P.gainers || []), ...(P.losers || [])].map(s => String(s).split(' ')[0]))
 for (const x of listed) {
  if (!byT.has(x.t)) fails.push('listed ticker has no market row: ' + x.t)
- if (!univ.has(x.t)) fails.push('listed ticker is outside the universe: ' + x.t)
+ // A rights line the exchange prints has no universe entry of ours and never will: it is not a share, and the board is the
+ // only place it exists. It is listed on purpose, built from that print, so the universe rule does not apply to it.
+ const br = byT.get(x.t)
+ if (!univ.has(x.t) && !(br && br.boardOnly)) fails.push('listed ticker is outside the universe: ' + x.t)
 }
 const seen = new Set()
 for (const x of listed) { if (seen.has(x.t)) fails.push('duplicate ticker in the lists: ' + x.t); seen.add(x.t) }
@@ -1200,8 +1277,12 @@ if (missL.length || extraL.length) soft('published losers are not the bottom 10 
 // right" looks like from outside. Main, 2026-12-27 14:45.
 if (MODE === 'gate') {
  const listMismatch = []
+ // Only the rows this run publishes. A row an older build listed and this one no longer ranks is a stale file, not a ranked
+ // row, and failing on it stopped the deploy on 2026-12-27 for names that had already left the lists.
+ const nowListed = new Set([...(P.gainers || []), ...(P.losers || [])].map(x => String(x).split(' ')[0]))
  for (const [t, rr] of ROWREC) {
   if (rr.listCh == null) continue
+  if (nowListed.size && !nowListed.has(t)) continue
   if (typeof rr.ch !== 'number') { listMismatch.push(t + ' ranked ' + rr.listCh + ' but the row carries no percent'); continue }
   if (Math.abs(Number(rr.listCh) - Number(rr.ch)) > 0.0005) listMismatch.push(t + ' ranked ' + rr.listCh + ', row ' + rr.ch)
   else if (rr.listP != null && typeof rr.p === 'number' && Math.abs(Number(rr.listP) - Number(rr.p)) > 0.0005) listMismatch.push(t + ' ranked on a price of ' + rr.listP + ', row price ' + rr.p)

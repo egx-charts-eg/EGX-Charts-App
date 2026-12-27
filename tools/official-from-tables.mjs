@@ -363,7 +363,10 @@ const smeAll = rowsOf(readTables(files[1]));
 const parkedReason = (r) => r.pending || r.ambiguous || (r.rights ? 'a rights or subscription line, not the share itself' : null);
 // The P.C. the row was ranked from travels with the row: the gate re-derives every printed percent from its own P.C.
 // and close, so a row without one cannot be checked and blocks the publish.
-const entry = (r) => (r._t ? { t: r._t, name: r.name, pc: r.pc, close: r.close, chg: r.chg } : { untracked: true, name: r.name, close: r.close, chg: r.chg });
+// The printed P.C. travels with an untracked line too. Without it a rights row cannot be ranked at all: movers builds the row
+// from this entry, and 3.50 alone is a price with no divisor. Main, 2026-12-27 15:35: the exchange is the allowed source for
+// rights only.
+const entry = (r) => (r._t ? { t: r._t, name: r.name, pc: r.pc, close: r.close, chg: r.chg } : { untracked: true, name: r.name, pc: Number(r.pc) > 0 ? Number(r.pc) : null, close: r.close, chg: r.chg });
 const gain = mainAll.filter((r) => r.chg > 0).sort((a, b) => b.chg - a.chg).slice(0, 5).map(entry);
 const lose = mainAll.filter((r) => r.chg < 0).sort((a, b) => a.chg - b.chg).slice(0, 5).map(entry);
 const sme = smeAll.map(entry);
