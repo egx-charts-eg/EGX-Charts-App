@@ -602,7 +602,10 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt, boardOk = true, boardFaile
   const preOpenNote = lang === 'ar'
     ? 'السوق لم يفتح بعد · الأسعار المعروضة هي إغلاق الجلسة السابقة. ليست نصيحة استثمارية.'
     : 'The market has not opened yet: these are the previous session closes. Not investment advice.'
-  const tail = (notStarted ? notStartedNote : (preOpenNow ? preOpenNote : (staleNow ? staleNote : (openNow ? delayText : closedNote)))) + floorNote
+  // A live session is never described as closed or as the previous session closes, whatever the clock or the file
+  // says: on 2026-12-27 at 10:56 the note read as a previous-session sentence while the prices on screen were live.
+  // Main, 2026-12-27 10:57.
+  const tail = (notStarted ? notStartedNote : (live ? delayText : (preOpenNow ? preOpenNote : (staleNow ? staleNote : (openNow ? delayText : closedNote))))) + floorNote
   // The session the page is serving, named before that session has produced a single print. On the morning of a session the
   // file still holds the previous close, so the note says which session this is and whose closes are on screen; without it
   // the page reads as the previous session until the first build of the day lands. Main, 2026-12-23 16:04.
