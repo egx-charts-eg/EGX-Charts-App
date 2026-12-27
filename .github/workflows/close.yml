@@ -95,6 +95,15 @@ jobs:
         # today's bar in every history file it priced.
         timeout-minutes: 10
         run: node tools/liveprint.mjs
+      # THE LISTS ARE RANKED AFTER THE LAST PRICE WRITE, and in this workflow the last price write was the live print above,
+      # which ran after the ranking. So the deployed file carried a list one price behind its own rows: on 2026-12-27 COSG
+      # was listed at 1.73 / +6.79 while its row read 1.74 / +7.407 and the exchange printed +7.41, DOMT 23.69 / +7.83
+      # against a row of 23.46 / +6.78, KABO, RUBX and SUGR the same way, and the build was green. pages.yml already ranks
+      # after its live print; this workflow did not. Ranked and gated again here, after the final print. Main, 2026-12-27 14:45.
+      - name: Movers lists again, after the last price write
+        run: node tools/movers.mjs lists
+      - name: Movers gate again
+        run: node tools/movers.mjs gate
       - run: npm run build
         env:
           VITE_API_BASE: ${{ vars.VITE_API_BASE }}
