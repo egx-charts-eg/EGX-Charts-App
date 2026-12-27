@@ -606,7 +606,11 @@ const rows = M.rows.map(r => {
  // its basis. ENPI on 2026-12-25 is the case: published as the 4th gainer at +4 while its own row carried p 0.13, no
  // percent, no volume and no reason, so the page printed a gainer with no percent beside it. The row that says it traded,
  // traded (SAIB, 2026-12-24); the row that says it did not, did not.
- const rowNoPrint = r.ch == null && !((r.v || 0) > 0 || (r.val || 0) > 0)
+ // ... but only once the session has prints at all. Before the open no row has printed today, and the lists rank on the
+ // gap to the previous close by design; applying this rule then emptied the gainers and failed the gate on every ranked
+ // row (2026-12-27 09:14). ENPI was a row with no print on a session that HAD prints, which is the case this guards.
+ const sessionHasPrints = M.rows.some(x => (x.v || 0) > 0 && String(x.lastDate || '') === session)
+ const rowNoPrint = sessionHasPrints && r.ch == null && !((r.v || 0) > 0 || (r.val || 0) > 0)
  const chHeld = (MODE === 'gate' && (r.ch == null || r.hp === 0)) || rowNoPrint
  const ch = !chHeld && !r.staleBar && basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
  const xx = X && X.rows && X.rows[r.t]
