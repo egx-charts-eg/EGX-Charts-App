@@ -1,0 +1,51 @@
+name: Light session refresh
+on:
+  schedule:
+    - cron: '*/5 8-12 * * 0-4'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment2.outputs.page_url || steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Basis from the served page (the heavy build owns the settlements)
+        run: |
+          mkdir -p public/data
+          curl -fsS "https://egx-charts-eg.github.io/EGX-Charts-App/data/prevclose.json" -o public/data/prevclose.json
+      - name: Fetch prices and relay snapshot
+        run: |
+          node tools/fetch-market.mjs
+          node tools/fetch-worker-market.mjs
+          node tools/fetch-relay.mjs
+      - name: Live print
+        run: node tools/liveprint.mjs
+      - name: Movers lists
+        run: node tools/movers.mjs lists
+      - run: npm run build
+        env:
+          VITE_API_BASE: ${{ vars.VITE_API_BASE }}
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before deploy retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - id: deployment2
+        name: Retry deploy once
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
