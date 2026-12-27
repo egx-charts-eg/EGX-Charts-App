@@ -217,6 +217,10 @@ try {
     r.lastDate = wm ? wm[1] + '-' + wm[2] + '-' + wm[3] : session
     r.nt = 0
     if (pcv > 0) { if (r.lastClose > 0 && Math.abs(r.lastClose - pcv) > 0.0005) { rediv++; redivList.push(r.t + ' series ' + r.lastClose + ' -> exchange ' + pcv) } r.lastClose = pcv; r.ch = +(((r.p / pcv) - 1) * 100).toFixed(3) } else { r.ch = null }
+    // The third writer. This block re-divides by the exchange P.C. after the frozen-bar guard has already cleared the
+    // percent, which is why DGTZ kept -4.49 on its own row through two fixes. A frozen bar carries no percent here either.
+    // Main, 2026-12-27 13:16.
+    if (r.staleBar) r.ch = null
     if (pcv > 0) exPc.set(r.t, pcv)
     if (Number(x.volume) > 0) r.v = Number(x.volume)
     if (Number(x.value) > 0) r.val = Number(x.value)
