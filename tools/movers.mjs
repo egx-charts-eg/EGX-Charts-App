@@ -58,6 +58,9 @@ const BASIS_CONFIRMED = {
 }
 const M = rd(new URL('market.json', DATA), null)
 if (!M || !M.rows) { console.log('movers: market.json missing'); process.exit(MODE === 'gate' ? 1 : 0) }
+// The file as it was published, before this step changes anything in memory: the gate compares the list a row was ranked
+// on against the row itself, and it has to compare against the published record, not against its own later decisions.
+const ROWREC = new Map(M.rows.map(r => [r.t, { ch: r.ch, p: r.p, listCh: r.listCh, listP: r.listP }]))
 // The session is the last session the data actually has, not the moment the feed was fetched. Before the open the
 // feed still carries the previous session's closes, so dating the run by the fetch time made every change compute to
 // zero and failed every pre-open build at the gate.
@@ -529,6 +532,20 @@ const sbSrc = (SB && SB.sources) || {}
 // ---- lists and gate share this computation
 const P = rd(new URL('prevclose.json', DATA), null)
 const X = rd(new URL('crosscheck.json', DATA), null)
+// The exchange prints the P.C. it computes its own percent from, and for the names it prints it for, that P.C. is the basis.
+// It is the release condition the user asked for on 2026-12-27: ICID was the session's top gainer on the board (+15.47,
+// P.C. 18.75) and the page published it with no percent at all, held because a vendor previous close put it at -0.09, and
+// ELNA's settled close was 39.22 - the same as its own price - where the board's P.C. 35.63 is what makes its +10.06 real.
+// The board file has to be for this session: a P.C. from another day is a close one session too early. This is the only
+// place a board number sets a basis, and it reaches only the names the board prints.
+const BOARD = (() => { const o = rd(new URL('./egx-official.json', import.meta.url), null); return o && o.session === session ? o : null })()
+const boardPc = new Map()
+if (BOARD) for (const o of [...(((BOARD.main || {}).gainers) || []), ...(((BOARD.main || {}).losers) || []), ...(Array.isArray(BOARD.sme) ? BOARD.sme : [])]) if (o && o.t && Number(o.pc) > 0) boardPc.set(String(o.t), { pc: Number(o.pc), close: Number(o.close) > 0 ? Number(o.close) : null, chg: typeof o.chg === 'number' ? o.chg : null })
+// A printed P.C. is only usable as a row's basis when the row's own price is on the same scale as the board's close for the
+// same session. ELNA's row carries 39.22 while the exchange's close for it is 13.57: dividing one by the other would put a
+// +189 percent gainer on the page, which is worse than the hold it replaces. A board row that far from our price is a
+// different instrument or a different scale, and that name stays held and says why. Main, 2026-12-27 14:45.
+const boardUsable = (r) => { const o = boardPc.get(r.t); if (!o || !(o.pc > 0) || !(r.p > 0)) return null; if (o.close != null && Math.abs(r.p / o.close - 1) > 0.05) return null; return o }
 if (!P) { console.log('movers: prevclose.json missing'); process.exit(MODE === 'gate' ? 1 : 0) }
 const ULIVE = (() => { const j = rd(new URL('universe-live.json', DATA), null); return j ? j.entries : universeLive() })()
 const univ = new Set(ULIVE.filter(x => !x.aliasOf && !x.suspended && !x.index).map(x => x.id))
@@ -598,6 +615,32 @@ for (const r of M.rows) if (r.alias) byT.set(r.alias, r)
 // the exchange board's -7.1 while its own row read +4.118 on the session's last trade. Main, 2026-12-17 09:33.
 const HOLDS = (rd(new URL('holds.json', TOOLS), {}) || {}).holds || {}
 const tradedSet = new Set(P.traded || [])
+// The adopted P.C. carries its record: the number, the read it came from and the session, so nothing downstream has to
+// guess why a basis changed. A row whose basis is the exchange print is not held by a vendor disagreement (printedBasis).
+const PCSESS = (() => { const d = new Date(String(session) + 'T00:00:00Z'); if (Number.isNaN(d.getTime())) return session; do { d.setUTCDate(d.getUTCDate() - 1) } while (d.getUTCDay() === 5 || d.getUTCDay() === 6); return d.toISOString().slice(0, 10) })()
+if (boardPc.size) {
+ let adopted = 0
+ const list = []
+ for (const [t, bo] of boardPc) {
+  const pc = bo.pc
+  const rowHere = M.rows.find(z => z.t === t)
+  if (!rowHere || !boardUsable(rowHere)) continue
+  const cur = P.basisSource && P.basisSource[t]
+  if (cur && cur.kind === 'exchange-print' && Math.abs(Number((P.basis || {})[t]) - pc) < 1e-9) continue
+  const was = (P.basis || {})[t]
+  P.basis = P.basis || {}; P.basisSource = P.basisSource || {}
+  P.basis[t] = pc
+  P.basisSource[t] = { kind: 'exchange-print', source: 'the exchange P.C. printed on the board read of ' + BOARD.session, session: PCSESS, readAt: BOARD.fetchedAt || null, gapDays: 0 }
+  // The percent has to land on the row as well as on the basis record. The row is what the page renders and what the gate
+  // recomputes, and a basis changed under a row that kept its old percent is how ICID was ranked at 18.08 while its own
+  // row still carried no percent at all: the gate refused the publish, correctly.
+  const mr = byT.get(t)
+  if (mr && mr.p > 0) { mr.ch = +(((mr.p / pc) - 1) * 100).toFixed(3); mr.hp = 1 }
+  adopted++
+  if (list.length < 12) list.push(t + ' ' + was + ' -> ' + pc)
+ }
+ if (adopted) console.log('basis set to the exchange P.C. for ' + adopted + ' board names: ' + list.join(' | '))
+}
 const rows = M.rows.map(r => {
  // The previous close a row's percent divides by is the one liveprint already used, which it left in the row's own
  // lastClose: the settled close. Where that disagrees with the file's basis map the two maps are a session apart, and a row
@@ -618,7 +661,10 @@ const rows = M.rows.map(r => {
   if (!(typeof r.lastDate === 'string' && r.lastDate === session)) return false
   return (r.v > 0) || (r.val > 0)
  })()
- const basis = rowAnchor || P.basis[r.t] || null, traded = tradedSet.has(r.t) || rowPrintToday, ca = !!CA[r.t]
+ // Where the board prints this session's P.C. for the name, that is the basis, ahead of the row's own anchor: the anchor
+ // is derived from a percent computed off the basis we are trying to replace, so trusting it keeps the wrong number.
+ const bu = boardUsable(r)
+ const basis = (bu ? bu.pc : (rowAnchor || P.basis[r.t] || null)), traded = tradedSet.has(r.t) || rowPrintToday, ca = !!CA[r.t]
  // A stale bar produces no percent here either: boards.mjs marks the row, and this step recomputes every percent from the
  // basis, so the mark has to be honoured at both ends or the row ranks again on the number boards just withheld.
  // GATE MODE DOES NOT RE-DERIVE A PERCENT THE LISTS STEP WITHHELD. market.json records the decision (a null percent and
@@ -716,7 +762,11 @@ for (const x of rows) {
  const v = vendorPc(x.t)
  if (!v) continue
  const vch = +(((x.p / v) - 1) * 100).toFixed(3)
- if ((x.ch > 0 && vch < 0) || (x.ch < 0 && vch > 0)) heldPct.push([x, 'our percent ' + x.ch + ' against the vendor ' + vch + ' flips the sign'])
+ // Where the board prints this session's P.C. for the name, the percent divides by the exchange's own number and the
+ // vendor's previous close is the outlier, not a reason to hold: ICID was the session's top gainer on the board (+17.71)
+ // and the page published it with no percent at all. Main, 2026-12-27 14:33.
+ const released = !!boardUsable(byT.get(x.t) || x)
+ if (!released && ((x.ch > 0 && vch < 0) || (x.ch < 0 && vch > 0))) heldPct.push([x, 'our percent ' + x.ch + ' against the vendor ' + vch + ' flips the sign'])
 }
 for (let pass = 0; !AUDIT && pass < 4; pass++) {
  const now = rows.filter(x => x.eligible).sort((a, b) => b.ch - a.ch)
@@ -727,7 +777,7 @@ for (let pass = 0; !AUDIT && pass < 4; pass++) {
   const v = vendorPc(x.t)
   if (!v) continue
   const vch = +(((x.p / v) - 1) * 100).toFixed(3)
-  if (Math.abs(vch - x.ch) > 0.05) { heldPct.push([x, 'it would sit in a displayed list on ' + x.ch + ' while the vendor previous close says ' + vch]); moved = true; continue }
+  if (Math.abs(vch - x.ch) > 0.05 && !boardUsable(byT.get(x.t) || x)) { heldPct.push([x, 'it would sit in a displayed list on ' + x.ch + ' while the vendor previous close says ' + vch]); moved = true; continue }
   // The price itself, against the exchange's own last print: a percent computed on a price we cannot corroborate is not a
   // number to put in a list he reads. Main, 2026-12-14 16:09.
   // API only exists in the basis run, so in the gate this threw ReferenceError the moment any listed name had a vendor
@@ -1135,6 +1185,21 @@ const missG = topG.filter(t => !pubG.includes(t)), extraG = pubG.filter(t => !to
 const missL = botL.filter(t => !pubL.includes(t)), extraL = pubL.filter(t => !botL.includes(t))
 if (missG.length || extraG.length) soft('published gainers are not the top 10 of the pool: missing ' + missG.join(' ') + ' extra ' + extraG.join(' '))
 if (missL.length || extraL.length) soft('published losers are not the bottom 10 of the pool: missing ' + missL.join(' ') + ' extra ' + extraL.join(' '))
+// THE LIST AND THE ROW ARE THE SAME NUMBER, or the build does not ship. On 2026-12-27 the close workflow ranked the lists
+// before its own final live print, so the deployed file listed COSG at 1.73 / +6.79 while its own row read 1.74 / +7.407
+// and the exchange printed +7.41, DOMT at 23.69 / +7.83 against a row of 23.46 / +6.78, and KABO, RUBX and SUGR the same
+// way. The build was green and the lists were a price behind their own rows, which is exactly what "the lists are not
+// right" looks like from outside. Main, 2026-12-27 14:45.
+if (MODE === 'gate') {
+ const listMismatch = []
+ for (const [t, rr] of ROWREC) {
+  if (rr.listCh == null) continue
+  if (typeof rr.ch !== 'number') { listMismatch.push(t + ' ranked ' + rr.listCh + ' but the row carries no percent'); continue }
+  if (Math.abs(Number(rr.listCh) - Number(rr.ch)) > 0.0005) listMismatch.push(t + ' ranked ' + rr.listCh + ', row ' + rr.ch)
+  else if (rr.listP != null && typeof rr.p === 'number' && Math.abs(Number(rr.listP) - Number(rr.p)) > 0.0005) listMismatch.push(t + ' ranked on a price of ' + rr.listP + ', row price ' + rr.p)
+ }
+ if (listMismatch.length) fails.push('a ranked row does not carry the number it was ranked on: ' + listMismatch.slice(0, 12).join(' | '))
+}
 out.checks = {
  listedInUniverse: !fails.some(f => f.includes('outside the universe')),
  listedHasMarketRow: !fails.some(f => f.includes('no market row')),
