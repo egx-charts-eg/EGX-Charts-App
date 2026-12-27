@@ -594,7 +594,15 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt, boardOk = true, boardFaile
   const notStartedNote = lang === 'ar'
     ? 'الجلسة لم تبدأ بعد: النسب المعروضة هي فرق السعر عن إغلاق الجلسة السابقة، مش حركة. ليست نصيحة استثمارية.'
     : 'The session has not started: the percentages are the gap to the previous close, not a move. Not investment advice.'
-  const tail = (notStarted ? notStartedNote : (staleNow ? staleNote : (openNow ? delayText : closedNote))) + floorNote
+  // Before the open on a trading day the page is neither closed nor late: the file holds the previous session's
+  // closes and the percentages are the gap to the close before them. On 2026-12-27 at 09:40 the note read "the session
+  // is closed, these are the last prices read before the close and the close has not been published yet", twenty
+  // minutes before the market opened, which describes a close nobody missed. Main, 2026-12-27 09:46.
+  const preOpenNow = (() => { const n = cairoNow(); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'].includes(n.d) && n.m < 600 })()
+  const preOpenNote = lang === 'ar'
+    ? 'السوق لم يفتح بعد · الأسعار المعروضة هي إغلاق الجلسة السابقة. ليست نصيحة استثمارية.'
+    : 'The market has not opened yet: these are the previous session closes. Not investment advice.'
+  const tail = (notStarted ? notStartedNote : (preOpenNow ? preOpenNote : (staleNow ? staleNote : (openNow ? delayText : closedNote)))) + floorNote
   // The session the page is serving, named before that session has produced a single print. On the morning of a session the
   // file still holds the previous close, so the note says which session this is and whose closes are on screen; without it
   // the page reads as the previous session until the first build of the day lands. Main, 2026-12-23 16:04.
