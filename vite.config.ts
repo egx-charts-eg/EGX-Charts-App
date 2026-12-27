@@ -4,6 +4,12 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   base: './',
   plugins: [react(), VitePWA({
+    // THE SERVICE WORKER IS GONE. It was serving a stale shell and a stale bundle: on 2026-12-27 at the close the page sat
+    // on «جاري التحميل» for minutes after a successful deploy, and clearing the worker and its five caches made it render at
+    // once. autoUpdate was not enough - the cached shell was the problem, not the update path. selfDestroying makes the
+    // generated worker unregister itself and drop its caches on every existing browser, and src/main.tsx unregisters any
+    // worker that is already registered. Main, 2026-12-27 15:07: remove it entirely, it is a data app on the network.
+    selfDestroying: true,
     registerType: 'autoUpdate',
     // A returning visitor must never be left on a stale shell. Navigations and data are network-first with the browser's
 // HTTP cache bypassed and no timeout fallback, so a slow network waits for the real index.html instead of serving an old
