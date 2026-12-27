@@ -874,6 +874,23 @@ for (const mr of M.rows) {
  // total, so the three always add up to the number under them. The card read 123 + 26 + 57 = 206 against a total of 276
  // because the three were counted over the traded rows with a percent while the total counted every row with a basis.
  // Main, 2026-12-25 09:00: pick one universe, say which it is, and print the three plus the total on every build.
+ // A row with no print this session still has to show the newest close we know. SAIB carried 2.53, its 18 November
+ // close, while the feed's own series held 3.03 for 2026-12-24: the page showed a two-month-old price beside a basis
+ // of 3.03. Where the row's series date is newer than the date its price is stamped with, the price is the series
+ // price and the row carries no percent. Main, 2026-12-27 09:55: any name in that state, not SAIB alone.
+ let repricedFromSeries = 0
+ for (const r of M.rows) {
+  if (r.nt === 1 || r.noData || r.nd === 1) continue
+  const sd = typeof r.seriesDate === 'string' ? r.seriesDate : null
+  const ld = typeof r.lastDate === 'string' ? r.lastDate : null
+  if (!sd || !ld || sd <= ld || !(Number(r.feedP) > 0)) continue
+  r.p = +Number(r.feedP)
+  r.lastDate = sd
+  r.ch = null
+  r.pricedFromSeries = sd
+  repricedFromSeries++
+ }
+ if (repricedFromSeries) console.log('rows priced from their newest series close, no print this session: ' + repricedFromSeries)
  const tradedB = M.rows.filter(r => r.nt !== 1 && !r.noData && r.nd !== 1 && (r.v || 0) > 0)
  const pctB = tradedB.filter(r => typeof r.ch === 'number' && isFinite(r.ch))
  const bUp = pctB.filter(r => r.ch > 0.0001).length
