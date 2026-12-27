@@ -85,7 +85,13 @@ export default function App() {
     // One load cycle asks for every file at once and each step below reads its own answer from here, so the cycle costs
     // the slowest single request instead of the sum of them. The same file asked for twice in a cycle is one request.
     let cyc = new Map<string, Promise<any>>()
-    const J = (u: string, bust = '?'): Promise<any> => { let p = cyc.get(u); if (!p) { p = fetch(u + bust + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json() }); cyc.set(u, p); p.catch(() => {}) } return p }
+    // A cross-origin request is bounded. On 2026-12-27 at the close the page sat on its loading screen showing nothing but
+    // «جارٍ تحميل بيانات السوق» while every served file answered 200, because the boot awaited a request to a host outside
+    // this origin and a stalled request is not a rejection: the try/catch around it never fired and the page never rendered.
+    // Seven seconds is enough for the worker (it answered in 1.7 seconds cold, 0.09 warm), and past that the page publishes
+    // what it has. Main, 2026-12-27 14:40.
+    const bounded = (u: string): { signal?: AbortSignal } => { if (!/^https?:/i.test(u)) return {}; const c = new AbortController(); setTimeout(() => c.abort(), 7000); return { signal: c.signal } }
+    const J = (u: string, bust = '?'): Promise<any> => { let p = cyc.get(u); if (!p) { p = fetch(u + bust + Date.now(), { cache: 'no-store', ...bounded(u) }).then(r => { if (!r.ok) throw 0; return r.json() }); cyc.set(u, p); p.catch(() => {}) } return p }
     const get = (u: string) => J(u).then((d: Data) => { if (!d || !Array.isArray(d.rows) || d.rows.length < 50) throw 0; return d })
     // The worker is the live overlay: it is only worth a call when there is something live to show. While the session is
     // closed the page keeps its published snapshot and calls the worker at most once every five minutes, which still picks
@@ -459,11 +465,15 @@ const IdxCard = ({ i, lang }: { i: RIdx; lang: string }) => {
 // The exchange's boards are committed to the repo by the reader, so the app can read that file itself and show a
 // same-session read without waiting for a new bundle. The page keeps the read time and the session on screen, and when
 // the file is missing or older than the session it already has, it keeps the last published lists with their own label.
-const OFFICIAL = 'https://raw.githubusercontent.com/egx-charts-eg/EGX-Charts-App/main/tools/egx-official.json'
+// The board file and the settled basis are copied into the artifact by the build, so they come from this page's own
+// origin. They used to be fetched from raw.githubusercontent.com, which made a third-party host part of the boot: on
+// 2026-12-27 the page never left its loading screen while every served file was fine. Same origin now, and the fetch is
+// bounded anyway. Main, 2026-12-27 14:40.
+const OFFICIAL = 'data/official.json'
 // The basis the next session will divide by, written by tools/settle-basis.mjs. It is the only place that says which
 // session the page is serving before the first build of that session has run, so the label is read from it and nothing
 // else is: not the basis arithmetic, not which rows are in which list. Main, 2026-12-23 16:04.
-const SETTLED = 'https://raw.githubusercontent.com/egx-charts-eg/EGX-Charts-App/main/tools/settled-basis.json'
+const SETTLED = 'data/settled-basis.json'
 // The last board read this browser saw, kept so a missed fetch cannot empty the certificate block.
 const OFFICIAL_CACHE = 'egx.official.lastGood'
 const OFFICIAL_MS = 25 * 60 * 1000
