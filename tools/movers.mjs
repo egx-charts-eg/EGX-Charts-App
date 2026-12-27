@@ -694,9 +694,17 @@ const rows = M.rows.map(r => {
  // 15, 16, 17 and 20 December bars are all O 1.78 H 1.78 L 1.70 C 1.70, and the percent was that repeated bar's own open
  // to close. Five of the eight losers carried the same percent as Thursday for the same reason. A repeated bar is not a
  // print: the row keeps its price, carries no percent, does not rank, and says why. Main, 2026-12-20 12:26.
- const hb = (() => { try { const bars = JSON.parse(fs.readFileSync(new URL('h/' + r.t + '.json', DATA), 'utf8')); if (!Array.isArray(bars) || !bars.length) return { moved: true, why: '' }; const tb = bars.find(b => day(b[0]) === session); if (!tb) return { moved: false, why: 'no bar dated today' }; const pb = [...bars].reverse().find(b => day(b[0]) < session); if (!pb) return { moved: true, why: '' }; const same = tb[1] === pb[1] && tb[2] === pb[2] && tb[3] === pb[3] && tb[4] === pb[4]; return { moved: !same, why: same ? 'bar repeats ' + day(pb[0]) + ': open ' + tb[1] + ' high ' + tb[2] + ' low ' + tb[3] + ' close ' + tb[4] : '' } } catch { return { moved: true, why: '' } } })()
+ const hb = (() => { try { const bars = JSON.parse(fs.readFileSync(new URL('h/' + r.t + '.json', DATA), 'utf8')); if (!Array.isArray(bars) || !bars.length) return { moved: true, why: '' }; const tb = bars.find(b => day(b[0]) === session); if (!tb) return { moved: false, why: 'no bar dated today' }; const pb = [...bars].reverse().find(b => day(b[0]) < session); if (!pb) return { moved: true, why: '' }; // A bar whose open, high and low repeat the previous bar's is the feed repeating itself, whatever its close says: DGTZ's
+ // 27 December bar is 1.78 / 1.78 / 1.70 with a close of 1.78 against 1.70 on the 24th, and the app ranked it the seventh
+ // gainer at +4.71 on a name the exchange does not list at all. The close alone is not evidence of a trade; the range is.
+ // Main, 2026-12-27 15:18: a name with no print today does not rank, every frozen bar and not PHGC alone.
+ const same = tb[1] === pb[1] && tb[2] === pb[2] && tb[3] === pb[3] && tb[4] === pb[4];
+ const sameRange = tb[1] === pb[1] && tb[2] === pb[2] && tb[3] === pb[3]; return { moved: !sameRange, why: same ? 'bar repeats ' + day(pb[0]) + ': open ' + tb[1] + ' high ' + tb[2] + ' low ' + tb[3] + ' close ' + tb[4] : (sameRange ? 'bar repeats the range of ' + day(pb[0]) + ' (' + tb[1] + '/' + tb[2] + '/' + tb[3] + ') with a different close: the feed repeating itself, not a print' : '') } } catch { return { moved: true, why: '' } } })()
  const printedByFeed = r.sessionPrintSrc === 'worker' || r.sessionPrintSrc === 'exchange' || r.src === 'exchange snapshot' || (exPrinted ? exPrinted.has(r.t) : false)
- const isPrint = printedByFeed || hb.moved
+ // A repeated range is never a print, whatever the feed's own session flag says: the feed stamps today on a bar it did not
+ // trade, and that stamp is what put DGTZ in the gainers at +4.71 on a name the exchange does not list.
+ const repeatedBar = /bar repeats/.test(String(hb.why || ''))
+ const isPrint = !repeatedBar && (printedByFeed || hb.moved)
  // A frozen bar is not a move, so the name does not rank at all. The hold takes the percent off, but the feed's own
  // price still produced one here and DGTZ ranked as the second loser at -4.49 on a bar unchanged since 21 December
  // while the exchange's own board did not list it. Main, 2026-12-27 10:57: the guard has to reach the ranking, not
