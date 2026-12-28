@@ -8,7 +8,7 @@ import fs from 'fs'
 // A failing step must say why. On 2026-12-28 the close publish failed twice at the second lists pass and the step log
 // carried the word Error: and nothing else, so the reason had to be hunted for hours. Anything thrown now prints its
 // message and stack before the process exits 1.
-process.on('uncaughtException', (e) => { console.error('movers: uncaught ' + ((e && (e.stack || e.message)) || e)); process.exit(1) })
+process.on('uncaughtException', (e) => { console.error('movers: uncaught ' + ((e && (e.stack || e.message)) || e)); try { fs.writeFileSync(new URL('movers-gate.json', DATA), JSON.stringify({ at: new Date().toISOString(), mode: MODE, kind: 'uncaught', error: String((e && (e.stack || e.message)) || e) })) } catch {} process.exit(1) })
 process.on('unhandledRejection', (e) => { console.error('movers: unhandled rejection ' + ((e && (e.stack || e.message)) || e)); process.exit(1) })
 const MODE = process.argv[2] || 'lists'
 const DATA = process.env.DATA_DIR ? new URL('file://' + process.env.DATA_DIR + '/') : new URL('../public/data/', import.meta.url)
@@ -1094,7 +1094,16 @@ for (const mr of M.rows) {
  P.noPercentWithReason = Object.fromEntries(noPct.map((t) => [t, P.heldReasons[t]]))
  P.silentNoPercent = silent
  console.log(`lists: no percent: ${noPct.length + silent.length + byClass.length} traded rows, ${noPct.length} say why, ${byClass.length} by class (OTC/cert), ${silent.length} silent` + (silent.length ? ': ' + silent.join(' ') : ''))
- if (silent.length) { console.error('lists: FAIL traded rows carry no percent and no reason: ' + silent.join(' ')); process.exit(1) }
+ if (silent.length) {
+  // The step log is not readable from outside (GitHub renders no lines for it and the logs API needs a token), so the
+  // failure detail is written where it can be read: the served data directory. Main, 2026-12-28 16:01.
+  try {
+   const detail = { at: new Date().toISOString(), mode: MODE, kind: 'silent-percent', silent, counts: { rows: M.rows.length, traded: (P.traded || []).length, eligible: pool.length }, rows: silent.map(t => { const r = byT.get(t) || {}; return { t, p: r.p, ch: r.ch, lastClose: r.lastClose, src: r.src, cls: r.cls, v: r.v, held: r.held || null, listCh: r.listCh, listEligible: r.listEligible } }) }
+   fs.writeFileSync(new URL('movers-gate.json', DATA), JSON.stringify(detail))
+   console.log('lists: failure detail written to data/movers-gate.json')
+  } catch (e) { console.error('lists: could not write the failure detail: ' + (e && e.message)) }
+  console.error('lists: FAIL traded rows carry no percent and no reason: ' + silent.join(' ')); process.exit(1)
+ }
  // THE BREADTH CARD IS ONE SET. The three counts and the total come from the same names: every row that traded this
  // session and carries a percent we can check. A traded row with no percent is counted beside the card, never inside the
  // total, so the three always add up to the number under them. The card read 123 + 26 + 57 = 206 against a total of 276
