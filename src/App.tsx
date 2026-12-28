@@ -628,6 +628,13 @@ const FeedNote = ({ lang, rows, at, delayed, boardAt, boardOk = true, boardFaile
   // rendered whenever nextSession was set: on 2026-12-28 at 10:28 the page carried live prices under it. Main, 2026-12-28
   // 15:46: it shows only before the session, when the statement is true.
   const nsLabel = nsDay && !live && !openNow ? (lang === 'ar' ? `جلسة ${nsDay} · الأسعار هي إغلاق الجلسة السابقة` : `Session ${nsDay} · prices are the previous session closes`) + ' · ' : ''
+  // Main, 2026-12-28 16:23: after the close the line says one thing. The feed tag, the board-read caveat ("the latest read
+  // has not run yet"), the count of names on an earlier session and the "delayed about N minutes" sentence all describe a
+  // live session, and beside a close that is already published they read as reservations about a number that is final.
+  // The user asked on 2026-12-16 for the number, not for reservations: closed means the session is closed and these are
+  // its closes.
+  const closedOnly = !openNow && !preOpenNow && !notStarted
+  if (closedOnly) return <p className="note px">{closedNote}</p>
   return <p className="note px">{nsLabel}{staleNow ? (lang === 'ar' ? 'من آخر قراءة مؤكدة' : 'From the last verified read') : (lang === 'ar' ? 'من المصدر المتأخر' : 'From the delayed feed')}{showSession ? (dayLabel ? (lang === 'ar' ? ` · بيانات حتى ${dayLabel}` : ` · data as of ${dayLabel}`) : '') : (tm ? (lang === 'ar' ? ` · الأسعار حتى ${tm}` : ` · prices as of ${tm}`) : '')}{!staleNow && openNow && !live && olderN > 0 ? (lang === 'ar' ? ` · ${olderN} سهم على جلسة أقدم` : ` · ${olderN} names on an earlier session`) : ''}{bt ? (boardOk ? (lang === 'ar' ? ` · وقوائم البورصة حتى ${bt}` : ` · exchange board read at ${bt}`) : (lang === 'ar' ? ` · وقوائم البورصة من آخر قراءة ناجحة ${bt}${boardFailed ? '، وآخر محاولة فشلت' : '، والقراءة الأخيرة لم تحدث بعد'}` : ` · exchange board from the last successful read ${bt}${boardFailed ? '; the latest attempt failed' : '; the latest read has not run yet'}`)) : ''} · {tail}</p>
 }
 // One session, one board price. The stock page used to take its price from the published market snapshot and its read
