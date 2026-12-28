@@ -1,6 +1,6 @@
 {
  "session": "2026-12-28",
- "fetchedAt": "2026-12-28T12:04:30Z",
+ "fetchedAt": "2026-12-28T12:40:10Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,7 +13,7 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 3
+  "untracked": 4
  },
  "main": {
   "gainers": [
@@ -21,73 +21,73 @@
     "untracked": true,
     "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
     "pc": 3.5,
-    "close": 3.74,
-    "chg": 6.86
+    "close": 3.79,
+    "chg": 8.29
    },
    {
     "t": "MHOT",
     "name": "Misr Hotels",
     "pc": 15.09,
-    "close": 15.99,
-    "chg": 5.96
+    "close": 16.03,
+    "chg": 6.23
+   },
+   {
+    "t": "ELWA",
+    "name": "El Wadi For International and Investement Development",
+    "pc": 0.956,
+    "close": 1,
+    "chg": 4.6
    },
    {
     "t": "GIHD",
     "name": "Gharbia Islamic Housing Development",
     "pc": 50.58,
-    "close": 53.55,
-    "chg": 5.87
+    "close": 52.85,
+    "chg": 4.49
    },
    {
     "t": "RUBX",
     "name": "Rubex International for Plastic and Acrylic Manufacturing",
     "pc": 6.95,
-    "close": 7.27,
-    "chg": 4.6
-   },
-   {
-    "untracked": true,
-    "name": "Raya Holding For Financial Investments",
-    "pc": 5.9,
-    "close": 6.15,
-    "chg": 4.24
+    "close": 7.25,
+    "chg": 4.32
    }
   ],
   "losers": [
    {
+    "t": "MOSC",
+    "name": "Misr Oils & Soap",
+    "pc": 267.62,
+    "close": 255.87,
+    "chg": -4.39
+   },
+   {
+    "untracked": true,
+    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+    "pc": 0.704,
+    "close": 0.676,
+    "chg": -3.98
+   },
+   {
     "untracked": true,
     "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
     "pc": 19.59,
-    "close": 18.71,
-    "chg": -4.49
+    "close": 18.89,
+    "chg": -3.57
+   },
+   {
+    "untracked": true,
+    "name": "MNT Tech Holding For Financial Investments",
+    "pc": 19.19,
+    "close": 18.51,
+    "chg": -3.54
    },
    {
     "t": "SNFC",
     "name": "Sharkia National Food",
     "pc": 13.57,
-    "close": 12.98,
-    "chg": -4.35
-   },
-   {
-    "t": "CRST",
-    "name": "Creast Mark For Contracting And Real Estate Development",
-    "pc": 0.802,
-    "close": 0.775,
-    "chg": -3.37
-   },
-   {
-    "t": "UEFM",
-    "name": "Upper Egypt Flour Mills",
-    "pc": 407.26,
-    "close": 394.44,
-    "chg": -3.15
-   },
-   {
-    "t": "MMAT",
-    "name": "Marsa Marsa Alam For Tourism Development",
-    "pc": 6.19,
-    "close": 6.01,
-    "chg": -2.91
+    "close": 13.09,
+    "chg": -3.54
    }
   ]
  },
@@ -107,6 +107,13 @@
    "chg": 0.98
   },
   {
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.323,
+   "close": 0.323,
+   "chg": 0
+  },
+  {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.2,
@@ -114,18 +121,11 @@
    "chg": 0
   },
   {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 79.48,
-   "close": 81.39,
-   "chg": 2.4
-  },
-  {
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.85,
-   "close": 2.84,
-   "chg": -0.35
+   "close": 2.85,
+   "chg": 0
   },
   {
    "t": "FNAR",
@@ -142,11 +142,11 @@
    "chg": 4.59
   },
   {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.323,
-   "close": 0.323,
-   "chg": 0
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.32,
+   "close": 10.24,
+   "chg": -0.78
   },
   {
    "t": "VERT",
@@ -156,13 +156,6 @@
    "chg": 0.27
   },
   {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.32,
-   "close": 10.21,
-   "chg": -1.07
-  },
-  {
    "t": "UPMS",
    "name": "Union Pharmacist Company For Medical Services and Investment",
    "pc": 9,
@@ -170,18 +163,25 @@
    "chg": 0
   },
   {
+   "t": "HBCO",
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 8.43,
+   "close": 8.28,
+   "chg": -1.78
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 79.48,
+   "close": 81.36,
+   "chg": 2.37
+  },
+  {
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.781,
    "close": 0.781,
    "chg": 0
-  },
-  {
-   "t": "HBCO",
-   "name": "Heibco for commercial investments & real estate development",
-   "pc": 8.43,
-   "close": 8.27,
-   "chg": -1.9
   }
  ],
  "pending": [
@@ -189,25 +189,33 @@
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 3.5,
-   "close": 3.74,
-   "chg": 6.86,
+   "close": 3.79,
+   "chg": 8.29,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
-   "name": "Raya Holding For Financial Investments",
+   "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
-   "pc": 5.9,
-   "close": 6.15,
-   "chg": 4.24,
-   "reason": "no ticker: its P.C. 5.900 matches no ticker in our previous-close map"
+   "pc": 0.704,
+   "close": 0.676,
+   "chg": -3.98,
+   "reason": "a rights or subscription line, not the share itself"
   },
   {
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 19.59,
-   "close": 18.71,
-   "chg": -4.49,
+   "close": 18.89,
+   "chg": -3.57,
    "reason": "a rights or subscription line, not the share itself"
+  },
+  {
+   "name": "MNT Tech Holding For Financial Investments",
+   "board": "main",
+   "pc": 19.19,
+   "close": 18.51,
+   "chg": -3.54,
+   "reason": "no ticker: its P.C. 19.190 matches HALN, but the printed name shares no word with our name for HALN (no name on file), so the match could be a coincidence of two prices"
   }
  ]
 }
