@@ -5,6 +5,11 @@
 // node tools/movers.mjs gate validation; exits 1 so the publish never happens on a list that does not hold up
 // Nothing here trusts the feed's own change column or its movers flags.
 import fs from 'fs'
+// A failing step must say why. On 2026-12-28 the close publish failed twice at the second lists pass and the step log
+// carried the word Error: and nothing else, so the reason had to be hunted for hours. Anything thrown now prints its
+// message and stack before the process exits 1.
+process.on('uncaughtException', (e) => { console.error('movers: uncaught ' + ((e && (e.stack || e.message)) || e)); process.exit(1) })
+process.on('unhandledRejection', (e) => { console.error('movers: unhandled rejection ' + ((e && (e.stack || e.message)) || e)); process.exit(1) })
 const MODE = process.argv[2] || 'lists'
 const DATA = process.env.DATA_DIR ? new URL('file://' + process.env.DATA_DIR + '/') : new URL('../public/data/', import.meta.url)
 const TOOLS = new URL('./', import.meta.url)
