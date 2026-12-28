@@ -655,7 +655,11 @@ if (BOARD) {
   const suf = /-(\d+)$/.exec(String(o.name))
   const common = (a, b) => { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i }
   let base = null, best = 0
-  for (const r of M.rows) { const rn = norm(r.en); if (!rn || rn.length < 8) continue; const c = common(rn, nm); if (c >= 12 && c > best) { best = c; base = r } }
+  // The share, never another rights line. On 2026-12-28 the Golden Textiles line matched our own GTWL_r1 row and the
+  // Rubex line matched nothing on the share, so this block built GTWL_r1_r1 and CCAP_r2_r1 beside the rows it had just
+  // been attached to: two rows for one instrument, the feed's ranked by the lists step and the board's by the gate,
+  // and the gate refused the publish because the list and its own row disagreed.
+  for (const r of M.rows) { if (/_r\d+$/.test(String(r.t))) continue; const rn = norm(r.en); if (!rn || rn.length < 8) continue; const c = common(rn, nm); if (c >= 12 && c > best) { best = c; base = r } }
   if (!base) { console.log('rights line with no share of ours to attach to: ' + o.name); continue }
   const t = base.t + '_r' + (suf ? suf[1] : '1')
   let row = byT.get(t)
