@@ -1,6 +1,6 @@
 {
  "session": "2026-12-28",
- "fetchedAt": "2026-12-28T10:26:41Z",
+ "fetchedAt": "2026-12-28T10:53:01Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -18,76 +18,76 @@
  "main": {
   "gainers": [
    {
-    "t": "IRON",
-    "name": "Egyptian Iron & Steel",
-    "pc": 23.5,
-    "close": 24.56,
-    "chg": 4.51
-   },
-   {
-    "t": "OFH",
-    "name": "O B Financial Holding",
-    "pc": 0.71,
-    "close": 0.738,
-    "chg": 3.94
+    "untracked": true,
+    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
+    "pc": 3.5,
+    "close": 3.77,
+    "chg": 7.71
    },
    {
     "t": "MHOT",
     "name": "Misr Hotels",
     "pc": 15.09,
-    "close": 15.59,
-    "chg": 3.31
+    "close": 15.81,
+    "chg": 4.77
    },
    {
-    "t": "SPIN",
-    "name": "Alexandria Spinning & Weaving (SPINALEX)",
-    "pc": 15.18,
-    "close": 15.68,
-    "chg": 3.29
+    "t": "OFH",
+    "name": "O B Financial Holding",
+    "pc": 0.71,
+    "close": 0.741,
+    "chg": 4.37
    },
    {
-    "t": "GIHD",
-    "name": "Gharbia Islamic Housing Development",
-    "pc": 50.58,
-    "close": 52,
-    "chg": 2.81
+    "t": "RUBX",
+    "name": "Rubex International for Plastic and Acrylic Manufacturing",
+    "pc": 6.95,
+    "close": 7.24,
+    "chg": 4.17
+   },
+   {
+    "t": "IRON",
+    "name": "Egyptian Iron & Steel",
+    "pc": 23.5,
+    "close": 24.42,
+    "chg": 3.91
    }
   ],
   "losers": [
    {
-    "untracked": true,
-    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "pc": 3.5,
-    "close": 3.3,
-    "chg": -5.71
-   },
-   {
     "t": "SNFC",
     "name": "Sharkia National Food",
     "pc": 13.57,
-    "close": 12.98,
-    "chg": -4.35
-   },
-   {
-    "t": "KABO",
-    "name": "El Nasr Clothes & Textiles (Kabo)",
-    "pc": 9.11,
-    "close": 8.74,
-    "chg": -4.06
+    "close": 13,
+    "chg": -4.2
    },
    {
     "untracked": true,
     "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
     "pc": 19.59,
-    "close": 18.82,
-    "chg": -3.93
+    "close": 18.83,
+    "chg": -3.88
+   },
+   {
+    "t": "KABO",
+    "name": "El Nasr Clothes & Textiles (Kabo)",
+    "pc": 9.11,
+    "close": 8.81,
+    "chg": -3.29
    },
    {
     "untracked": true,
     "name": "MNT Tech Holding For Financial Investments",
     "pc": 19.19,
-    "close": 18.5,
-    "chg": -3.6
+    "close": 18.56,
+    "chg": -3.28
+   },
+   {
+    "t": "CRST",
+    "name": "Creast Mark For Contracting And Real Estate Development",
+    "pc": 0.802,
+    "close": 0.777,
+    "chg": -3.12
    }
   ]
  },
@@ -117,22 +117,22 @@
    "t": "UTOP",
    "name": "UTOPIA",
    "pc": 79.48,
-   "close": 81.19,
-   "chg": 2.15
+   "close": 81.21,
+   "chg": 2.18
   },
   {
    "t": "AMPI",
    "name": "Novida for Investment and Technology",
    "pc": 2.85,
-   "close": 2.85,
-   "chg": 0
+   "close": 2.83,
+   "chg": -0.7
   },
   {
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 9.2,
-   "close": 9.12,
-   "chg": -0.87
+   "close": 9.1,
+   "chg": -1.09
   },
   {
    "t": "FIRE",
@@ -145,22 +145,22 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.323,
-   "close": 0.322,
-   "chg": -0.31
+   "close": 0.323,
+   "chg": 0
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.74,
-   "close": 3.65,
-   "chg": -2.41
+   "close": 3.73,
+   "chg": -0.27
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.32,
-   "close": 10.31,
-   "chg": -0.1
+   "close": 10.22,
+   "chg": -0.97
   },
   {
    "t": "UPMS",
@@ -180,8 +180,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.43,
-   "close": 8.25,
-   "chg": -2.14
+   "close": 8.26,
+   "chg": -2.02
   }
  ],
  "pending": [
@@ -189,24 +189,24 @@
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 3.5,
-   "close": 3.3,
-   "chg": -5.71,
+   "close": 3.77,
+   "chg": 7.71,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
    "pc": 19.59,
-   "close": 18.82,
-   "chg": -3.93,
+   "close": 18.83,
+   "chg": -3.88,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
    "name": "MNT Tech Holding For Financial Investments",
    "board": "main",
    "pc": 19.19,
-   "close": 18.5,
-   "chg": -3.6,
+   "close": 18.56,
+   "chg": -3.28,
    "reason": "no ticker: its P.C. 19.190 matches HALN, but the printed name shares no word with our name for HALN (no name on file), so the match could be a coincidence of two prices"
   }
  ]
