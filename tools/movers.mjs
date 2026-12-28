@@ -1025,7 +1025,12 @@ for (const mr of M.rows) {
   // A row whose class already explains it is not silent: the page tags an OTC line and a rights or certificate line, and
   // neither is ranked. Everything else has to say why in words.
   if (mr.cls === 'otc' || mr.cls === 'cert') { byClass.push(mr.t); continue }
-  let why = P.heldReasons && P.heldReasons[mr.t]
+  // The reason lives in two places: the map boards writes (P.heldReasons) and the row's own held record, which
+  // boards rewrites every run from tools/holds.json. The prune above drops a map entry as soon as a row carries a
+  // percent again, so a row that loses its percent later in the same run has no map reason left. HBCO on
+  // 2026-12-28: held since 2026-12-16 with the reason printed on the row, and this check called it silent and
+  // stopped the close publish. The row's own reason counts; a row with neither still fails the build.
+  let why = (P.heldReasons && P.heldReasons[mr.t]) || (mr.held && mr.held.reason) || null
   // The market step clears a percent of its own when the feed carries no bar for the session and marks the row
   // staleCh/unconfirmedCh. That was the third place a row lost its percent with nothing said: 18 rows on 2026-12-24,
   // SAIB among them, all reading "series, no session bar (flat)".
