@@ -756,6 +756,9 @@ for (const r of M.rows) {
  }
 }
 if (hubPriced || hubOut.length) console.log('hub prices: ' + hubPriced + ' rows at three decimals' + (hubOut.length ? ' | outside one percent, out of the ranking: ' + hubOut.slice(0, 10).join(', ') : '') + (HUB_FRESH ? '' : ' | hub file not fresh, sub-pound names do not rank'))
+// An OTC line carries no percent on the page either, not only in the ranking: boards.mjs withheld it with a reason and this
+// step recomputes every percent, so the number has to be cleared here as well or it comes straight back. Main, 2026-12-28.
+for (const r of M.rows) if (r.cls === 'otc' && r.ch != null) r.ch = null
 const rows = M.rows.map(r => {
  // The previous close a row's percent divides by is the one liveprint already used, which it left in the row's own
  // lastClose: the settled close. Where that disagrees with the file's basis map the two maps are a session apart, and a row
@@ -796,7 +799,9 @@ const rows = M.rows.map(r => {
  // row (2026-12-27 09:14). ENPI was a row with no print on a session that HAD prints, which is the case this guards.
  const sessionHasPrints = M.rows.some(x => (x.v || 0) > 0 && String(x.lastDate || '') === session)
  const rowNoPrint = sessionHasPrints && r.ch == null && !((r.v || 0) > 0 || (r.val || 0) > 0)
- const chHeld = (MODE === 'gate' && (r.ch == null || r.hp === 0)) || rowNoPrint
+ // An OTC line carries no percent: it is not priced in the session the lists rank, and boards.mjs already withheld it with a
+ // reason. Without this the percent is computed again here from the basis and the page shows a number nobody can check.
+ const chHeld = (MODE === 'gate' && (r.ch == null || r.hp === 0)) || rowNoPrint || r.cls === 'otc'
  const ch = !chHeld && !r.staleBar && basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
  const xx = X && X.rows && X.rows[r.t]
  const conf = BASIS_CONFIRMED[r.t]
