@@ -679,17 +679,6 @@ for (const r of market.rows) {
  noPercent.push(r.t);
  pipelineHeld[r.t] = `held, the previous close ${prev.basis[r.t]} comes from the bar of ${lastDay}, ${gapDays} days before the session: price shown, no percent until the exchange confirms it`;
 }
-// An OTC line trades in a separate order book with its own open, close and change. Its price is real and stays on the page;
-// its percent is not checkable against the session the lists rank, and the exchange's market watch does not carry the name at
-// all (APPC +8.47 and ALEX +6.56 were on the page on 2026-12-28 while neither could ever appear in a list). Main, 16:30.
-const otcPriced = [];
-for (const r of market.rows) {
- if (r.cls !== 'otc') continue;
- if (r.ch != null) { r.ch = null; if (!noPercent.includes(r.t)) noPercent.push(r.t) }
- pipelineHeld[r.t] = 'held, an OTC order-book line: the price is shown and no percent, because it is not priced in the session the lists rank'
- otcPriced.push(r.t)
-}
-if (otcPriced.length) console.log('boards: OTC lines, price only and no percent: ' + otcPriced.join(' '));
 prev.basisUnverified = basisUnverified;
 // A bar that repeats is not a price. The rule above compares today's bar with the one before it, which misses a name whose
 // bar is frozen across non-adjacent sessions: ELNA carries open 41.28, high 41.28, low 39.22, close 39.22 on 1, 2, 3, 7,
@@ -914,6 +903,21 @@ const classOf = (r) => {
 };
 const classCount = {};
 for (const r of market.rows) { r.cls = classOf(r); classCount[r.cls] = (classCount[r.cls] || 0) + 1 }
+// An OTC line trades in a separate order book with its own open, close and change. Its price is real and stays on the page;
+// its percent is not checkable against the session the lists rank, and the exchange's market watch does not carry the name at
+// all (APPC +8.47 and ALEX +6.56 were on the page on 2026-12-28 while neither could ever appear in a list). Main, 16:30.
+// This runs after the class is assigned: placed before it, r.cls was still undefined and the reason never reached the file.
+const otcPriced = [];
+for (const r of market.rows) {
+ if (r.cls !== 'otc') continue;
+ if (r.ch != null) { r.ch = null; if (!noPercent.includes(r.t)) noPercent.push(r.t) }
+ pipelineHeld[r.t] = 'held, an OTC order-book line: the price is shown and no percent, because it is not priced in the session the lists rank'
+ otcPriced.push(r.t)
+}
+if (otcPriced.length) console.log('boards: OTC lines, price only and no percent: ' + otcPriced.join(' '));
+// The held reasons map is written before the classes are assigned, so the OTC reason is merged into it here or the page shows
+// a dash with nothing beside it.
+if (otcPriced.length) prev.heldReasons = { ...(prev.heldReasons || {}), ...Object.fromEntries(otcPriced.map((t) => [t, pipelineHeld[t]])) }
 console.log('boards: instrument class on ' + market.rows.length + ' rows: ' + Object.entries(classCount).map(([k, v]) => k + ' ' + v).join(', '));
 market.cls = { field: 'cls', values: { share: 'an ordinary share on the main market', nilex: 'an SME share on NILEX', etf: 'an exchange-traded fund', cert: 'a subscription-rights certificate', otc: 'an OTC line', other: 'anything unclassified: shown, no percent, never counted as a share' }, rule: 'From the data, never defaulted: the OTC book, then the exchange board the row was read on, then our own universe row (a rights line, a fund, an index, or a listed security). A row nothing establishes is other, never share.' };
 
