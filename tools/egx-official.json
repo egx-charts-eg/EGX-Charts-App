@@ -1,6 +1,6 @@
 {
  "session": "2026-12-28",
- "fetchedAt": "2026-12-28T09:57:43Z",
+ "fetchedAt": "2026-12-28T10:26:41Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,44 +13,44 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 2
+  "untracked": 3
  },
  "main": {
   "gainers": [
    {
-    "t": "MHOT",
-    "name": "Misr Hotels",
-    "pc": 15.09,
-    "close": 15.8,
-    "chg": 4.71
+    "t": "IRON",
+    "name": "Egyptian Iron & Steel",
+    "pc": 23.5,
+    "close": 24.56,
+    "chg": 4.51
    },
    {
     "t": "OFH",
     "name": "O B Financial Holding",
     "pc": 0.71,
-    "close": 0.74,
-    "chg": 4.23
+    "close": 0.738,
+    "chg": 3.94
+   },
+   {
+    "t": "MHOT",
+    "name": "Misr Hotels",
+    "pc": 15.09,
+    "close": 15.59,
+    "chg": 3.31
    },
    {
     "t": "SPIN",
     "name": "Alexandria Spinning & Weaving (SPINALEX)",
     "pc": 15.18,
-    "close": 15.74,
-    "chg": 3.69
-   },
-   {
-    "t": "IRON",
-    "name": "Egyptian Iron & Steel",
-    "pc": 23.5,
-    "close": 24.35,
-    "chg": 3.62
+    "close": 15.68,
+    "chg": 3.29
    },
    {
     "t": "GIHD",
     "name": "Gharbia Islamic Housing Development",
     "pc": 50.58,
-    "close": 52.22,
-    "chg": 3.24
+    "close": 52,
+    "chg": 2.81
    }
   ],
   "losers": [
@@ -58,36 +58,36 @@
     "untracked": true,
     "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
     "pc": 3.5,
-    "close": 3.25,
-    "chg": -7.14
-   },
-   {
-    "untracked": true,
-    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "pc": 0.704,
-    "close": 0.672,
-    "chg": -4.55
+    "close": 3.3,
+    "chg": -5.71
    },
    {
     "t": "SNFC",
     "name": "Sharkia National Food",
     "pc": 13.57,
-    "close": 13,
-    "chg": -4.2
+    "close": 12.98,
+    "chg": -4.35
    },
    {
-    "t": "ICID",
-    "name": "International Co For Investment & Development",
-    "pc": 22.07,
-    "close": 21.21,
-    "chg": -3.9
+    "t": "KABO",
+    "name": "El Nasr Clothes & Textiles (Kabo)",
+    "pc": 9.11,
+    "close": 8.74,
+    "chg": -4.06
    },
    {
-    "t": "MMAT",
-    "name": "Marsa Marsa Alam For Tourism Development",
-    "pc": 6.19,
-    "close": 6,
-    "chg": -3.07
+    "untracked": true,
+    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+    "pc": 19.59,
+    "close": 18.82,
+    "chg": -3.93
+   },
+   {
+    "untracked": true,
+    "name": "MNT Tech Holding For Financial Investments",
+    "pc": 19.19,
+    "close": 18.5,
+    "chg": -3.6
    }
   ]
  },
@@ -131,36 +131,36 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 9.2,
-   "close": 9.16,
-   "chg": -0.43
+   "close": 9.12,
+   "chg": -0.87
   },
   {
    "t": "FIRE",
    "name": "First Investment Company And Real Estate Development",
    "pc": 3.92,
-   "close": 4.11,
-   "chg": 4.85
+   "close": 4.1,
+   "chg": 4.59
   },
   {
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.323,
-   "close": 0.323,
-   "chg": 0
+   "close": 0.322,
+   "chg": -0.31
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.74,
-   "close": 3.74,
-   "chg": 0
+   "close": 3.65,
+   "chg": -2.41
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.32,
-   "close": 10.32,
-   "chg": 0
+   "close": 10.31,
+   "chg": -0.1
   },
   {
    "t": "UPMS",
@@ -189,17 +189,25 @@
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 3.5,
-   "close": 3.25,
-   "chg": -7.14,
+   "close": 3.3,
+   "chg": -5.71,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
-   "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+   "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
-   "pc": 0.704,
-   "close": 0.672,
-   "chg": -4.55,
+   "pc": 19.59,
+   "close": 18.82,
+   "chg": -3.93,
    "reason": "a rights or subscription line, not the share itself"
+  },
+  {
+   "name": "MNT Tech Holding For Financial Investments",
+   "board": "main",
+   "pc": 19.19,
+   "close": 18.5,
+   "chg": -3.6,
+   "reason": "no ticker: its P.C. 19.190 matches HALN, but the printed name shares no word with our name for HALN (no name on file), so the match could be a coincidence of two prices"
   }
  ]
 }
