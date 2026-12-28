@@ -555,6 +555,7 @@ const univ = new Set(ULIVE.filter(x => !x.aliasOf && !x.suspended && !x.index).m
 // alone. Main, 2026-12-20 12:36.
 let exPrinted = null
 let curMap = new Map()
+let exClose = null
 // GATE MODE READS THE RECORD, NOT A NEW FETCH. The lists step writes this same snapshot into prevclose.json as currencies,
 // and a gate that fetches it again audits the published lists against a market that has moved: on 2026-12-25 07:39Z the
 // exchange rolled its P.C. between the two steps and the gate reported list errors (missing FIRE FTNS MISR APSW BINV
@@ -568,6 +569,12 @@ if (MODE === 'gate' && P && P.currencies && Object.keys(P.currencies).length) {
   const ex = await (await fetch('https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=1000&SortBy=value&SortDescending=true', { headers: { Accept: 'application/json', 'x-egx-bff-request': '1' }, signal: AbortSignal.timeout(15000) })).json()
   const list = (ex && ex.data && ex.data.data) || []
   if (list.length >= 50) { exPrinted = new Set(list.map(x => String(x.reuters || '').replace(/\.CA$/i, '')).filter(Boolean)); console.log('today-print test: exchange snapshot names', exPrinted.size) }
+  // Main, 2026-12-28 15:22, on the independent read: a row whose price is an earlier session's print must not rank.
+  // The exchange says it directly: chgPer 0 with closePrice equal to prevClose is "unchanged", and a lastPrice away
+  // from that close is a print from before the session. DGTZ carried lastPrice 1.70 (27 December) against close 1.78 =
+  // prev 1.78, and our row divided the stale 1.70 by 1.78 and led the losers at -4.49, a number nobody traded and one
+  // the exchange board does not list. lastTradeDate is not the test: it reads a session behind on 225 of 226 rows.
+  if (list.length) exClose = new Map(list.map(x => [String(x.reuters || '').replace(/\.CA$/i, ''), { close: typeof x.closePrice === 'number' ? x.closePrice : null, prev: typeof x.prevClose === 'number' ? x.prevClose : null, chg: typeof x.chgPer === 'number' ? x.chgPer : null }]).filter(([t, v]) => t && v.close > 0))
   // The instrument's own currency, from the exchange's snapshot, not from our assumption. The page printed every row in
   // Egyptian pounds, including the ten the exchange lists in dollars: SAIB is US Dollar ($) and the page showed 3.03 EGP.
   // Main, 2026-12-24 18:30: the percent and the ranking may be right and the currency label wrong - fix the label, no
@@ -584,6 +591,12 @@ if (MODE === 'gate' && P && P.currencies && Object.keys(P.currencies).length) {
 // other one. EGS3I0S1C019 is that case on 2026-12-20: the feed prices it as FCMI with alias EGS3I0S1C019, the series is
 // stored under the ISIN, and the gate reported a universe stock with no market row for a name that trades every day.
 // Main asked for a decision on it on 2026-12-20 14:40.
+// Main, 2026-12-28 15:22: one row per instrument. A rights line attached to a rights line is a phantom the old block
+// built (GTWL_r1_r1 beside GTWL_r1, CCAP_r2_r1 beside CCAP_r2): it carries a stale price, no volume and no source, and
+// it ranked above the real row in the losers at -4.49 where the exchange prints -3.57. Dropped here, once, so a file
+// that already carries one is cleaned on the next build.
+const phantomDropped = M.rows.filter(r => /_r\d+_r\d+$/.test(String(r.t || ''))).map(r => r.t)
+if (phantomDropped.length) { M.rows = M.rows.filter(r => !/_r\d+_r\d+$/.test(String(r.t || ''))); console.log('dropped a rights row attached to a rights row: ' + phantomDropped.join(' ')) }
 const byT = new Map(M.rows.map(r => [r.t, r]))
 // This runs before the rows are ranked: the price a row shows is decided here, and every later step in this mode
 // (the percent, the pool, the lists, the breadth) reads it. Placed after the ranking it changed a price the published
@@ -640,11 +653,30 @@ if (boardPc.size) {
  }
  if (adopted) console.log('basis set to the exchange P.C. for ' + adopted + ' board names: ' + list.join(' | '))
 }
+// A price that disagrees with an unchanged exchange close is yesterday's print: take the exchange close and drop the percent.
+let repricedStale = 0
+const repricedStaleList = []
+if (exClose && exClose.size) for (const r of M.rows) {
+ const e = exClose.get(r.t)
+ if (!e || e.chg !== 0 || e.prev == null || e.close == null || !(r.p > 0)) continue
+ if (Math.abs(e.close - e.prev) > 1e-9) continue
+ if (Math.abs(r.p - e.close) <= 1e-9) continue
+ if (repricedStaleList.length < 8) repricedStaleList.push(r.t + ' ' + r.p + ' -> ' + e.close)
+ r.p = e.close; r.ch = 0; r.hp = 1; r.repricedToExchangeClose = 1; repricedStale++
+}
+if (repricedStale) console.log('price replaced by the exchange close on an unchanged session (the feed carried an earlier print): ' + repricedStale + ' rows: ' + repricedStaleList.join(' | '))
 // A rights or certificate line the exchange prints is ranked like any other row (main, 2026-12-27 15:35: the exchange is
 // the allowed source for rights only). The board carries the line with no ticker, and our feed does not carry it at all, so
 // the row is built from the board itself: the share it belongs to is found by the longest common name prefix, the suffix on
 // the printed name (-2) becomes the _r2 the exchange uses for it (RUBX_r2.CA in market-watch, prevClose 3.88, last 3.50),
 // and the percent is the exchange's printed one because there is no series of ours to compute it from.
+// The ticker the exchange itself uses for a rights line, by its printed name. Matching the name against our own rows
+// attached QALA rights to nothing once a rights row could no longer be a base (main, 2026-12-28 15:22, item 3).
+const RIGHTS_TICKER = {
+ 'rights of rubex international for plastic and acrylic manuf 2': 'RUBX_r2',
+ 'subscription rights of golden textiles and clothes wool 1': 'GTWL_r1',
+ 'rights issue of qala for financial invest for common stocks2': 'CCAP_r2'
+}
 const boardRights = []
 if (BOARD) {
  const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
@@ -660,11 +692,16 @@ if (BOARD) {
   // been attached to: two rows for one instrument, the feed's ranked by the lists step and the board's by the gate,
   // and the gate refused the publish because the list and its own row disagreed.
   for (const r of M.rows) { if (/_r\d+$/.test(String(r.t))) continue; const rn = norm(r.en); if (!rn || rn.length < 8) continue; const c = common(rn, nm); if (c >= 12 && c > best) { best = c; base = r } }
-  if (!base) { console.log('rights line with no share of ours to attach to: ' + o.name); continue }
-  const t = base.t + '_r' + (suf ? suf[1] : '1')
+  const known = RIGHTS_TICKER[norm(o.name)]
+  if (!base && !known) { console.log('rights line with no share of ours to attach to: ' + o.name); continue }
+  const t = known || (base.t + '_r' + (suf ? suf[1] : '1'))
   let row = byT.get(t)
   if (!row) { row = { t, en: String(o.name), ar: String(o.name), cls: 'cert', v: 0, val: 0 }; M.rows.push(row); byT.set(t, row) }
-  row.p = Number(o.close); row.basis = Number(o.pc); row.ch = +(((Number(o.close) / Number(o.pc)) - 1) * 100).toFixed(3)
+  // A rights line ranks only through the board (main, 2026-12-21), so a row this block stamps from the board's own print is
+  // board-backed even when the feed also carries it: without this, CCAP_r2 (QALA rights, -3.98 on the board) and GTWL_r1
+  // (-3.57) were stamped correctly and then kept out of the pool as certificate rows, and the losers list showed MOSC
+  // first with two names the exchange prints above it missing. Main, 2026-12-28 15:22.
+  row.p = Number(o.close); row.basis = Number(o.pc); row.ch = +(((Number(o.close) / Number(o.pc)) - 1) * 100).toFixed(3); row.boardOnly = 1
   row.lastDate = session; row.boardOnly = 1; row.pricedFromBoardClose = 1; row.hp = 1; row.cur = row.cur || 'L.E'
   boardRights.push(t + ' ' + row.ch)
  }
@@ -902,7 +939,12 @@ const NOT_RANKED = {
  RAKT: 'held out of the ranking on 2026-12-27: Mubasher shows 22.35 on a previous close of 23.45 (-4.92 percent) but on 3,900 shares and 83,153 pounds of turnover, and no exchange board lists it, so the print is too thin to rank'
 }
 const subPound = (x) => typeof x.p === 'number' && x.p > 0 && x.p < 1
-const pool = rows.filter(x => { const b = byT.get(x.t) || {}; return x.eligible && !isNilex(x.t) && (!isCert(x.t) || boardCert(x.t)) && !subPound(x) && !NOT_RANKED[x.t] && !b.hubNoPrice && !b.hubMismatch }).sort((a, b) => b.ch - a.ch)
+// The sub-pound rule rests on our feed quoting two decimals there, which is why such a name cannot be stated at the
+// exchange's precision. A rights line priced by the board itself is stated at the exchange's own three decimals, so the
+// rule's premise does not reach it: QALA rights at 0.676 (-3.98) is the board's second loser and was being dropped.
+const pool = rows.filter(x => { const b = byT.get(x.t) || {}; return x.eligible && !isNilex(x.t) && (!isCert(x.t) || boardCert(x.t)) && (!subPound(x) || !!b.boardOnly) && !NOT_RANKED[x.t] && (!!b.boardOnly || (!b.hubNoPrice && !b.hubMismatch)) }).sort((a, b) => b.ch - a.ch)
+// A row the board itself prices is not held out because a vendor hub does not carry it: the hub's silence is not evidence
+// against the exchange's own print, and it was keeping QALA rights (-3.98, the board's second loser) out of the pool.
 // The exchange's board ranks names by value traded as well as by percent, and five names under half a million pounds of
 // turnover took the whole losers list on 2026-12-20 while the exchange's own board opened with RUBX. The floor is an
 // empirical setting, not a published rule: it is the same number the page uses, and it lives here so the published list
