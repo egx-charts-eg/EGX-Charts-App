@@ -616,6 +616,7 @@ if (!RIGHTS_ONLY) {
  }
 }
 if (pcAligned.length) console.log('boards: basis set to the exchange printed P.C. on ' + pcAligned.length + ' board names: ' + pcAligned.slice(0, 12).join(' | '))
+const pipelineHeld = {};
 let chFixed = []
 for (const r of market.rows) {
  // A row with no print dated this session did not trade today, so it carries no percent and no volume: a volume beside a
@@ -636,7 +637,6 @@ const barRepeats = [];
 // Every path below that takes a percent away records why on the row. A row that loses its percent without a reason is a
 // row the page draws as a dash with nothing beside it, which reads as a bug or as a flat name: SAIB, the session's
 // biggest gainer at +19.76 on the exchange, sat like that all morning on 2026-12-24. Main, 12:15.
-const pipelineHeld = {};
 for (const r of market.rows) {
  if (r.nt === 1) continue;
  let bars = null;
