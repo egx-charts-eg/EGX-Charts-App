@@ -1,6 +1,6 @@
 {
- "session": "2026-12-27",
- "fetchedAt": "2026-12-27T15:12:21Z",
+ "session": "2026-12-28",
+ "fetchedAt": "2026-12-28T08:22:52Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -12,99 +12,92 @@
   "main": 10,
   "gainers": 5,
   "losers": 5,
-  "sme": 13,
-  "untracked": 1
+  "sme": 10,
+  "untracked": 0
  },
  "main": {
   "gainers": [
    {
-    "t": "ICID",
-    "name": "International Co For Investment & Development",
-    "pc": 18.75,
-    "close": 22.07,
-    "chg": 17.71
-   },
-   {
-    "t": "SNFC",
-    "name": "Sharkia National Food",
-    "pc": 12.33,
-    "close": 13.57,
-    "chg": 10.06
+    "t": "TWSA",
+    "name": "TAWASOA For Factoring",
+    "pc": 8.44,
+    "close": 8.67,
+    "chg": 2.73
    },
    {
     "t": "COSG",
     "name": "Cairo Oils & Soap",
-    "pc": 1.62,
-    "close": 1.76,
-    "chg": 8.64
-   },
-   {
-    "t": "DOMT",
-    "name": "Arabian Food Industries DOMTY",
-    "pc": 21.97,
-    "close": 23.5,
-    "chg": 6.96
-   },
-   {
-    "t": "KABO",
-    "name": "El Nasr Clothes & Textiles (Kabo)",
-    "pc": 8.58,
-    "close": 9.11,
-    "chg": 6.18
-   }
-  ],
-  "losers": [
-   {
-    "untracked": true,
-    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "pc": 3.88,
-    "close": 3.5,
-    "chg": -9.79
-   },
-   {
-    "t": "RTVC",
-    "name": "Remco for Touristic Villages Construction",
-    "pc": 2.68,
-    "close": 2.55,
-    "chg": -4.85
-   },
-   {
-    "t": "RUBX",
-    "name": "Rubex International for Plastic and Acrylic Manufacturing",
-    "pc": 7.17,
-    "close": 6.95,
-    "chg": -3.07
-   },
-   {
-    "t": "ELSH",
-    "name": "El Shams Housing & Urbanization",
-    "pc": 10.75,
-    "close": 10.44,
-    "chg": -2.88
+    "pc": 1.76,
+    "close": 1.8,
+    "chg": 2.27
    },
    {
     "t": "SUGR",
     "name": "Delta Sugar",
-    "pc": 58.5,
-    "close": 57.07,
-    "chg": -2.44
+    "pc": 57.07,
+    "close": 58.28,
+    "chg": 2.12
+   },
+   {
+    "t": "CCRS",
+    "name": "Gulf Canadian Real Estate Investment Co.",
+    "pc": 2.22,
+    "close": 2.25,
+    "chg": 1.35
+   },
+   {
+    "t": "OFH",
+    "name": "O B Financial Holding",
+    "pc": 0.71,
+    "close": 0.718,
+    "chg": 1.13
+   }
+  ],
+  "losers": [
+   {
+    "t": "SNFC",
+    "name": "Sharkia National Food",
+    "pc": 13.57,
+    "close": 13.01,
+    "chg": -4.13
+   },
+   {
+    "t": "ZEOT",
+    "name": "Extracted Oils",
+    "pc": 13.06,
+    "close": 12.72,
+    "chg": -2.6
+   },
+   {
+    "t": "GRCA",
+    "name": "Grand Investment Capital",
+    "pc": 30.73,
+    "close": 30.12,
+    "chg": -1.99
+   },
+   {
+    "t": "CRST",
+    "name": "Creast Mark For Contracting And Real Estate Development",
+    "pc": 0.802,
+    "close": 0.789,
+    "chg": -1.62
+   },
+   {
+    "t": "AMER",
+    "name": "Amer Group Holding",
+    "pc": 3.81,
+    "close": 3.75,
+    "chg": -1.57
    }
   ]
  },
  "sme": [
   {
-   "t": "RKAZ",
-   "name": "REKAZ Financial Holding",
-   "pc": 3.48,
-   "close": 3.55,
-   "chg": 2.01
-  },
-  {
    "t": "IBCT",
    "name": "International Business Corporation For Trading and Agencies",
-   "pc": 10.25,
+   "pc": 10.23,
    "close": 10.23,
-   "chg": -0.2
+   "chg": 0
   },
   {
    "t": "BIGP",
@@ -121,32 +114,25 @@
    "chg": 0
   },
   {
-   "t": "AMPI",
-   "name": "Novida for Investment and Technology",
-   "pc": 2.86,
-   "close": 2.85,
-   "chg": -0.35
-  },
-  {
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
-   "pc": 9.19,
+   "pc": 9.2,
    "close": 9.2,
-   "chg": 0.11
+   "chg": 0
   },
   {
    "t": "FIRE",
    "name": "First Investment Company And Real Estate Development",
-   "pc": 3.76,
+   "pc": 3.92,
    "close": 3.92,
-   "chg": 4.26
+   "chg": 0
   },
   {
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.33,
-   "close": 0.323,
-   "chg": -2.12
+   "pc": 0.323,
+   "close": 0.33,
+   "chg": 2.17
   },
   {
    "t": "VERT",
@@ -158,9 +144,9 @@
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
-   "pc": 10.23,
+   "pc": 10.32,
    "close": 10.32,
-   "chg": 0.88
+   "chg": 0
   },
   {
    "t": "UPMS",
@@ -170,28 +156,12 @@
    "chg": 0
   },
   {
-   "t": "FTNS",
-   "name": "Fitness Prime",
-   "pc": 0.8,
-   "close": 0.781,
-   "chg": -2.38
-  },
-  {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
-   "pc": 8.37,
+   "pc": 8.43,
    "close": 8.43,
-   "chg": 0.72
+   "chg": 0
   }
  ],
- "pending": [
-  {
-   "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-   "board": "main",
-   "pc": 3.88,
-   "close": 3.5,
-   "chg": -9.79,
-   "reason": "a rights or subscription line, not the share itself"
-  }
- ]
+ "pending": []
 }
