@@ -14,7 +14,11 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  # Its own group, main 2026-12-28 15:30: under group pages a pages run queued after this one cancelled it while it
+  # waited ("Canceling since a higher priority waiting request for pages exists"), so the close publish of 2026-12-28
+  # never ran at all - three dispatches, one cancelled, two failed at the gate. The close is the run that must not be
+  # lost to a refresh, so it no longer shares a group with one.
+  group: close
   cancel-in-progress: false
 jobs:
   deploy:
