@@ -1,6 +1,6 @@
 {
  "session": "2026-12-28",
- "fetchedAt": "2026-12-28T09:30:09Z",
+ "fetchedAt": "2026-12-28T09:57:43Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -9,20 +9,20 @@
  "note": "Main board: the exchange publishes its top five gainers and top five losers on Top_GL.aspx. SME board: NILEX.aspx carries the whole board. Every value is read from those pages; nothing is computed. A board row whose ticker we do not carry is published with the printed name from the exchange and is not linked to a stock page; the reason it has no ticker is recorded under pending.",
  "partial": false,
  "rowCount": {
-   "main": 10,
-   "gainers": 5,
-   "losers": 5,
-   "sme": 13,
-   "untracked": 2
-  },
-  "main": {
-   "gainers": [
-    {
-    "t": "SPIN",
-    "name": "Alexandria Spinning & Weaving (SPINALEX)",
-    "pc": 15.18,
-    "close": 15.89,
-    "chg": 4.68
+  "main": 10,
+  "gainers": 5,
+  "losers": 5,
+  "sme": 13,
+  "untracked": 2
+ },
+ "main": {
+  "gainers": [
+   {
+    "t": "MHOT",
+    "name": "Misr Hotels",
+    "pc": 15.09,
+    "close": 15.8,
+    "chg": 4.71
    },
    {
     "t": "OFH",
@@ -32,25 +32,25 @@
     "chg": 4.23
    },
    {
+    "t": "SPIN",
+    "name": "Alexandria Spinning & Weaving (SPINALEX)",
+    "pc": 15.18,
+    "close": 15.74,
+    "chg": 3.69
+   },
+   {
+    "t": "IRON",
+    "name": "Egyptian Iron & Steel",
+    "pc": 23.5,
+    "close": 24.35,
+    "chg": 3.62
+   },
+   {
     "t": "GIHD",
     "name": "Gharbia Islamic Housing Development",
     "pc": 50.58,
-    "close": 52.6,
-    "chg": 3.99
-   },
-   {
-    "t": "TWSA",
-    "name": "TAWASOA For Factoring",
-    "pc": 8.44,
-    "close": 8.7,
-    "chg": 3.08
-   },
-   {
-    "t": "MHOT",
-    "name": "Misr Hotels",
-    "pc": 15.09,
-    "close": 15.49,
-    "chg": 2.65
+    "close": 52.22,
+    "chg": 3.24
    }
   ],
   "losers": [
@@ -58,22 +58,29 @@
     "untracked": true,
     "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
     "pc": 3.5,
-    "close": 3.32,
-    "chg": -5.14
-   },
-   {
-    "t": "SNFC",
-    "name": "Sharkia National Food",
-    "pc": 13.57,
-    "close": 12.97,
-    "chg": -4.42
+    "close": 3.25,
+    "chg": -7.14
    },
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
     "pc": 0.704,
-    "close": 0.682,
-    "chg": -3.13
+    "close": 0.672,
+    "chg": -4.55
+   },
+   {
+    "t": "SNFC",
+    "name": "Sharkia National Food",
+    "pc": 13.57,
+    "close": 13,
+    "chg": -4.2
+   },
+   {
+    "t": "ICID",
+    "name": "International Co For Investment & Development",
+    "pc": 22.07,
+    "close": 21.21,
+    "chg": -3.9
    },
    {
     "t": "MMAT",
@@ -81,13 +88,6 @@
     "pc": 6.19,
     "close": 6,
     "chg": -3.07
-   },
-   {
-    "t": "ICID",
-    "name": "International Co For Investment & Development",
-    "pc": 22.07,
-    "close": 21.44,
-    "chg": -2.85
    }
   ]
  },
@@ -96,15 +96,15 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.55,
-   "close": 3.55,
-   "chg": 0
+   "close": 3.5,
+   "chg": -1.41
   },
   {
    "t": "IBCT",
    "name": "International Business Corporation For Trading and Agencies",
    "pc": 10.23,
-   "close": 10.67,
-   "chg": 4.3
+   "close": 10.65,
+   "chg": 4.11
   },
   {
    "t": "BIGP",
@@ -145,8 +145,8 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.323,
-   "close": 0.324,
-   "chg": 0.31
+   "close": 0.323,
+   "chg": 0
   },
   {
    "t": "VERT",
@@ -159,8 +159,8 @@
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.32,
-   "close": 10.33,
-   "chg": 0.1
+   "close": 10.32,
+   "chg": 0
   },
   {
    "t": "UPMS",
@@ -180,8 +180,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.43,
-   "close": 8.32,
-   "chg": -1.3
+   "close": 8.25,
+   "chg": -2.14
   }
  ],
  "pending": [
@@ -189,16 +189,16 @@
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 3.5,
-   "close": 3.32,
-   "chg": -5.14,
+   "close": 3.25,
+   "chg": -7.14,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.704,
-   "close": 0.682,
-   "chg": -3.13,
+   "close": 0.672,
+   "chg": -4.55,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
