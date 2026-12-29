@@ -712,6 +712,14 @@ if (BOARD) {
  }
  if (boardRights.length) console.log('rights rows ranked on the exchange print: ' + boardRights.join(' | '))
 }
+// A rights line the board prices is created after the close map above is built, so the map learns it here. On 2026-12-29
+// CCAP_r2 reached the file's close map because our feed carries that line, and RUBX_r2 did not: the row ranked at -5.01
+// from the board's own print while the close the next session divides by had no entry for it. The board's close on the
+// line is the exchange's print for it, which is what this map carries for every other row. Main, 2026-12-29 15:24.
+if (out.close) for (const r of M.rows) {
+ if (!r.pricedFromBoardClose || r.lastDate !== session || !(r.p > 0)) continue
+ if (out.close[r.t] == null) { out.close[r.t] = r.p; out.closeSource[r.t] = 'board-close' }
+}
 // A price under one pound carries a tick of 0.001, and our delayed feed quotes two decimals: ARAB 0.283 arrives as 0.28, and
 // 0.28 over a previous close of 0.289 is -3.11 percent where the exchange prints -2.08, which put it fourth in the losers and
 // pushed SUGR out of the top five. EGXHub prints three decimals for every name, so its price replaces ours for the names it
