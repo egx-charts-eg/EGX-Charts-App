@@ -1,6 +1,6 @@
 {
  "session": "2026-12-29",
- "fetchedAt": "2026-12-29T11:03:37Z",
+ "fetchedAt": "2026-12-29T11:27:56Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -21,8 +21,8 @@
     "t": "LUTS",
     "name": "Lotus For Agricultural Investments And Development",
     "pc": 0.5,
-    "close": 0.551,
-    "chg": 10.2
+    "close": 0.576,
+    "chg": 15.2
    },
    {
     "t": "NCCW",
@@ -35,15 +35,8 @@
     "t": "GGRN",
     "name": "Gogreen for Agricultural Investment",
     "pc": 0.894,
-    "close": 0.947,
-    "chg": 5.93
-   },
-   {
-    "t": "TAQA",
-    "name": "Taqa Arabia",
-    "pc": 13.25,
-    "close": 13.98,
-    "chg": 5.51
+    "close": 0.942,
+    "chg": 5.37
    },
    {
     "t": "ELWA",
@@ -51,6 +44,13 @@
     "pc": 1,
     "close": 1.05,
     "chg": 5
+   },
+   {
+    "t": "AREH",
+    "name": "Egyptian Real Estate Group",
+    "pc": 1.14,
+    "close": 1.19,
+    "chg": 4.39
    }
   ],
   "losers": [
@@ -58,8 +58,8 @@
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
     "pc": 0.676,
-    "close": 0.64,
-    "chg": -5.33
+    "close": 0.636,
+    "chg": -5.92
    },
    {
     "untracked": true,
@@ -69,11 +69,18 @@
     "chg": -3.96
    },
    {
+    "t": "LCSW",
+    "name": "Lecico Egypt",
+    "pc": 30.15,
+    "close": 29.41,
+    "chg": -2.45
+   },
+   {
     "t": "SKPC",
     "name": "Sidi Kerir Petrochemicals - SIDPEC",
     "pc": 14.59,
-    "close": 14.25,
-    "chg": -2.33
+    "close": 14.24,
+    "chg": -2.4
    },
    {
     "t": "MENA",
@@ -81,13 +88,6 @@
     "pc": 6.66,
     "close": 6.53,
     "chg": -1.95
-   },
-   {
-    "t": "ELEC",
-    "name": "Electro Cable Egypt",
-    "pc": 1.58,
-    "close": 1.55,
-    "chg": -1.9
    }
   ]
  },
@@ -96,8 +96,8 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.59,
-   "close": 3.61,
-   "chg": 0.56
+   "close": 3.6,
+   "chg": 0.28
   },
   {
    "t": "IBCT",
@@ -107,18 +107,18 @@
    "chg": 0
   },
   {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.323,
-   "close": 0.322,
-   "chg": -0.31
-  },
-  {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.2,
    "close": 0.2,
    "chg": 0
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 81.36,
+   "close": 78.75,
+   "chg": -3.21
   },
   {
    "t": "AMPI",
@@ -131,8 +131,8 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 9.1,
-   "close": 9.24,
-   "chg": 1.54
+   "close": 9.28,
+   "chg": 1.98
   },
   {
    "t": "FIRE",
@@ -142,18 +142,25 @@
    "chg": 0
   },
   {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.24,
-   "close": 10.38,
-   "chg": 1.37
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.323,
+   "close": 0.321,
+   "chg": -0.62
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.75,
-   "close": 3.73,
-   "chg": -0.53
+   "close": 3.74,
+   "chg": -0.27
+  },
+  {
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.24,
+   "close": 10.32,
+   "chg": 0.78
   },
   {
    "t": "UPMS",
@@ -163,25 +170,18 @@
    "chg": 0
   },
   {
-   "t": "HBCO",
-   "name": "Heibco for commercial investments & real estate development",
-   "pc": 8.28,
-   "close": 8.54,
-   "chg": 3.14
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 81.36,
-   "close": 78.73,
-   "chg": -3.23
-  },
-  {
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.781,
    "close": 0.781,
    "chg": 0
+  },
+  {
+   "t": "HBCO",
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 8.28,
+   "close": 8.54,
+   "chg": 3.14
   }
  ],
  "pending": [
@@ -189,8 +189,8 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.676,
-   "close": 0.64,
-   "chg": -5.33,
+   "close": 0.636,
+   "chg": -5.92,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
