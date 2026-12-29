@@ -691,9 +691,16 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
   // flat and the three no longer add to the universe. On 2026-12-22 the old rule read 92 unchanged against 16 names that
   // actually closed flat, and it counted EGTS as unchanged with two and a half million shares traded and no percent at all.
   // Main, 2026-12-23.
-  const bc = tr.filter(r => typeof r.ch === 'number' && isFinite(r.ch))
-  const up = bc.filter(r => r.ch > 0.0001).length, dn = bc.filter(r => r.ch < -0.0001).length
-  const fl = bc.filter(r => Math.abs(r.ch) <= 0.0001).length
+  // A name that printed exactly its previous close did trade, and the row carries no percent for it because the pipeline
+  // publishes a percent only when there is a move. Counting only the rows with a number read 27 unchanged on 2026-12-29
+  // while the exchange's board had 41 names sitting on the previous close (ALEX, APPC, DCRC, EITP, GTHE, IRAX, LKGP,
+  // NBKE, NCGC, RAKT, SUCE, TORA, UPMS, WATP carried a price equal to their basis and a dash). A flat row is one whose
+  // price is its basis, whether or not a zero was published. Main, 2026-12-29 12:34: the count must match the exchange.
+  const atBasis = (r: Row) => typeof (r as any).pcOfficial === 'number' && (r as any).pcOfficial > 0 && typeof r.p === 'number' && Math.abs(r.p - (r as any).pcOfficial) < 1e-9
+  const chOf = (r: Row) => (typeof r.ch === 'number' && isFinite(r.ch) ? r.ch : 0)
+  const bc = tr.filter(r => (typeof r.ch === 'number' && isFinite(r.ch)) || atBasis(r))
+  const up = bc.filter(r => chOf(r) > 0.0001).length, dn = bc.filter(r => chOf(r) < -0.0001).length
+  const fl = bc.filter(r => Math.abs(chOf(r)) <= 0.0001).length
   const bTotal = bc.length, bNoPct = tr.length - bc.length
   // Turnover is the sum of the rows on screen, and the rows carry the feed's own traded value while the session is open:
   // on 2026-12-20 the page read 1.55B against the exchange's 1,867,817,918 because the overlay took the feed's price and
