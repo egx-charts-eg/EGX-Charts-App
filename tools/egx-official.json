@@ -1,6 +1,6 @@
 {
  "session": "2026-12-29",
- "fetchedAt": "2026-12-29T10:05:36Z",
+ "fetchedAt": "2026-12-29T10:30:42Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -25,11 +25,11 @@
     "chg": 8
    },
    {
-    "t": "AREH",
-    "name": "Egyptian Real Estate Group",
-    "pc": 1.14,
-    "close": 1.2,
-    "chg": 5.26
+    "t": "GGRN",
+    "name": "Gogreen for Agricultural Investment",
+    "pc": 0.894,
+    "close": 0.949,
+    "chg": 6.15
    },
    {
     "t": "ELWA",
@@ -42,15 +42,15 @@
     "t": "GTWL",
     "name": "Golden Textiles & Clothes Wool",
     "pc": 38.38,
-    "close": 40.12,
-    "chg": 4.53
+    "close": 40.25,
+    "chg": 4.87
    },
    {
-    "t": "KORA",
-    "name": "KORRA",
-    "pc": 1.65,
-    "close": 1.71,
-    "chg": 3.64
+    "t": "AREH",
+    "name": "Egyptian Real Estate Group",
+    "pc": 1.14,
+    "close": 1.19,
+    "chg": 4.39
    }
   ],
   "losers": [
@@ -58,8 +58,8 @@
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
     "pc": 0.676,
-    "close": 0.649,
-    "chg": -3.99
+    "close": 0.641,
+    "chg": -5.18
    },
    {
     "untracked": true,
@@ -72,22 +72,22 @@
     "t": "SKPC",
     "name": "Sidi Kerir Petrochemicals - SIDPEC",
     "pc": 14.59,
-    "close": 14.22,
-    "chg": -2.54
+    "close": 14.25,
+    "chg": -2.33
    },
    {
-    "t": "RUBX",
-    "name": "Rubex International for Plastic and Acrylic Manufacturing",
-    "pc": 7.26,
-    "close": 7.12,
-    "chg": -1.93
+    "t": "MENA",
+    "name": "Mena Touristic & Real Estate Investment",
+    "pc": 6.66,
+    "close": 6.52,
+    "chg": -2.1
    },
    {
-    "t": "ELEC",
-    "name": "Electro Cable Egypt",
-    "pc": 1.58,
-    "close": 1.55,
-    "chg": -1.9
+    "t": "UEFM",
+    "name": "Upper Egypt Flour Mills",
+    "pc": 394.38,
+    "close": 388.91,
+    "chg": -1.39
    }
   ]
  },
@@ -107,18 +107,18 @@
    "chg": 0
   },
   {
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.323,
+   "close": 0.319,
+   "chg": -1.24
+  },
+  {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
    "pc": 0.2,
    "close": 0.2,
    "chg": 0
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 81.36,
-   "close": 78.63,
-   "chg": -3.36
   },
   {
    "t": "AMPI",
@@ -131,8 +131,8 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 9.1,
-   "close": 9.14,
-   "chg": 0.44
+   "close": 9.16,
+   "chg": 0.66
   },
   {
    "t": "FIRE",
@@ -142,11 +142,11 @@
    "chg": 0
   },
   {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.323,
-   "close": 0.32,
-   "chg": -0.93
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.24,
+   "close": 10.38,
+   "chg": 1.37
   },
   {
    "t": "VERT",
@@ -156,13 +156,6 @@
    "chg": -0.8
   },
   {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.24,
-   "close": 10.39,
-   "chg": 1.46
-  },
-  {
    "t": "UPMS",
    "name": "Union Pharmacist Company For Medical Services and Investment",
    "pc": 9,
@@ -170,18 +163,25 @@
    "chg": 0
   },
   {
+   "t": "HBCO",
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 8.28,
+   "close": 8.44,
+   "chg": 1.93
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 81.36,
+   "close": 78.63,
+   "chg": -3.36
+  },
+  {
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.781,
    "close": 0.781,
    "chg": 0
-  },
-  {
-   "t": "HBCO",
-   "name": "Heibco for commercial investments & real estate development",
-   "pc": 8.28,
-   "close": 8.29,
-   "chg": 0.12
   }
  ],
  "pending": [
@@ -189,8 +189,8 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.676,
-   "close": 0.649,
-   "chg": -3.99,
+   "close": 0.641,
+   "chg": -5.18,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
