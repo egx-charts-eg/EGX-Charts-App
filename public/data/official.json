@@ -1,6 +1,6 @@
 {
  "session": "2026-12-29",
- "fetchedAt": "2026-12-29T12:30:33Z",
+ "fetchedAt": "2026-12-29T12:50:30Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -21,22 +21,15 @@
     "t": "LUTS",
     "name": "Lotus For Agricultural Investments And Development",
     "pc": 0.5,
-    "close": 0.568,
-    "chg": 13.6
+    "close": 0.571,
+    "chg": 14.2
    },
    {
     "t": "AREH",
     "name": "Egyptian Real Estate Group",
     "pc": 1.14,
-    "close": 1.22,
-    "chg": 7.02
-   },
-   {
-    "t": "ICFC",
-    "name": "International Company For Fertilizers & Chemicals",
-    "pc": 28.9,
-    "close": 30.9,
-    "chg": 6.92
+    "close": 1.23,
+    "chg": 7.89
    },
    {
     "t": "KORA",
@@ -51,6 +44,13 @@
     "pc": 0.894,
     "close": 0.946,
     "chg": 5.82
+   },
+   {
+    "t": "KABO",
+    "name": "El Nasr Clothes & Textiles (Kabo)",
+    "pc": 8.79,
+    "close": 9.29,
+    "chg": 5.69
    }
   ],
   "losers": [
@@ -58,8 +58,8 @@
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
     "pc": 0.676,
-    "close": 0.639,
-    "chg": -5.47
+    "close": 0.64,
+    "chg": -5.33
    },
    {
     "untracked": true,
@@ -67,13 +67,6 @@
     "pc": 3.79,
     "close": 3.6,
     "chg": -5.01
-   },
-   {
-    "t": "LCSW",
-    "name": "Lecico Egypt",
-    "pc": 30.15,
-    "close": 28.99,
-    "chg": -3.85
    },
    {
     "t": "SKPC",
@@ -88,6 +81,13 @@
     "pc": 7.26,
     "close": 7.1,
     "chg": -2.2
+   },
+   {
+    "t": "LCSW",
+    "name": "Lecico Egypt",
+    "pc": 30.15,
+    "close": 29.5,
+    "chg": -2.16
    }
   ]
  },
@@ -189,8 +189,8 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.676,
-   "close": 0.639,
-   "chg": -5.47,
+   "close": 0.64,
+   "chg": -5.33,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
