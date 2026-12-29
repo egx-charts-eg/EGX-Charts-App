@@ -151,8 +151,11 @@ jobs:
       # Main, 2026-12-22 12:24.
       - name: Movers lists (our own ranking of the whole market, on the post-board closes)
         run: node tools/movers.mjs lists
-      - name: Movers gate (blocks the publish when the lists do not hold up)
-        run: node tools/movers.mjs gate
+      # A refused gate keeps the last lists that passed and lets the build publish: the page must never freeze on a stale
+      # price because the board site is down. The refusal is recorded in data/movers-gate.json and on the file. Main,
+      # 2026-12-29 10:16.
+      - name: Movers gate (records a refusal and keeps the last lists that passed; the publish continues)
+        run: node tools/movers.mjs gate || node tools/lists-keep-last.mjs
       # The page read the board file and the settled basis from raw.githubusercontent.com, and the boot awaits them: on
       # 2026-12-27 at the close the page sat on «جارٍ تحميل بيانات السوق» with every served file answering 200, because a
       # stalled request to that host is not a rejection and nothing caught it. Both files are copied into the artifact and
