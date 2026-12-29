@@ -1,0 +1,57 @@
+# EGX work in progress, saved 2026-12-29 21:12 Cairo
+# This is the local working state of the builder clone at the end of the session.
+# main at save time: 5f4d752 (the movers close-map patch was reverted there; the attempt is below).
+
+## git diff origin/main (src/App.tsx, tools/movers.mjs)
+diff --git a/src/App.tsx b/src/App.tsx
+index 7db014e..0644f62 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -691,9 +691,16 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
+   // flat and the three no longer add to the universe. On 2026-12-22 the old rule read 92 unchanged against 16 names that
+   // actually closed flat, and it counted EGTS as unchanged with two and a half million shares traded and no percent at all.
+   // Main, 2026-12-23.
+-  const bc = tr.filter(r => typeof r.ch === 'number' && isFinite(r.ch))
+-  const up = bc.filter(r => r.ch > 0.0001).length, dn = bc.filter(r => r.ch < -0.0001).length
+-  const fl = bc.filter(r => Math.abs(r.ch) <= 0.0001).length
++  // A name that printed exactly its previous close did trade, and the row carries no percent for it because the pipeline
++  // publishes a percent only when there is a move. Counting only the rows with a number read 27 unchanged on 2026-12-29
++  // while the exchange's board had 41 names sitting on the previous close (ALEX, APPC, DCRC, EITP, GTHE, IRAX, LKGP,
++  // NBKE, NCGC, RAKT, SUCE, TORA, UPMS, WATP carried a price equal to their basis and a dash). A flat row is one whose
++  // price is its basis, whether or not a zero was published. Main, 2026-12-29 12:34: the count must match the exchange.
++  const atBasis = (r: Row) => typeof (r as any).pcOfficial === 'number' && (r as any).pcOfficial > 0 && typeof r.p === 'number' && Math.abs(r.p - (r as any).pcOfficial) < 1e-9
++  const chOf = (r: Row) => (typeof r.ch === 'number' && isFinite(r.ch) ? r.ch : 0)
++  const bc = tr.filter(r => (typeof r.ch === 'number' && isFinite(r.ch)) || atBasis(r))
++  const up = bc.filter(r => chOf(r) > 0.0001).length, dn = bc.filter(r => chOf(r) < -0.0001).length
++  const fl = bc.filter(r => Math.abs(chOf(r)) <= 0.0001).length
+   const bTotal = bc.length, bNoPct = tr.length - bc.length
+   // Turnover is the sum of the rows on screen, and the rows carry the feed's own traded value while the session is open:
+   // on 2026-12-20 the page read 1.55B against the exchange's 1,867,817,918 because the overlay took the feed's price and
+diff --git a/tools/movers.mjs b/tools/movers.mjs
+index f2db0db..0bb5f04 100644
+--- a/tools/movers.mjs
++++ b/tools/movers.mjs
+@@ -1414,3 +1414,19 @@ if (fails.length) {
+  for (const f of fails.slice(0, 10)) console.log('::error::movers gate: ' + String(f).replace(/[\r\n]+/g, ' ').slice(0, 900))
+  process.exit(1)
+ }
++// A rights line the board prices is created after prevclose.json has been written, so the close map in that file has no
++// entry for it. On 2026-12-29 CCAP_r2 was in the map because our feed carries that line, and RUBX_r2 was not: the row
++// ranked at -5.01 from the board's own print while the close the next session divides by had no entry for it. The board's
++// close on the line is the exchange's print for it, which is what this map carries for every other row. Main, 2026-12-29 15:24.
++try {
++ const pcf = new URL('prevclose.json', DATA)
++ const pcd = JSON.parse(fs.readFileSync(pcf, 'utf8'))
++ if (pcd && pcd.close) {
++  let added = 0
++  for (const r of M.rows) {
++   if (!r.pricedFromBoardClose || r.lastDate !== session || !(r.p > 0)) continue
++   if (pcd.close[r.t] == null) { pcd.close[r.t] = r.p; pcd.closeSource = pcd.closeSource || {}; pcd.closeSource[r.t] = 'board-close'; added++ }
++  }
++  if (added) { wr(pcf, pcd); const chk = JSON.parse(fs.readFileSync(pcf, 'utf8')); console.log('close map: added ' + added + ' board-priced rights line(s); readback ' + String(chk.close && chk.close['RUBX_r2']) + ' path ' + String(pcf)) }
++ }
++} catch (e) { console.log('close map: could not add the board-priced rights lines: ' + e.message) }
+
+## state notes
+- The breadth fix (item 5) is already on main as e5a5d9e; src/App.tsx below should match it.
+- tools/movers.mjs below carries the close-map attempt placed at the very end of the file, which never runs because the lists step exits earlier. The correct place is the basis path that writes prevclose.json (line ~465), after the board rights rows exist.
