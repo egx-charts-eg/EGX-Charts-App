@@ -1,6 +1,6 @@
 {
  "session": "2026-12-29",
- "fetchedAt": "2026-12-29T09:53:00Z",
+ "fetchedAt": "2026-12-29T10:05:36Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -21,8 +21,8 @@
     "t": "LUTS",
     "name": "Lotus For Agricultural Investments And Development",
     "pc": 0.5,
-    "close": 0.541,
-    "chg": 8.2
+    "close": 0.54,
+    "chg": 8
    },
    {
     "t": "AREH",
@@ -42,15 +42,15 @@
     "t": "GTWL",
     "name": "Golden Textiles & Clothes Wool",
     "pc": 38.38,
-    "close": 40.29,
-    "chg": 4.98
+    "close": 40.12,
+    "chg": 4.53
    },
    {
     "t": "KORA",
     "name": "KORRA",
     "pc": 1.65,
-    "close": 1.72,
-    "chg": 4.24
+    "close": 1.71,
+    "chg": 3.64
    }
   ],
   "losers": [
@@ -76,18 +76,18 @@
     "chg": -2.54
    },
    {
+    "t": "RUBX",
+    "name": "Rubex International for Plastic and Acrylic Manufacturing",
+    "pc": 7.26,
+    "close": 7.12,
+    "chg": -1.93
+   },
+   {
     "t": "ELEC",
     "name": "Electro Cable Egypt",
     "pc": 1.58,
     "close": 1.55,
     "chg": -1.9
-   },
-   {
-    "t": "MENA",
-    "name": "Mena Touristic & Real Estate Investment",
-    "pc": 6.66,
-    "close": 6.54,
-    "chg": -1.8
    }
   ]
  },
@@ -152,8 +152,8 @@
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.75,
-   "close": 3.75,
-   "chg": 0
+   "close": 3.72,
+   "chg": -0.8
   },
   {
    "t": "ADRI",
@@ -180,8 +180,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.28,
-   "close": 8.2,
-   "chg": -0.97
+   "close": 8.29,
+   "chg": 0.12
   }
  ],
  "pending": [
