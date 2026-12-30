@@ -84,21 +84,6 @@
    ],
    "release": "the corporate-action window closes (after 2026-12-31) and two sources agree on the same series. Do not re-admit it to the basis while the window is open even if a source starts agreeing"
   },
-  "GPPL": {
-   "kind": "noPercent",
-   "reason": "no print today and no corporate action in 2026: the exchange IntraDay page shows 0.00 volume and the exchange discloses nothing for 2026, so the disagreement between our 1.33 and the exchange 1.40 for 09/12 is a series question, not an adjustment",
-   "values": {
-    "ourPrice": 1.33,
-    "exchangeClose": "1.40 for 2026-12-09",
-    "exchangeIntradayVolume": 0
-   },
-   "sources": [
-    "egx.com.eg IntraDay Trading Statistics, read 2026-12-10 16:03",
-    "egx.com.eg CompanyDetails EGS70342C018",
-    "egx.com.eg corporate-action disclosures by ISIN, 2026 (none)"
-   ],
-   "release": "the exchange prints a trade for the name and both sides quote the same series for 09/12"
-  },
   "DEIN_r1": {
    "kind": "noPercent",
    "reason": "A rights certificate with an unresolved corporate-action factor: the exchange prints a last price of 6.39 with high and low both 6.39 on 104 shares against a 4.66 previous close, +37.12%, while its closePrice field still echoes 4.66. A +37% gain as the market's top riser is a claim we cannot defend until the factor is settled, so it is not ranked. Main, 2026-12-16 16:43.",
@@ -221,6 +206,17 @@
     "releasedFrom": "hold on a name with no print (2026-12-10 16:03)",
     "releasedBy": "main, 2026-12-24 12:41: its own release condition is met on the days facts",
     "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS60142C014"
+   }
+  },
+  "2026-12-30": {
+   "GPPL": {
+    "isin": "EGS70342C018",
+    "exchangeClose": "1.33",
+    "asOf": "30/12/2026",
+    "note": "the board prints GPPL at 1.330 against its own P.C. 1.40 (-5.00), the exchange printed 5,673 shares on it today, and our row now takes the board's close, so the 09/12 series question the hold recorded no longer stands and the row ranks",
+    "readAt": "2026-12-30T12:48Z",
+    "releasedFrom": "hold on a disputed previous close",
+    "page": "https://www.egx.com.eg/en/CompanyDetails.aspx?ISIN=EGS70342C018"
    }
   }
  }
