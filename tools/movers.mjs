@@ -927,7 +927,12 @@ const rows = M.rows.map(r => {
  // dozens of rows every day (chgPer 0 on a name that moved); with no exchange row the feed's percent stands.
  const exRow = exClose && exClose.get ? exClose.get(r.t) : null
  const exCh = exRow && exRow.last > 0 && exRow.prev > 0 ? +(((exRow.last / exRow.prev) - 1) * 100).toFixed(3) : null
- const chUnconfirmed = ch !== null && exCh !== null && Math.abs(ch - exCh) > 0.05
+ // The exchange confirms a percent through either of its own fields: its printed prices (last over previous close) or its
+ // printed percent. One of the two is wrong on any given row - GPPL reads 1.35 / 1.40 (-3.57) with a printed -5.00 while
+ // the board and our row say 1.330, and chgPer is 0 on dozens of rows that moved - so the number counts as checkable
+ // when either field agrees, and only a row both fields contradict is kept out of the ranking.
+ const exPct = exRow && typeof exRow.chg === 'number' ? exRow.chg : null
+ const chUnconfirmed = ch !== null && exCh !== null && Math.abs(ch - exCh) > 0.05 && !(exPct !== null && Math.abs(ch - exPct) <= 0.05)
  const eligible = !!(basis && ch !== null && (boardRanked || (traded && isPrint))) && !chUnconfirmed && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t] && !r.staleBar
  return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible, boardRanked, chUnconfirmed, exCh, noPrint: isPrint ? '' : hb.why }
 })
