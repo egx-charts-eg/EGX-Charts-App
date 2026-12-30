@@ -863,8 +863,22 @@ const rows = M.rows.map(r => {
  // price still produced one here and DGTZ ranked as the second loser at -4.49 on a bar unchanged since 21 December
  // while the exchange's own board did not list it. Main, 2026-12-27 10:57: the guard has to reach the ranking, not
  // only the percent.
- const eligible = !!(traded && basis && ch !== null && isPrint) && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t] && !r.staleBar
- return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible, noPrint: isPrint ? '' : hb.why }
+ // Main, 2026-12-30 16:06: a name the exchange's board prints in its five with a volume ranks even when our own feed was
+ // silent on it or its bar repeats. Board silence is not evidence that a name did not trade: GPPL was the board's second
+ // loser at -5.00 and sat out of our list because the feed carried no print for it when the lists step ran. The board's
+ // own print has to agree with itself (close, P.C. and printed percent) before it counts, the same test the price rule
+ // uses, and the other blocks - OTC, a pending corporate action, a hold, a frozen bar - still keep the row out.
+ const boardPrint = (() => {
+  const o = boardPc.get(r.t)
+  if (!o || !(o.close > 0) || !(o.pc > 0) || typeof o.chg !== 'number') return null
+  if (Math.abs((o.close / o.pc - 1) * 100 - o.chg) > 0.06) return null
+  const vol = Number(r.v) > 0 ? Number(r.v) : (Number(r.val) > 0 ? 1 : 0)
+  if (!(vol > 0)) return null
+  return o
+ })()
+ const boardRanked = !!boardPrint && !(traded && isPrint)
+ const eligible = !!(basis && ch !== null && (boardRanked || (traded && isPrint))) && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t] && !r.staleBar
+ return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible, boardRanked, noPrint: isPrint ? '' : hb.why }
 })
 // A previous close whose record says it came off the board read is not our own source's number, and no published figure may
 // rest on the board file (main, 2026-12-24 09:14). A board read from another session is a cross-check that lags, never a
