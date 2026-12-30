@@ -670,6 +670,27 @@ if (exClose && exClose.size) for (const r of M.rows) {
  r.p = e.close; r.ch = 0; r.hp = 1; r.repricedToExchangeClose = 1; repricedStale++
 }
 if (repricedStale) console.log('price replaced by the exchange close on an unchanged session (the feed carried an earlier print): ' + repricedStale + ' rows: ' + repricedStaleList.join(' | '))
+
+// Main, 2026-12-30 15:27: a name the board lists and prices takes the board's close when the board's own close, P.C. and
+// printed percent agree with each other and our row's price is away from that close. GPPL (listed in dollars) read
+// 1.35 / -3.571 on our row while the board printed 1.330 / -5.00 against its own P.C. 1.40 - the feed's price was not the
+// session's print, and tomorrow's basis would have been built on 1.35. The test is the board's internal agreement, so a
+// board row that contradicts itself never moves a price.
+let boardCloseSet = 0
+const boardCloseList = []
+for (const [t, o] of boardPc) {
+ const r = byT.get(t)
+ if (!r || !(r.p > 0) || !(o.close > 0) || !(o.pc > 0) || typeof o.chg !== 'number') continue
+ if (Math.abs((o.close / o.pc - 1) * 100 - o.chg) > 0.06) continue
+ if (Math.abs(r.p - o.close) <= 0.005) continue
+ if (boardCloseList.length < 8) boardCloseList.push(t + ' ' + r.p + ' -> ' + o.close)
+ r.p = +o.close.toFixed(4)
+ const b = Number((P.basis || {})[t])
+ if (b > 0) { r.ch = +(((r.p / b) - 1) * 100).toFixed(3); r.hp = 1 }
+ r.pricedFromBoard = 1
+ boardCloseSet++
+}
+if (boardCloseSet) console.log('price replaced by the board close (the row and the board disagreed, the board agreeing with itself): ' + boardCloseSet + ' | ' + boardCloseList.join(' | '))
 // A rights or certificate line the exchange prints is ranked like any other row (main, 2026-12-27 15:35: the exchange is
 // the allowed source for rights only). The board carries the line with no ticker, and our feed does not carry it at all, so
 // the row is built from the board itself: the share it belongs to is found by the longest common name prefix, the suffix on
@@ -979,8 +1000,48 @@ const pool = rows.filter(x => { const b = byT.get(x.t) || {}; return x.eligible 
 const EXCHANGE_BOARD_TURNOVER_FLOOR = 0
 const aboveFloor = pool.filter(x => (Number((byT.get(x.t) || {}).val) || 0) >= EXCHANGE_BOARD_TURNOVER_FLOOR)
 const ranked = aboveFloor.length >= 8 ? aboveFloor : pool
-const gainers = ranked.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
-const losers = ranked.slice(-10).reverse().map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
+// Main, 2026-12-30 15:25 (decision B): a name our percent would put in the top five of a side while the board does not
+// list it on that side does not enter the list at all - the board is the arbiter of the five, and our ten-row list is
+// those five plus the next five. Without a board read for this session the lists publish as our own ranking, which is
+// what main asked for. NAPR is the case: our basis turned the exchange's 44.00 into +7.76 while the exchange's own
+// percent read 0.51 and its board never listed the name.
+const boardFresh = (() => {
+ if (!BOARD || !BOARD.fetchedAt) return false
+ const age = Date.now() - Date.parse(BOARD.fetchedAt)
+ return isFinite(age) && age >= 0 && age <= 180 * 60 * 1000
+})()
+const boardSideSet = (side) => {
+ const set = new Set()
+ const arr = BOARD && BOARD.main && BOARD.main[side]
+ if (Array.isArray(arr)) for (const o of arr) {
+  if (!o) continue
+  if (o.t) { set.add(String(o.t)); continue }
+  const k = RIGHTS_TICKER[String(o.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()]
+  if (k) { set.add(k); continue }
+  // A board row with no ticker that is not a rights line is matched to our row by the only fingerprint it carries: the
+  // same close and the same printed percent. MNT Tech Holding is HALN in our feed (close 20.21 against a P.C. of 19.00,
+  // +6.37 both sides), and without this the board's third gainer was dropped from our list as if the board never listed it.
+  const cl = Number(o.close), cg = typeof o.chg === 'number' ? o.chg : null
+  if (cl > 0 && cg !== null) {
+   const hit = M.rows.find(r => r.t && !set.has(r.t) && Number(r.p) > 0 && Math.abs(Number(r.p) - cl) <= 0.005 && typeof r.ch === 'number' && Math.abs(r.ch - cg) <= 0.06)
+   if (hit) { set.add(String(hit.t)); console.log('board row with no ticker matched to our row by close and percent: ' + String(o.name || '').slice(0, 40) + ' -> ' + hit.t) }
+  }
+ }
+ return set
+}
+const sideFiltered = (arr, side) => {
+ if (!boardFresh) return arr
+ const set = boardSideSet(side)
+ if (!set.size) return arr
+ const bad = new Set(arr.slice(0, 5).filter(x => !set.has(x.t)).map(x => x.t))
+ if (!bad.size) return arr
+ console.log('board-membership rule: off the ' + side + ' list, our top five but not the board\'s: ' + [...bad].join(' '))
+ return arr.filter(x => !bad.has(x.t))
+}
+const gainersRanked = sideFiltered(ranked, 'gainers')
+const losersRanked = sideFiltered([...ranked].reverse(), 'losers')
+const gainers = gainersRanked.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
+const losers = losersRanked.slice(0, 10).map(x => ({ t: x.t, ch: x.ch, p: x.p, v: x.v }))
 const held = rows.filter(x => x.held || CA_PENDING[x.t]).map(x => x.t)
 for (const t of Object.keys(BASIS_CONFIRMED)) { const rr = rows.find(x => x.t === t); if (byT.has(t) && rr && !rr.held) console.log('basis confirmed by the exchange print, off the held list: ' + t + ' ' + BASIS_CONFIRMED[t].pc + ' (exchange ' + BASIS_CONFIRMED[t].asOf + ', read ' + BASIS_CONFIRMED[t].readAt + ')') }
 
@@ -994,6 +1055,26 @@ if (MODE === 'lists') {
  // one and not a race between two fetches. Main, 2026-12-24 11:00.
  for (const x of [...gainers, ...losers]) { const mr = byT.get(x.t); if (mr) { mr.listCh = x.ch; mr.listP = x.p; mr.listEligible = x.eligible } }
  P.gainersDetail = gainers; P.losersDetail = losers
+ // One row, one percent, on every screen. The board snapshot is written earlier in the build (boards.mjs, step 128), before
+ // this step applies the exchange P.C. as the basis, so a row whose basis the board read corrects carried the percent of the
+ // basis it had before that correction: ELEC read -35.26 in the snapshot on 2026-12-30 while its own row printed +13.48, and
+ // GPPL read 0.00 against its own -5.00. The snapshot keeps the exchange's printed close and percent (boardClose, boardCh);
+ // its p and ch are this row's final ones. Main, 2026-12-30 12:20.
+ if (P.boards && typeof P.boards === 'object') {
+  const finalRow = (e) => {
+   if (!e || typeof e !== 'object' || !e.t) return e
+   const r = byT.get(e.t)
+   if (!r) return e
+   // A row with no percent of its own (held, or no print today) prints none here either: the exchange's printed percent
+   // stays in boardCh, so the snapshot never shows a number the row itself does not carry.
+   return { ...e, p: r.p, ch: typeof r.ch === 'number' ? r.ch : null, pc: typeof e.pc === 'number' ? e.pc : r.pcOfficial }
+  }
+  for (const side of ['main', 'sme']) {
+   const b = P.boards[side]
+   if (!b) continue
+   for (const k of ['gainersDetail', 'losersDetail']) if (Array.isArray(b[k])) b[k] = b[k].map(finalRow)
+  }
+ }
  // The floor is published with the lists so the page ranks with the same number instead of keeping its own copy. A page
  // that cannot read it ranks on pure percent. Main, 2026-12-21 09:20.
  P.floor = EXCHANGE_BOARD_TURNOVER_FLOOR; P.floorApplied = aboveFloor.length >= 8; P.floorRanked = ranked.length
