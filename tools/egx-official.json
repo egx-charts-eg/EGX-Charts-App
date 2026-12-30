@@ -1,6 +1,6 @@
 {
- "session": "2026-12-29",
- "fetchedAt": "2026-12-29T12:50:30Z",
+ "session": "2026-12-30",
+ "fetchedAt": "2026-12-30T08:22:51Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -12,82 +12,82 @@
   "main": 10,
   "gainers": 5,
   "losers": 5,
-  "sme": 13,
+  "sme": 12,
   "untracked": 2
  },
  "main": {
   "gainers": [
    {
-    "t": "LUTS",
-    "name": "Lotus For Agricultural Investments And Development",
-    "pc": 0.5,
-    "close": 0.571,
-    "chg": 14.2
+    "t": "ELEC",
+    "name": "Electro Cable Egypt",
+    "pc": 0.89,
+    "close": 0.97,
+    "chg": 8.99
    },
    {
-    "t": "AREH",
-    "name": "Egyptian Real Estate Group",
-    "pc": 1.14,
-    "close": 1.23,
-    "chg": 7.89
+    "t": "ELWA",
+    "name": "El Wadi For International and Investement Development",
+    "pc": 1.05,
+    "close": 1.101,
+    "chg": 4.86
    },
    {
-    "t": "KORA",
-    "name": "KORRA",
-    "pc": 1.65,
-    "close": 1.75,
-    "chg": 6.06
+    "t": "DSCW",
+    "name": "Dice Sport & Casual Wear",
+    "pc": 1.39,
+    "close": 1.42,
+    "chg": 2.16
    },
    {
-    "t": "GGRN",
-    "name": "Gogreen for Agricultural Investment",
-    "pc": 0.894,
-    "close": 0.946,
-    "chg": 5.82
+    "t": "MTIE",
+    "name": "MM Group For Industry And International Trade",
+    "pc": 6.61,
+    "close": 6.74,
+    "chg": 1.97
    },
    {
-    "t": "KABO",
-    "name": "El Nasr Clothes & Textiles (Kabo)",
-    "pc": 8.79,
-    "close": 9.29,
-    "chg": 5.69
+    "t": "CRST",
+    "name": "Creast Mark For Contracting And Real Estate Development",
+    "pc": 0.798,
+    "close": 0.813,
+    "chg": 1.88
    }
   ],
   "losers": [
    {
+    "t": "RTVC",
+    "name": "Remco for Touristic Villages Construction",
+    "pc": 2.59,
+    "close": 2.49,
+    "chg": -3.86
+   },
+   {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "pc": 0.676,
-    "close": 0.64,
-    "chg": -5.33
+    "pc": 0.64,
+    "close": 0.623,
+    "chg": -2.66
    },
    {
     "untracked": true,
-    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "pc": 3.79,
-    "close": 3.6,
-    "chg": -5.01
+    "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
+    "pc": 19.4,
+    "close": 19.02,
+    "chg": -1.96
    },
    {
-    "t": "SKPC",
-    "name": "Sidi Kerir Petrochemicals - SIDPEC",
-    "pc": 14.59,
-    "close": 14.21,
-    "chg": -2.6
+    "t": "KABO",
+    "name": "El Nasr Clothes & Textiles (Kabo)",
+    "pc": 9.29,
+    "close": 9.13,
+    "chg": -1.72
    },
    {
-    "t": "RUBX",
-    "name": "Rubex International for Plastic and Acrylic Manufacturing",
-    "pc": 7.26,
-    "close": 7.1,
-    "chg": -2.2
-   },
-   {
-    "t": "LCSW",
-    "name": "Lecico Egypt",
-    "pc": 30.15,
-    "close": 29.5,
-    "chg": -2.16
+    "t": "COSG",
+    "name": "Cairo Oils & Soap",
+    "pc": 1.83,
+    "close": 1.8,
+    "chg": -1.64
    }
   ]
  },
@@ -95,9 +95,9 @@
   {
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
-   "pc": 3.59,
+   "pc": 3.6,
    "close": 3.6,
-   "chg": 0.28
+   "chg": 0
   },
   {
    "t": "IBCT",
@@ -109,16 +109,9 @@
   {
    "t": "BIGP",
    "name": "Barbary Investment Group ( BIG)",
-   "pc": 0.2,
+   "pc": 0.202,
    "close": 0.202,
-   "chg": 1
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 81.36,
-   "close": 79.02,
-   "chg": -2.88
+   "chg": 0
   },
   {
    "t": "AMPI",
@@ -130,9 +123,9 @@
   {
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
-   "pc": 9.1,
-   "close": 9.37,
-   "chg": 2.97
+   "pc": 9.37,
+   "close": 9.75,
+   "chg": 4.06
   },
   {
    "t": "FIRE",
@@ -144,23 +137,23 @@
   {
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.323,
+   "pc": 0.321,
    "close": 0.321,
-   "chg": -0.62
+   "chg": 0
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
-   "pc": 3.75,
+   "pc": 3.74,
    "close": 3.74,
-   "chg": -0.27
+   "chg": 0
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
-   "pc": 10.24,
+   "pc": 10.27,
    "close": 10.27,
-   "chg": 0.29
+   "chg": 0
   },
   {
    "t": "UPMS",
@@ -179,26 +172,26 @@
   {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
-   "pc": 8.28,
+   "pc": 8.7,
    "close": 8.7,
-   "chg": 5.07
+   "chg": 0
   }
  ],
  "pending": [
   {
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
-   "pc": 0.676,
-   "close": 0.64,
-   "chg": -5.33,
+   "pc": 0.64,
+   "close": 0.623,
+   "chg": -2.66,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
-   "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
+   "name": "Subscription Rights Of Golden Textiles and Clothes Wool -1",
    "board": "main",
-   "pc": 3.79,
-   "close": 3.6,
-   "chg": -5.01,
+   "pc": 19.4,
+   "close": 19.02,
+   "chg": -1.96,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
