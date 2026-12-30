@@ -1116,8 +1116,18 @@ const boardSideSet = (side) => {
  }
  return set
 }
+let boardFallbackLogged = false
 const sideFiltered = (arr, side) => {
- if (!boardFresh) return arr
+ // Main, 2026-12-30 20:36: publishing our own ranking because the board read is old is the last resort, and it is written
+ // in the log rather than happening silently: NAPR came back into the gainers tonight on a 335-minute-old read.
+ if (!boardFresh) {
+  if (!boardFallbackLogged) {
+   const age = BOARD && BOARD.fetchedAt ? Math.round((Date.now() - Date.parse(BOARD.fetchedAt)) / 60000) : null
+   console.log('board-membership rule skipped: ' + (BOARD ? 'the board read is ' + (age == null ? 'undated' : age + ' minutes old') : 'no board file for this session') + ', so the lists publish as our own ranking')
+   boardFallbackLogged = true
+  }
+  return arr
+ }
  const set = boardSideSet(side)
  if (!set.size) return arr
  const bad = new Set(arr.slice(0, 5).filter(x => !set.has(x.t)).map(x => x.t))
@@ -1574,6 +1584,39 @@ if (MODE === 'gate') {
   listMismatch.push(t + ' ranked ' + rr.listCh + ' (price ' + (lpB != null ? lpB : 'not stamped') + '), row ' + rr.ch + ' at price ' + rr.p)
  }
  if (listMismatch.length) fails.push('a ranked row does not carry the number it was ranked on: ' + listMismatch.slice(0, 12).join(' | '))
+}
+// Main, 2026-12-30 20:53: the numbers this audit computed ARE the published numbers. When this process priced a listed
+// row differently from the ranker - the lists step's exchange read missed the name in that minute, which is how MOED
+// published 6.195 on 0.48 while the audit priced 0.479 and computed 5.973 - the row and its list entry take the audit's
+// price and percent, from the read this build audited with. One price and one percent per row, and no second number left
+// standing as a note.
+let gateRepriced = 0
+const gateRepricedList = []
+for (const [t, rr] of ROWREC) {
+ if (rr.listCh == null) continue
+ const listedNow = [...(P.gainers || []), ...(P.losers || [])].some(x => String(x).split(' ')[0] === t)
+ if (!listedNow) continue
+ const xr = rows.find(y => y.t === t)
+ if (!xr || typeof xr.ch !== 'number' || !(xr.p > 0)) continue
+ const mr = M.rows.find(y => y.t === t)
+ if (!mr) continue
+ // Compared against the values the file carried when this process started (ROWREC), not against the row object, which the
+ // audit's own corrections have already moved.
+ const samePrice = typeof rr.p === 'number' && Math.abs(rr.p - xr.p) <= 0.0005
+ const samePct = typeof rr.ch === 'number' && Math.abs(rr.ch - xr.ch) <= 0.0005
+ if (samePrice && samePct) continue
+ if (gateRepricedList.length < 8) gateRepricedList.push(t + ' ' + rr.p + ' ' + (rr.ch == null ? 'null' : rr.ch) + ' -> ' + xr.p + ' ' + xr.ch)
+ mr.p = xr.p
+ mr.ch = xr.ch
+ if (xr.basis > 0) mr.lastClose = xr.basis
+ mr.pricedFromAudit = 1
+ for (const k of ['gainers', 'losers']) if (Array.isArray(P[k])) P[k] = P[k].map(x => String(x).split(' ')[0] === t ? t + ' ' + xr.ch : x)
+ gateRepriced++
+}
+if (gateRepriced) {
+ wr(new URL('market.json', DATA), M)
+ wr(new URL('prevclose.json', DATA), P)
+ console.log('gate: published the audited price and percent on ' + gateRepriced + ' listed rows: ' + gateRepricedList.join(' | '))
 }
 out.checks = {
  listedInUniverse: !fails.some(f => f.includes('outside the universe')),
