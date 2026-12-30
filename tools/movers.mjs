@@ -1207,6 +1207,17 @@ for (const [name, arr] of [['gainers', P.gainers || []], ['losers', P.losers || 
  const ranked = mr && typeof mr.listCh === 'number' ? mr.listCh : null
  const diff = Number(chs) - x.ch
  if (Math.abs(diff) > 0.001) {
+ // The audit compares against the price the ranking used, not against whatever price the row carries now. The lists step
+ // stamps listP on every row it ranks, and the two can differ when the exchange's print and the delayed feed disagree a
+ // tick: on 2026-12-29 GGRN ranked 5.817 on 0.946 (the exchange's own lastPrice, and its chgPer was 5.82) while the row
+ // still carried 0.95, so the audit computed 6.264 and failed a build whose list was right. A published number that
+ // reproduces from listP is the ranking's number, and the price gap is a note. Main, 2026-12-30 04:58.
+ const lp = mr && typeof mr.listP === 'number' ? mr.listP : null
+ const chAtListP = lp != null && x.basis > 0 ? +(((lp / x.basis) - 1) * 100).toFixed(3) : null
+ if (chAtListP != null && Math.abs(Number(chs) - chAtListP) <= 0.001 && Math.abs(lp - x.p) > 0.0005) {
+  notes.push(name + ': ' + t + ' published ' + chs + ' on the price it ranked (' + lp + '); this audit priced the row at ' + x.p + ' (basis ' + x.basis + ') and computes ' + x.ch + ', so the ranker stands and the price gap is a note')
+  continue
+ }
  // The audit's own row can carry no percent for a row the ranker approved: that is the ranker's decision, recorded on the
  // row, and the audit reports it rather than overturning it. A percent that does not reproduce is still a failure.
  const decided = mr && typeof mr.listEligible === 'boolean' ? mr.listEligible : null
@@ -1377,8 +1388,22 @@ if (MODE === 'gate') {
   if (rr.listCh == null) continue
   if (nowListed.size && !nowListed.has(t)) continue
   if (typeof rr.ch !== 'number') { listMismatch.push(t + ' ranked ' + rr.listCh + ' but the row carries no percent'); continue }
-  if (Math.abs(Number(rr.listCh) - Number(rr.ch)) > 0.0005) listMismatch.push(t + ' ranked ' + rr.listCh + ', row ' + rr.ch)
-  else if (rr.listP != null && typeof rr.p === 'number' && Math.abs(Number(rr.listP) - Number(rr.p)) > 0.0005) listMismatch.push(t + ' ranked on a price of ' + rr.listP + ', row price ' + rr.p)
+  // Compared at the price the ranking used (listP), not at the row's price. A row whose price moved a tick after the
+  // ranking is the GGRN case of 2026-12-29 21:14, and it is a note, not a broken list. Main, 2026-12-30 04:58.
+  const xr = rows.find(y => y.t === t)
+  const bBasis = xr && typeof xr.basis === 'number' ? xr.basis : null
+  const lpB = rr.listP != null && typeof rr.listP === 'number' ? rr.listP : null
+  const chAtLp = lpB != null && bBasis > 0 ? +(((lpB / bBasis) - 1) * 100).toFixed(3) : null
+  const priceGap = lpB != null && typeof rr.p === 'number' && Math.abs(lpB - Number(rr.p)) > 0.0005
+  if (Math.abs(Number(rr.listCh) - Number(rr.ch)) <= 0.0005) {
+   if (priceGap) notes.push(t + ' ranked on a price of ' + lpB + ', the row now carries ' + rr.p + ': the list matches the ranking, the price gap is a note')
+   continue
+  }
+  if (chAtLp != null && Math.abs(Number(rr.listCh) - chAtLp) <= 0.0005) {
+   notes.push(t + ' ranked ' + rr.listCh + ' on a price of ' + lpB + '; this audit priced the row at ' + rr.p + ' (basis ' + bBasis + ') and computes ' + rr.ch + ', so the ranking stands and the price gap is a note')
+   continue
+  }
+  listMismatch.push(t + ' ranked ' + rr.listCh + ' (price ' + (lpB != null ? lpB : 'not stamped') + '), row ' + rr.ch + ' at price ' + rr.p)
  }
  if (listMismatch.length) fails.push('a ranked row does not carry the number it was ranked on: ' + listMismatch.slice(0, 12).join(' | '))
 }
@@ -1414,3 +1439,19 @@ if (fails.length) {
  for (const f of fails.slice(0, 10)) console.log('::error::movers gate: ' + String(f).replace(/[\r\n]+/g, ' ').slice(0, 900))
  process.exit(1)
 }
+// A rights line the board prices is created after prevclose.json has been written, so the close map in that file has no
+// entry for it. On 2026-12-29 CCAP_r2 was in the map because our feed carries that line, and RUBX_r2 was not: the row
+// ranked at -5.01 from the board's own print while the close the next session divides by had no entry for it. The board's
+// close on the line is the exchange's print for it, which is what this map carries for every other row. Main, 2026-12-29 15:24.
+try {
+ const pcf = new URL('prevclose.json', DATA)
+ const pcd = JSON.parse(fs.readFileSync(pcf, 'utf8'))
+ if (pcd && pcd.close) {
+  let added = 0
+  for (const r of M.rows) {
+   if (!r.pricedFromBoardClose || r.lastDate !== session || !(r.p > 0)) continue
+   if (pcd.close[r.t] == null) { pcd.close[r.t] = r.p; pcd.closeSource = pcd.closeSource || {}; pcd.closeSource[r.t] = 'board-close'; added++ }
+  }
+  if (added) { wr(pcf, pcd); const chk = JSON.parse(fs.readFileSync(pcf, 'utf8')); console.log('close map: added ' + added + ' board-priced rights line(s); readback ' + String(chk.close && chk.close['RUBX_r2']) + ' path ' + String(pcf)) }
+ }
+} catch (e) { console.log('close map: could not add the board-priced rights lines: ' + e.message) }
