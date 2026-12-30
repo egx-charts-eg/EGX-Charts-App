@@ -592,7 +592,7 @@ if (MODE === 'gate' && P && P.currencies && Object.keys(P.currencies).length) {
   // from that close is a print from before the session. DGTZ carried lastPrice 1.70 (27 December) against close 1.78 =
   // prev 1.78, and our row divided the stale 1.70 by 1.78 and led the losers at -4.49, a number nobody traded and one
   // the exchange board does not list. lastTradeDate is not the test: it reads a session behind on 225 of 226 rows.
-  if (list.length) exClose = new Map(list.map(x => [x._t || String(x.reuters || '').replace(/\.CA$/i, ''), { close: typeof x.closePrice === 'number' ? x.closePrice : null, prev: typeof x.prevClose === 'number' ? x.prevClose : null, chg: typeof x.chgPer === 'number' ? x.chgPer : null }]).filter(([t, v]) => t && v.close > 0))
+  if (list.length) exClose = new Map(list.map(x => [x._t || String(x.reuters || '').replace(/\.CA$/i, ''), { close: typeof x.closePrice === 'number' ? x.closePrice : null, prev: typeof x.prevClose === 'number' ? x.prevClose : null, chg: typeof x.chgPer === 'number' ? x.chgPer : null, last: typeof x.lastPrice === 'number' ? x.lastPrice : null }]).filter(([t, v]) => t && v.close > 0))
   // The instrument's own currency, from the exchange's snapshot, not from our assumption. The page printed every row in
   // Egyptian pounds, including the ten the exchange lists in dollars: SAIB is US Dollar ($) and the page showed 3.03 EGP.
   // Main, 2026-12-24 18:30: the percent and the ranking may be right and the currency label wrong - fix the label, no
@@ -704,6 +704,49 @@ for (const [t, o] of boardPc) {
  boardCloseSet++
 }
 if (boardCloseSet) console.log('price replaced by the board close (the row and the board disagreed, the board agreeing with itself): ' + boardCloseSet + ' | ' + boardCloseList.join(' | '))
+
+// Main, 2026-12-30 16:26: the exchange is a correction layer over the feed, never a dependency. Two corrections, both
+// applied only when the exchange snapshot carries the name and its numbers are usable; with no read, or a read that
+// does not carry the name, the feed's price and the basis step's previous close stand and nothing here runs.
+// (1) The exchange prints three decimals on names our feed quotes in two, and the rounding moved the percent: MOED read
+// +6.195 on our 0.48 against the exchange's 0.479 (+5.97), LUTS -3.678 on 0.55 against 0.549 (-3.85). The exchange's
+// print replaces ours only when the two agree to the feed's own precision, so it can only recover dropped decimals.
+let exPriceFixed = 0
+const exPriceList = []
+if (!exClose) exClose = new Map()
+for (const [t, o] of exClose) {
+ const r = byT.get(t)
+ if (!r || !(r.p > 0) || !(o.last > 0)) continue
+ const d = Math.abs(o.last - r.p)
+ if (d < 1e-9 || d > 0.0051) continue
+ const was = r.p
+ r.p = o.last
+ r.pricedFromExchange = 1
+ exPriceFixed++
+ if (exPriceList.length < 8) exPriceList.push(t + ' ' + was + ' -> ' + o.last)
+}
+if (exPriceFixed) console.log('price taken from the exchange print, the feed had rounded it: ' + exPriceFixed + ' | ' + exPriceList.join(' | '))
+// (2) The exchange's printed previous close is the basis when it is within five piastres of ours: CICH read +4.66 on our
+// 10.30 while the exchange printed 10.28, MMAT +3.96 on 6.06 against 6.07. A wider gap is a different question - a stale
+// print, another session - and is left to the basis step and its holds.
+let exBasisFixed = 0
+const exBasisList = []
+for (const [t, o] of exClose) {
+ const r = byT.get(t)
+ if (!r || !(r.p > 0) || !(o.prev > 0)) continue
+ const b = Number((P.basis || {})[t])
+ if (!(b > 0)) continue
+ const d = Math.abs(o.prev - b)
+ // A difference under half a piastre is float noise in our own map, not a correction: rewriting the basis record for it
+ // would stamp 75 rows as exchange-printed on every run for no change in any published number.
+ if (d < 0.005 || d > 0.05) continue
+ P.basis[t] = o.prev
+ P.basisSource = P.basisSource || {}
+ P.basisSource[t] = { kind: 'exchange-print', source: 'the exchange previous close on the market-watch snapshot', session: PCSESS, readAt: new Date().toISOString(), gapDays: 0 }
+ exBasisFixed++
+ if (exBasisList.length < 8) exBasisList.push(t + ' ' + b + ' -> ' + o.prev)
+}
+if (exBasisFixed) console.log('basis taken from the exchange previous close, ours was off by a few piastres: ' + exBasisFixed + ' | ' + exBasisList.join(' | '))
 // A rights or certificate line the exchange prints is ranked like any other row (main, 2026-12-27 15:35: the exchange is
 // the allowed source for rights only). The board carries the line with no ticker, and our feed does not carry it at all, so
 // the row is built from the board itself: the share it belongs to is found by the longest common name prefix, the suffix on
@@ -877,8 +920,16 @@ const rows = M.rows.map(r => {
   return o
  })()
  const boardRanked = !!boardPrint && !(traded && isPrint)
- const eligible = !!(basis && ch !== null && (boardRanked || (traded && isPrint))) && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t] && !r.staleBar
- return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible, boardRanked, noPrint: isPrint ? '' : hb.why }
+ // (3) A percent the exchange's own price and previous close contradict is not published: the row keeps its price, carries
+ // no percent and does not rank. Main's standard of 2026-12-16: a number that cannot be confirmed is not shown as current.
+ // The test uses the exchange's two printed prices, not its chgPer, because that field contradicts its own prices on
+ // dozens of rows every day (chgPer 0 on a name that moved); with no exchange row the feed's percent stands.
+ const exRow = exClose && exClose.get ? exClose.get(r.t) : null
+ const exCh = exRow && exRow.last > 0 && exRow.prev > 0 ? +(((exRow.last / exRow.prev) - 1) * 100).toFixed(3) : null
+ const chUnconfirmed = ch !== null && exCh !== null && Math.abs(ch - exCh) > 0.05
+ const chFinal = chUnconfirmed ? null : ch
+ const eligible = !!(basis && chFinal !== null && (boardRanked || (traded && isPrint))) && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t] && !r.staleBar
+ return { t: r.t, p: r.p, v: r.v, ch: chFinal, basis, traded, ca, held, eligible, boardRanked, chUnconfirmed, exCh, noPrint: isPrint ? '' : hb.why }
 })
 // A previous close whose record says it came off the board read is not our own source's number, and no published figure may
 // rest on the board file (main, 2026-12-24 09:14). A board read from another session is a cross-check that lags, never a
@@ -1210,6 +1261,12 @@ for (const mr of M.rows) {
   // The market step clears a percent of its own when the feed carries no bar for the session and marks the row
   // staleCh/unconfirmedCh. That was the third place a row lost its percent with nothing said: 18 rows on 2026-12-24,
   // SAIB among them, all reading "series, no session bar (flat)".
+  // A percent the exchange's own printed prices contradict is withheld here, and the row says so: main's standard is that
+  // a number that cannot be confirmed is not published as current, and a row without a reason stops the build.
+  if (!why && mr.chUnconfirmed) {
+   why = 'held, the exchange own last price and previous close give ' + (mr.exCh == null ? '?' : mr.exCh.toFixed(2)) + ' percent while our row computes a different one: price shown, no percent until the two agree'
+   P.heldReasons = { ...(P.heldReasons || {}), [mr.t]: why }
+  }
   if (!why && (mr.staleCh || mr.unconfirmedCh || /no session bar/i.test(String(mr.src || '')))) {
    why = 'held, the feed carried no print for this session, so no percent can be computed: price shown'
    P.heldReasons = { ...(P.heldReasons || {}), [mr.t]: why }
