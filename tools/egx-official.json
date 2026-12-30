@@ -1,6 +1,6 @@
 {
  "session": "2026-12-30",
- "fetchedAt": "2026-12-30T09:56:29Z",
+ "fetchedAt": "2026-12-30T10:10:14Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -21,8 +21,8 @@
     "t": "ELEC",
     "name": "Electro Cable Egypt",
     "pc": 0.89,
-    "close": 1.01,
-    "chg": 13.48
+    "close": 1.02,
+    "chg": 14.61
    },
    {
     "t": "MOED",
@@ -32,18 +32,18 @@
     "chg": 6.19
    },
    {
+    "t": "MHOT",
+    "name": "Misr Hotels",
+    "pc": 15.86,
+    "close": 16.8,
+    "chg": 5.93
+   },
+   {
     "t": "FCMI",
     "name": "Future Care for Medical Industries - FCMI",
     "pc": 8.51,
-    "close": 8.94,
-    "chg": 5.05
-   },
-   {
-    "t": "CAED",
-    "name": "Cairo Educational Services",
-    "pc": 90.1,
-    "close": 94.51,
-    "chg": 4.89
+    "close": 8.93,
+    "chg": 4.94
    },
    {
     "t": "ELWA",
@@ -58,8 +58,8 @@
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
     "pc": 0.64,
-    "close": 0.598,
-    "chg": -6.56
+    "close": 0.599,
+    "chg": -6.41
    },
    {
     "t": "GPPL",
@@ -72,8 +72,8 @@
     "untracked": true,
     "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
     "pc": 3.6,
-    "close": 3.49,
-    "chg": -3.06
+    "close": 3.5,
+    "chg": -2.78
    },
    {
     "t": "RTVC",
@@ -86,8 +86,8 @@
     "t": "ICID",
     "name": "International Co For Investment & Development",
     "pc": 22.27,
-    "close": 21.73,
-    "chg": -2.42
+    "close": 21.76,
+    "chg": -2.29
    }
   ]
  },
@@ -131,8 +131,8 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 9.37,
-   "close": 9.62,
-   "chg": 2.67
+   "close": 9.61,
+   "chg": 2.56
   },
   {
    "t": "FIRE",
@@ -145,8 +145,8 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.321,
-   "close": 0.326,
-   "chg": 1.56
+   "close": 0.325,
+   "chg": 1.25
   },
   {
    "t": "VERT",
@@ -173,8 +173,8 @@
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.781,
-   "close": 0.781,
-   "chg": 0
+   "close": 0.803,
+   "chg": 2.82
   },
   {
    "t": "HBCO",
@@ -189,16 +189,16 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.64,
-   "close": 0.598,
-   "chg": -6.56,
+   "close": 0.599,
+   "chg": -6.41,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 3.6,
-   "close": 3.49,
-   "chg": -3.06,
+   "close": 3.5,
+   "chg": -2.78,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
