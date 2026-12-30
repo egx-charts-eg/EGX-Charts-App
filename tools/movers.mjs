@@ -920,16 +920,16 @@ const rows = M.rows.map(r => {
   return o
  })()
  const boardRanked = !!boardPrint && !(traded && isPrint)
- // (3) A percent the exchange's own price and previous close contradict is not published: the row keeps its price, carries
- // no percent and does not rank. Main's standard of 2026-12-16: a number that cannot be confirmed is not shown as current.
+ // (3) A percent the exchange's own printed prices contradict keeps our number on the row and takes the row out of the
+ // ranking: our rule computes the row, the board decides the order (main, 2026-12-30 16:31). No empty percent cell and no
+ // reason on the screen; the disagreement is recorded on the row for the audit trail.
  // The test uses the exchange's two printed prices, not its chgPer, because that field contradicts its own prices on
  // dozens of rows every day (chgPer 0 on a name that moved); with no exchange row the feed's percent stands.
  const exRow = exClose && exClose.get ? exClose.get(r.t) : null
  const exCh = exRow && exRow.last > 0 && exRow.prev > 0 ? +(((exRow.last / exRow.prev) - 1) * 100).toFixed(3) : null
  const chUnconfirmed = ch !== null && exCh !== null && Math.abs(ch - exCh) > 0.05
- const chFinal = chUnconfirmed ? null : ch
- const eligible = !!(basis && chFinal !== null && (boardRanked || (traded && isPrint))) && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t] && !r.staleBar
- return { t: r.t, p: r.p, v: r.v, ch: chFinal, basis, traded, ca, held, eligible, boardRanked, chUnconfirmed, exCh, noPrint: isPrint ? '' : hb.why }
+ const eligible = !!(basis && ch !== null && (boardRanked || (traded && isPrint))) && !chUnconfirmed && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t] && !r.staleBar
+ return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible, boardRanked, chUnconfirmed, exCh, noPrint: isPrint ? '' : hb.why }
 })
 // A previous close whose record says it came off the board read is not our own source's number, and no published figure may
 // rest on the board file (main, 2026-12-24 09:14). A board read from another session is a cross-check that lags, never a
@@ -1261,12 +1261,6 @@ for (const mr of M.rows) {
   // The market step clears a percent of its own when the feed carries no bar for the session and marks the row
   // staleCh/unconfirmedCh. That was the third place a row lost its percent with nothing said: 18 rows on 2026-12-24,
   // SAIB among them, all reading "series, no session bar (flat)".
-  // A percent the exchange's own printed prices contradict is withheld here, and the row says so: main's standard is that
-  // a number that cannot be confirmed is not published as current, and a row without a reason stops the build.
-  if (!why && mr.chUnconfirmed) {
-   why = 'held, the exchange own last price and previous close give ' + (mr.exCh == null ? '?' : mr.exCh.toFixed(2)) + ' percent while our row computes a different one: price shown, no percent until the two agree'
-   P.heldReasons = { ...(P.heldReasons || {}), [mr.t]: why }
-  }
   if (!why && (mr.staleCh || mr.unconfirmedCh || /no session bar/i.test(String(mr.src || '')))) {
    why = 'held, the feed carried no print for this session, so no percent can be computed: price shown'
    P.heldReasons = { ...(P.heldReasons || {}), [mr.t]: why }
