@@ -1,6 +1,6 @@
 {
  "session": "2026-12-30",
- "fetchedAt": "2026-12-30T12:48:00Z",
+ "fetchedAt": "2026-12-30T18:38:10Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -13,7 +13,7 @@
   "gainers": 5,
   "losers": 5,
   "sme": 13,
-  "untracked": 2
+  "untracked": 3
  },
  "main": {
   "gainers": [
@@ -39,7 +39,7 @@
     "chg": 6.37
    },
    {
-    "t": "MOED",
+    "untracked": true,
     "name": "The Egyptian Modern Education Systems",
     "pc": 0.452,
     "close": 0.479,
@@ -192,6 +192,14 @@
    "close": 20.21,
    "chg": 6.37,
    "reason": "no ticker: its P.C. 19.000 matches HALN, but the printed name shares no word with our name for HALN (no name on file), so the match could be a coincidence of two prices"
+  },
+  {
+   "name": "The Egyptian Modern Education Systems",
+   "board": "main",
+   "pc": 0.452,
+   "close": 0.479,
+   "chg": 5.97,
+   "reason": "no ticker: its P.C. 0.452 matches no ticker in our previous-close map"
   },
   {
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
