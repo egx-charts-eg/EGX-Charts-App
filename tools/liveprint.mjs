@@ -175,7 +175,7 @@ try {
   m.snapshotClosed = closedNow
   m.snapshotDay = wtDay
   const stamp = wt => /^\d{12}$/.test(String(wt || '')) ? String(wt).slice(0, 4) + '-' + String(wt).slice(4, 6) + '-' + String(wt).slice(6, 8) + 'T' + String(wt).slice(8, 10) + ':' + String(wt).slice(10, 12) : new Date().toISOString()
-  let mapped = 0, rediv = 0
+  let mapped = 0, rediv = 0, workerPricedCount = 0, snapshotPricedCount = 0
   const redivList = []
   for (const r of m.rows || []) {
     const x = byT.get(r.t) || (r.alias ? byT.get(r.alias) : null) || byIsin.get(String(r.isin || r.t || '').toUpperCase()) || null
@@ -203,11 +203,26 @@ try {
     const cpUsable = USE_CLOSE_PRICE && cpInRange && !cpEcho && closedNow && wtDay === session
     if (cp > 0 && !cpInRange) r.closePriceRejected = 'outside the row range: closePrice ' + cp + ' against low ' + ll + ' high ' + hh
     else if (cpEcho) r.closePriceRejected = 'echoes prevClose ' + pcv + ' while lastPrice is ' + p
-    r.p = cpUsable ? cp : p
-    if (cpUsable && Math.abs(cp - p) > 1e-9) { r.lastPriceAtClose = p; r.closePrice = cp; r.priceFrom = 'exchange closePrice' }
-    r.src = 'exchange snapshot'
-    r.exchangeAt = stamp(x.writeTime)
-    r.sessionPrintSrc = 'exchange'
+    // Main, 2026-12-30 20:11: the session price comes from the worker. This block used to overwrite every row it covered
+    // with the exchange's own last price, which made the exchange the price source again through the back door - every
+    // published row read src 'exchange snapshot' and sessionPrintSrc 'exchange' - so a stalled exchange snapshot stalled
+    // the prices. A row the worker priced this run keeps that price; the exchange still supplies the OHLC, the settled
+    // previous close the percent divides by, and the record, and its own last price stays on the row as exchangeLast for
+    // the cross-check. A row the worker did not carry is priced from the exchange snapshot and says so.
+    const workerPriced = r.sessionPrintSrc === 'worker' && r.dbgPrint === 'worker'
+    if (workerPriced) {
+      r.exchangeLast = p
+      r.src = 'worker'
+      r.exchangeAt = stamp(x.writeTime)
+      workerPricedCount++
+    } else {
+      r.p = cpUsable ? cp : p
+      if (cpUsable && Math.abs(cp - p) > 1e-9) { r.lastPriceAtClose = p; r.closePrice = cp; r.priceFrom = 'exchange closePrice' }
+      r.src = 'exchange snapshot'
+      r.exchangeAt = stamp(x.writeTime)
+      r.sessionPrintSrc = 'exchange'
+      snapshotPricedCount++
+    }
     // THE ROW IS STAMPED WITH THE DAY ITS PRINT WAS WRITTEN, NEVER THE WALL CLOCK. On 2026-12-25 (a Friday with no trading)
     // the snapshot still listed the 24th's instruments with writeTime 202612241535, every row was stamped with the closed
     // day, and SAIB's +19.763 carried lastDate 2026-12-25 so the ranker dropped the session's biggest gainer. The rule is
@@ -252,7 +267,9 @@ try {
     if (String(m.livePrintSession || '') > m.snapshotDay) { m.livePrintSession = m.snapshotDay }
     if (capped) console.log('rows capped to the exchange write day ' + m.snapshotDay + ':', capped)
   }
-  console.log('rows taken from the exchange session record:', mapped, '| divisors corrected from the series to the exchange:', rediv, redivList.slice(0, 20).join(' | '))
+  console.log('rows taken from the exchange session record:', mapped, '| price from the worker:', workerPricedCount, '| price from the exchange snapshot:', snapshotPricedCount, '| divisors corrected from the series to the exchange:', rediv, redivList.slice(0, 20).join(' | '))
+  m.priceFromWorker = workerPricedCount
+  m.priceFromSnapshot = snapshotPricedCount
 } catch (e) {
   console.log('exchange snapshot certificate rows skipped:', String(e.message || e))
   // A failed fetch must not silently drop the certificates the last build published. The fallback is the committed
