@@ -1,6 +1,6 @@
 {
  "session": "2026-12-30",
- "fetchedAt": "2026-12-30T11:02:55Z",
+ "fetchedAt": "2026-12-30T11:27:59Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -25,6 +25,13 @@
     "chg": 16.85
    },
    {
+    "t": "ODIN",
+    "name": "ODIN Investments",
+    "pc": 2.01,
+    "close": 2.16,
+    "chg": 7.46
+   },
+   {
     "t": "MOED",
     "name": "The Egyptian Modern Education Systems",
     "pc": 0.452,
@@ -35,8 +42,8 @@
     "untracked": true,
     "name": "MNT Tech Holding For Financial Investments",
     "pc": 19,
-    "close": 20.14,
-    "chg": 6
+    "close": 19.93,
+    "chg": 4.89
    },
    {
     "t": "ELWA",
@@ -44,13 +51,6 @@
     "pc": 1.05,
     "close": 1.101,
     "chg": 4.86
-   },
-   {
-    "t": "ISMA",
-    "name": "Ismailia Misr Poultry",
-    "pc": 19.34,
-    "close": 20.26,
-    "chg": 4.76
    }
   ],
   "losers": [
@@ -58,8 +58,8 @@
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
     "pc": 0.64,
-    "close": 0.604,
-    "chg": -5.63
+    "close": 0.598,
+    "chg": -6.56
    },
    {
     "t": "GPPL",
@@ -69,25 +69,25 @@
     "chg": -5
    },
    {
-    "t": "ICID",
-    "name": "International Co For Investment & Development",
-    "pc": 22.27,
-    "close": 21.64,
-    "chg": -2.83
+    "t": "LUTS",
+    "name": "Lotus For Agricultural Investments And Development",
+    "pc": 0.571,
+    "close": 0.549,
+    "chg": -3.85
    },
    {
     "untracked": true,
     "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
     "pc": 3.6,
-    "close": 3.5,
-    "chg": -2.78
+    "close": 3.48,
+    "chg": -3.33
    },
    {
-    "t": "LUTS",
-    "name": "Lotus For Agricultural Investments And Development",
-    "pc": 0.571,
-    "close": 0.556,
-    "chg": -2.63
+    "t": "NINH",
+    "name": "Nozha International Hospital",
+    "pc": 13.82,
+    "close": 13.48,
+    "chg": -2.46
    }
   ]
  },
@@ -145,8 +145,8 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.321,
-   "close": 0.323,
-   "chg": 0.62
+   "close": 0.322,
+   "chg": 0.31
   },
   {
    "t": "VERT",
@@ -180,8 +180,8 @@
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 8.7,
-   "close": 8.94,
-   "chg": 2.76
+   "close": 8.92,
+   "chg": 2.53
   }
  ],
  "pending": [
@@ -189,24 +189,24 @@
    "name": "MNT Tech Holding For Financial Investments",
    "board": "main",
    "pc": 19,
-   "close": 20.14,
-   "chg": 6,
+   "close": 19.93,
+   "chg": 4.89,
    "reason": "no ticker: its P.C. 19.000 matches HALN, but the printed name shares no word with our name for HALN (no name on file), so the match could be a coincidence of two prices"
   },
   {
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.64,
-   "close": 0.604,
-   "chg": -5.63,
+   "close": 0.598,
+   "chg": -6.56,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 3.6,
-   "close": 3.5,
-   "chg": -2.78,
+   "close": 3.48,
+   "chg": -3.33,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
