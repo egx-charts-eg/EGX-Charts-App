@@ -721,6 +721,10 @@ for (const [t, o] of exClose) {
  if (d < 1e-9 || d > 0.0051) continue
  const was = r.p
  r.p = o.last
+ // The percent follows the price. A row corrected here carried the percent liveprint computed from the feed's rounded
+ // price (ELWA published 1.102 with +4.762, which is 1.10 over its basis), so the two numbers on the row disagreed.
+ const bpx = Number((P.basis || {})[t])
+ if (bpx > 0) { r.ch = +(((r.p / bpx) - 1) * 100).toFixed(3); r.lastClose = bpx }
  r.pricedFromExchange = 1
  exPriceFixed++
  if (exPriceList.length < 8) exPriceList.push(t + ' ' + was + ' -> ' + o.last)
