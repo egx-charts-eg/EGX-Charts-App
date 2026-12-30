@@ -573,19 +573,32 @@ if (MODE === 'gate' && P && P.currencies && Object.keys(P.currencies).length) {
 } else try {
   const ex = await (await fetch('https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=1000&SortBy=value&SortDescending=true', { headers: { Accept: 'application/json', 'x-egx-bff-request': '1' }, signal: AbortSignal.timeout(15000) })).json()
   const list = (ex && ex.data && ex.data.data) || []
-  if (list.length >= 50) { exPrinted = new Set(list.map(x => String(x.reuters || '').replace(/\.CA$/i, '')).filter(Boolean)); console.log('today-print test: exchange snapshot names', exPrinted.size) }
+  // The exchange's own symbol for a name can differ from ours: FCMI comes back as FCMD.CA on the market-watch snapshot
+  // with the printed name "Future Care for Medical Industries - FCMI". Every map below is keyed by our row's ticker, so
+  // the snapshot row is resolved once here - its symbol first, then the trailing token of its printed name when that
+  // token is a row we hold. Without it the row published no currency at all (main, 2026-12-30 15:42).
+  const rowTickers = new Set(M.rows.map(r => String(r.t || '')).filter(Boolean))
+  const resolvedNames = []
+  for (const x of list) {
+   const sym = String(x.reuters || '').replace(/\.CA$/i, '')
+   if (sym && rowTickers.has(sym)) { x._t = sym; continue }
+   const tail = String(x.name || '').trim().split(/\s+-\s+/).pop().trim().toUpperCase()
+   if (tail && rowTickers.has(tail)) { x._t = tail; if (resolvedNames.length < 8) resolvedNames.push(String(x.reuters || '') + ' -> ' + tail) }
+  }
+  if (resolvedNames.length) console.log('exchange snapshot rows resolved to our ticker by their printed name: ' + resolvedNames.join(' | '))
+  if (list.length >= 50) { exPrinted = new Set(list.map(x => x._t || String(x.reuters || '').replace(/\.CA$/i, '')).filter(Boolean)); console.log('today-print test: exchange snapshot names', exPrinted.size) }
   // Main, 2026-12-28 15:22, on the independent read: a row whose price is an earlier session's print must not rank.
   // The exchange says it directly: chgPer 0 with closePrice equal to prevClose is "unchanged", and a lastPrice away
   // from that close is a print from before the session. DGTZ carried lastPrice 1.70 (27 December) against close 1.78 =
   // prev 1.78, and our row divided the stale 1.70 by 1.78 and led the losers at -4.49, a number nobody traded and one
   // the exchange board does not list. lastTradeDate is not the test: it reads a session behind on 225 of 226 rows.
-  if (list.length) exClose = new Map(list.map(x => [String(x.reuters || '').replace(/\.CA$/i, ''), { close: typeof x.closePrice === 'number' ? x.closePrice : null, prev: typeof x.prevClose === 'number' ? x.prevClose : null, chg: typeof x.chgPer === 'number' ? x.chgPer : null }]).filter(([t, v]) => t && v.close > 0))
+  if (list.length) exClose = new Map(list.map(x => [x._t || String(x.reuters || '').replace(/\.CA$/i, ''), { close: typeof x.closePrice === 'number' ? x.closePrice : null, prev: typeof x.prevClose === 'number' ? x.prevClose : null, chg: typeof x.chgPer === 'number' ? x.chgPer : null }]).filter(([t, v]) => t && v.close > 0))
   // The instrument's own currency, from the exchange's snapshot, not from our assumption. The page printed every row in
   // Egyptian pounds, including the ten the exchange lists in dollars: SAIB is US Dollar ($) and the page showed 3.03 EGP.
   // Main, 2026-12-24 18:30: the percent and the ranking may be right and the currency label wrong - fix the label, no
   // conversion anywhere. currShort is what the exchange itself prints (L.E, US$) and currShortA is its Arabic form.
   if (list.length) {
-    curMap = new Map(list.map(x => [String(x.reuters || '').replace(/\.CA$/i, ''), { short: x.currShort || '', ar: x.currShortA || '', name: x.curr || '' }]).filter(([t, v]) => t && v.short))
+    curMap = new Map(list.map(x => [x._t || String(x.reuters || '').replace(/\.CA$/i, ''), { short: x.currShort || '', ar: x.currShortA || '', name: x.curr || '' }]).filter(([t, v]) => t && v.short))
     const usd = [...curMap.entries()].filter(([, v]) => /dollar/i.test(v.name)).map(([t]) => t)
     console.log('currencies from the exchange snapshot: ' + curMap.size + ' names, of which ' + usd.length + ' are not in Egyptian pounds' + (usd.length ? ': ' + usd.join(' ') : ''))
   }
