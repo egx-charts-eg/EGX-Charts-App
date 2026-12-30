@@ -833,7 +833,10 @@ function Home({ d, t, h, lang, open, go }: { d: Data; t: Record<string, string>;
     return src.map((e) => {
       const own = by0[e.t]
       const p = typeof e.p === 'number' && e.p > 0 ? e.p : (own ? own.p : 0)
-      return own ? ({ ...own, p, ch: e.ch, v: typeof e.v === 'number' ? e.v : own.v } as Row) : ({ t: e.t, en: e.t, ar: e.t, p, ch: e.ch, v: e.v || 0 } as unknown as Row)
+      // The file listed this row, so the row traded and has the percent the file ranked it on. The client's own traded
+      // test disagrees on board-only names (FCMI carried a percent in the file and read as no-trades on the page), and a
+      // listed row that prints no percent is a second answer to a question the file already answered.
+      return own ? ({ ...own, p, ch: e.ch, v: typeof e.v === 'number' ? e.v : own.v, nt: 0, nd: 0 } as Row) : ({ t: e.t, en: e.t, ar: e.t, p, ch: e.ch, v: e.v || 0, nt: 0, nd: 0 } as unknown as Row)
     })
   }
   const fromFile = mv === 'gain' ? fileList(1) : mv === 'lose' ? fileList(-1) : []
