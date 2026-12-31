@@ -218,4 +218,18 @@ jobs:
           for f in tools/settled-basis.*.json; do [ -e "$f" ] && git add "$f"; done
           if git diff --cached --quiet; then echo "no data change to commit"; exit 0; fi
           git commit -m "data: settled basis and session data from the $(date -u +%Y-%m-%d) run"
-          for i in 1 2 3; do git pull --rebase --autostash && git push && break || sleep 10; done
+          # A scheduled or dispatched run checks out a detached HEAD, and `git pull --rebase` refuses on one: the data
+          # commit then never reached main and this step still reported success, because continue-on-error swallowed it.
+          # That is how main sat on a 13:51 settled basis while the site served a 15:03 one, and why the gate's keep-last
+          # resurrected the 13:51 lists on 2026-12-31 19:31. Rebase onto the remote branch explicitly and push HEAD to main,
+          # which works attached or detached, and say so out loud when it fails. Main, 2026-12-31 19:37.
+          for i in 1 2 3; do
+            if git fetch origin main && git rebase origin/main && git push origin HEAD:main; then
+              echo "data committed to main: $(git rev-parse --short HEAD)"
+              exit 0
+            fi
+            echo "::warning::data commit attempt $i did not reach main"
+            sleep 10
+          done
+          echo "::error::the data commit never reached main; the next build starts from the previous data"
+          exit 1
