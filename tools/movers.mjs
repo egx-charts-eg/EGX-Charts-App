@@ -710,7 +710,7 @@ for (const [t, o] of boardPc) {
  const r = byT.get(t)
  if (!r || !(r.p > 0) || !(o.close > 0) || !(o.pc > 0) || typeof o.chg !== 'number') continue
  if (Math.abs((o.close / o.pc - 1) * 100 - o.chg) > 0.06) continue
- if (Math.abs(r.p - o.close) <= 0.005) continue
+ if (Math.abs(r.p - o.close) <= 0.0001) continue
  if (boardCloseList.length < 8) boardCloseList.push(t + ' ' + r.p + ' -> ' + o.close)
  r.p = +o.close.toFixed(4)
  const b = Number((P.basis || {})[t])
@@ -1001,6 +1001,16 @@ const rows = M.rows.map(r => {
  const eligible = !!(basis && ch !== null && (boardRanked || (traded && isPrint))) && !chUnconfirmed && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t] && !r.staleBar
  return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible, boardRanked, chUnconfirmed, exCh, noPrintToday, noVolume, noPrint: isPrint ? '' : hb.why }
 })
+// A rights line the board itself printed is created as a row after this map has read the feed's rows, so its price, basis
+// and percent never reach the copy the ranking works on: RUBX_r2 carried 3.47 / -3.878 in the file and was absent from a
+// losers list the board puts it fifth in. Take the board-priced row's own numbers across before anything ranks.
+for (const x of rows) {
+ const o = byT.get(x.t)
+ if (!o || o === x) continue
+ if (o.boardOnly === 1 && o.pricedFromBoardClose === 1 && typeof o.ch === 'number') {
+  x.p = o.p; x.ch = o.ch; x.basis = o.basis; x.boardOnly = 1; x.pricedFromBoardClose = 1; x.eligible = true
+ }
+}
 // A previous close whose record says it came off the board read is not our own source's number, and no published figure may
 // rest on the board file (main, 2026-12-24 09:14). A board read from another session is a cross-check that lags, never a
 // basis: those names keep their price, lose their percent and say why, so the site still publishes while no board number is
@@ -1137,7 +1147,10 @@ const boardTraded = (x) => { const b = byT.get(x.t) || {}; const v = Number(b.v 
 // reads the file the lists step wrote, and a row the lists step held after it was marked eligible (EBSC on 2026-12-31:
 // no print from the feed, percent withheld) still reached the gate's own ranking and failed the build on a disagreement
 // that was the hold doing its job. Main, 2026-12-31 10:52.
-const pool = rows.filter(x => { const b = byT.get(x.t) || {}; return x.eligible && x.ch !== null && !isNilex(x.t) && (!isCert(x.t) || boardCert(x.t)) && (!subPound(x) || !!b.boardOnly || boardThreeDec(x.t)) && !NOT_RANKED[x.t] && (!!b.boardOnly || boardPc.has(x.t) || (!b.hubNoPrice && !b.hubMismatch)) && (!!b.boardOnly || boardTraded(x)) }).sort((a, b) => b.ch - a.ch)
+// A row the board printed and priced is eligible on the board's own print: the rights lines carry no volume in our feed, so
+// the no-volume hold would keep RUBX_r2 out of a list the board puts it fifth in. Main, 2026-12-31 13:06.
+const boardPriced = (x) => x.boardOnly === 1 && x.pricedFromBoardClose === 1 && x.ch !== null
+const pool = rows.filter(x => { const b = byT.get(x.t) || {}; return (x.eligible || boardPriced(x)) && x.ch !== null && !isNilex(x.t) && (!isCert(x.t) || boardCert(x.t)) && (!subPound(x) || !!b.boardOnly || boardThreeDec(x.t)) && !NOT_RANKED[x.t] && (!!b.boardOnly || boardPc.has(x.t) || (!b.hubNoPrice && !b.hubMismatch)) && (!!b.boardOnly || boardTraded(x)) }).sort((a, b) => b.ch - a.ch)
 // A row the board itself prices is not held out because a vendor hub does not carry it: the hub's silence is not evidence
 // against the exchange's own print, and it was keeping QALA rights (-3.98, the board's second loser) out of the pool.
 // The exchange's board ranks names by value traded as well as by percent, and five names under half a million pounds of
