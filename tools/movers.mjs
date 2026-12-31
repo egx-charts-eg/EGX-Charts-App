@@ -734,6 +734,11 @@ for (const [t, o] of exClose) {
  if (!r || !(r.p > 0) || !(o.last > 0)) continue
  const d = Math.abs(o.last - r.p)
  if (d < 1e-9 || d > 0.0051) continue
+ // The board's own close is closer than the snapshot's last print when the two sit a piastre apart: ARAB read 0.277 on
+ // the board's close and 0.276 on the snapshot, so the snapshot moved the price and the percent went -4.498 where the
+ // board prints -4.15. One piastre of tolerance, the board's number. Main, 2026-12-31 14:44.
+ const bo = boardPc.get(t)
+ if (bo && bo.close > 0 && Math.abs(r.p - bo.close) <= 0.001) continue
  const was = r.p
  r.p = o.last
  // The percent follows the price. A row corrected here carried the percent liveprint computed from the feed's rounded
@@ -1147,7 +1152,11 @@ const boardThreeDec = (t) => { const o = boardPc.get(t); return !!(o && (threeDe
 // A row with no volume or no turnover on file is not evidence of a thin print, so it stays: only a row carrying both
 // numbers and sitting under either threshold is dropped, which is what the board does with DGTZ (3,080 shares) and
 // GTEX (5,940 shares, 243 pounds) on 2026-12-29.
-const boardTraded = (x) => { const b = byT.get(x.t) || {}; const v = Number(b.v != null ? b.v : x.v) || 0; const val = Number(b.val) || 0; if (!(v > 0) || !(val > 0)) return true; return v >= BOARD_MIN_SHARES && val >= BOARD_MIN_VALUE }
+// Main, 2026-12-31 14:44: a row the board printed this session passes the size filter. MIPH traded 1,577 shares for
+// 1.27 million pounds and the board put it first among the gainers; our 5,000-share floor then kept the board's own top
+// gainer out of the list. The board is the arbiter of the five, so its own print outranks the floor, the same way a
+// board-priced rights row does.
+const boardTraded = (x) => { const o = boardPc.get(x.t); if (o && o.close > 0) return true; const b = byT.get(x.t) || {}; const v = Number(b.v != null ? b.v : x.v) || 0; const val = Number(b.val) || 0; if (!(v > 0) || !(val > 0)) return true; return v >= BOARD_MIN_SHARES && val >= BOARD_MIN_VALUE }
 // A row that carries no percent cannot be ranked: the list would print a number the row itself does not show. The gate
 // reads the file the lists step wrote, and a row the lists step held after it was marked eligible (EBSC on 2026-12-31:
 // no print from the feed, percent withheld) still reached the gate's own ranking and failed the build on a disagreement
