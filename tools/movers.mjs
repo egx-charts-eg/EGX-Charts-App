@@ -994,7 +994,9 @@ const rows = M.rows.map(r => {
  // withheld from a ranking the board itself puts it at the top of, and UBEE the same. The board only counts when its own
  // close is our price to the piastre and its printed percent is ours: a board row that says something else confirms nothing.
  const bPr = boardPc.get(r.t)
- const boardConfirms = !!(bPr && bPr.close > 0 && typeof bPr.chg === 'number' && Math.abs(bPr.close - r.p) <= 0.005 && ch !== null && Math.abs(bPr.chg - ch) <= 0.06)
+ // A row the board itself priced carries the board's percent by construction - the rights lines are the one class allowed to
+ // take the exchange's own print - so it is confirmed even though boardPc never held it (its board row has no ticker).
+ const boardConfirms = !!(r.boardOnly === 1 && r.pricedFromBoardClose === 1) || !!(bPr && bPr.close > 0 && typeof bPr.chg === 'number' && Math.abs(bPr.close - r.p) <= 0.005 && ch !== null && Math.abs(bPr.chg - ch) <= 0.06)
  const chUnconfirmed = !boardConfirms && ch !== null && exCh !== null && Math.abs(ch - exCh) > 0.05 && !(exPct !== null && Math.abs(ch - exPct) <= 0.05)
  const eligible = !!(basis && ch !== null && (boardRanked || (traded && isPrint))) && !chUnconfirmed && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t] && !r.staleBar
  return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible, boardRanked, chUnconfirmed, exCh, noPrintToday, noVolume, noPrint: isPrint ? '' : hb.why }
