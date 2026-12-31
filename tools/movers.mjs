@@ -891,7 +891,14 @@ const rows = M.rows.map(r => {
  const rowNoPrint = sessionHasPrints && r.ch == null && !((r.v || 0) > 0 || (r.val || 0) > 0)
  // An OTC line carries no percent: it is not priced in the session the lists rank, and boards.mjs already withheld it with a
  // reason. Without this the percent is computed again here from the basis and the page shows a number nobody can check.
- const chHeld = (MODE === 'gate' && (r.ch == null || r.hp === 0)) || rowNoPrint || r.cls === 'otc'
+ // Main, 2026-12-31 10:13: two rows carried a percent they could not support. A row whose last print is not this
+ // session (CCAP_r2 and GTWL_r1 read -8.125 and +0.928 on the page while their last trade was 30 December) and a row
+ // with no volume at all (ENPI read +4 percent on v 0) show their price and carry no percent: a move nobody printed
+ // today is not today's move. The exchange's own board print for the session is the one exception, and it is the path
+ // that already ranks rights rows on the exchange print.
+ const noPrintToday = typeof r.lastDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.lastDate) && r.lastDate !== session && !(boardPc.has(r.t) && boardPc.get(r.t).close > 0)
+ const noVolume = !(Number(r.v) > 0) && !(Number(r.val) > 0) && !(boardPc.has(r.t) && boardPc.get(r.t).close > 0)
+ const chHeld = (MODE === 'gate' && (r.ch == null || r.hp === 0)) || rowNoPrint || r.cls === 'otc' || noPrintToday || noVolume
  const ch = !chHeld && !r.staleBar && basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
  const xx = X && X.rows && X.rows[r.t]
  const conf = BASIS_CONFIRMED[r.t]
@@ -947,7 +954,7 @@ const rows = M.rows.map(r => {
  const exPct = exRow && typeof exRow.chg === 'number' ? exRow.chg : null
  const chUnconfirmed = ch !== null && exCh !== null && Math.abs(ch - exCh) > 0.05 && !(exPct !== null && Math.abs(ch - exPct) <= 0.05)
  const eligible = !!(basis && ch !== null && (boardRanked || (traded && isPrint))) && !chUnconfirmed && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t] && !r.staleBar
- return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible, boardRanked, chUnconfirmed, exCh, noPrint: isPrint ? '' : hb.why }
+ return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible, boardRanked, chUnconfirmed, exCh, noPrintToday, noVolume, noPrint: isPrint ? '' : hb.why }
 })
 // A previous close whose record says it came off the board read is not our own source's number, and no published figure may
 // rest on the board file (main, 2026-12-24 09:14). A board read from another session is a cross-check that lags, never a
@@ -1306,6 +1313,15 @@ for (const mr of M.rows) {
   // The market step clears a percent of its own when the feed carries no bar for the session and marks the row
   // staleCh/unconfirmedCh. That was the third place a row lost its percent with nothing said: 18 rows on 2026-12-24,
   // SAIB among them, all reading "series, no session bar (flat)".
+  // A row that lost its percent on the two rules above says why, so the build is never silent about a missing number.
+  if (!why && mr.noPrintToday) {
+   why = 'held, the last print on this row is ' + mr.lastDate + ', not this session: price shown, no percent'
+   P.heldReasons = { ...(P.heldReasons || {}), [mr.t]: why }
+  }
+  if (!why && mr.noVolume) {
+   why = 'held, no volume on this row this session: price shown, no percent'
+   P.heldReasons = { ...(P.heldReasons || {}), [mr.t]: why }
+  }
   if (!why && (mr.staleCh || mr.unconfirmedCh || /no session bar/i.test(String(mr.src || '')))) {
    why = 'held, the feed carried no print for this session, so no percent can be computed: price shown'
    P.heldReasons = { ...(P.heldReasons || {}), [mr.t]: why }
