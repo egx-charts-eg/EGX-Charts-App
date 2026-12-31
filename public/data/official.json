@@ -1,6 +1,6 @@
 {
  "session": "2026-12-31",
- "fetchedAt": "2026-12-31T12:32:13Z",
+ "fetchedAt": "2026-12-31T12:55:35Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -35,8 +35,8 @@
     "t": "INFI",
     "name": "Ismailia National Food Industries",
     "pc": 138.48,
-    "close": 151.06,
-    "chg": 9.08
+    "close": 150.8,
+    "chg": 8.9
    },
    {
     "t": "MPCO",
@@ -79,8 +79,8 @@
     "t": "ARAB",
     "name": "Arab Developers Holding",
     "pc": 0.289,
-    "close": 0.277,
-    "chg": -4.15
+    "close": 0.276,
+    "chg": -4.5
    },
    {
     "t": "SPIN",
