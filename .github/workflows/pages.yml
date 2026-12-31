@@ -223,12 +223,17 @@ jobs:
           # That is how main sat on a 13:51 settled basis while the site served a 15:03 one, and why the gate's keep-last
           # resurrected the 13:51 lists on 2026-12-31 19:31. Rebase onto the remote branch explicitly and push HEAD to main,
           # which works attached or detached, and say so out loud when it fails. Main, 2026-12-31 19:37.
+          # The checkout is shallow (fetch-depth 1), and git refuses to push from a shallow clone with "shallow update
+          # not allowed". `git pull` used to deepen the clone as a side effect, which is why the commit sometimes landed;
+          # deepening it explicitly is what makes the push work every time. Verified by the annotation trail on
+          # 2026-12-31 18:27: three attempts, all rejected. Main, 2026-12-31 20:31.
+          git fetch --unshallow --tags 2>/dev/null || true
           for i in 1 2 3; do
-            if git fetch origin main && git rebase origin/main && git push origin HEAD:main; then
+            out=$( (git pull --rebase --autostash origin main && git push origin HEAD:main) 2>&1 ) && {
               echo "data committed to main: $(git rev-parse --short HEAD)"
               exit 0
-            fi
-            echo "::warning::data commit attempt $i did not reach main"
+            }
+            echo "::warning::data commit attempt $i did not reach main: $(printf '%s' "$out" | tail -2 | tr '\n' ' ' | cut -c1-300)"
             sleep 10
           done
           echo "::error::the data commit never reached main; the next build starts from the previous data"
