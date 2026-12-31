@@ -131,8 +131,6 @@ jobs:
       - name: EGX official boards (P.C., close, percent and board per symbol, two lists)
         timeout-minutes: 3
         run: node tools/boards.mjs
-      - name: Settled basis for the next session (the file the pre-open run reads)
-        run: node tools/settle-basis.mjs
       - name: Own performance (week, month, year) and sanity-filtered ratios
         timeout-minutes: 2
         continue-on-error: true
@@ -163,6 +161,13 @@ jobs:
       # 2026-12-29 10:16.
       - name: Movers gate (records a refusal and keeps the last lists that passed; the publish continues)
         run: node tools/movers.mjs gate || node tools/lists-keep-last.mjs
+      # The settled basis is written after the gate, not before it: the gate is the step that gives a rights line the
+      # board's own close and the boardOnly flags, and a basis written before it cannot see either. On 2026-12-31 CCAP_r2
+      # closed 0.554, the board put it first among the losers, and it was missing from the basis the pre-open run reads.
+      # Nothing else about the basis changed with the move: the closes still come from the session bars and the settled
+      # close map. Main, 2026-12-31 16:49.
+      - name: Settled basis for the next session (the file the pre-open run reads)
+        run: node tools/settle-basis.mjs
       # The page read the board file and the settled basis from raw.githubusercontent.com, and the boot awaits them: on
       # 2026-12-27 at the close the page sat on «جارٍ تحميل بيانات السوق» with every served file answering 200, because a
       # stalled request to that host is not a rejection and nothing caught it. Both files are copied into the artifact and
