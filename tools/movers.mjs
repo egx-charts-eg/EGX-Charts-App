@@ -1213,10 +1213,23 @@ const sideFiltered = (arr, side) => {
  }
  const set = boardSideSet(side)
  if (!set.size) return arr
- const bad = new Set(arr.slice(0, 5).filter(x => !set.has(x.t)).map(x => x.t))
- if (!bad.size) return arr
- console.log('board-membership rule: off the ' + side + ' list, our top five but not the board\'s: ' + [...bad].join(' '))
- return arr.filter(x => !bad.has(x.t))
+ // One pass is not enough: removing a name the board does not list pulls the next name up into the fifth slot, and that
+ // one is examined only if the filter runs again. On 2026-12-31 GRCA (+3.59, no board row) was removed from third and
+ // GIHD (+3.12, also no board row) slid into fifth unexamined and printed there. The board owns the five, so the filter
+ // repeats until every name in the top five is the board's, and it says each removal in the log. Main, 2026-12-31 13:56.
+ const off = []
+ let out = arr
+ // At most five removals: only the five slots can be contested, so a board read that lists fewer than five names on a
+ // side can never strip the list, and a board that lists all five needs no more than five replacements.
+ for (let i = 0; i < 5 && out.length > 10; i++) {
+  const bad = new Set(out.slice(0, 5).filter(x => !set.has(x.t)).map(x => x.t))
+  if (!bad.size) break
+  off.push(...bad)
+  out = out.filter(x => !bad.has(x.t))
+ }
+ if (!off.length) return arr
+ console.log('board-membership rule: off the ' + side + ' list, our top five but not the board\'s: ' + off.join(' '))
+ return out
 }
 const gainersRanked = sideFiltered(ranked, 'gainers')
 const losersRanked = sideFiltered([...ranked].reverse(), 'losers')
