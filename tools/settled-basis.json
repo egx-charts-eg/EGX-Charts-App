@@ -4,10 +4,10 @@
  "source": "our own settled close: the close map this pipeline wrote for the session (public/data/prevclose.json)",
  "sourceDateGate": "a name is included only when its settled close for the session is above zero, it is not marked off session, and either the exchange printed it or two sources agree",
  "writtenBy": "tools/settle-basis.mjs",
- "count": 295,
+ "count": 296,
  "rewriteMoves": [],
  "tiers": {
-  "exchange": 275,
+  "exchange": 276,
   "scanner": 20
  },
  "unsettled": [
@@ -314,7 +314,8 @@
   "SAIB": "session-bar",
   "SPHT": "session-bar",
   "TOUR": "session-bar",
-  "TRTO": "session-bar"
+  "TRTO": "session-bar",
+  "CCAP_r2": "exchange"
  },
  "closes": {
   "AALR": 204.03,
@@ -611,7 +612,8 @@
   "SAIB": 3.03,
   "SPHT": 1.42,
   "TOUR": 10,
-  "TRTO": 0.058
+  "TRTO": 0.058,
+  "CCAP_r2": 0.554
  },
  "bothNumbers": {
   "AALR": {
