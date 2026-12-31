@@ -1,6 +1,6 @@
 {
  "session": "2026-12-31",
- "fetchedAt": "2026-12-31T11:22:14Z",
+ "fetchedAt": "2026-12-31T11:34:54Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -21,8 +21,8 @@
     "t": "INFI",
     "name": "Ismailia National Food Industries",
     "pc": 138.48,
-    "close": 146.07,
-    "chg": 5.48
+    "close": 149,
+    "chg": 7.6
    },
    {
     "t": "ELWA",
@@ -35,22 +35,22 @@
     "t": "ADCI",
     "name": "Arab Pharmaceuticals",
     "pc": 221.43,
-    "close": 230.75,
-    "chg": 4.21
-   },
-   {
-    "t": "NINH",
-    "name": "Nozha International Hospital",
-    "pc": 13.49,
-    "close": 13.91,
-    "chg": 3.11
+    "close": 228.88,
+    "chg": 3.36
    },
    {
     "t": "OLFI",
     "name": "Obour Land For Food Industries",
     "pc": 19.59,
-    "close": 20.18,
-    "chg": 3.01
+    "close": 20.21,
+    "chg": 3.16
+   },
+   {
+    "t": "HDBK",
+    "name": "Housing & Development Bank",
+    "pc": 98.24,
+    "close": 101.24,
+    "chg": 3.05
    }
   ],
   "losers": [
@@ -58,15 +58,29 @@
     "t": "KABO",
     "name": "El Nasr Clothes & Textiles (Kabo)",
     "pc": 9.35,
-    "close": 8.75,
-    "chg": -6.42
+    "close": 8.71,
+    "chg": -6.84
+   },
+   {
+    "untracked": true,
+    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
+    "pc": 3.61,
+    "close": 3.42,
+    "chg": -5.26
    },
    {
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
     "pc": 0.588,
-    "close": 0.559,
-    "chg": -4.93
+    "close": 0.558,
+    "chg": -5.1
+   },
+   {
+    "t": "RAKT",
+    "name": "Rakta Paper Manufacturing",
+    "pc": 22.35,
+    "close": 21.25,
+    "chg": -4.92
    },
    {
     "t": "GPPL",
@@ -74,20 +88,6 @@
     "pc": 1.33,
     "close": 1.27,
     "chg": -4.51
-   },
-   {
-    "untracked": true,
-    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "pc": 3.61,
-    "close": 3.46,
-    "chg": -4.16
-   },
-   {
-    "t": "ARAB",
-    "name": "Arab Developers Holding",
-    "pc": 0.289,
-    "close": 0.277,
-    "chg": -4.15
    }
   ]
  },
@@ -117,8 +117,8 @@
    "t": "UTOP",
    "name": "UTOPIA",
    "pc": 78.24,
-   "close": 79.03,
-   "chg": 1.01
+   "close": 79.11,
+   "chg": 1.11
   },
   {
    "t": "AMPI",
@@ -131,22 +131,22 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 9.72,
-   "close": 10.23,
-   "chg": 5.25
+   "close": 10.25,
+   "chg": 5.45
   },
   {
    "t": "FIRE",
    "name": "First Investment Company And Real Estate Development",
    "pc": 4.16,
-   "close": 4.21,
-   "chg": 1.2
+   "close": 4.24,
+   "chg": 1.92
   },
   {
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.322,
-   "close": 0.321,
-   "chg": -0.31
+   "close": 0.32,
+   "chg": -0.62
   },
   {
    "t": "VERT",
@@ -159,8 +159,8 @@
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.22,
-   "close": 10.15,
-   "chg": -0.68
+   "close": 10.16,
+   "chg": -0.59
   },
   {
    "t": "UPMS",
@@ -186,19 +186,19 @@
  ],
  "pending": [
   {
-   "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-   "board": "main",
-   "pc": 0.588,
-   "close": 0.559,
-   "chg": -4.93,
-   "reason": "a rights or subscription line, not the share itself"
-  },
-  {
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 3.61,
-   "close": 3.46,
-   "chg": -4.16,
+   "close": 3.42,
+   "chg": -5.26,
+   "reason": "a rights or subscription line, not the share itself"
+  },
+  {
+   "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+   "board": "main",
+   "pc": 0.588,
+   "close": 0.558,
+   "chg": -5.1,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
