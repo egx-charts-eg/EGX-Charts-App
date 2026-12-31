@@ -1,6 +1,6 @@
 {
  "session": "2026-12-31",
- "fetchedAt": "2026-12-31T09:28:07Z",
+ "fetchedAt": "2026-12-31T09:56:13Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -18,6 +18,13 @@
  "main": {
   "gainers": [
    {
+    "t": "UBEE",
+    "name": "The United Bank",
+    "pc": 14.27,
+    "close": 15.12,
+    "chg": 5.96
+   },
+   {
     "t": "ELWA",
     "name": "El Wadi For International and Investement Development",
     "pc": 1.101,
@@ -28,29 +35,22 @@
     "t": "INFI",
     "name": "Ismailia National Food Industries",
     "pc": 138.48,
-    "close": 144.83,
-    "chg": 4.59
+    "close": 145.05,
+    "chg": 4.74
    },
    {
-    "t": "SMFR",
-    "name": "Samad Misr -EGYFERT",
-    "pc": 207.63,
-    "close": 215.23,
-    "chg": 3.66
+    "t": "HDBK",
+    "name": "Housing & Development Bank",
+    "pc": 98.24,
+    "close": 102,
+    "chg": 3.83
    },
    {
-    "t": "MMAT",
-    "name": "Marsa Marsa Alam For Tourism Development",
-    "pc": 6.29,
-    "close": 6.47,
-    "chg": 2.86
-   },
-   {
-    "t": "BONY",
-    "name": "Bonyan for Development and Trade",
-    "pc": 4.12,
-    "close": 4.23,
-    "chg": 2.67
+    "t": "GIHD",
+    "name": "Gharbia Islamic Housing Development",
+    "pc": 51.24,
+    "close": 52.75,
+    "chg": 2.95
    }
   ],
   "losers": [
@@ -58,15 +58,15 @@
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
     "pc": 0.588,
-    "close": 0.525,
-    "chg": -10.71
+    "close": 0.544,
+    "chg": -7.48
    },
    {
     "t": "KABO",
     "name": "El Nasr Clothes & Textiles (Kabo)",
     "pc": 9.35,
-    "close": 8.86,
-    "chg": -5.24
+    "close": 8.8,
+    "chg": -5.88
    },
    {
     "t": "GPPL",
@@ -79,15 +79,15 @@
     "untracked": true,
     "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
     "pc": 3.61,
-    "close": 3.45,
-    "chg": -4.43
+    "close": 3.46,
+    "chg": -4.16
    },
    {
     "t": "ELEC",
     "name": "Electro Cable Egypt",
     "pc": 1.04,
-    "close": 1,
-    "chg": -3.85
+    "close": 1.01,
+    "chg": -2.88
    }
   ]
  },
@@ -96,15 +96,15 @@
    "t": "RKAZ",
    "name": "REKAZ Financial Holding",
    "pc": 3.6,
-   "close": 3.6,
-   "chg": 0
+   "close": 3.53,
+   "chg": -1.94
   },
   {
    "t": "IBCT",
    "name": "International Business Corporation For Trading and Agencies",
    "pc": 10.33,
-   "close": 9.89,
-   "chg": -4.26
+   "close": 9.9,
+   "chg": -4.16
   },
   {
    "t": "BIGP",
@@ -131,8 +131,8 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 9.72,
-   "close": 10.64,
-   "chg": 9.47
+   "close": 10.61,
+   "chg": 9.16
   },
   {
    "t": "FIRE",
@@ -145,22 +145,22 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.322,
-   "close": 0.32,
-   "chg": -0.62
+   "close": 0.319,
+   "chg": -0.93
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.72,
-   "close": 3.78,
-   "chg": 1.61
+   "close": 3.77,
+   "chg": 1.34
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.22,
-   "close": 10.2,
-   "chg": -0.2
+   "close": 10.19,
+   "chg": -0.29
   },
   {
    "t": "UPMS",
@@ -173,8 +173,8 @@
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.81,
-   "close": 0.849,
-   "chg": 4.81
+   "close": 0.848,
+   "chg": 4.69
   },
   {
    "t": "HBCO",
@@ -189,16 +189,16 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.588,
-   "close": 0.525,
-   "chg": -10.71,
+   "close": 0.544,
+   "chg": -7.48,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 3.61,
-   "close": 3.45,
-   "chg": -4.43,
+   "close": 3.46,
+   "chg": -4.16,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
