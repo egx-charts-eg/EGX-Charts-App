@@ -989,7 +989,13 @@ const rows = M.rows.map(r => {
  // the board and our row say 1.330, and chgPer is 0 on dozens of rows that moved - so the number counts as checkable
  // when either field agrees, and only a row both fields contradict is kept out of the ranking.
  const exPct = exRow && typeof exRow.chg === 'number' ? exRow.chg : null
- const chUnconfirmed = ch !== null && exCh !== null && Math.abs(ch - exCh) > 0.05 && !(exPct !== null && Math.abs(ch - exPct) <= 0.05)
+ // Main, 2026-12-31 12:30: the exchange's own board print confirms a row ahead of the market-watch snapshot, which lags.
+ // INFI read 145.05 / +4.74 on the board and in our row while the snapshot still carried 142.17 / +2.66, so the row was
+ // withheld from a ranking the board itself puts it at the top of, and UBEE the same. The board only counts when its own
+ // close is our price to the piastre and its printed percent is ours: a board row that says something else confirms nothing.
+ const bPr = boardPc.get(r.t)
+ const boardConfirms = !!(bPr && bPr.close > 0 && typeof bPr.chg === 'number' && Math.abs(bPr.close - r.p) <= 0.005 && ch !== null && Math.abs(bPr.chg - ch) <= 0.06)
+ const chUnconfirmed = !boardConfirms && ch !== null && exCh !== null && Math.abs(ch - exCh) > 0.05 && !(exPct !== null && Math.abs(ch - exPct) <= 0.05)
  const eligible = !!(basis && ch !== null && (boardRanked || (traded && isPrint))) && !chUnconfirmed && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t] && !r.staleBar
  return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible, boardRanked, chUnconfirmed, exCh, noPrintToday, noVolume, noPrint: isPrint ? '' : hb.why }
 })
@@ -1254,7 +1260,17 @@ if (MODE === 'lists') {
  // The floor is published with the lists so the page ranks with the same number instead of keeping its own copy. A page
  // that cannot read it ranks on pure percent. Main, 2026-12-21 09:20.
  P.floor = EXCHANGE_BOARD_TURNOVER_FLOOR; P.floorApplied = aboveFloor.length >= 8; P.floorRanked = ranked.length
- P.held = held
+ // A row that publishes a percent is not held, whatever the held set still says: CICH carried 10.49 / -1.595 in the file
+ // while prevclose.held still listed it, so the page drew the Under review badge and hid the percent inside a movers row.
+ // Main, 2026-12-31 12:30: no badge and no extra word inside a list row.
+ P.held = held.filter((t) => { const rr = byT.get(t); return !rr || rr.ch == null })
+ // The page reads the row's own held record as well as this list, so a listed row that carries a percent loses it here too:
+ // the badge belongs to a name we cannot price, never to a row we are showing with its percent. Main, 2026-12-31 12:30.
+ for (const str of [...(P.gainers || []), ...(P.losers || [])]) {
+  const t = String(str).split(' ')[0]
+  const rr = byT.get(t)
+  if (rr && rr.held && rr.ch != null) delete rr.held
+ }
  // Every held name says why it is held. A name dropped without a recorded reason disappears from the page silently, which
  // is how MMAT, the day's biggest gainer, sat out of the gainers list on 2026-12-14 (main, 14:32).
  P.heldReasons = { ...(P.heldReasons || {}) }
