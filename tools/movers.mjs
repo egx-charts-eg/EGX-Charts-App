@@ -1277,6 +1277,19 @@ if (MODE === 'lists') {
  // one and not a race between two fetches. Main, 2026-12-24 11:00.
  if (!P.listsFromSession) {
   for (const x of [...gainers, ...losers]) { const mr = byT.get(x.t); if (mr) { mr.listCh = x.ch; mr.listP = x.p; mr.listEligible = x.eligible } }
+  // A row the ranking withheld is marked on the file, so the gate's own ranking cannot count it as a name the list
+  // dropped: the two steps read the exchange minutes apart, and on 2026-12-31 ELWA (our +4.90, the exchange's +5.00) was
+  // withheld here for the disagreement while the gate's later read ranked it, which read from outside as "the list skips a
+  // higher mover". Main, 2026-12-31 19:09: the list must be the top ten of the ranking, and a row held off the ranking is
+  // not part of the ranking. Only a row outside the pool is stamped: a row inside it and below the tenth is ranked, just
+  // not printed, and the gate must keep judging it.
+  const inPool = new Set(pool.map(x => x.t))
+  const eligByT = new Map(rows.map(x => [x.t, x]))
+  for (const r of M.rows) {
+   if (r.ch == null || inPool.has(r.t)) continue
+   const b = eligByT.get(r.t) || {}
+   r.listHeld = b.chUnconfirmed ? 'our percent and the exchange print disagree' : (!b.eligible ? 'the row is not eligible for the ranking' : 'not ranked')
+  }
   P.gainersDetail = gainers; P.losersDetail = losers
  }
  // One row, one percent, on every screen. The board snapshot is written earlier in the build (boards.mjs, step 128), before
@@ -1724,12 +1737,15 @@ const poolSet = new Set(pool.map(x => x.t))
 // class of row. Same for the SME board, which ranks on its own board and never in this pool.
 const hiddenFromPool = rows.filter(x => x.traded && x.basis && x.ch !== null && !poolSet.has(x.t) && !isCert(x.t) && !isNilex(x.t) && !subPound(x) && !notRankedWhy(x.t)).map(x => x.t)
 if (hiddenFromPool.length) soft('a stock with a price and a previous close is missing from the movers pool: ' + hiddenFromPool.slice(0, 15).join(' '))
-const topG = ranked.slice(0, 10).map(x => x.t), botL = ranked.slice(-10).reverse().map(x => x.t)
+// A row the lists step withheld from the ranking is not part of it, so it cannot be a name the list dropped. Main,
+// 2026-12-31 19:09: the published list must be the top ten of the ranking, judged on the ranking the file carries.
+const rankedForCheck = ranked.filter(x => !(byT.get(x.t) || {}).listHeld)
+const topG = rankedForCheck.slice(0, 10).map(x => x.t), botL = rankedForCheck.slice(-10).reverse().map(x => x.t)
 const pubG = (P.gainers || []).map(x => String(x).split(' ')[0]), pubL = (P.losers || []).map(x => String(x).split(' ')[0])
 const missG = topG.filter(t => !pubG.includes(t)), extraG = pubG.filter(t => !topG.includes(t))
 const missL = botL.filter(t => !pubL.includes(t)), extraL = pubL.filter(t => !botL.includes(t))
-if (missG.length || extraG.length) soft('published gainers are not the top 10 of the pool: missing ' + missG.join(' ') + ' extra ' + extraG.join(' '))
-if (missL.length || extraL.length) soft('published losers are not the bottom 10 of the pool: missing ' + missL.join(' ') + ' extra ' + extraL.join(' '))
+if (missG.length || extraG.length) fails.push('published gainers are not the top 10 of the pool: missing ' + missG.join(' ') + ' extra ' + extraG.join(' '))
+if (missL.length || extraL.length) fails.push('published losers are not the bottom 10 of the pool: missing ' + missL.join(' ') + ' extra ' + extraL.join(' '))
 // THE LIST AND THE ROW ARE THE SAME NUMBER, or the build does not ship. On 2026-12-27 the close workflow ranked the lists
 // before its own final live print, so the deployed file listed COSG at 1.73 / +6.79 while its own row read 1.74 / +7.407
 // and the exchange printed +7.41, DOMT at 23.69 / +7.83 against a row of 23.46 / +6.78, and KABO, RUBX and SUGR the same
