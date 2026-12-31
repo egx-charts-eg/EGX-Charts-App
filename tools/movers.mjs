@@ -1863,7 +1863,12 @@ out.checks = {
  noStockHidden: !fails.some(f => f.includes('missing from the movers pool') || f.includes('not the top 10') || f.includes('not the bottom 10')),
  dataComplete: !fails.some(f => f.includes('universe stocks') || f.includes('profile file'))
 }
-wr(new URL('movers-gate.json', DATA), out)
+// A refusal writes nothing the page reads. The lists the page shows are the ones the last build that passed wrote, and a
+// refused build must leave them exactly where they are: writing this build's lists here is how the page went back to the
+// 13:51 lists at 19:31 on 2026-12-31, because the file it replaced was a stale copy from the repository. The refusal is
+// recorded beside them instead, and the workflow keeps the published lists in prevclose.json. Main, 2026-12-31 19:37.
+if (fails.length) wr(new URL('movers-gate.refusal.json', DATA), out)
+else wr(new URL('movers-gate.json', DATA), out)
 console.log('gate:', fails.length ? 'FAIL' : 'PASS', '|', pool.length, 'eligible,', out.counts.traded, 'traded,', out.counts.notTraded, 'not traded,', held.length, 'held')
 console.log('gainers:', (P.gainers || []).join(' | '))
 console.log('losers:', (P.losers || []).join(' | '))
