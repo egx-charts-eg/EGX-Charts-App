@@ -1,6 +1,6 @@
 {
  "session": "2026-12-31",
- "fetchedAt": "2026-12-31T08:53:55Z",
+ "fetchedAt": "2026-12-31T09:28:07Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -12,7 +12,7 @@
   "main": 10,
   "gainers": 5,
   "losers": 5,
-  "sme": 12,
+  "sme": 13,
   "untracked": 2
  },
  "main": {
@@ -25,32 +25,32 @@
     "chg": 4.9
    },
    {
-    "t": "MPCO",
-    "name": "Mansourah Poultry",
-    "pc": 2.16,
-    "close": 2.25,
-    "chg": 4.17
-   },
-   {
-    "t": "GIHD",
-    "name": "Gharbia Islamic Housing Development",
-    "pc": 51.24,
-    "close": 52.83,
-    "chg": 3.1
-   },
-   {
-    "t": "MENA",
-    "name": "Mena Touristic & Real Estate Investment",
-    "pc": 6.52,
-    "close": 6.7,
-    "chg": 2.76
-   },
-   {
     "t": "INFI",
     "name": "Ismailia National Food Industries",
     "pc": 138.48,
-    "close": 142.17,
-    "chg": 2.66
+    "close": 144.83,
+    "chg": 4.59
+   },
+   {
+    "t": "SMFR",
+    "name": "Samad Misr -EGYFERT",
+    "pc": 207.63,
+    "close": 215.23,
+    "chg": 3.66
+   },
+   {
+    "t": "MMAT",
+    "name": "Marsa Marsa Alam For Tourism Development",
+    "pc": 6.29,
+    "close": 6.47,
+    "chg": 2.86
+   },
+   {
+    "t": "BONY",
+    "name": "Bonyan for Development and Trade",
+    "pc": 4.12,
+    "close": 4.23,
+    "chg": 2.67
    }
   ],
   "losers": [
@@ -58,8 +58,15 @@
     "untracked": true,
     "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
     "pc": 0.588,
-    "close": 0.555,
-    "chg": -5.61
+    "close": 0.525,
+    "chg": -10.71
+   },
+   {
+    "t": "KABO",
+    "name": "El Nasr Clothes & Textiles (Kabo)",
+    "pc": 9.35,
+    "close": 8.86,
+    "chg": -5.24
    },
    {
     "t": "GPPL",
@@ -69,25 +76,18 @@
     "chg": -4.51
    },
    {
+    "untracked": true,
+    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
+    "pc": 3.61,
+    "close": 3.45,
+    "chg": -4.43
+   },
+   {
     "t": "ELEC",
     "name": "Electro Cable Egypt",
     "pc": 1.04,
     "close": 1,
     "chg": -3.85
-   },
-   {
-    "untracked": true,
-    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "pc": 3.61,
-    "close": 3.5,
-    "chg": -3.05
-   },
-   {
-    "t": "ARAB",
-    "name": "Arab Developers Holding",
-    "pc": 0.289,
-    "close": 0.281,
-    "chg": -2.77
    }
   ]
  },
@@ -103,8 +103,8 @@
    "t": "IBCT",
    "name": "International Business Corporation For Trading and Agencies",
    "pc": 10.33,
-   "close": 10.33,
-   "chg": 0
+   "close": 9.89,
+   "chg": -4.26
   },
   {
    "t": "BIGP",
@@ -131,8 +131,8 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 9.72,
-   "close": 10.37,
-   "chg": 6.69
+   "close": 10.64,
+   "chg": 9.47
   },
   {
    "t": "FIRE",
@@ -145,36 +145,43 @@
    "t": "INEG",
    "name": "Integrated Engineering Group S.A.E",
    "pc": 0.322,
-   "close": 0.321,
-   "chg": -0.31
+   "close": 0.32,
+   "chg": -0.62
   },
   {
    "t": "VERT",
    "name": "Vertika for Industry & Trade",
    "pc": 3.72,
-   "close": 3.79,
-   "chg": 1.88
+   "close": 3.78,
+   "chg": 1.61
   },
   {
    "t": "ADRI",
    "name": "Arab Development & Real Estate Investment",
    "pc": 10.22,
-   "close": 10.22,
+   "close": 10.2,
+   "chg": -0.2
+  },
+  {
+   "t": "UPMS",
+   "name": "Union Pharmacist Company For Medical Services and Investment",
+   "pc": 9,
+   "close": 9,
    "chg": 0
   },
   {
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.81,
-   "close": 0.85,
-   "chg": 4.94
+   "close": 0.849,
+   "chg": 4.81
   },
   {
    "t": "HBCO",
    "name": "Heibco for commercial investments & real estate development",
    "pc": 9.15,
-   "close": 8.94,
-   "chg": -2.3
+   "close": 8.87,
+   "chg": -3.06
   }
  ],
  "pending": [
@@ -182,16 +189,16 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.588,
-   "close": 0.555,
-   "chg": -5.61,
+   "close": 0.525,
+   "chg": -10.71,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 3.61,
-   "close": 3.5,
-   "chg": -3.05,
+   "close": 3.45,
+   "chg": -4.43,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
