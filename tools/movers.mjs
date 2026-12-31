@@ -1796,6 +1796,25 @@ if (gateRepriced) {
  wr(new URL('prevclose.json', DATA), P)
  console.log('gate: published the audited price and percent on ' + gateRepriced + ' listed rows: ' + gateRepricedList.join(' | '))
 }
+// THE BOARD'S PERCENT IS THE NUMBER THE LIST MUST CARRY. On 2026-12-31 the settled board read moved MIPH's P.C. to
+// 770.02, the row on the page printed 10.022 from it, and the published list still carried 11.472 built on the feed's own
+// basis of 760: two numbers for one stock, one of them not the exchange's. Every check above passed it, because they all
+// compare the list to our own rows and never to the exchange. The board printed both numbers, so the list entry can be
+// checked against it without a person. Scoped to the rows priced at the board's own close, where the percent is
+// deterministic: a row whose price is a piastre away is the price-gap case, not this one. Main, 2026-12-31 15:57.
+if (MODE === 'gate' && boardPc.size) {
+ const boardListMismatch = []
+ for (const side of ['gainers', 'losers']) for (const x of (P[side] || [])) {
+  const t = String(x).split(' ')[0]
+  const num = Number(String(x).split(' ')[1])
+  const b = boardPc.get(t)
+  if (!b || b.chg == null || b.close == null) continue
+  const xr2 = rows.find(y => y.t === t)
+  if (!xr2 || !(xr2.p > 0) || Math.abs(Number(xr2.p) - Number(b.close)) > 0.0051) continue
+  if (!Number.isFinite(num) || Math.abs(num - b.chg) > 0.011) boardListMismatch.push(t + ' list ' + String(x).split(' ')[1] + ' board ' + b.chg)
+ }
+ if (boardListMismatch.length) fails.push('a published list entry is not the percent the board printed for the same close: ' + boardListMismatch.slice(0, 12).join(' | '))
+}
 out.checks = {
  listedInUniverse: !fails.some(f => f.includes('outside the universe')),
  listedHasMarketRow: !fails.some(f => f.includes('no market row')),
