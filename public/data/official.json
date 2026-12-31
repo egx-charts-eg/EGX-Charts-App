@@ -1,6 +1,6 @@
 {
  "session": "2026-12-31",
- "fetchedAt": "2026-12-31T10:44:33Z",
+ "fetchedAt": "2026-12-31T11:22:14Z",
  "readBy": "cloud browser, egx.com.eg",
  "sources": {
   "main": "https://www.egx.com.eg/en/Top_GL.aspx",
@@ -18,55 +18,55 @@
  "main": {
   "gainers": [
    {
-    "t": "ELWA",
-    "name": "El Wadi For International and Investement Development",
-    "pc": 1.101,
-    "close": 1.155,
-    "chg": 4.9
-   },
-   {
     "t": "INFI",
     "name": "Ismailia National Food Industries",
     "pc": 138.48,
-    "close": 144.99,
-    "chg": 4.7
+    "close": 146.07,
+    "chg": 5.48
+   },
+   {
+    "t": "ELWA",
+    "name": "El Wadi For International and Investement Development",
+    "pc": 1.101,
+    "close": 1.156,
+    "chg": 5
    },
    {
     "t": "ADCI",
     "name": "Arab Pharmaceuticals",
     "pc": 221.43,
-    "close": 230.45,
-    "chg": 4.07
-   },
-   {
-    "t": "UBEE",
-    "name": "The United Bank",
-    "pc": 14.27,
-    "close": 14.82,
-    "chg": 3.85
+    "close": 230.75,
+    "chg": 4.21
    },
    {
     "t": "NINH",
     "name": "Nozha International Hospital",
     "pc": 13.49,
-    "close": 13.99,
-    "chg": 3.71
+    "close": 13.91,
+    "chg": 3.11
+   },
+   {
+    "t": "OLFI",
+    "name": "Obour Land For Food Industries",
+    "pc": 19.59,
+    "close": 20.18,
+    "chg": 3.01
    }
   ],
   "losers": [
    {
-    "untracked": true,
-    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
-    "pc": 0.588,
-    "close": 0.551,
-    "chg": -6.29
-   },
-   {
     "t": "KABO",
     "name": "El Nasr Clothes & Textiles (Kabo)",
     "pc": 9.35,
-    "close": 8.9,
-    "chg": -4.81
+    "close": 8.75,
+    "chg": -6.42
+   },
+   {
+    "untracked": true,
+    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
+    "pc": 0.588,
+    "close": 0.559,
+    "chg": -4.93
    },
    {
     "t": "GPPL",
@@ -76,18 +76,18 @@
     "chg": -4.51
    },
    {
+    "untracked": true,
+    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
+    "pc": 3.61,
+    "close": 3.46,
+    "chg": -4.16
+   },
+   {
     "t": "ARAB",
     "name": "Arab Developers Holding",
     "pc": 0.289,
     "close": 0.277,
     "chg": -4.15
-   },
-   {
-    "untracked": true,
-    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
-    "pc": 3.61,
-    "close": 3.47,
-    "chg": -3.88
    }
   ]
  },
@@ -103,15 +103,8 @@
    "t": "IBCT",
    "name": "International Business Corporation For Trading and Agencies",
    "pc": 10.33,
-   "close": 9.9,
-   "chg": -4.16
-  },
-  {
-   "t": "INEG",
-   "name": "Integrated Engineering Group S.A.E",
-   "pc": 0.322,
-   "close": 0.32,
-   "chg": -0.62
+   "close": 10,
+   "chg": -3.19
   },
   {
    "t": "BIGP",
@@ -119,6 +112,13 @@
    "pc": 0.204,
    "close": 0.204,
    "chg": 0
+  },
+  {
+   "t": "UTOP",
+   "name": "UTOPIA",
+   "pc": 78.24,
+   "close": 79.03,
+   "chg": 1.01
   },
   {
    "t": "AMPI",
@@ -131,22 +131,22 @@
    "t": "FNAR",
    "name": "Al Fanar Contracting Construction Trade Import And Export Co",
    "pc": 9.72,
-   "close": 10.25,
-   "chg": 5.45
+   "close": 10.23,
+   "chg": 5.25
   },
   {
    "t": "FIRE",
    "name": "First Investment Company And Real Estate Development",
    "pc": 4.16,
-   "close": 4.18,
-   "chg": 0.48
+   "close": 4.21,
+   "chg": 1.2
   },
   {
-   "t": "ADRI",
-   "name": "Arab Development & Real Estate Investment",
-   "pc": 10.22,
-   "close": 10.18,
-   "chg": -0.39
+   "t": "INEG",
+   "name": "Integrated Engineering Group S.A.E",
+   "pc": 0.322,
+   "close": 0.321,
+   "chg": -0.31
   },
   {
    "t": "VERT",
@@ -156,6 +156,13 @@
    "chg": -0.54
   },
   {
+   "t": "ADRI",
+   "name": "Arab Development & Real Estate Investment",
+   "pc": 10.22,
+   "close": 10.15,
+   "chg": -0.68
+  },
+  {
    "t": "UPMS",
    "name": "Union Pharmacist Company For Medical Services and Investment",
    "pc": 9,
@@ -163,25 +170,18 @@
    "chg": 0
   },
   {
-   "t": "HBCO",
-   "name": "Heibco for commercial investments & real estate development",
-   "pc": 9.15,
-   "close": 8.87,
-   "chg": -3.06
-  },
-  {
-   "t": "UTOP",
-   "name": "UTOPIA",
-   "pc": 78.24,
-   "close": 79.66,
-   "chg": 1.81
-  },
-  {
    "t": "FTNS",
    "name": "Fitness Prime",
    "pc": 0.81,
-   "close": 0.848,
-   "chg": 4.69
+   "close": 0.847,
+   "chg": 4.57
+  },
+  {
+   "t": "HBCO",
+   "name": "Heibco for commercial investments & real estate development",
+   "pc": 9.15,
+   "close": 8.89,
+   "chg": -2.84
   }
  ],
  "pending": [
@@ -189,16 +189,16 @@
    "name": "Rights Issue Of QALA For Financial Invest For Common Stocks2",
    "board": "main",
    "pc": 0.588,
-   "close": 0.551,
-   "chg": -6.29,
+   "close": 0.559,
+   "chg": -4.93,
    "reason": "a rights or subscription line, not the share itself"
   },
   {
    "name": "Rights Of Rubex International for Plastic & Acrylic Manuf -2",
    "board": "main",
    "pc": 3.61,
-   "close": 3.47,
-   "chg": -3.88,
+   "close": 3.46,
+   "chg": -4.16,
    "reason": "a rights or subscription line, not the share itself"
   }
  ]
