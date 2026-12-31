@@ -81,7 +81,8 @@ const tradedBar = new Set()
 const frozenBar = new Set()
 const dayOf = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms))
 const barNames = new Set(Object.keys(PC.close))
-try { const MM = rd(new URL('market.json', DATA), null); if (MM && Array.isArray(MM.rows)) for (const r0 of MM.rows) if (r0 && r0.t) barNames.add(r0.t) } catch {}
+const MM = rd(new URL('market.json', DATA), null)
+try { if (MM && Array.isArray(MM.rows)) for (const r0 of MM.rows) if (r0 && r0.t) barNames.add(r0.t) } catch {}
 for (const t of [...barNames].sort()) {
   let bars = null
   try { bars = JSON.parse(fs.readFileSync(new URL(t + '.json', HB), 'utf8')) } catch { continue }
@@ -153,6 +154,21 @@ for (const t of Object.keys(apiClose).sort()) {
  fromApi++
 }
 if (fromApi) console.log('settle-basis: ' + fromApi + ' closes taken from the exchange market-watch snapshot, ' + apiGap.length + ' of them differ from our own close' + (apiGap.length ? ': ' + apiGap.slice(0, 15).join(' | ') : ''))
+// A rights line the board printed and priced has no session bar and no exchange API close, so the basis file the next
+// session reads was missing it: CCAP_r2 closed 0.554 on 2026-12-31, the board put it first among the losers, and this step
+// ran before the board pricing reached the close map, so the pre-open run would have had no basis for it. The row's price
+// IS the board's close on such a line (pricedFromBoardClose), so it settles from that, and only for a row the board
+// printed this session. Main, 2026-12-31 15:57.
+let boardPricedRights = 0
+if (MM && Array.isArray(MM.rows)) for (const r of MM.rows) {
+  if (!r || !r.t || r.boardOnly !== 1 || r.pricedFromBoardClose !== 1) continue
+  if (Object.prototype.hasOwnProperty.call(closes, r.t) || off.has(r.t)) continue
+  if (!(Number(r.p) > 0)) continue
+  closes[r.t] = Number(r.p)
+  sources[r.t] = 'exchange'
+  boardPricedRights++
+}
+if (boardPricedRights) console.log('settle-basis: ' + boardPricedRights + ' board-priced rights lines settled from the board close')
 const count = Object.keys(closes).length
 if (!count) {
   console.log('settle-basis: the session ' + session + ' close map is empty, nothing written')
