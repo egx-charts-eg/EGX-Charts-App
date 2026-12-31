@@ -766,6 +766,34 @@ for (const [t, o] of exClose) {
  if (exBasisList.length < 8) exBasisList.push(t + ' ' + b + ' -> ' + o.prev)
 }
 if (exBasisFixed) console.log('basis taken from the exchange previous close, ours was off by a few piastres: ' + exBasisFixed + ' | ' + exBasisList.join(' | '))
+// A row still standing on its own previous close while the exchange prints a move: the feed has not carried that print
+// yet. ELWA read 1.101 with a percent of 0 on 2026-12-31 while the exchange printed 1.156 and +5.00, and it sat in our
+// losers list at -0.18 with the board's top gainer missing from our gainers. The row is the case where there is nothing
+// better to use: our price is exactly the previous close, so we hold no print of our own, and the exchange's number is
+// taken only when it agrees with itself - lastPrice over prevClose equals the chgPer it prints - so a contradicting
+// snapshot never moves a price. Main, 2026-12-31 10:34.
+let exFlatFixed = 0
+const exFlatList = []
+for (const [t, o] of exClose) {
+ const r = byT.get(t)
+ if (!r || !(r.p > 0) || !(o.last > 0) || !(o.prev > 0) || typeof o.chg !== 'number') continue
+ const b = Number((P.basis || {})[t]) > 0 ? Number(P.basis[t]) : Number(r.pcOfficial)
+ if (!(b > 0)) continue
+ if (Math.abs(r.p - b) > 1e-9) continue
+ if (Math.abs(o.last - o.prev) <= 1e-9) continue
+ if (Math.abs(o.last - r.p) <= 0.005) continue
+ const want = +(((o.last / o.prev) - 1) * 100).toFixed(3)
+ if (Math.abs(want - o.chg) > 0.15) continue
+ const was = r.p
+ r.p = o.last
+ r.ch = +(((r.p / b) - 1) * 100).toFixed(3)
+ r.lastClose = b
+ r.pricedFromExchange = 1
+ r.flatPrintFromExchange = 1
+ exFlatFixed++
+ if (exFlatList.length < 10) exFlatList.push(t + ' ' + was + ' -> ' + o.last + ' (' + r.ch + '%)')
+}
+if (exFlatFixed) console.log('price taken from the exchange print on rows still standing on their previous close: ' + exFlatFixed + ' | ' + exFlatList.join(' | '))
 // A rights or certificate line the exchange prints is ranked like any other row (main, 2026-12-27 15:35: the exchange is
 // the allowed source for rights only). The board carries the line with no ticker, and our feed does not carry it at all, so
 // the row is built from the board itself: the share it belongs to is found by the longest common name prefix, the suffix on
