@@ -535,6 +535,15 @@ const sbSrc = (SB && SB.sources) || {}
 
 // ---- lists and gate share this computation
 const P = rd(new URL('prevclose.json', DATA), null)
+// The lists this run inherited, captured before anything else in this process touches the record: a pre-open build has to
+// be able to publish them unchanged when the exchange has not written for the new session yet (main, 2026-12-31 08:42).
+const INCOMING_LISTS = {
+ gainers: Array.isArray(P.gainers) ? P.gainers.slice() : null,
+ losers: Array.isArray(P.losers) ? P.losers.slice() : null,
+ gainersDetail: P.gainersDetail || null,
+ losersDetail: P.losersDetail || null,
+ session: P.session || null
+}
 const X = rd(new URL('crosscheck.json', DATA), null)
 // The exchange prints the P.C. it computes its own percent from, and for the names it prints it for, that P.C. is the basis.
 // It is the release condition the user asked for on 2026-12-27: ICID was the session's top gainer on the board (+15.47,
@@ -1143,15 +1152,32 @@ const held = rows.filter(x => x.held || CA_PENDING[x.t]).map(x => x.t)
 for (const t of Object.keys(BASIS_CONFIRMED)) { const rr = rows.find(x => x.t === t); if (byT.has(t) && rr && !rr.held) console.log('basis confirmed by the exchange print, off the held list: ' + t + ' ' + BASIS_CONFIRMED[t].pc + ' (exchange ' + BASIS_CONFIRMED[t].asOf + ', read ' + BASIS_CONFIRMED[t].readAt + ')') }
 
 if (MODE === 'lists') {
- P.gainers = gainers.map(x => x.t + ' ' + x.ch)
- P.losers = losers.map(x => x.t + ' ' + x.ch)
+ // Main, 2026-12-31 08:42: before the exchange has written for this session every row still carries the previous close, so
+ // the ranking is a column of zeros with a couple of stale percents beside it - useless to read and easy to mistake for a
+ // market that did not move. Until the exchange writes today the lists stay the last closed session's, unchanged, and the
+ // log says so. The first build after the exchange writes replaces them with the live ranking.
+ const sessionStarted = (apiWriteDay && apiWriteDay >= session) || P.livePrintSession === session
+ const prevListsOk = Array.isArray(INCOMING_LISTS.gainers) && INCOMING_LISTS.gainers.length === 10 && Array.isArray(INCOMING_LISTS.losers) && INCOMING_LISTS.losers.length === 10
+ if (!sessionStarted && prevListsOk) {
+  P.gainers = INCOMING_LISTS.gainers
+  P.losers = INCOMING_LISTS.losers
+  P.gainersDetail = INCOMING_LISTS.gainersDetail
+  P.losersDetail = INCOMING_LISTS.losersDetail
+  P.listsFromSession = INCOMING_LISTS.session || null
+  P.listsFromSessionAt = new Date().toISOString()
+  console.log('lists: no print for ' + session + ' yet (the exchange has written up to ' + (apiWriteDay || 'unknown') + '), so the lists stay the ' + (INCOMING_LISTS.session || 'previous') + ' session closed: 10 gainers, 10 losers, unchanged')
+ }
+ P.gainers = P.gainers || gainers.map(x => x.t + ' ' + x.ch)
+ P.losers = P.losers || losers.map(x => x.t + ' ' + x.ch)
  // The percent each listed row was ranked on, stamped on the row itself. The gate runs as its own process and fetches the
  // exchange snapshot again, so it can judge a name eligible that this step judged not, and then hold it on a rule this step
  // did not apply. That is how GSSC -1.107 and FTNS -1.25 were published and then reported as "computes null" on the 11:00
  // build: two snapshots, one list. The gate now reads the percent this step actually ranked, so a disagreement is a real
  // one and not a race between two fetches. Main, 2026-12-24 11:00.
- for (const x of [...gainers, ...losers]) { const mr = byT.get(x.t); if (mr) { mr.listCh = x.ch; mr.listP = x.p; mr.listEligible = x.eligible } }
- P.gainersDetail = gainers; P.losersDetail = losers
+ if (!P.listsFromSession) {
+  for (const x of [...gainers, ...losers]) { const mr = byT.get(x.t); if (mr) { mr.listCh = x.ch; mr.listP = x.p; mr.listEligible = x.eligible } }
+  P.gainersDetail = gainers; P.losersDetail = losers
+ }
  // One row, one percent, on every screen. The board snapshot is written earlier in the build (boards.mjs, step 128), before
  // this step applies the exchange P.C. as the basis, so a row whose basis the board read corrects carried the percent of the
  // basis it had before that correction: ELEC read -35.26 in the snapshot on 2026-12-30 while its own row printed +13.48, and
@@ -1373,6 +1399,11 @@ for (const x of listed) {
 }
 const seen = new Set()
 for (const x of listed) { if (seen.has(x.t)) fails.push('duplicate ticker in the lists: ' + x.t); seen.add(x.t) }
+// The lists carried over from the last closed session are not this session's ranking, so they are not judged as one: the
+// rows they name carry the previous close today, and comparing them would fail every pre-open build.
+if (P.listsFromSession) {
+ console.log('gate: the lists are the ' + P.listsFromSession + ' session closed, carried until the exchange writes for ' + session + ': list-vs-row checks skipped')
+} else
 for (const [name, arr] of [['gainers', P.gainers || []], ['losers', P.losers || []]]) for (const s of arr) {
  const [t, chs] = String(s).split(' '), x = rows.find(y => y.t === t)
  if (!x) { fails.push(name + ' entry has no computed row: ' + t); continue }
