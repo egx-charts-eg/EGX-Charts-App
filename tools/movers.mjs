@@ -687,6 +687,12 @@ if (exClose && exClose.size) for (const r of M.rows) {
  const e = exClose.get(r.t)
  if (!e || e.chg !== 0 || e.prev == null || e.close == null || !(r.p > 0)) continue
  if (Math.abs(e.close - e.prev) > 1e-9) continue
+ // The exchange's chgPer reads 0 on most of the snapshot while its own lastPrice has moved: on 2026-12-31, 132 of 209
+ // rows printed chgPer 0 and 111 of those carried a lastPrice away from their prevClose. The close/prev echo alone is
+ // therefore not proof that our price is yesterday's print, and this rule flattened 119 rows to their previous close
+ // mid-session, 105 of them against a lastPrice the exchange itself printed. A print the exchange shows blocks the
+ // replacement; the row keeps the feed's price and its percent stands. Main, 2026-12-31 10:20.
+ if (e.last != null && Math.abs(e.last - e.prev) > 1e-9) continue
  if (Math.abs(r.p - e.close) <= 1e-9) continue
  if (repricedStaleList.length < 8) repricedStaleList.push(r.t + ' ' + r.p + ' -> ' + e.close)
  r.p = e.close; r.ch = 0; r.hp = 1; r.repricedToExchangeClose = 1; repricedStale++
@@ -1174,8 +1180,13 @@ if (MODE === 'lists') {
   P.listsFromSessionAt = new Date().toISOString()
   console.log('lists: no print for ' + session + ' yet (the exchange has written up to ' + (apiWriteDay || 'unknown') + '), so the lists stay the ' + (INCOMING_LISTS.session || 'previous') + ' session closed: 10 gainers, 10 losers, unchanged')
  }
- P.gainers = P.gainers || gainers.map(x => x.t + ' ' + x.ch)
- P.losers = P.losers || losers.map(x => x.t + ' ' + x.ch)
+ // A carry that stamped this session's date on the lists would otherwise be permanent: the flag it writes is what
+ // suppresses every later recompute, so from the first build of the session the page kept the pre-open lists while the
+ // rows moved under them (AALR sat second at 0 while its row read +0.413). Once the exchange has written for this
+ // session the flag is cleared and the ranking below replaces the lists. Main, 2026-12-31 10:20.
+ if (sessionStarted) { P.listsFromSession = null; P.listsFromSessionAt = null }
+ P.gainers = (P.listsFromSession && P.gainers) || gainers.map(x => x.t + ' ' + x.ch)
+ P.losers = (P.listsFromSession && P.losers) || losers.map(x => x.t + ' ' + x.ch)
  // The percent each listed row was ranked on, stamped on the row itself. The gate runs as its own process and fetches the
  // exchange snapshot again, so it can judge a name eligible that this step judged not, and then hold it on a rule this step
  // did not apply. That is how GSSC -1.107 and FTNS -1.25 were published and then reported as "computes null" on the 11:00
@@ -1402,7 +1413,13 @@ const boardRowsWithPercent = Object.entries(P.basisSource || {}).filter(([, v]) 
 if (boardRowsWithPercent.length) notes.push('board-derived basis still carrying a percent after the hold: ' + boardRowsWithPercent.slice(0, 12).join(' ') + ' - the lists step did not take it off')
 const basisCurrent = !!(basisSession && P.session && basisSession === prevSessionOf(P.session))
 const boardLagging = boardSkipped && !!(P.boardRead.session !== P.session) && basisCurrent
-const soft = (m) => (boardPublish || boardDiffers || boardLagging ? notes : fails).push(m)
+// A board read that failed for this session is a broken source, not a broken build: it shrinks the pool the lists rank
+// from, so every pool and list comparison below is comparing against a smaller market than the one we publish. Judging
+// those as blockers stopped the lists from ever being republished on 2026-12-31 (the board last read 2026-12-30 18:38Z)
+// and left the page carrying a pre-open list beside rows that had moved. The checks that catch a wrong number - a row
+// that does not derive its own percent, a no-trade row carrying one, a missing series - still block. Main, 2026-12-31 10:27.
+const boardDown = !!(P.boardRead && (P.boardRead.stale || (P.boardRead.lastSuccessSession && P.boardRead.lastSuccessSession !== session)))
+const soft = (m) => (boardPublish || boardDiffers || boardLagging || boardDown ? notes : fails).push(m)
 const out = { at: new Date().toISOString(), checks: {}, fails, notes, gainers: P.gainers || [], losers: P.losers || [], counts: { rows: M.rows.length, traded: (P.traded || []).length, notTraded: M.rows.length - (P.traded || []).length, eligible: pool.length, gainers: gainers.length, losers: losers.length, held: held.length } }
 const listed = [...gainers, ...losers]
 const pub = new Set([...(P.gainers || []), ...(P.losers || [])].map(s => String(s).split(' ')[0]))
@@ -1547,7 +1564,12 @@ if (OFFICIAL && OFFICIAL.session) {
 }
 for (const x of listed) if (x.ca) { const ca = CA[x.t]; if (!ca || !(ca.factor > 0 && ca.factor < 1)) soft('corporate action without a factor: ' + x.t); else if (Math.abs(x.basis - ((P.caBase && P.caBase[x.t]) || 0) * ca.factor) > 0.01) soft('corporate action not ranked on the adjusted basis: ' + x.t) }
 if (gainers.length < 5 || losers.length < 5) fails.push('a movers list is shorter than 5: gainers ' + gainers.length + ', losers ' + losers.length)
-if (pool.length < 100) fails.push('eligible pool too small: ' + pool.length)
+if (pool.length < 100) {
+ // With the board read down the pool is small because the board P.C. column is missing, not because the market is empty:
+ // that is a source outage to report, not a reason to publish nothing. Main, 2026-12-31 10:27.
+ if (boardDown) notes.push('eligible pool too small: ' + pool.length + ' - the board read is down (last success ' + (P.boardRead.lastSuccessSession || 'unknown') + '), so this is a note, not a refusal')
+ else fails.push('eligible pool too small: ' + pool.length)
+}
 const missingRow = [...univ].filter(t => !byT.has(t))
 if (missingRow.length) soft('universe stocks with no market row: ' + missingRow.slice(0, 12).join(' '))
 // The close field beside a row is the anchor it falls back on when the name has not traded, so it has to be the row's
