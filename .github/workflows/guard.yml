@@ -1,0 +1,33 @@
+name: Build guard
+# Main, 2026-12-31 15:05. The pipeline's own schedule is unreliable: on 2026-12-31 no scheduled run fired at all, and the
+# close published only because a commit and a person started runs. This guard is the outside check the pipeline cannot
+# make for itself - a step inside pages.yml can never fire when no run starts.
+#
+# It dispatches pages.yml when nothing has been CREATED in the last ten minutes, which covers both slots main named: the
+# close (no run since 14:35) and the pre-open (no run since 09:30). A build that started before the cutoff and is still
+# going does not count, which is the case that failed on 2026-12-31.
+#
+# No loops: this guard never dispatches itself, it dispatches pages.yml with redispatch=1, and a run carrying that input
+# never dispatches anything. No more than one re-dispatch every ten minutes, both from the cron interval and from the
+# check in tools/build-guard.mjs. It touches no deploy step and no schedule of the pipeline.
+on:
+  schedule:
+    - cron: '*/10 6-13 * * 0-4'   # every 10 minutes across the Cairo session window (08:00-15:50 in winter), Sun-Thu
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: build-guard
+  cancel-in-progress: false
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Dispatch a build when nothing has been created in the last ten minutes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node tools/build-guard.mjs
