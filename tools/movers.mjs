@@ -1127,6 +1127,11 @@ const boardCert = (t) => { const r = byT.get(t); return !!(r && r.cls === 'cert'
 const NOT_RANKED = {
  RAKT: 'held out of the ranking on 2026-12-27: Mubasher shows 22.35 on a previous close of 23.45 (-4.92 percent) but on 3,900 shares and 83,153 pounds of turnover, and no exchange board lists it, so the print is too thin to rank'
 }
+// A not-ranked note records why the board's own print was not enough on the day it was written. The board is the arbiter
+// of the five on each side, so when the board prints the name this session the note's premise is gone and the note goes
+// with it: RAKT was kept out on 2026-12-27 for a thin print and no board row, and on 2026-12-31 the board put it fourth
+// among the losers on 17,404 shares and 369,993 pounds of turnover. Main, 2026-12-31 13:45.
+const notRankedWhy = (t) => { const why = NOT_RANKED[t]; if (!why) return null; const b = byT.get(t) || {}; if (boardPc.has(t) || b.boardOnly) return null; return why }
 const subPound = (x) => typeof x.p === 'number' && x.p > 0 && x.p < 1
 // The sub-pound rule rests on our feed quoting two decimals there, which is why such a name cannot be stated at the
 // exchange's precision. A rights line priced by the board itself is stated at the exchange's own three decimals, so the
@@ -1150,7 +1155,7 @@ const boardTraded = (x) => { const b = byT.get(x.t) || {}; const v = Number(b.v 
 // A row the board printed and priced is eligible on the board's own print: the rights lines carry no volume in our feed, so
 // the no-volume hold would keep RUBX_r2 out of a list the board puts it fifth in. Main, 2026-12-31 13:06.
 const boardPriced = (x) => x.boardOnly === 1 && x.pricedFromBoardClose === 1 && x.ch !== null
-const pool = rows.filter(x => { const b = byT.get(x.t) || {}; return (x.eligible || boardPriced(x)) && x.ch !== null && !isNilex(x.t) && (!isCert(x.t) || boardCert(x.t)) && (!subPound(x) || !!b.boardOnly || boardThreeDec(x.t)) && !NOT_RANKED[x.t] && (!!b.boardOnly || boardPc.has(x.t) || (!b.hubNoPrice && !b.hubMismatch)) && (!!b.boardOnly || boardTraded(x)) }).sort((a, b) => b.ch - a.ch)
+const pool = rows.filter(x => { const b = byT.get(x.t) || {}; return (x.eligible || boardPriced(x)) && x.ch !== null && !isNilex(x.t) && (!isCert(x.t) || boardCert(x.t)) && (!subPound(x) || !!b.boardOnly || boardThreeDec(x.t)) && !notRankedWhy(x.t) && (!!b.boardOnly || boardPc.has(x.t) || (!b.hubNoPrice && !b.hubMismatch)) && (!!b.boardOnly || boardTraded(x)) }).sort((a, b) => b.ch - a.ch)
 // A row the board itself prices is not held out because a vendor hub does not carry it: the hub's silence is not evidence
 // against the exchange's own print, and it was keeping QALA rights (-3.98, the board's second loser) out of the pool.
 // The exchange's board ranks names by value traded as well as by percent, and five names under half a million pounds of
@@ -1453,7 +1458,7 @@ for (const mr of M.rows) {
  wr(new URL('market.json', DATA), M)
  wr(new URL('prevclose.json', DATA), P)
  console.log('lists:', M.rows.length, 'rows,', P.tradedCount, 'traded,', M.rows.length - P.tradedCount, 'not traded,', pool.length, 'eligible,', held.length, 'held for review')
- for (const t of Object.keys(NOT_RANKED)) if (M.rows.some(r => r.t === t)) { P.notRanked = P.notRanked || {}; P.notRanked[t] = NOT_RANKED[t]; console.log('not ranked: ' + t + ' - ' + NOT_RANKED[t]) }
+ for (const t of Object.keys(NOT_RANKED)) if (M.rows.some(r => r.t === t) && notRankedWhy(t)) { P.notRanked = P.notRanked || {}; P.notRanked[t] = NOT_RANKED[t]; console.log('not ranked: ' + t + ' - ' + NOT_RANKED[t]) }
 console.log('gainers:', P.gainers.join(' | '))
  console.log('losers:', P.losers.join(' | '))
  if (held.length) console.log('held (sources disagree or a corporate action with no factor):', held.join(' '))
@@ -1695,7 +1700,7 @@ const poolSet = new Set(pool.map(x => x.t))
 // ranking: GTWL_r1 and CCAP_r2 carry a price, a basis, a percent and real turnover and were reported as hidden stocks on
 // every build whose board was not published that day. Main retired the untracked-board-line tier patch for exactly this
 // class of row. Same for the SME board, which ranks on its own board and never in this pool.
-const hiddenFromPool = rows.filter(x => x.traded && x.basis && x.ch !== null && !poolSet.has(x.t) && !isCert(x.t) && !isNilex(x.t) && !subPound(x) && !NOT_RANKED[x.t]).map(x => x.t)
+const hiddenFromPool = rows.filter(x => x.traded && x.basis && x.ch !== null && !poolSet.has(x.t) && !isCert(x.t) && !isNilex(x.t) && !subPound(x) && !notRankedWhy(x.t)).map(x => x.t)
 if (hiddenFromPool.length) soft('a stock with a price and a previous close is missing from the movers pool: ' + hiddenFromPool.slice(0, 15).join(' '))
 const topG = ranked.slice(0, 10).map(x => x.t), botL = ranked.slice(-10).reverse().map(x => x.t)
 const pubG = (P.gainers || []).map(x => String(x).split(' ')[0]), pubL = (P.losers || []).map(x => String(x).split(' ')[0])
