@@ -1184,7 +1184,7 @@ const boardTraded = (x) => { const o = boardPc.get(x.t); if (o && o.close > 0) r
 // A row the board printed and priced is eligible on the board's own print: the rights lines carry no volume in our feed, so
 // the no-volume hold would keep RUBX_r2 out of a list the board puts it fifth in. Main, 2026-12-31 13:06.
 const boardPriced = (x) => x.boardOnly === 1 && x.pricedFromBoardClose === 1 && x.ch !== null
-const pool = rows.filter(x => { const b = byT.get(x.t) || {}; return (x.eligible || boardPriced(x)) && x.ch !== null && !isNilex(x.t) && (!isCert(x.t) || boardCert(x.t)) && (!subPound(x) || !!b.boardOnly || boardThreeDec(x.t)) && !notRankedWhy(x.t) && (!!b.boardOnly || boardPc.has(x.t) || (!b.hubNoPrice && !b.hubMismatch)) && (!!b.boardOnly || boardTraded(x)) }).sort((a, b) => b.ch - a.ch)
+const pool = rows.filter(x => { const b = byT.get(x.t) || {}; return (x.eligible || boardPriced(x)) && x.ch !== null && !isNilex(x.t) && (!isCert(x.t) || boardCert(x.t)) && (!subPound(x) || !!b.boardOnly || boardThreeDec(x.t)) && !notRankedWhy(x.t) && (!!b.boardOnly || boardPc.has(x.t) || (!b.hubNoPrice && !b.hubMismatch)) }).sort((a, b) => b.ch - a.ch)
 // A row the board itself prices is not held out because a vendor hub does not carry it: the hub's silence is not evidence
 // against the exchange's own print, and it was keeping QALA rights (-3.98, the board's second loser) out of the pool.
 // The exchange's board ranks names by value traded as well as by percent, and five names under half a million pounds of
@@ -1552,7 +1552,10 @@ const boardRowsWithPercent = Object.entries(P.basisSource || {}).filter(([, v]) 
 // more publish price only). The gate reports any that still carry one, so a hold that silently stopped working is visible
 // in the run output; it does not block the site on it, because the site publishing without that percent is the outcome
 // main asked for. Main, 2026-12-24 09:49.
-if (boardRowsWithPercent.length) notes.push('board-derived basis still carrying a percent after the hold: ' + boardRowsWithPercent.slice(0, 12).join(' ') + ' - the lists step did not take it off')
+// Reworded 2026-12-31 20:15: a basis taken from the exchange's own printed P.C. now carries a percent by design - the board
+// is the correction layer for the percent as well as the price (main, 2026-12-31 19:20) - so this is a count to read, not a
+// hold that failed to run.
+if (boardRowsWithPercent.length) notes.push('basis taken from the exchange P.C. printed on the board read, percent published on it: ' + boardRowsWithPercent.slice(0, 12).join(' '))
 const basisCurrent = !!(basisSession && P.session && basisSession === prevSessionOf(P.session))
 const boardLagging = boardSkipped && !!(P.boardRead.session !== P.session) && basisCurrent
 // A board read that failed for this session is a broken source, not a broken build: it shrinks the pool the lists rank
@@ -1755,8 +1758,16 @@ const poolSet = new Set(pool.map(x => x.t))
 // ranking: GTWL_r1 and CCAP_r2 carry a price, a basis, a percent and real turnover and were reported as hidden stocks on
 // every build whose board was not published that day. Main retired the untracked-board-line tier patch for exactly this
 // class of row. Same for the SME board, which ranks on its own board and never in this pool.
-const hiddenFromPool = rows.filter(x => x.traded && x.basis && x.ch !== null && !poolSet.has(x.t) && !isCert(x.t) && !isNilex(x.t) && !subPound(x) && !notRankedWhy(x.t)).map(x => x.t)
-if (hiddenFromPool.length) soft('a stock with a price and a previous close is missing from the movers pool: ' + hiddenFromPool.slice(0, 15).join(' '))
+const hiddenFromPool = rows.filter(x => x.eligible && x.traded && x.basis && x.ch !== null && !poolSet.has(x.t) && !isCert(x.t) && !isNilex(x.t) && !subPound(x) && !notRankedWhy(x.t)).map(x => x.t)
+// A priced row with no confirmed print is not hidden by the pool, it is held out of the ranking on purpose, and the reason
+// is printed instead of the silence that made GMCI look hidden on 2026-12-31. Main, 2026-12-31 20:15.
+const noPrintPriced = rows.filter(x => !x.eligible && x.traded && x.basis && x.ch !== null && !poolSet.has(x.t) && !isCert(x.t) && !isNilex(x.t) && !notRankedWhy(x.t)).map(x => x.t + '(' + ((byT.get(x.t) || {}).noPrint || 'no confirmed print today') + ')')
+if (noPrintPriced.length) notes.push('priced rows held out of the ranking for want of a confirmed print this session: ' + noPrintPriced.slice(0, 12).join(' '))
+// Main, 2026-12-31 20:15: the note and the check must be the same test. noStockHidden read the fail list while this
+// condition wrote a note, so it reported true while the run printed twelve stocks the pool had dropped: AXPH CEFM CPCI
+// EALR EOSB GMCI PHTV SCFM SCTS SEIG UEFM WCDF, all priced, all with a previous close, all under 2.3 percent that day and
+// none of them visible if one of them had moved. A row with a price and a basis is in the pool, so this is a fail.
+if (hiddenFromPool.length) fails.push('a stock with a price and a previous close is missing from the movers pool: ' + hiddenFromPool.slice(0, 15).join(' '))
 // A row the lists step withheld from the ranking is not part of it, so it cannot be a name the list dropped. Main,
 // 2026-12-31 19:09: the published list must be the top ten of the ranking, judged on the ranking the file carries.
 const rankedForCheck = ranked.filter(x => !(byT.get(x.t) || {}).listHeld)
