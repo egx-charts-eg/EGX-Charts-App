@@ -9,7 +9,7 @@ name: Build guard
 #
 # No loops: this guard never dispatches itself, it dispatches pages.yml with redispatch=1, and a run carrying that input
 # never dispatches anything. No more than one re-dispatch every ten minutes, both from the cron interval and from the
-# check in tools/build-guard.mjs. It touches no deploy step and no schedule of the pipeline.
+# check below. It touches no deploy step and no schedule of the pipeline.
 on:
   schedule:
     - cron: '*/10 6-13 * * 0-4'   # every 10 minutes across the Cairo session window (08:00-15:50 in winter), Sun-Thu
@@ -24,10 +24,89 @@ jobs:
   guard:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
       - name: Dispatch a build when nothing has been created in the last ten minutes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node tools/build-guard.mjs
+        run: |
+          cat > /tmp/build-guard.mjs <<'JS'
+          // Build guard: dispatch a build when the newest one is stale, not when nothing happens to be running.
+          //
+          // Main, 2026-12-31 15:05: the close and the pre-open slots dispatch when no run has been CREATED since the slot's
+          // cutoff. A build that started before the cutoff and is still going does not satisfy the slot, and on 2026-12-31 that
+          // is exactly how the close went out without a build of its own: the schedule never fired, and the only runs were ones
+          // a commit or a person had started.
+          //
+          // Rules main set with it:
+          //  - one re-dispatch at most every 10 minutes (MAX_AGE_MIN), so a slow build cannot stack a queue of them;
+          //  - a run started by this guard carries redispatch=1 and never re-dispatches, so the guard cannot loop;
+          //  - the guard touches no deploy step and no schedule of the pipeline it dispatches.
+          //
+          // Usage:
+          //   node tools/build-guard.js                 live decision, dispatches when stale
+          //   node tools/build-guard.js --dry-run       live decision, prints it, dispatches nothing
+          //   node tools/build-guard.js --runs f.json --now 2026-12-31T14:40:00Z   replay a saved runs list
+          //
+          // Exit 0 in every case a decision was made; exit 1 only when the API call itself failed.
+          import fs from 'fs'
+
+          const REPO = 'egx-charts-eg/EGX-Charts-App'
+          const WORKFLOW = 'pages.yml'
+          const MAX_AGE_MIN = 10
+
+          const args = process.argv.slice(2)
+          const dry = args.includes('--dry-run')
+          const opt = (name, fallback) => {
+            const i = args.indexOf(name)
+            return i >= 0 && args[i + 1] ? args[i + 1] : fallback
+          }
+          const runsFile = opt('--runs', null)
+          const nowArg = opt('--now', null)
+          const now = nowArg ? Date.parse(nowArg) : Date.now()
+
+          async function runs() {
+            if (runsFile) return JSON.parse(fs.readFileSync(runsFile, 'utf8')).workflow_runs || []
+            const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN
+            const res = await fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/' + WORKFLOW + '/runs?per_page=30', {
+              headers: { accept: 'application/vnd.github+json', authorization: token ? 'Bearer ' + token : undefined, 'user-agent': 'egx-build-guard' }
+            })
+            if (!res.ok) throw new Error('runs list ' + res.status + ' ' + (await res.text()).slice(0, 200))
+            return (await res.json()).workflow_runs || []
+          }
+
+          async function dispatch() {
+            const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN
+            if (!token) throw new Error('no token to dispatch with')
+            const res = await fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/' + WORKFLOW + '/dispatches', {
+              method: 'POST',
+              headers: { accept: 'application/vnd.github+json', authorization: 'Bearer ' + token, 'user-agent': 'egx-build-guard', 'content-type': 'application/json' },
+              body: JSON.stringify({ ref: 'main', inputs: { redispatch: '1' } })
+            })
+            if (!res.ok) throw new Error('dispatch ' + res.status + ' ' + (await res.text()).slice(0, 200))
+          }
+
+          // A run this guard started never starts another one.
+          if (process.env.REDISPATCH === '1' || process.env.GITHUB_EVENT_INPUTS_REDISPATCH === '1') {
+            console.log('this run was started by the build guard, so it does not dispatch another one')
+            process.exit(0)
+          }
+
+          const list = await runs()
+          if (!list.length) {
+            console.log('no runs on record for ' + WORKFLOW)
+            process.exit(0)
+          }
+          const newest = list.reduce((a, b) => (Date.parse(b.created_at) > Date.parse(a.created_at) ? b : a))
+          const ageMin = (now - Date.parse(newest.created_at)) / 60000
+          console.log('newest run ' + newest.id + ' created ' + newest.created_at + ', ' + ageMin.toFixed(1) + ' minutes before ' + new Date(now).toISOString() + ', status ' + newest.status)
+
+          if (ageMin < MAX_AGE_MIN) {
+            console.log('hold: a run exists inside the last ' + MAX_AGE_MIN + ' minutes')
+            process.exit(0)
+          }
+          console.log('dispatch: nothing has been created in the last ' + MAX_AGE_MIN + ' minutes' + (dry ? ' (dry run, nothing sent)' : ''))
+          if (!dry) {
+            await dispatch()
+            console.log('dispatched ' + WORKFLOW + ' with redispatch=1')
+          }
+          JS
+          node /tmp/build-guard.mjs
