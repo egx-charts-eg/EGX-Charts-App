@@ -891,6 +891,7 @@ if (hubPriced || hubOut.length) console.log('hub prices: ' + hubPriced + ' rows 
 // An OTC line carries no percent on the page either, not only in the ranking: boards.mjs withheld it with a reason and this
 // step recomputes every percent, so the number has to be cleared here as well or it comes straight back. Main, 2026-12-28.
 for (const r of M.rows) if (r.cls === 'otc' && r.ch != null) r.ch = null
+const exchangeCorrected = []
 const rows = M.rows.map(r => {
  // The previous close a row's percent divides by is the one liveprint already used, which it left in the row's own
  // lastClose: the settled close. Where that disagrees with the file's basis map the two maps are a session apart, and a row
@@ -914,7 +915,8 @@ const rows = M.rows.map(r => {
  // Where the board prints this session's P.C. for the name, that is the basis, ahead of the row's own anchor: the anchor
  // is derived from a percent computed off the basis we are trying to replace, so trusting it keeps the wrong number.
  const bu = boardUsable(r)
-  const basis = (bu ? bu.pc : (rowAnchor || P.basis[r.t] || null)), traded = tradedSet.has(r.t) || rowPrintToday || !!r.boardOnly, ca = !!CA[r.t]
+  let basis = (bu ? bu.pc : (rowAnchor || P.basis[r.t] || null))
+ const traded = tradedSet.has(r.t) || rowPrintToday || !!r.boardOnly, ca = !!CA[r.t]
  // A stale bar produces no percent here either: boards.mjs marks the row, and this step recomputes every percent from the
  // basis, so the mark has to be honoured at both ends or the row ranks again on the number boards just withheld.
  // GATE MODE DOES NOT RE-DERIVE A PERCENT THE LISTS STEP WITHHELD. market.json records the decision (a null percent and
@@ -941,7 +943,7 @@ const rows = M.rows.map(r => {
  const noPrintToday = typeof r.lastDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.lastDate) && r.lastDate !== session && !(boardPc.has(r.t) && boardPc.get(r.t).close > 0)
  const noVolume = !(Number(r.v) > 0) && !(Number(r.val) > 0) && !(boardPc.has(r.t) && boardPc.get(r.t).close > 0)
  const chHeld = (MODE === 'gate' && (r.ch == null || r.hp === 0)) || rowNoPrint || r.cls === 'otc' || noPrintToday || noVolume
- const ch = !chHeld && !r.staleBar && basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
+ let ch = !chHeld && !r.staleBar && basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
  const xx = X && X.rows && X.rows[r.t]
  const conf = BASIS_CONFIRMED[r.t]
  // A basis the exchange itself printed this session settles the disagreement, so the name is not held: the print outranks
@@ -1002,10 +1004,28 @@ const rows = M.rows.map(r => {
  // A row the board itself priced carries the board's percent by construction - the rights lines are the one class allowed to
  // take the exchange's own print - so it is confirmed even though boardPc never held it (its board row has no ticker).
  const boardConfirms = !!(r.boardOnly === 1 && r.pricedFromBoardClose === 1) || !!(bPr && bPr.close > 0 && typeof bPr.chg === 'number' && Math.abs(bPr.close - r.p) <= 0.005 && ch !== null && Math.abs(bPr.chg - ch) <= 0.06)
- const chUnconfirmed = !boardConfirms && ch !== null && exCh !== null && Math.abs(ch - exCh) > 0.05 && !(exPct !== null && Math.abs(ch - exPct) <= 0.05)
+ let chUnconfirmed = !boardConfirms && ch !== null && exCh !== null && Math.abs(ch - exCh) > 0.05 && !(exPct !== null && Math.abs(ch - exPct) <= 0.05)
+ // Main, 2026-12-31 19:20 (decision د): the exchange is the correction layer for the percent as well as the price. Where
+ // our percent and the exchange's own disagree by more than 0.05 and the exchange carries both printed prices, the row
+ // takes the exchange's price and percent and ranks on them: ELWA +4.90 against +5.00, MMAT +4.60 against +4.65 and
+ // TYCN -3.21 against -2.89 were withheld from the ranking and left standing on the page with a percent above the tenth
+ // and nothing to explain it. A row the exchange does not carry keeps our own number and stays unconfirmed, which is the
+ // rule that was already in place. Main, 2026-12-31 19:20.
+ if (chUnconfirmed && exRow && exRow.last > 0 && exRow.prev > 0) {
+  ch = exCh
+  basis = exRow.prev
+  r.p = exRow.last
+  r.ch = ch
+  r.basis = basis
+  r.lastClose = exRow.prev
+  r.pricedFromExchange = 1
+  chUnconfirmed = false
+  exchangeCorrected.push(r.t + ' ' + exCh)
+ }
  const eligible = !!(basis && ch !== null && (boardRanked || (traded && isPrint))) && !chUnconfirmed && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t] && !r.staleBar
  return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible, boardRanked, chUnconfirmed, exCh, noPrintToday, noVolume, noPrint: isPrint ? '' : hb.why }
 })
+if (exchangeCorrected.length) console.log('percents corrected to the exchange print: ' + exchangeCorrected.length + ' ' + exchangeCorrected.slice(0, 15).join(' | '))
 // A rights line the board itself printed is created as a row after this map has read the feed's rows, so its price, basis
 // and percent never reach the copy the ranking works on: RUBX_r2 carried 3.47 / -3.878 in the file and was absent from a
 // losers list the board puts it fifth in. Take the board-priced row's own numbers across before anything ranks.
