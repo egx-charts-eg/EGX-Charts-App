@@ -756,9 +756,12 @@ for (const [t, o] of exClose) {
  const b = Number((P.basis || {})[t])
  if (!(b > 0)) continue
  const d = Math.abs(o.prev - b)
- // A difference under half a piastre is float noise in our own map, not a correction: rewriting the basis record for it
- // would stamp 75 rows as exchange-printed on every run for no change in any published number.
- if (d < 0.005 || d > 0.05) continue
+ // A difference under half a piastre used to be treated as float noise in our own map and skipped. It is not noise when
+ // the board prints the P.C. itself: ELWA read 1.102 in our settled file against the board's 1.101, and the percent that
+ // came out was 4.90 where the board prints 5.00. The rule is now the board's own number when it carries one, however
+ // small the gap, so a displayed percent is the board's percent to the digit. A gap wider than five piastres is still a
+ // different question and is left to the basis step. Main, 2026-12-31 10:51.
+ if (d <= 1e-9 || d > 0.05) continue
  P.basis[t] = o.prev
  P.basisSource = P.basisSource || {}
  P.basisSource[t] = { kind: 'exchange-print', source: 'the exchange previous close on the market-watch snapshot', session: PCSESS, readAt: new Date().toISOString(), gapDays: 0 }
@@ -1122,7 +1125,11 @@ const boardThreeDec = (t) => { const o = boardPc.get(t); return !!(o && (threeDe
 // numbers and sitting under either threshold is dropped, which is what the board does with DGTZ (3,080 shares) and
 // GTEX (5,940 shares, 243 pounds) on 2026-12-29.
 const boardTraded = (x) => { const b = byT.get(x.t) || {}; const v = Number(b.v != null ? b.v : x.v) || 0; const val = Number(b.val) || 0; if (!(v > 0) || !(val > 0)) return true; return v >= BOARD_MIN_SHARES && val >= BOARD_MIN_VALUE }
-const pool = rows.filter(x => { const b = byT.get(x.t) || {}; return x.eligible && !isNilex(x.t) && (!isCert(x.t) || boardCert(x.t)) && (!subPound(x) || !!b.boardOnly || boardThreeDec(x.t)) && !NOT_RANKED[x.t] && (!!b.boardOnly || boardPc.has(x.t) || (!b.hubNoPrice && !b.hubMismatch)) && (!!b.boardOnly || boardTraded(x)) }).sort((a, b) => b.ch - a.ch)
+// A row that carries no percent cannot be ranked: the list would print a number the row itself does not show. The gate
+// reads the file the lists step wrote, and a row the lists step held after it was marked eligible (EBSC on 2026-12-31:
+// no print from the feed, percent withheld) still reached the gate's own ranking and failed the build on a disagreement
+// that was the hold doing its job. Main, 2026-12-31 10:52.
+const pool = rows.filter(x => { const b = byT.get(x.t) || {}; return x.eligible && x.ch !== null && !isNilex(x.t) && (!isCert(x.t) || boardCert(x.t)) && (!subPound(x) || !!b.boardOnly || boardThreeDec(x.t)) && !NOT_RANKED[x.t] && (!!b.boardOnly || boardPc.has(x.t) || (!b.hubNoPrice && !b.hubMismatch)) && (!!b.boardOnly || boardTraded(x)) }).sort((a, b) => b.ch - a.ch)
 // A row the board itself prices is not held out because a vendor hub does not carry it: the hub's silence is not evidence
 // against the exchange's own print, and it was keeping QALA rights (-3.98, the board's second loser) out of the pool.
 // The exchange's board ranks names by value traded as well as by percent, and five names under half a million pounds of
@@ -1369,6 +1376,22 @@ for (const mr of M.rows) {
  }
  P.noPercentWithReason = Object.fromEntries(noPct.map((t) => [t, P.heldReasons[t]]))
  P.silentNoPercent = silent
+ // A list that prints a percent for a row whose own percent was taken away prints a number the row does not show, and the
+ // gate refuses the build for it: EBSC on 2026-12-31 ranked -0.613 in the losers and then lost its percent to the hold
+ // above, so the published list carried a number its row did not. Drop such a row and take the next ranked row that still
+ // carries its percent. Main, 2026-12-31 10:53.
+ const dropHeldFromList = (list, rankedArr) => {
+  if (!Array.isArray(list) || !list.length) return list
+  const hasPct = (t) => { const rr = byT.get(t); return !!(rr && rr.ch != null) }
+  const keep = list.filter((s) => hasPct(String(s).split(' ')[0]))
+  if (keep.length === list.length) return list
+  const seen = new Set(keep.map((s) => String(s).split(' ')[0]))
+  const dropped = list.filter((s) => !hasPct(String(s).split(' ')[0])).map((s) => String(s).split(' ')[0])
+  for (const x of rankedArr) { if (keep.length >= list.length) break; if (x.ch == null || !hasPct(x.t) || seen.has(x.t)) continue; seen.add(x.t); keep.push(x.t + ' ' + x.ch) }
+  console.log('lists: off the list, the row lost its percent to a hold: ' + dropped.join(' '))
+  return keep
+ }
+ if (!P.listsFromSession) { P.gainers = dropHeldFromList(P.gainers, gainersRanked); P.losers = dropHeldFromList(P.losers, losersRanked) }
  console.log(`lists: no percent: ${noPct.length + silent.length + byClass.length} traded rows, ${noPct.length} say why, ${byClass.length} by class (OTC/cert), ${silent.length} silent` + (silent.length ? ': ' + silent.join(' ') : ''))
  if (silent.length) {
   // The step log is not readable from outside (GitHub renders no lines for it and the logs API needs a token), so the
