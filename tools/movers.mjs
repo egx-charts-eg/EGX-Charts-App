@@ -892,6 +892,19 @@ if (hubPriced || hubOut.length) console.log('hub prices: ' + hubPriced + ' rows 
 // step recomputes every percent, so the number has to be cleared here as well or it comes straight back. Main, 2026-12-28.
 for (const r of M.rows) if (r.cls === 'otc' && r.ch != null) r.ch = null
 const exchangeCorrected = []
+// Main, 2026-01-01 10:48: the exchange's own P.C. is the basis when it prints one for this session and it is a piastre or
+// more from ours, the same principle the board's printed P.C. already follows above. Guardrails from main: only a
+// snapshot written FOR THIS SESSION (egxApi.writeTime carries the session date), never a row the board priced with its own
+// close (the rights lines), and the gate refuses rather than publishes if the correction would move a name into or out of
+// the top ten. On 2026-12-31 the correction is a no-op: 132 names match the exchange's P.C. exactly, 86 differ by less than
+// half a piastre, and the one name a piastre away (DGTZ) publishes no percent.
+const apiPcForSession = (() => {
+ if (!P.egxApi || !P.egxApi.prevClose) return new Map()
+ const wt = String(P.egxApi.writeTime || '')
+ if (!wt.startsWith(String(session).replace(/-/g, ''))) return new Map()
+ return new Map(Object.entries(P.egxApi.prevClose).filter(([, v]) => typeof v === 'number' && v > 0))
+})()
+const exchangePcFixed = []
 const rows = M.rows.map(r => {
  // The previous close a row's percent divides by is the one liveprint already used, which it left in the row's own
  // lastClose: the settled close. Where that disagrees with the file's basis map the two maps are a session apart, and a row
@@ -916,6 +929,17 @@ const rows = M.rows.map(r => {
  // is derived from a percent computed off the basis we are trying to replace, so trusting it keeps the wrong number.
  const bu = boardUsable(r)
   let basis = (bu ? bu.pc : (rowAnchor || P.basis[r.t] || null))
+ // The exchange's P.C. for this session outranks a basis it contradicts by a piastre or more, on the same terms as the
+ // board's print: it is the arbiter of the previous close. A row the board priced with its own close is left alone.
+ let pcFixed = false
+ const apiPc = apiPcForSession.get(r.t)
+ if (!bu && r.boardOnly !== 1 && r.pricedFromBoardClose !== 1 && typeof apiPc === 'number' && basis != null && Math.abs(apiPc - basis) >= 0.0099) {
+  exchangePcFixed.push(r.t + ' ' + basis + ' -> ' + apiPc)
+  basis = apiPc
+  r.basis = apiPc
+  r.basisFromExchangePc = 1
+  pcFixed = true
+ }
  const traded = tradedSet.has(r.t) || rowPrintToday || !!r.boardOnly, ca = !!CA[r.t]
  // A stale bar produces no percent here either: boards.mjs marks the row, and this step recomputes every percent from the
  // basis, so the mark has to be honoured at both ends or the row ranks again on the number boards just withheld.
@@ -944,6 +968,7 @@ const rows = M.rows.map(r => {
  const noVolume = !(Number(r.v) > 0) && !(Number(r.val) > 0) && !(boardPc.has(r.t) && boardPc.get(r.t).close > 0)
  const chHeld = (MODE === 'gate' && (r.ch == null || r.hp === 0)) || rowNoPrint || r.cls === 'otc' || noPrintToday || noVolume
  let ch = !chHeld && !r.staleBar && basis && r.p > 0 ? +(((r.p / basis) - 1) * 100).toFixed(3) : null
+ if (pcFixed) { r.ch = ch; r.lastClose = basis }
  const xx = X && X.rows && X.rows[r.t]
  const conf = BASIS_CONFIRMED[r.t]
  // A basis the exchange itself printed this session settles the disagreement, so the name is not held: the print outranks
@@ -1025,6 +1050,7 @@ const rows = M.rows.map(r => {
  const eligible = !!(basis && ch !== null && (boardRanked || (traded && isPrint))) && !chUnconfirmed && !OTC.has(r.t) && !CA_PENDING[r.t] && !HOLDS[r.t] && !r.staleBar
  return { t: r.t, p: r.p, v: r.v, ch, basis, traded, ca, held, eligible, boardRanked, chUnconfirmed, exCh, noPrintToday, noVolume, noPrint: isPrint ? '' : hb.why }
 })
+if (exchangePcFixed.length) console.log('basis corrected to the exchange P.C. printed for this session: ' + exchangePcFixed.length + ' ' + exchangePcFixed.slice(0, 15).join(' | '))
 if (exchangeCorrected.length) console.log('percents corrected to the exchange print: ' + exchangeCorrected.length + ' ' + exchangeCorrected.slice(0, 15).join(' | '))
 // A rights line the board itself printed is created as a row after this map has read the feed's rows, so its price, basis
 // and percent never reach the copy the ranking works on: RUBX_r2 carried 3.47 / -3.878 in the file and was absent from a
